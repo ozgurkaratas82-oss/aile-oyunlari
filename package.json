@@ -1,0 +1,8 @@
+{
+  "name": "aile-oyunlari",
+  "version": "1.0.0",
+  "description": "Aile Oyunları: Tombala, Tavla, Okey",
+  "main": "tombala.js",
+  "scripts": { "start": "node tombala.js" },
+  "engines": { "node": ">=18" }
+}
