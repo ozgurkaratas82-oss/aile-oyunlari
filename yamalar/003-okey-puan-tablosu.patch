@@ -1,0 +1,46 @@
+diff --git a/src/okey.html b/src/okey.html
+index fc75519..e8efb38 100644
+--- a/src/okey.html
++++ b/src/okey.html
+@@ -67,2 +67,4 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
+ }
++/* küçük yatay telefonlarda da sağ üst düğmeler sadece simge: masanın üstünü kapatmasın */
++@media (orientation:landscape) and (max-width:760px){ .mode .chipbtn{font-size:0;padding:7px 9px}.mode .chipbtn::first-letter{font-size:16px} .topbar .nm{display:none} }
+ .msg{pointer-events:none;transition:opacity .5s;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;max-width:70vw;text-align:center}
+diff --git a/src/okey3d.js b/src/okey3d.js
+index eb9cd98..ed0181b 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -651,4 +651,6 @@ function end101(w, okeyFin) {
+ function showScores101(w) {
+-  $('scTitle').textContent = w < 0 ? '🤝 Ortada taş kalmadı' : (w === 0 ? '🏆 Eli bitirdin!' : '🏆 ' + NAMES[w] + ' eli bitirdi');
+-  $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + '. el · ceza puanı en düşük olan önde';
++  const view = w === -2 && G.phase !== 'over';
++  $('scTitle').textContent = view ? '📋 Puan tablosu' : (w < 0 ? '🤝 Ortada taş kalmadı' : (w === 0 ? '🏆 Eli bitirdin!' : '🏆 ' + NAMES[w] + ' eli bitirdi'));
++  $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + '. el' + (view ? ' sürüyor' : '') + ' · ceza puanı en düşük olan önde';
++  $('okBtn').textContent = view ? '✓ Kapat' : '✓ Tamam — sonraki el';
+   $('scGost').innerHTML = '';
+@@ -656,3 +658,3 @@ function showScores101(w) {
+   [0, 1, 2, 3].sort((a, b) => G.scores[a] - G.scores[b]).forEach((s, i) => { const tr = document.createElement('tr'); if (s === w) tr.className = 'win';
+-    [(i === 0 ? '👑 ' : '') + NAMES[s] + (O.opened[s] ? '' : ' (açamadı)'), (G.lastDelta[s] > 0 ? '+' : '') + G.lastDelta[s], String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
++    [(i === 0 ? '👑 ' : '') + NAMES[s] + (view ? (O.opened[s] ? ' (açtı)' : '') : (O.opened[s] ? '' : ' (açamadı)')), view || !G.lastDelta ? '—' : (G.lastDelta[s] > 0 ? '+' : '') + G.lastDelta[s], String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+     tb.appendChild(tr); });
+@@ -893,4 +895,6 @@ function celebrate(title, sub, mine) {
+ function showScores(w, how, okeyDiscard) {
+-  $('scTitle').textContent = w < 0 ? '🤝 El berabere' : (w === 0 ? '🏆 Kazandın!' : '🏆 ' + NAMES[w] + ' kazandı');
+-  $('scSub').textContent = (G.hand + 1) + '. el · ' + (w < 0 ? 'ortada taş kalmadı' : how);
++  const view = w === -2 && G.phase !== 'over'; // oyun sürerken "Puan tablosu"na basıldı: el bitmiş gibi gösterme
++  $('scTitle').textContent = view ? '📋 Puan tablosu' : (w < 0 ? '🤝 El berabere' : (w === 0 ? '🏆 Kazandın!' : '🏆 ' + NAMES[w] + ' kazandı'));
++  $('scSub').textContent = (G.hand + 1) + '. el · ' + (view ? 'oyun sürüyor' : (w < 0 ? 'ortada taş kalmadı' : how));
++  $('okBtn').textContent = view ? '✓ Kapat' : '✓ Tamam — sonraki el';
+   $('scGost').innerHTML = ''; const gi = document.createElement('img'); gi.src = '/img/tiles/' + G.ind + '.png'; gi.className = 'gimg';
+@@ -1091,3 +1095,3 @@ html.winshow .actions{display:none!important}
+ html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
+-html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:calc(50vw - 215px)!important;font-size:11px;padding:4px 10px;line-height:1.25}
++html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
+ html.r2 #turnTimer{bottom:calc(var(--rk) + 10px)!important}
+@@ -1798,3 +1802,3 @@ $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !==
+ $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
+-$('scoreBtn').onclick = () => showScores(-2, 'şu anki durum', false);
++$('scoreBtn').onclick = () => (is101() ? showScores101(-2) : showScores(-2, 'şu anki durum', false));
+ $('okBtn').onclick = () => { $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; } if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; deal(); } };
