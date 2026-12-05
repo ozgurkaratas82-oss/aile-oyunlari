@@ -649,12 +649,14 @@ function end101(w, okeyFin) {
   setTimeout(() => showScores101(w), w > 0 ? 5000 : 2600);
 }
 function showScores101(w) {
-  $('scTitle').textContent = w < 0 ? '🤝 Ortada taş kalmadı' : (w === 0 ? '🏆 Eli bitirdin!' : '🏆 ' + NAMES[w] + ' eli bitirdi');
-  $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + '. el · ceza puanı en düşük olan önde';
+  const view = w === -2 && G.phase !== 'over';
+  $('scTitle').textContent = view ? '📋 Puan tablosu' : (w < 0 ? '🤝 Ortada taş kalmadı' : (w === 0 ? '🏆 Eli bitirdin!' : '🏆 ' + NAMES[w] + ' eli bitirdi'));
+  $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + '. el' + (view ? ' sürüyor' : '') + ' · ceza puanı en düşük olan önde';
+  $('okBtn').textContent = view ? '✓ Kapat' : '✓ Tamam — sonraki el';
   $('scGost').innerHTML = '';
   const tb = $('scRows'); tb.innerHTML = '';
   [0, 1, 2, 3].sort((a, b) => G.scores[a] - G.scores[b]).forEach((s, i) => { const tr = document.createElement('tr'); if (s === w) tr.className = 'win';
-    [(i === 0 ? '👑 ' : '') + NAMES[s] + (O.opened[s] ? '' : ' (açamadı)'), (G.lastDelta[s] > 0 ? '+' : '') + G.lastDelta[s], String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    [(i === 0 ? '👑 ' : '') + NAMES[s] + (view ? (O.opened[s] ? ' (açtı)' : '') : (O.opened[s] ? '' : ' (açamadı)')), view || !G.lastDelta ? '—' : (G.lastDelta[s] > 0 ? '+' : '') + G.lastDelta[s], String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
     tb.appendChild(tr); });
   $('scCol').textContent = 'Toplam ceza'; $('scNote').textContent = 'Bitiren −101 (okey atarak −202). Açamayan +202, açanlar elinde kalan taşların toplamı (çift açan ×2). Okeyle ya da elden bitirince cezalar ikiye katlanır. İşlenebilecek taşı atan +101.';
   $('scoreModal').classList.remove('hidden');
@@ -891,8 +893,10 @@ function celebrate(title, sub, mine) {
   setTimeout(() => c.classList.add('hidden'), 3100);
 }
 function showScores(w, how, okeyDiscard) {
-  $('scTitle').textContent = w < 0 ? '🤝 El berabere' : (w === 0 ? '🏆 Kazandın!' : '🏆 ' + NAMES[w] + ' kazandı');
-  $('scSub').textContent = (G.hand + 1) + '. el · ' + (w < 0 ? 'ortada taş kalmadı' : how);
+  const view = w === -2 && G.phase !== 'over'; // oyun sürerken "Puan tablosu"na basıldı: el bitmiş gibi gösterme
+  $('scTitle').textContent = view ? '📋 Puan tablosu' : (w < 0 ? '🤝 El berabere' : (w === 0 ? '🏆 Kazandın!' : '🏆 ' + NAMES[w] + ' kazandı'));
+  $('scSub').textContent = (G.hand + 1) + '. el · ' + (view ? 'oyun sürüyor' : (w < 0 ? 'ortada taş kalmadı' : how));
+  $('okBtn').textContent = view ? '✓ Kapat' : '✓ Tamam — sonraki el';
   $('scGost').innerHTML = ''; const gi = document.createElement('img'); gi.src = '/img/tiles/' + G.ind + '.png'; gi.className = 'gimg';
   const oi = document.createElement('img'); oi.src = '/img/tiles/' + G.okey + '.png'; oi.className = 'gimg';
   const sp = document.createElement('span'); sp.textContent = ' Gösterge  →  Okey ';
@@ -1089,7 +1093,7 @@ html.winshow .actions{display:none!important}
 #rack2d .ph{z-index:3;position:absolute;border-radius:6px;border:2px dashed rgba(255,215,130,.85);background:rgba(255,215,130,.12);pointer-events:none;display:none}
 #dropHint{position:fixed;z-index:59;pointer-events:none;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;background:rgba(0,0,0,.65);border:1px solid rgba(255,220,150,.6);display:none}
 html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
-html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:calc(50vw - 215px)!important;font-size:11px;padding:4px 10px;line-height:1.25}
+html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
 html.r2 #turnTimer{bottom:calc(var(--rk) + 10px)!important}
 html.r2 .rot{display:none!important}
 html.r2 .plabel{transform:translate(-50%,-50%);padding:2px 9px;gap:0;border-width:1.5px;border-radius:14px}
@@ -1796,7 +1800,7 @@ $('dealBtn').onclick = () => { unlock(); if (G.busy && G.phase === 'deal') retur
 $('autoSeri').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortSeri(myCodes())); };
 $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortCift(myCodes())); };
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
-$('scoreBtn').onclick = () => showScores(-2, 'şu anki durum', false);
+$('scoreBtn').onclick = () => (is101() ? showScores101(-2) : showScores(-2, 'şu anki durum', false));
 $('okBtn').onclick = () => { $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; } if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; deal(); } };
 // ---------- Kayıt: yarım kalan oyuna devam ----------
 const SAVE_KEY = 'okey_save_v1';
