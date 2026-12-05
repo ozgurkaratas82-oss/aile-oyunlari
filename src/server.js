@@ -679,6 +679,13 @@ function tavlaApi(act, b, res) {
 const T_AUTO_MS = 35000;
 setInterval(() => {
   const now = Date.now();
+  // terk edilmiş masalar listede kalmasın: bilgisayarlı masa 10 dk, iki kişilik masa 30 dk hiç dokunulmazsa kapanır
+  let gone = false;
+  for (const [id, t] of Object.entries(S.tavla)) {
+    const idle = now - (t.touched || (t.touched = now)), hasBot = (t.players.w && t.players.w.bot) || (t.players.b && t.players.b.bot);
+    if (idle > (hasBot ? 10 : 30) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; }
+  }
+  if (gone) broadcastTavla();
   for (const t of Object.values(S.tavla)) {
     const c = t.turn, pl = c && t.players[c];
     const live = pl && !pl.bot && (t.phase === 'roll' || t.phase === 'move');

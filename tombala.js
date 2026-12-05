@@ -5376,6 +5376,30 @@ data: ${JSON.stringify(data)}
         }
       }
     }, 2e4);
+    setInterval(() => {
+      const now = Date.now();
+      let gone = false;
+      for (const t of Object.values(tables)) {
+        const anyone = [...okClients].some((c) => c.table === t.id);
+        if (anyone) {
+          t.emptySince = 0;
+          continue;
+        }
+        if (!t.emptySince) {
+          t.emptySince = now;
+          continue;
+        }
+        if (now - t.emptySince > 15 * 6e4) {
+          clearTimeout(t.botTimer);
+          clearTimeout(t.nextTimer);
+          clearTimeout(t.diceTO);
+          clearTimeout(t.goTimer);
+          delete tables[t.id];
+          gone = true;
+        }
+      }
+      if (gone) pushLobby();
+    }, 6e4);
     module2.exports = { api, events, tables };
   }
 });
@@ -6564,6 +6588,16 @@ function tavlaApi(act, b, res) {
 var T_AUTO_MS = 35e3;
 setInterval(() => {
   const now = Date.now();
+  let gone = false;
+  for (const [id, t] of Object.entries(S.tavla)) {
+    const idle = now - (t.touched || (t.touched = now)), hasBot = t.players.w && t.players.w.bot || t.players.b && t.players.b.bot;
+    if (idle > (hasBot ? 10 : 30) * 6e4) {
+      clearTimeout(tTimers[id]);
+      delete S.tavla[id];
+      gone = true;
+    }
+  }
+  if (gone) broadcastTavla();
   for (const t of Object.values(S.tavla)) {
     const c = t.turn, pl = c && t.players[c];
     const live = pl && !pl.bot && (t.phase === "roll" || t.phase === "move");

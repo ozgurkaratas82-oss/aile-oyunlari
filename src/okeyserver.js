@@ -351,4 +351,15 @@ function events(req, res, url) {
 }
 // masaya katılınca istemci yeni bir olay akışı açar (table parametresiyle)
 setInterval(() => { for (const c of okClients) { try { c.res.write(': k\n\n'); } catch (e) {} } }, 20000);
+// kimsenin bağlı olmadığı masalar 15 dk sonra kapanır (uygulamayı kapatıp giden oyuncuların masaları listede kalmasın)
+setInterval(() => {
+  const now = Date.now(); let gone = false;
+  for (const t of Object.values(tables)) {
+    const anyone = [...okClients].some((c) => c.table === t.id);
+    if (anyone) { t.emptySince = 0; continue; }
+    if (!t.emptySince) { t.emptySince = now; continue; }
+    if (now - t.emptySince > 15 * 60e3) { clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
+  }
+  if (gone) pushLobby();
+}, 60000);
 module.exports = { api, events, tables };
