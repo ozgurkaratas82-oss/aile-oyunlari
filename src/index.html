@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Yılbaşı Tombalası</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
+<meta name="theme-color" content="#fbf6ef">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{
+  --ink:#3a2a20; --ink2:#7a6658; --line:#eadfce;
+  --ruby:#d4233f; --ruby2:#9e1029; --gold:#d9a43b; --gold2:#a8761c; --champ:#f6e7c8;
+  --panel:rgba(255,255,255,.82);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink); background:#fbf6ef;
+  -webkit-text-size-adjust:100%; touch-action:manipulation;
+  padding:calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) calc(18px + var(--safe-b)) calc(10px + var(--safe-l));
+  overflow-x:hidden; -webkit-user-select:none; user-select:none;
+}
+body.has-dock{padding-bottom:calc(96px + var(--safe-b))}
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60% 45% at 15% 0%,#ffe4e6 0%,rgba(255,228,230,0) 70%),
+    radial-gradient(55% 45% at 100% 15%,#fff1d6 0%,rgba(255,241,214,0) 70%),
+    radial-gradient(70% 50% at 50% 110%,#e8f0ff 0%,rgba(232,240,255,0) 70%),
+    linear-gradient(180deg,#fffdf9,#f8f1e7);}
+input{-webkit-user-select:text;user-select:text}
+.snow{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;overflow:hidden}
+.flake{position:absolute;top:-20px;color:#c9d6ee;animation:fall linear infinite}
+.flake.g{color:#e6c37a}
+@keyframes fall{to{transform:translate3d(30px,110vh,0) rotate(360deg)}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+.hidden{display:none!important}
+
+.title{text-align:center;margin:2px 0 10px}
+.title h1{margin:0;font-size:clamp(24px,6.4vw,40px);font-weight:900;letter-spacing:.5px;
+  background:linear-gradient(180deg,#e53a55 0%,#b3122d 60%,#7d0a1d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 4px 8px rgba(160,30,50,.18))}
+.title h1 .g{background:linear-gradient(180deg,#f3cf7a,#c38b22);-webkit-background-clip:text;background-clip:text}
+.title .sub{color:var(--ink2);font-size:13px;margin-top:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e2554f;margin-right:5px;vertical-align:middle;box-shadow:0 0 0 3px rgba(226,85,79,.15)}
+.dot.on{background:#2fae66;box-shadow:0 0 0 3px rgba(47,174,102,.15)}
+
+.panel{background:var(--panel);border:1px solid rgba(234,223,206,.9);border-radius:22px;padding:14px;
+  box-shadow:0 1px 0 #fff inset,0 12px 30px rgba(120,80,40,.10),0 2px 6px rgba(120,80,40,.06);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.panel h3{margin:0 0 10px;font-size:13px;color:var(--gold2);letter-spacing:1.2px;text-transform:uppercase;font-weight:800}
+.panel h3 .muted{text-transform:none;letter-spacing:0;font-weight:500}
+.muted{color:var(--ink2);font-size:13px}
+
+/* Butonlar */
+.btn{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;font:inherit;font-weight:800;color:#fff;
+  border-radius:16px;padding:13px 18px;font-size:16px;position:relative;
+  background:linear-gradient(180deg,#ff5a6f,var(--ruby));box-shadow:0 5px 0 var(--ruby2),0 10px 18px rgba(158,16,41,.25),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .08s,box-shadow .08s;text-shadow:0 1px 1px rgba(0,0,0,.2)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ruby2),0 3px 8px rgba(158,16,41,.25)}
+.btn[disabled]{filter:grayscale(.85) opacity(.55);pointer-events:none}
+.btn.gold{color:#5a3a05;text-shadow:0 1px 0 rgba(255,255,255,.6);background:linear-gradient(180deg,#ffe8a8,#efbd4e);box-shadow:0 5px 0 #b8861f,0 10px 18px rgba(168,118,28,.28),inset 0 1px 0 #fff}
+.btn.gold:active{box-shadow:0 1px 0 #b8861f,0 3px 8px rgba(168,118,28,.28)}
+.btn.orange{background:linear-gradient(180deg,#ffb54d,#f07a12);box-shadow:0 5px 0 #b0520a,0 10px 18px rgba(176,82,10,.25),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.orange:active{box-shadow:0 1px 0 #b0520a}
+.btn.light{color:var(--ink);text-shadow:none;font-weight:700;font-size:14px;padding:10px 14px;
+  background:linear-gradient(180deg,#fff,#f5eee4);box-shadow:0 3px 0 #e2d5c2,0 6px 12px rgba(120,80,40,.08),inset 0 1px 0 #fff;border:1px solid #efe5d6}
+.btn.light:active{box-shadow:0 1px 0 #e2d5c2}
+.btn.small{font-size:13px;padding:6px 10px;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.center{justify-content:center}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions .btn{font-size:clamp(19px,5.4vw,26px);padding:14px 8px;border-radius:20px;letter-spacing:1px}
+
+/* 3D Taş */
+.stone{--s:44px;width:var(--s);height:var(--s);border-radius:50%;flex:0 0 auto;position:relative;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--s)*.42);color:var(--ruby);
+  background:radial-gradient(circle at 34% 28%,#ffffff 0%,#fffbf3 25%,#f3e6c9 65%,#d8bf8a 100%);
+  box-shadow:0 calc(var(--s)*.08) 0 #b89a62,0 calc(var(--s)*.15) calc(var(--s)*.22) rgba(110,70,20,.30),
+    inset 0 calc(var(--s)*-.06) calc(var(--s)*.12) rgba(140,100,30,.25),inset 0 calc(var(--s)*.05) calc(var(--s)*.08) #fff;
+  text-shadow:0 1px 0 #fff}
+.stone::before{content:"";position:absolute;top:11%;right:11%;bottom:11%;left:11%;border-radius:50%;border:calc(var(--s)*.035) solid rgba(212,35,63,.45)}
+.stone::after{content:"";position:absolute;left:18%;top:9%;width:38%;height:22%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-20deg)}
+.stone span{position:relative;z-index:1}
+.stone.dim{color:#c3b6a5;text-shadow:none;background:linear-gradient(180deg,#faf6f0,#efe8dd);
+  box-shadow:inset 0 1px 0 #fff,0 1px 0 #e3d8c8,0 2px 4px rgba(120,80,40,.06)}
+.stone.dim::before{border-color:rgba(195,182,165,.35)}
+.stone.dim::after{display:none}
+.stone.lit{color:#fff;text-shadow:0 1px 2px rgba(80,0,10,.45);
+  background:radial-gradient(circle at 34% 28%,#ff9aa6 0%,#ec3550 35%,#b5132f 75%,#7d0a1d 100%);
+  box-shadow:0 calc(var(--s)*.08) 0 #6b0718,0 calc(var(--s)*.15) calc(var(--s)*.22) rgba(158,16,41,.35),inset 0 calc(var(--s)*.05) calc(var(--s)*.08) rgba(255,255,255,.5)}
+.stone.lit::before{border-color:rgba(255,235,200,.75)}
+.stone.newest{animation:glow 1.2s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold),0 0 18px var(--gold)}}
+
+/* Sahne */
+.stage{display:flex;align-items:center;gap:16px;justify-content:center;min-height:130px;perspective:700px}
+.bigstone{--s:clamp(96px,28vw,140px)}
+.roll{animation:roll .8s cubic-bezier(.2,.9,.25,1.25)}
+@keyframes roll{0%{transform:rotateY(-540deg) scale(.3);opacity:0}70%{transform:rotateY(15deg) scale(1.08);opacity:1}100%{transform:none}}
+.stage-info .lbl{color:var(--ink2);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.stage-info .cnt{font-size:30px;font-weight:900;color:var(--ruby)}
+.stage-info .cnt small{font-size:15px;color:var(--ink2)}
+.stage-info .spin-txt{font-weight:800;color:var(--gold2);font-size:14px;margin-top:4px}
+.recent{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;min-height:34px}
+.recent .stone{--s:32px}
+
+/* Tombala kartı */
+.card-scene{perspective:1100px;padding:2px 0 10px}
+.card{position:relative;transform:rotateX(5deg);transform-origin:50% 100%;border-radius:16px;padding:10px 8px 12px;
+  background:linear-gradient(135deg,#ffffff 0%,#fffaf0 55%,#fbf0d9 100%);
+  box-shadow:0 2px 0 #efdcae,0 4px 0 #e6cf98,0 6px 0 #dbc082,0 8px 0 #cdb06e,0 22px 34px rgba(120,80,40,.25);
+  border:2px solid #e2bf6b}
+.card::before{content:"";position:absolute;top:4px;right:4px;bottom:4px;left:4px;border:1.5px dashed rgba(212,35,63,.35);border-radius:12px;pointer-events:none}
+.card-head{display:flex;justify-content:space-between;align-items:center;color:var(--ruby2);font-weight:900;font-size:13px;padding:0 6px 8px;letter-spacing:1.2px}
+.card-head .nm{color:var(--gold2);font-weight:800;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.cell{position:relative;aspect-ratio:4/5;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:clamp(19px,6.4vw,34px);color:#4a2f18;background:linear-gradient(180deg,#fff,#f8f0de);
+  box-shadow:inset 0 -3px 0 rgba(180,140,60,.22),inset 0 2px 0 #fff,0 1px 2px rgba(120,80,40,.18);cursor:pointer}
+@supports not (aspect-ratio:1/1){ .cell{height:0;padding-bottom:100%} }
+.cell.empty{cursor:default;background:repeating-linear-gradient(45deg,#f6d4da 0 5px,#fbe7ea 5px 10px);box-shadow:inset 0 1px 4px rgba(158,16,41,.15)}
+.cell .chip{position:absolute;top:7%;right:7%;bottom:7%;left:7%;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ffb0ba 0%,#ec3550 40%,#a3102a 100%);
+  box-shadow:0 3px 0 #6b0718,0 5px 8px rgba(120,0,20,.35),inset 0 2px 3px rgba(255,255,255,.6);text-shadow:0 1px 2px rgba(0,0,0,.4);
+  animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.card.deal{animation:deal 1s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes deal{0%{transform:rotateY(-180deg) rotateX(25deg) scale(.6);opacity:0}55%{opacity:1}100%{transform:rotateX(5deg)}}
+.card{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+@keyframes pop{0%{transform:translateY(-26px) scale(1.5);opacity:0}100%{transform:none;opacity:1}}
+.cell.last{animation:pulse .9s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(217,164,59,.9)}}
+.cell.done{box-shadow:0 0 0 2px var(--gold),inset 0 2px 0 #fff}
+.cell.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.cardnote{text-align:center;font-size:12px;color:var(--ink2);margin-top:2px}
+
+/* Kompakt tahta (hep görünür) */
+.mini{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-top:10px}
+.mini .stone{--s:100%;width:100%;height:auto;aspect-ratio:1/1;font-size:clamp(10px,2.9vw,15px);font-weight:800}
+.mini .stone::before{top:8%;right:8%;bottom:8%;left:8%;border-width:1px}
+.mini .stone::after{display:none}
+.cell .chip{font-size:.82em}
+@media (orientation:landscape) and (min-width:600px), (min-width:980px){ .mini .stone{font-size:clamp(9px,1.45vw,14px)} }
+.mini .stone.lit{box-shadow:0 2px 0 #6b0718,0 3px 5px rgba(158,16,41,.3)}
+.stage-wrap .stage{min-height:0;justify-content:flex-start}
+.stage-wrap .bigstone{--s:clamp(76px,22vw,112px)}
+.stage-wrap .stage-info .cnt{font-size:26px}
+/* Tahta */
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.board .stone{--s:100%;width:100%;height:auto;aspect-ratio:1/1;font-size:clamp(11px,3vw,17px)}
+.board.click .stone{cursor:pointer}
+.legend{display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:12px;color:var(--ink2);margin:-4px 0 8px}
+.legend .stone{--s:14px;font-size:0}
+
+/* Kazananlar / Oyuncular */
+.winners{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wbox{border-radius:16px;padding:10px 6px;text-align:center;background:linear-gradient(180deg,#fff,#faf4ea);border:1px solid var(--line);min-height:66px}
+.wbox .wt{font-size:11px;font-weight:900;letter-spacing:1px;color:var(--ink2)}
+.wbox .wn{margin-top:6px;font-weight:800;color:var(--ruby);font-size:15px;word-break:break-word}
+.wbox .wn.none{color:#c8b9a6;font-weight:500}
+.wbox.got{background:linear-gradient(180deg,#fff6dc,#f6e0a6);border-color:#e7c46d;box-shadow:0 6px 14px rgba(217,164,59,.25)}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #f1e8db}
+.pl.me{background:#fff7e6;border-color:#ecd093}
+.pl .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .l{font-size:13px;color:var(--ink2);white-space:nowrap}
+.badge{font-size:10px;font-weight:900;padding:2px 7px;border-radius:8px;background:linear-gradient(180deg,#ffe8a8,#efbd4e);color:#5a3a05}
+.badge.adm{background:#efe7ff;color:#5b3fb0}
+
+/* Oyun düzeni: dikey tek sütun, yatayda iki sütun */
+.game{display:flex;flex-direction:column;gap:12px}
+.col{display:contents}
+.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}.o7{order:7}
+@media (orientation:landscape) and (min-width:600px), (min-width:980px){
+  .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:12px}
+  .stage{min-height:0}
+}
+@media (orientation:portrait) and (max-width:600px){
+  .title h1{font-size:24px}.title{margin:0 0 6px}
+  .card{padding:8px 6px 10px}.card-head{padding:0 4px 6px}
+  .panel{padding:12px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .title{margin:0 0 6px}.title h1{font-size:22px}.title .sub{display:none}
+  .bigstone{--s:clamp(70px,20vh,110px)}
+  .stage-info .cnt{font-size:24px}
+  .recent .stone{--s:26px}
+  .cell{font-size:clamp(13px,2.6vw,22px)}
+  .actions .btn{font-size:20px;padding:12px 6px}
+  .panel{padding:10px;border-radius:18px}
+  .board{gap:4px}.board .stone{font-size:clamp(10px,1.7vw,15px)}
+  .title{display:none}
+  .mute{top:auto!important;bottom:calc(16px + var(--safe-b))!important;right:calc(14px + var(--safe-r))!important;width:40px!important;height:40px!important;font-size:18px!important}
+  .game>.col:first-child{position:sticky;top:6px}
+  html body:has(#dock:not(.hidden)) #cvJoin,html body:has(#dock:not(.hidden)) #cvBar{bottom:calc(14px + var(--safe-b))!important}
+  html body:has(#dock:not(.hidden)) #cvSelf{bottom:calc(84px + var(--safe-b))!important}
+  html .cell{font-size:clamp(13px,2.9vw,26px)}
+  .bigstone{--s:clamp(56px,16vh,90px)}
+}
+
+/* Giriş */
+.join{max-width:430px;margin:24px auto;text-align:center}
+.join .stone{--s:92px;margin:4px auto 12px;font-size:36px}
+.join h2{margin:0 0 4px}
+.inp{width:100%;font:inherit;font-size:20px;padding:13px 16px;border-radius:14px;border:2px solid #eadfce;background:#fff;color:var(--ink);
+  outline:none;text-align:center;margin:12px 0 14px;-webkit-appearance:none}
+.inp:focus{border-color:var(--gold)}
+.err{color:var(--ruby);min-height:20px;font-size:14px;margin-top:8px}
+.linkbtn{background:none;border:0;color:var(--ink2);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;margin-top:12px}
+
+/* Yönetici alt çubuğu */
+body:has(#dock:not(.hidden)) #cvJoin,body:has(#dock:not(.hidden)) #cvBar{bottom:calc(84px + var(--safe-b))!important}
+body:has(#dock:not(.hidden)) #cvSelf{bottom:calc(166px + var(--safe-b))!important}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px calc(12px + var(--safe-r)) calc(10px + var(--safe-b)) calc(12px + var(--safe-l));
+  background:rgba(255,253,249,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(120,80,40,.10);display:flex;gap:10px;justify-content:center}
+.dock .btn{flex:0 1 auto}
+.dock .draw{font-size:20px;padding:14px 20px;flex:1 1 auto;max-width:340px}
+.dock .light{padding:10px 12px}
+.qr.big{width:min(70vw,260px);height:min(70vw,260px);margin:0 auto}
+.crown{font-size:11px;font-weight:900;padding:2px 7px;border-radius:8px;background:#efe7ff;color:#5b3fb0}
+.sheet-bg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:45;background:rgba(60,40,20,.28)}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:46;width:min(760px,100%);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;
+  background:#fffdf9;border-radius:24px 24px 0 0;padding:16px calc(14px + var(--safe-r)) calc(20px + var(--safe-b)) calc(14px + var(--safe-l));box-shadow:0 -20px 50px rgba(60,40,20,.25)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#e3d6c3;margin:0 auto 12px}
+.sheet .sec{margin:12px 0}
+.addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(17px,4.5vw,24px);font-weight:800;color:var(--ruby);word-break:break-all;margin-top:6px}
+.qr{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px;border:1px solid var(--line);flex:0 0 auto}
+.qr img{width:100%;height:100%;display:block}
+.switch{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:#d4233f}
+.banner{text-align:center;font-weight:800;color:var(--ruby2);background:#fff1d6;border:1px solid #f0d290;border-radius:14px;padding:10px}
+
+/* Bildirim ve kutlama */
+.toast{position:fixed;left:50%;bottom:calc(22px + var(--safe-b));transform:translateX(-50%);z-index:80;
+  background:#fff;color:var(--ink);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:700;
+  box-shadow:0 12px 30px rgba(60,40,20,.2);max-width:92vw;text-align:center;transition:opacity .3s}
+body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
+.toast.bad{background:#fff0f1;color:var(--ruby2);border-color:#f6c3cb}
+.celebrate{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;
+  background:radial-gradient(circle,rgba(255,252,245,.97),rgba(255,240,225,.97));perspective:800px}
+.celebrate .ct{font-size:clamp(44px,13vw,110px);font-weight:900;letter-spacing:2px;
+  background:linear-gradient(180deg,#ff5a6f,#b3122d);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 #f3cf7a) drop-shadow(0 10px 20px rgba(158,16,41,.25));animation:zoom3d .9s cubic-bezier(.2,1.4,.4,1)}
+.celebrate .cw{font-size:clamp(24px,7vw,44px);font-weight:900;margin-top:10px;color:var(--ink)}
+.celebrate .cs{color:var(--ink2);margin-top:22px;font-size:14px}
+@keyframes zoom3d{0%{transform:rotateX(90deg) scale(.3);opacity:0}100%{transform:none;opacity:1}}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;z-index:71;pointer-events:none;animation:conf linear forwards;border-radius:2px}
+@keyframes conf{to{transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+
+/* Çekiliş küresi */
+.draw-ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,rgba(255,253,248,.96),rgba(250,238,222,.97));transition:opacity .4s}
+.draw-ov.fade{opacity:0}
+.draw-title{font-weight:900;letter-spacing:2px;color:var(--ruby2);font-size:clamp(18px,5vw,26px);margin-bottom:14px;text-transform:uppercase}
+.machine{position:relative;width:min(72vw,300px,52vh);height:min(72vw,300px,52vh)}
+.globe{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 22%,rgba(215,230,255,.35) 60%,rgba(170,190,235,.55) 100%);
+  box-shadow:inset 0 -18px 40px rgba(120,140,200,.35),inset 0 10px 30px rgba(255,255,255,.9),0 20px 40px rgba(60,40,20,.25);
+  border:6px solid #e2bf6b}
+.cage{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;animation:cage 1.1s linear infinite;
+  background:repeating-conic-gradient(from 0deg,rgba(200,160,70,.0) 0 26deg,rgba(200,160,70,.45) 26deg 28deg)}
+@keyframes cage{to{transform:rotate(360deg)}}
+.ball{position:absolute;left:0;top:0;--s:calc(min(72vw,300px,52vh)*.15);will-change:transform}
+.shine{position:absolute;left:14%;top:8%;width:34%;height:22%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));transform:rotate(-25deg);pointer-events:none}
+.stand{width:min(40vw,170px);height:46px;margin-top:-8px;border-radius:0 0 18px 18px;
+  background:linear-gradient(180deg,#f3d48a,#c99530);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);box-shadow:0 10px 20px rgba(120,80,20,.3)}
+.reveal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;--s:min(46vw,190px,34vh);font-size:calc(var(--s)*.44)}
+.reveal.go{animation:rev 1s cubic-bezier(.2,1.2,.3,1) both}
+@keyframes rev{0%{transform:translate(-50%,10%) scale(.15) rotateY(0)}60%{transform:translate(-50%,-50%) scale(1.12) rotateY(700deg)}100%{transform:translate(-50%,-50%) scale(1) rotateY(720deg)}}
+.count{margin-top:14px;font-weight:900;font-size:22px;color:var(--gold2);min-height:30px}
+
+/* ---- Renkli klasik tombala kartı ---- */
+.card{--cc1:#3fb0f0;--cc2:#1f7fd0;--cc3:#0f4c8a;
+  background:linear-gradient(160deg,var(--cc1),var(--cc2));border:3px solid #fff;border-radius:18px;
+  box-shadow:0 2px 0 var(--cc2),0 4px 0 var(--cc3),0 6px 0 var(--cc3),0 20px 30px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35)}
+.card::before{top:0;right:0;bottom:0;left:0;border:0;border-radius:15px;background:radial-gradient(circle,rgba(255,255,255,.16) 2px,transparent 2.6px) 0 0/13px 13px}
+.card-head{color:#fff;text-shadow:0 2px 0 var(--cc3),0 3px 6px rgba(0,0,0,.25);position:relative}
+.card-head .nm{color:#fff;background:rgba(0,0,0,.18);padding:2px 10px;border-radius:10px}
+.grid{gap:4px;position:relative}
+.cell{aspect-ratio:1/1;border-radius:50%;font-size:clamp(16px,5.2vw,30px);color:var(--cc3);
+  background:radial-gradient(circle at 36% 30%,#ffffff 0%,#f6f8fb 55%,#d7e0ea 100%);
+  box-shadow:0 3px 0 rgba(0,0,0,.18),inset 0 -2px 4px rgba(0,0,0,.12),inset 0 2px 0 #fff}
+.cell.empty{background:rgba(255,255,255,.17);box-shadow:inset 0 3px 5px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.3)}
+.cell .chip{top:-2%;right:-2%;bottom:-2%;left:-2%;border-radius:50%;font-size:.86em;
+  background:radial-gradient(circle at 35% 28%,#ffd2a1 0%,#ff8a2a 38%,#f05a0c 75%,#b83c05 100%);
+  box-shadow:0 4px 0 #8a2c03,0 6px 10px rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.18),inset 0 -3px 5px rgba(120,30,0,.35);
+  color:#fff;text-shadow:0 1px 0 #a33a05,0 -1px 0 rgba(255,220,180,.6)}
+.cell.done{box-shadow:0 0 0 3px #ffe26a,0 0 12px #ffe26a}
+.card.c1{--cc1:#ff6b6b;--cc2:#d9303a;--cc3:#7d0f1c}
+.card.c2{--cc1:#5bd27c;--cc2:#22994a;--cc3:#0b5326}
+.card.c3{--cc1:#ffd84d;--cc2:#efa915;--cc3:#7a4a00}
+.card.c4{--cc1:#b18af5;--cc2:#7a4fd0;--cc3:#3b1c80}
+.card.c5{--cc1:#ff8cc0;--cc2:#e0458f;--cc3:#7c0f45}
+.card.c6{--cc1:#47d8cd;--cc2:#13a096;--cc3:#075450}
+.mute{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:45;width:42px;height:42px;border-radius:50%;border:1px solid #e7dac6;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,20,.15)}
+
+/* ---- Gerçek basılı tombala kartı (karton, çizgili ızgara, basılı rakam, şeffaf plastik pul) ---- */
+.card{border-radius:7px;padding:9px 9px 11px;border:0;
+  background:
+    radial-gradient(rgba(120,90,50,.06) 1px,transparent 1.2px) 0 0/4px 4px,
+    radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.3px) 2px 2px/5px 5px,
+    linear-gradient(170deg,#fffdf6,#f6eedb);
+  box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 0 #e9dfc6,0 2px 0 #ddd0b0,0 3px 0 #cfc09c,0 14px 26px rgba(40,25,10,.28)}
+.card::before{content:"";top:5px;right:5px;bottom:5px;left:5px;border:3px solid var(--cc2);border-radius:4px;background:none;box-shadow:inset 0 0 0 2px #fffdf6,inset 0 0 0 3.5px var(--cc3)}
+.card-head{position:relative;margin:2px 4px 7px;padding:5px 10px;border-radius:3px;background:linear-gradient(180deg,var(--cc1),var(--cc2));color:#fff;
+  font-family:'Arial Black',Arial,sans-serif;font-size:15px;letter-spacing:3px;text-shadow:0 1px 0 var(--cc3)}
+.card-head .nm{background:#fffdf6;color:var(--cc3);border-radius:3px;padding:1px 8px;letter-spacing:.5px;font-family:inherit;text-shadow:none;font-size:13px}
+.grid{position:relative;margin:0 4px;gap:2px;padding:2px;background:var(--cc3);border-radius:2px}
+.cell{aspect-ratio:1/1.08;border-radius:0;background:#fffdf6;box-shadow:none;color:#161616;
+  font-family:'Arial Black','Helvetica Neue',Arial,sans-serif;font-weight:900;font-size:clamp(17px,5.4vw,32px);letter-spacing:-1px}
+.cell.empty{background:
+    repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 3px,transparent 3px 7px),
+    linear-gradient(180deg,var(--cc1),var(--cc2));box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.cell .chip{top:6%;right:6%;bottom:6%;left:6%;border-radius:50%;font-size:1em;color:rgba(80,20,0,.55);text-shadow:none;letter-spacing:-1px;
+  background:radial-gradient(circle at 32% 26%,rgba(255,236,200,.95) 0 8%,rgba(255,150,60,.62) 30%,rgba(240,95,10,.58) 62%,rgba(170,55,0,.78) 100%);
+  box-shadow:0 0 0 2px rgba(200,70,0,.55),inset 0 0 0 4px rgba(255,190,120,.35),inset 0 -3px 5px rgba(120,30,0,.35),0 3px 4px rgba(0,0,0,.35);
+  -webkit-backdrop-filter:saturate(1.3);backdrop-filter:saturate(1.3)}
+.cell.done{background:#fff3c4;box-shadow:inset 0 0 0 2px #e8b400}
+.cell.last{animation:pulse .9s ease-in-out infinite alternate;background:#fff3c4}
+.ov3d .m3d{width:min(94vw,720px);height:min(60vh,520px);border-radius:22px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%,#4a3524,#140c06 75%);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 3px rgba(226,169,59,.7)}
+.ov3d .count{font-size:30px}
+@media (orientation:landscape) and (max-height:500px){ .ov3d .m3d{height:calc(100vh - 64px - var(--safe-t) - var(--safe-b));width:min(92vw,calc((100vh - 64px) * 1.7))} .ov3d .count{display:none} .ov3d .draw-title{margin-bottom:4px;font-size:18px} }
+@keyframes chipdrop{0%{transform:translateY(-60px) scale(1.5);opacity:0}60%{transform:translateY(4px) scale(.95);opacity:1}80%{transform:translateY(-3px) scale(1.02)}100%{transform:none}}
+.cell .chip.drop{animation:chipdrop .45s cubic-bezier(.3,.8,.4,1.2)}
+
+/* ---- Fotoğraf gerçekliğinde: ahşap masada karton kart + plastik pul ---- */
+.card-scene{perspective:1200px;padding:14px 10px 18px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(255,240,215,.10),rgba(0,0,0,.25)),url(/img/walnut_photo.jpg) center/420px auto;
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.45),0 6px 16px rgba(60,30,10,.25)}
+.card{transform:rotate(-0.8deg);transform-origin:50% 50%;
+  background:linear-gradient(125deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 40%,rgba(0,0,0,.05) 100%),url(/img/paper.jpg) 0 0/256px 256px;
+  box-shadow:0 1px 0 #d9cfb6,0 2px 0 #cbbf9f,0 3px 1px #b9ab88,0 8px 10px rgba(0,0,0,.35),0 18px 30px rgba(0,0,0,.35)}
+.card-head{background:
+    radial-gradient(rgba(0,0,0,.10) .8px,transparent 1.1px) 0 0/4px 4px,
+    linear-gradient(180deg,var(--cc1),var(--cc2));text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.grid{background:var(--cc3);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.cell{background:transparent;color:#151311;text-shadow:0 0 .6px rgba(0,0,0,.7)}
+.cell:not(.empty){background:url(/img/paper.jpg) center/256px 256px}
+.cell.empty{background:
+    radial-gradient(rgba(0,0,0,.16) .9px,transparent 1.3px) 0 0/4px 4px,
+    radial-gradient(rgba(255,255,255,.20) .9px,transparent 1.3px) 2px 2px/4px 4px,
+    linear-gradient(180deg,var(--cc1),var(--cc2))}
+.cell .chip{top:3%;right:3%;bottom:3%;left:3%;border-radius:50%;background:url(/img/chip.png) center/100% 100% no-repeat;
+  box-shadow:none;color:transparent;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+  filter:drop-shadow(1px 3px 2px rgba(0,0,0,.45))}
+.cell.done{background:url(/img/paper.jpg) center/256px 256px;box-shadow:inset 0 0 0 3px #f2b705}
+.cell.last{background:linear-gradient(rgba(255,214,80,.35),rgba(255,214,80,.35)),url(/img/paper.jpg) center/256px 256px}
+
+/* gerçek pul: opak turuncu plastik, üstünde kabartma rakam */
+.cell .chip{top:-2%;right:-2%;bottom:-6%;left:-2%;color:#f07a2c;font-family:'Arial Black',Arial,sans-serif;font-size:.92em;letter-spacing:-1px;
+  padding-bottom:7%;box-sizing:border-box;
+  text-shadow:-1px -1px 0 rgba(255,214,170,.95),1px 1px 0 rgba(120,35,0,.85),1px 2px 2px rgba(90,25,0,.5);
+  filter:drop-shadow(1px 4px 3px rgba(0,0,0,.45))}
+/* 3D kart açıkken DOM kart görünmez ama dokunmaları alır */
+.card-scene{position:relative}
+.skin3d .card{opacity:0;transform:none!important;animation:none!important}
+.skin3d .card *{animation:none!important}
+.skin3d{background:none!important;padding:0!important;box-shadow:0 2px 3px rgba(60,40,20,.25),0 10px 22px rgba(60,40,20,.22)!important;border-radius:10px!important}
+.skin3d .card{margin:0!important}
+</style>
+<script src="/fs.js"></script>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<button class="mute" id="muteBtn" title="Ses aç/kapat">🔊</button>
+
+<div class="wrap">
+  <a href="/" style="display:inline-block;margin-bottom:4px;position:relative;z-index:2;color:#7a6658;text-decoration:none;font-weight:700;font-size:13px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.75);border:1px solid #eadfce">← Oyunlar</a>
+  <div class="title">
+    <h1><span class="g">✦</span> Yılbaşı Tombalası <span class="g">✦</span></h1>
+    <div class="sub"><span class="dot" id="conn"></span><span id="connTxt">Bağlanıyor…</span></div>
+  </div>
+
+  <!-- KATILIM -->
+  <section id="vJoin" class="hidden">
+    <div class="panel join">
+      <div class="stone lit"><span>90</span></div>
+      <h2>Oyuna Katıl</h2>
+      <div class="muted" id="joinHint">Adını yaz, kartın hazırlansın</div>
+      <input class="inp" id="nameInp" maxlength="20" placeholder="Adın" autocomplete="off" autocapitalize="words">
+      <button class="btn gold" id="joinBtn" style="width:100%">🎲 Oyuna Katıl</button>
+      <button class="btn light hidden" id="onlyAdminBtn" style="width:100%;margin-top:12px">📺 Bu ekrandan oynamadan yönet</button>
+      <div class="err" id="joinErr"></div>
+      <div class="muted hidden" id="firstHint" style="margin-top:8px">👑 Oyuna ilk giren kişi yönetici olur.</div>
+    </div>
+  </section>
+
+  <!-- OYUN -->
+  <section id="vGame" class="hidden">
+    <div class="game">
+      <div class="col">
+        <div class="panel o1 stage-wrap">
+          <div class="stage">
+            <div class="stone bigstone" id="big"><span>?</span></div>
+            <div class="stage-info">
+              <div class="lbl">Son çekilen taş</div>
+              <div class="cnt" id="cnt">0 <small>/ 90</small></div>
+              <div class="spin-txt hidden" id="spinTxt">🎡 Taş çekiliyor…</div>
+            </div>
+          </div>
+          <div class="mini" id="board"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="o2" id="cardWrap">
+          <div class="banner hidden" id="overBanner" style="margin-bottom:10px">🏁 Oyun bitti! Yeni oyunda kartlar yenilenecek.</div>
+          <div class="card-scene"><div class="card">
+            <div class="card-head"><span>TOMBALA</span><span class="nm" id="pName"></span></div>
+            <div class="grid" id="grid"></div>
+          </div></div>
+          <div class="cardnote" id="note"></div>
+        </div>
+        <div class="actions o3" id="actions">
+          <button class="btn orange" id="cinkoBtn">ÇİNKO!</button>
+          <button class="btn" id="tombalaBtn">TOMBALA!</button>
+        </div>
+        <div class="panel o5"><h3>🏆 Kazananlar</h3><div class="winners" id="win"></div></div>
+        <div class="panel o6"><h3>👨‍👩‍👧‍👦 Oyuncular <span class="muted">(kalan sayı)</span></h3><div class="plist" id="plist"></div></div>
+        <div class="panel o7">
+          <h3>⚙️ Ayarlar</h3>
+          <div class="row">
+            <label class="switch" id="autoWrap"><input type="checkbox" id="autoChk"> Otomatik işaretle</label>
+            <label class="switch"><input type="checkbox" id="voiceChk"> Sayıları sesli oku</label>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn light" id="newCardBtn">🔄 Kartımı değiştir</button>
+            <button class="btn light hidden" id="playToo">🎲 Ben de oynayayım</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Yönetici çubuğu -->
+<div class="dock hidden" id="dock">
+  <button class="btn gold draw" id="drawBtn">🎲 Taş Çek</button>
+  <button class="btn light" id="inviteBtn">📨 Davet</button>
+  <button class="btn light" id="menuBtn">⚙️</button>
+</div>
+<div class="sheet-bg hidden" id="sheetBg"></div>
+<div class="sheet hidden" id="sheet">
+  <div class="grab"></div>
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0;color:var(--gold2);letter-spacing:1px">YÖNETİM</h3><button class="btn light small" id="closeSheet">Kapat ✕</button></div>
+  <div class="sec row">
+    <button class="btn light" id="undoBtn">↩️ Son taşı geri al</button>
+    <button class="btn light" id="newGameBtn">🆕 Yeni oyun</button>
+  </div>
+  <div class="sec">
+    <h3 style="font-size:13px;color:var(--gold2);letter-spacing:1px;margin:0 0 4px">ELLE TAŞ SEÇ</h3>
+    <div class="muted" style="margin-bottom:8px">Gerçek torbadan çekiyorsanız çıkan taşa dokun</div>
+    <div class="board click" id="pickBoard"></div>
+  </div>
+  <div class="sec">
+    <h3 style="font-size:13px;color:var(--gold2);letter-spacing:1px;margin:0 0 4px">OYUNCULAR</h3>
+    <div class="muted" style="margin-bottom:8px">👑 ile yöneticiliği başka bir oyuncuya devredebilirsin</div>
+    <div class="plist" id="aList"></div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="invSheet">
+  <div class="grab"></div>
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0;color:var(--gold2);letter-spacing:1px">📨 OYUNA DAVET ET</h3><button class="btn light small" id="closeInv">Kapat ✕</button></div>
+  <div class="sec" style="text-align:center">
+    <div class="qr big"><img id="qrImg" alt="QR"></div>
+    <div>
+      <div class="muted">Aynı Wi-Fi'deki telefonun kamerasıyla QR'ı okut ya da adresi tarayıcıya yaz:</div>
+      <div id="urls"></div>
+    </div>
+  </div>
+  <div class="sec">
+    <h3 style="font-size:13px;color:var(--gold2);letter-spacing:1px;margin:0 0 8px">KISAYOLLAR</h3>
+    <div class="row">
+      <button class="btn light" id="invWa">💬 WhatsApp</button>
+      <button class="btn light" id="invSms">✉️ SMS</button>
+      <button class="btn light" id="invCopy">🔗 Linki kopyala</button>
+      <button class="btn light hidden" id="invShare">📤 Paylaş</button>
+    </div>
+    <div class="muted" style="margin-top:6px">Davet edilen kişi aynı Wi-Fi'ye bağlanıp linke dokununca oyun açılır, hiçbir şey kurması gerekmez.</div>
+  </div>
+</div>
+<script src="/cage3d.js"></script>
+<script src="/tcard3d.js"></script>
+<script>(function(){ function go(){ var s=document.querySelector(".card-scene"), c=document.querySelector(".card"); if(window.TCARD3D&&s&&c&&TCARD3D.supported()) TCARD3D.mount(s,c); } if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",go); else go(); })();</script>
+<script src="/call.js"></script>
+<script>
+(function(){
+'use strict';
+var IS_ADMIN_PAGE = /^\/yonetici/.test(location.pathname);
+function $(id){ return document.getElementById(id); }
+var LS = {
+  get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del:function(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+var pid = LS.get('tb_pid') || '';
+var state = null, es = null, voices = [];
+var autoMark = LS.get('tb_auto2') === '1'; // varsayılan: oyuncu kendi dokunup işaretler
+var justPlaced = 0;
+var voiceOn = LS.get('tb_voice'); voiceOn = voiceOn === null ? true : voiceOn === '1';
+
+/* Kar */
+(function(){ var s=$('snow'), n = window.innerWidth < 600 ? 12 : 22;
+  for (var i=0;i<n;i++){ var f=document.createElement('div'); f.className='flake'+(i%4?'':' g'); f.textContent = i%3 ? '❄' : '✦';
+    f.style.left=(Math.random()*100)+'%'; f.style.fontSize=(8+Math.random()*12)+'px';
+    f.style.animationDuration=(10+Math.random()*12)+'s'; f.style.animationDelay=(-Math.random()*20)+'s'; s.appendChild(f);} })();
+
+/* Ses */
+var MUTED=false; try{ MUTED=localStorage.getItem('ao_mute')==='1'; }catch(e){}
+function setMuteIcon(){ var b=document.getElementById('muteBtn'); if(b) b.textContent=MUTED?'🔇':'🔊'; }
+document.getElementById('muteBtn').onclick=function(){ MUTED=!MUTED; try{ localStorage.setItem('ao_mute',MUTED?'1':'0'); }catch(e){} setMuteIcon(); try{ if(MUTED&&window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} };
+setMuteIcon();
+var AC = null;
+function unlockAudio(){
+  try{ if(!AC){ var C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume(); }catch(e){}
+  try{ if (window.speechSynthesis && !unlockAudio.done){ var u=new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); unlockAudio.done=true; } }catch(e){}
+}
+document.addEventListener('touchend', unlockAudio, {passive:true});
+document.addEventListener('click', unlockAudio);
+function tone(freq, start, dur, type, vol){
+  if(!AC || MUTED) return; try{
+  var o=AC.createOscillator(), g=AC.createGain(); o.type=type||'sine'; o.frequency.value=freq;
+  var t=AC.currentTime+start; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.2,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.05);}catch(e){}
+}
+function noiseT(t0,dur,vol,freq){ if(!AC||MUTED) return; try{ var n=Math.floor(AC.sampleRate*dur), buf=AC.createBuffer(1,n,AC.sampleRate), d=buf.getChannelData(0);
+  for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+  var src=AC.createBufferSource(); src.buffer=buf; var f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=2; var g=AC.createGain(); g.gain.value=vol;
+  src.connect(f); f.connect(g); g.connect(AC.destination); src.start(AC.currentTime+t0); }catch(e){} }
+function sndChip(){ noiseT(0,.045,.9,2400); noiseT(.02,.03,.5,4200); }
+function sndBag(){ for(var i=0;i<6;i++) noiseT(i*.07+Math.random()*.03,.05,.35,1500+Math.random()*1200); }
+function sndTick(){ tone(900+Math.random()*500,0,.05,'triangle',.06); }
+function sndReveal(){ tone(660,0,.15,'triangle',.22); tone(990,.1,.3,'triangle',.18); }
+function sndWin(){ [523,659,784,1047,784,1047].forEach(function(f,i){ tone(f,i*.12,.3,'square',.09); }); }
+function sndBad(){ tone(220,0,.25,'sawtooth',.12); tone(160,.2,.35,'sawtooth',.12); }
+function loadVoices(){ try{ voices = speechSynthesis.getVoices() || []; }catch(e){} }
+if (window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
+var ONES=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'];
+var TENS=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'];
+function numTr(n){ n=+n; return (TENS[Math.floor(n/10)]+' '+ONES[n%10]).trim(); }
+function speak(text){
+  if(MUTED || !voiceOn || !window.speechSynthesis) return;
+  try{ var u=new SpeechSynthesisUtterance(text); u.lang='tr-TR'; u.rate=.92;
+    for(var i=0;i<voices.length;i++){ if(/^tr/i.test(voices[i].lang)){ u.voice=voices[i]; break; } }
+    speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+var wakeLock=null;
+function keepAwake(){ try{ if(navigator.wakeLock && document.visibilityState==='visible' && !wakeLock){
+  navigator.wakeLock.request('screen').then(function(l){ wakeLock=l; l.addEventListener('release',function(){ wakeLock=null; }); }).catch(function(){}); } }catch(e){} }
+
+/* Ağ */
+function post(url, data){
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data||{})})
+    .then(function(r){ return r.json().catch(function(){ return {error:'Bağlantı hatası'}; }); })
+    .catch(function(){ return {error:'Sunucuya ulaşılamadı. Wi-Fi bağlantını kontrol et.'}; });
+}
+function connect(){
+  if (es){ try{ es.close(); }catch(e){} }
+  es = new EventSource('/events?pid='+encodeURIComponent(pid));
+  es.addEventListener('state', function(e){ setConn(true); var s; try{ s=JSON.parse(e.data); }catch(err){ return; } onState(s); });
+  es.addEventListener('announce', function(e){ var a; try{ a=JSON.parse(e.data); }catch(err){ return; } onAnnounce(a); });
+  es.onerror = function(){ setConn(false); if (es.readyState === 2) setTimeout(connect, 2000); };
+}
+function setConn(on){ $('conn').className='dot'+(on?' on':''); $('connTxt').textContent = on ? 'Bağlı' : 'Bağlantı bekleniyor…'; }
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState==='visible'){ keepAwake(); if(!es || es.readyState===2) connect(); } });
+
+/* Yardımcılar */
+function show(id){ ['vJoin','vGame'].forEach(function(v){ $(v).classList.toggle('hidden', v!==id); }); }
+function stoneEl(n, cls){ var d=document.createElement('div'); d.className='stone'+(cls?' '+cls:''); var s=document.createElement('span'); s.textContent=n; d.appendChild(s); return d; }
+function clear(el){ while(el.firstChild) el.removeChild(el.firstChild); }
+function drawnSet(){ var o={}; (state?state.drawn:[]).forEach(function(n){ o[n]=1; }); return o; }
+var hideLast = false;
+var wantPlay = false, invAuto = false; // çekiliş animasyonu sürerken son taşı gizle
+
+/* Görünümler */
+function renderStage(){
+  var d = state.drawn.slice(); if (hideLast && d.length) d.pop();
+  var last = d.length ? d[d.length-1] : null, big=$('big');
+  big.firstChild.textContent = last===null ? '?' : last;
+  big.classList.toggle('lit', last!==null);
+  if (last!==null && big.getAttribute('data-n')!==String(last)){ big.setAttribute('data-n',String(last)); big.classList.remove('roll'); void big.offsetWidth; big.classList.add('roll'); }
+  if (last===null) big.removeAttribute('data-n');
+  var c=$('cnt'); clear(c); c.appendChild(document.createTextNode(d.length+' ')); var sm=document.createElement('small'); sm.textContent='/ 90'; c.appendChild(sm);
+  $('spinTxt').classList.toggle('hidden', !state.spinning);
+}
+function renderBoard(el, clickable){
+  var d = state.drawn.slice(); if (hideLast && el.id==='board' && d.length) d.pop();
+  var set={}, last=d[d.length-1]; d.forEach(function(n){ set[n]=1; });
+  if (el.children.length !== 90){ clear(el); for (var i=1;i<=90;i++){ (function(n){
+    var s=stoneEl(n,'dim'); if (clickable) s.onclick=function(){ if(drawnSet()[n]) return; post('/api/admin/pick',{pid:pid,n:n}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
+    el.appendChild(s); })(i); } }
+  for (var j=1;j<=90;j++){ el.children[j-1].className='stone '+(set[j]?'lit':'dim')+(j===last?' newest':''); }
+}
+function marksKey(){ return 'tb_m_'+state.gameId+'_'+pid; }
+function getMarks(){ try{ return JSON.parse(LS.get(marksKey())||'{}') || {}; }catch(e){ return {}; } }
+var lastCardSig='';
+function renderCard(){
+  var g=$('grid'), card=state.me.card, ds=drawnSet();
+  var sig=JSON.stringify(card);
+  var cdEl=document.querySelector('.card'); cdEl.className=cdEl.className.replace(/\bc[0-6]\b/g,'').trim()+(state.me.color?' c'+state.me.color:'');
+  if (sig!==lastCardSig){ lastCardSig=sig; var cd=document.querySelector('.card'); cd.classList.remove('deal'); void cd.offsetWidth; cd.classList.add('deal'); }
+  if (hideLast && state.drawn.length) delete ds[state.drawn[state.drawn.length-1]];
+  var marks = autoMark ? ds : getMarks(), last=state.drawn[state.drawn.length-1];
+  clear(g);
+  for (var r=0;r<3;r++){
+    var rowDone = card[r].filter(function(x){return x;}).every(function(x){ return marks[x] && ds[x]; });
+    for (var c=0;c<9;c++){ (function(n){
+      var cell=document.createElement('div');
+      if (!n) cell.className='cell empty';
+      else {
+        cell.className='cell'+(rowDone?' done':'')+(n===last && ds[n] && !marks[n] ? ' last':'');
+        cell.appendChild(document.createTextNode(n));
+        if (marks[n] && ds[n]){ var ch=document.createElement('div'); ch.className='chip'+(n===justPlaced?' drop':''); ch.textContent=n; ch.style.transform='translate('+((n*7)%5-2)+'%,'+((n*11)%5-2)+'%) rotate('+((n*37)%24-12)+'deg)'; cell.appendChild(ch); }
+        cell.onclick=function(){
+          if (autoMark) return;
+          var mm=getMarks();
+          if (mm[n]){ delete mm[n]; }
+          else {
+            if (!drawnSet()[n] || hideLast && n===last){ cell.classList.remove('shake'); void cell.offsetWidth; cell.classList.add('shake'); toast(n+' henüz çekilmedi, işaretleyemezsin', true); return; }
+            mm[n]=1;
+          }
+          LS.set(marksKey(), JSON.stringify(mm)); justPlaced = mm[n] ? n : 0; if(mm[n]) sndChip(); renderCard(); setTimeout(function(){ justPlaced=0; }, 600);
+        };
+      }
+      g.appendChild(cell); })(card[r][c]); }
+  }
+  $('note').textContent = autoMark ? 'Çekilen sayılar kartında otomatik işaretlenir' : 'Çekilen sayıya dokunarak işaretle (çıkmayan taş işaretlenmez)';
+}
+function renderWinners(){
+  var el=$('win'); clear(el);
+  [['1. ÇİNKO',1],['2. ÇİNKO',2],['TOMBALA',3]].forEach(function(x){
+    var names=state.winners[x[1]]||[], b=document.createElement('div'); b.className='wbox'+(names.length?' got':'');
+    var t=document.createElement('div'); t.className='wt'; t.textContent=(x[1]===3?'🏆 ':'⭐ ')+x[0]; b.appendChild(t);
+    var n=document.createElement('div'); n.className='wn'+(names.length?'':' none'); n.textContent = names.length ? names.join(', ') : 'henüz yok'; b.appendChild(n);
+    el.appendChild(b);
+  });
+}
+function renderPlayers(el, admin){
+  clear(el);
+  var winSet={}; [1,2,3].forEach(function(k){ (state.winners[k]||[]).forEach(function(n){ (winSet[n]=winSet[n]||[]).push(k===3?'TOMBALA':k+'. ÇİNKO'); }); });
+  if (!state.players.length){ var e=document.createElement('div'); e.className='muted'; e.textContent='Henüz kimse katılmadı.'; el.appendChild(e); }
+  state.players.forEach(function(p){
+    var r=document.createElement('div'); r.className='pl'+(p.me?' me':'');
+    var d=document.createElement('span'); d.className='dot'+(p.online?' on':''); r.appendChild(d);
+    var n=document.createElement('span'); n.className='n'; n.textContent=p.name+(p.me?' (sen)':''); r.appendChild(n);
+    if (p.admin){ var cr=document.createElement('span'); cr.className='crown'; cr.textContent='👑 Yönetici'; r.appendChild(cr); }
+    (winSet[p.name]||[]).forEach(function(w){ var b=document.createElement('span'); b.className='badge'; b.textContent=w; r.appendChild(b); });
+    var l=document.createElement('span'); l.className='l'; l.textContent = p.watch ? 'izliyor' : (state.drawn.length ? p.left+' kaldı' : '15 sayı'); r.appendChild(l);
+    if (admin && p.id){
+      if (!p.admin){
+        var t=document.createElement('button'); t.className='btn light small'; t.textContent='👑';
+        t.title='Yönetici yap';
+        t.onclick=function(){ if(confirm('Yöneticilik '+p.name+' adlı oyuncuya devredilsin mi?')) post('/api/admin/transfer',{pid:pid,to:p.id}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
+        r.appendChild(t);
+      }
+      if (!p.me){
+        var k=document.createElement('button'); k.className='btn light small'; k.textContent='Çıkar';
+        k.onclick=function(){ if(confirm(p.name+' oyundan çıkarılsın mı?')) post('/api/admin/kick',{pid:pid,id:p.id}).then(showErr); };
+        r.appendChild(k);
+      }
+    }
+    el.appendChild(r);
+  });
+}
+
+var callSet=false;
+function callSetup(){
+  if (callSet || !window.CALL || !state || !state.me) return; callSet=true;
+  CALL.setup({ room:'tombala', name: LS.get('tb_name')||'Oyuncu', pid: LS.get('tb_pid')||'', place: function(m){
+    var keys=Object.keys(window.__cvIdx||(window.__cvIdx={})); if(!(m.name in window.__cvIdx)) window.__cvIdx[m.name]=keys.length;
+    var i=window.__cvIdx[m.name], w=window.innerWidth<600?92:130; return { x: 12 + w/2 + i*(w+10) + (window.innerWidth<600?0:120), y: 64 + w*0.75 + 8, w: w }; } });
+}
+function onState(s){
+  state = s; setTimeout(callSetup, 0);
+  if (s.unknown){ pid=''; LS.del('tb_pid'); }
+  var isAdm = !!s.admin;
+  document.body.classList.toggle('has-dock', isAdm);
+  $('dock').classList.toggle('hidden', !isAdm);
+  if (!isAdm){ closeSheet(); closeInv(); }
+  var hasCard = !!(s.me && s.me.card);
+  if (!s.me || (wantPlay && !hasCard)){
+    show('vJoin');
+    $('onlyAdminBtn').classList.toggle('hidden', !s.local || !!s.me);
+    $('firstHint').classList.toggle('hidden', !!s.players.length);
+    $('joinHint').textContent = isAdm ? 'Sen de oynamak istersen adını yaz' : 'Adını yaz, kartın hazırlansın';
+    suggestName();
+  } else {
+    show('vGame');
+    $('cardWrap').classList.toggle('hidden', !hasCard);
+    $('actions').classList.toggle('hidden', !hasCard);
+    $('autoWrap').classList.toggle('hidden', !hasCard);
+    $('playToo').classList.toggle('hidden', hasCard);
+    if (hasCard){
+      $('pName').textContent = s.me.name; renderCard();
+      $('cinkoBtn').disabled = s.over || !s.drawn.length || !!(s.winners[1].length && s.winners[2].length);
+      $('tombalaBtn').disabled = !s.drawn.length || (s.over && s.winners[3].indexOf(s.me.name)>=0);
+      $('newCardBtn').classList.toggle('hidden', s.drawn.length>0);
+    } else $('newCardBtn').classList.add('hidden');
+    $('overBanner').classList.toggle('hidden', !s.over);
+    renderStage(); renderBoard($('board'), false); renderWinners(); renderPlayers($('plist'), false);
+  }
+  if (isAdm){
+    $('drawBtn').disabled = s.over || s.spinning || s.drawn.length>=90;
+    $('drawBtn').textContent = s.spinning ? '🎡 Çekiliyor…' : (s.over ? '🏁 Oyun bitti' : '🎲 Taş Çek');
+    $('undoBtn').disabled = !s.drawn.length || s.spinning;
+    renderBoard($('pickBoard'), true); renderPlayers($('aList'), true);
+    var u=$('urls'); clear(u); var urls=s.urls||[];
+    if (!urls.length){ var w=document.createElement('div'); w.className='err'; w.textContent='Ağ bulunamadı! Bilgisayar Wi-Fi’ye bağlı mı?'; u.appendChild(w); }
+    urls.forEach(function(x,i){ var d=document.createElement('div'); d.className='addr'; if(i) d.style.fontSize='14px'; d.textContent=x+'/tombala'; u.appendChild(d); });
+    if (urls[0] && $('qrImg').getAttribute('data-u')!==urls[0]){ $('qrImg').setAttribute('data-u',urls[0]); $('qrImg').src='/qr.svg?u='+encodeURIComponent(urls[0]+'/tombala'); }
+    // oyuna kimse katılmadıysa davet penceresini bir kez aç
+    if (!invAuto && s.players.filter(function(p){ return !p.me; }).length===0){ invAuto=true; openInv(); }
+  }
+}
+
+/* İsim önerisi (telefonun ağ adından) */
+var suggested=false;
+var autoJoined=false;
+function suggestName(){
+  try{ if(!autoJoined && !pid && sessionStorage.getItem('ao_named') && LS.get('tb_name')){ autoJoined=true; $('nameInp').value=LS.get('tb_name'); setTimeout(function(){ $('joinBtn').click(); }, 50); return; } }catch(e){}
+  if (suggested) return; suggested=true;
+  var saved = LS.get('tb_name');
+  if (saved){ if(!$('nameInp').value) $('nameInp').value=saved; return; }
+  fetch('/api/whoami').then(function(r){ return r.json(); }).then(function(r){
+    if (r && r.name && !$('nameInp').value){ $('nameInp').value=r.name; $('joinHint').textContent='Telefonundan adın bulundu, istersen değiştir'; }
+  }).catch(function(){});
+}
+
+/* Bildirimler */
+var toastT=null;
+function toast(text, bad){
+  var t=$('toastEl'); if(!t){ t=document.createElement('div'); t.id='toastEl'; document.body.appendChild(t); }
+  t.className='toast'+(bad?' bad':''); t.textContent=text; t.style.opacity='1';
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.style.opacity='0'; }, 3000);
+}
+function showErr(r){ if (r && r.error) toast(r.error, true); return r; }
+function confetti(){
+  var colors=['#d9a43b','#d4233f','#ffffff','#2fae66','#6c8cff','#ff9f1c'];
+  for (var i=0;i<60;i++){ var f=document.createElement('div'); f.className='confetti';
+    f.style.left=(Math.random()*100)+'vw'; f.style.background=colors[i%colors.length]; f.style.boxShadow='0 1px 2px rgba(0,0,0,.15)';
+    f.style.setProperty('--dx',(Math.random()*200-100)+'px'); f.style.setProperty('--r',(Math.random()*1080)+'deg');
+    f.style.animationDuration=(2+Math.random()*2.5)+'s'; f.style.animationDelay=(Math.random()*.8)+'s';
+    document.body.appendChild(f); (function(x){ setTimeout(function(){ if(x.parentNode) x.parentNode.removeChild(x); },5500); })(f); }
+}
+function celebrate(title, who){
+  var old=$('celEl'); if(old) old.parentNode.removeChild(old);
+  var c=document.createElement('div'); c.className='celebrate'; c.id='celEl';
+  var a=document.createElement('div'); a.className='ct'; a.textContent=title; c.appendChild(a);
+  var b=document.createElement('div'); b.className='cw'; b.textContent='🎉 '+who+' 🎉'; c.appendChild(b);
+  var s=document.createElement('div'); s.className='cs'; s.textContent='Kapatmak için dokun'; c.appendChild(s);
+  c.onclick=function(){ if(c.parentNode) c.parentNode.removeChild(c); };
+  document.body.appendChild(c); confetti();
+  setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 6000);
+  try{ if (navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+}
+
+/* Milli Piyango tarzı çekiliş küresi */
+var ov=null, raf=0, balls=[], ovTimer=0;
+var use3D = false;
+function openDrum(){
+  closeDrum(true);
+  hideLast = true;
+  if (window.CAGE3D && CAGE3D.supported()){
+    ov=document.createElement('div'); ov.className='draw-ov ov3d';
+    var t3=document.createElement('div'); t3.className='draw-title'; t3.textContent='Taş Çekiliyor'; ov.appendChild(t3);
+    var box=document.createElement('div'); box.className='m3d'; ov.appendChild(box);
+    var c3=document.createElement('div'); c3.className='count'; c3.id='drumCount'; ov.appendChild(c3);
+    document.body.appendChild(ov);
+    var left3=[]; var ds3=drawnSet(); for (var i3=1;i3<=90;i3++) if(!ds3[i3]) left3.push(i3);
+    if (CAGE3D.mount(box, left3, state ? state.drawn.slice(0, hideLast ? state.drawn.length : state.drawn.length) : [])){
+      use3D = true; setTimeout(function(){ CAGE3D.spin(); }, 150);
+      var t03=performance.now(), lt=0;
+      (function tick(now){ if(!ov||!use3D) return; if(now-lt>170){ lt=now; sndTick(); } var c=$('drumCount'); if(c && !ov.classList.contains('rev')){ var l=Math.max(0,3-Math.floor((now-t03)/1000)); c.textContent=l>0?l+'…':'✨'; } raf=requestAnimationFrame(tick); })(t03);
+      ovTimer=setTimeout(function(){ closeDrum(); }, 9000);
+      if (state) { renderIfGame(); }
+      return;
+    }
+    if (ov.parentNode) ov.parentNode.removeChild(ov); ov=null;
+  }
+  use3D = false;
+  ov=document.createElement('div'); ov.className='draw-ov';
+  var t=document.createElement('div'); t.className='draw-title'; t.textContent='Taş Çekiliyor'; ov.appendChild(t);
+  var m=document.createElement('div'); m.className='machine';
+  var g=document.createElement('div'); g.className='globe';
+  var cage=document.createElement('div'); cage.className='cage'; g.appendChild(cage);
+  m.appendChild(g);
+  var st=document.createElement('div'); st.className='stand';
+  var cnt=document.createElement('div'); cnt.className='count'; cnt.id='drumCount';
+  ov.appendChild(m); ov.appendChild(st); ov.appendChild(cnt);
+  document.body.appendChild(ov);
+  var R = g.clientWidth/2, bs = R*0.30; balls=[];
+  var left=[]; var ds=drawnSet(); for (var i=1;i<=90;i++) if(!ds[i]) left.push(i);
+  for (var k=0;k<16;k++){
+    var n = left.length ? left[Math.floor(Math.random()*left.length)] : k+1;
+    var b=stoneEl(n, k%3===0?'lit':''); b.classList.add('ball'); b.style.setProperty('--s', bs+'px');
+    g.appendChild(b);
+    balls.push({el:b, a:Math.random()*6.28, r:Math.random()*(R-bs/2-10), w:(Math.random()*2+2.2)*(Math.random()<.5?-1:1), ph:Math.random()*6.28, spin:Math.random()*360});
+  }
+  var sh=document.createElement('div'); sh.className='shine'; g.appendChild(sh);
+  var t0=performance.now(), lastTick=0;
+  function frame(now){
+    var dt=(now-t0)/1000;
+    for (var i=0;i<balls.length;i++){ var b=balls[i];
+      var rr = b.r*0.55 + (R-bs/2-12)*0.45*Math.abs(Math.sin(dt*1.7+b.ph));
+      var ang = b.a + dt*b.w;
+      var x = R + Math.cos(ang)*rr - bs/2, y = R + Math.sin(ang)*rr*0.92 - bs/2 + Math.sin(dt*6+b.ph)*4;
+      b.el.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+((b.spin+dt*400*b.w)%360).toFixed(0)+'deg)';
+    }
+    if (now-lastTick>140){ lastTick=now; sndTick(); }
+    var c=$('drumCount'); if (c) { var left=Math.max(0, 3-Math.floor(dt)); c.textContent = left>0 ? left+'…' : '✨'; }
+    raf=requestAnimationFrame(frame);
+  }
+  raf=requestAnimationFrame(frame);
+  ovTimer=setTimeout(function(){ closeDrum(); }, 7000); // güvenlik
+  if (state) { renderIfGame(); }
+}
+function revealDrum(n){
+  if (!ov){ return false; }
+  if (use3D){
+    ov.classList.add('rev'); var c=$('drumCount'); if(c) c.textContent='';
+    clearTimeout(ovTimer);
+    CAGE3D.reveal(n, function(){ if(!ov) return; ov.querySelector('.draw-title').textContent='Çıkan Taş'; if(c) c.textContent=n; sndReveal(); speak(numTr(n)); ovTimer=setTimeout(function(){ closeDrum(); }, 2200); });
+    ovTimer=setTimeout(function(){ closeDrum(); }, 6000);
+    return true;
+  }
+  cancelAnimationFrame(raf);
+  var g=ov.querySelector('.globe');
+  balls.forEach(function(b){ b.el.style.transition='opacity .3s'; b.el.style.opacity='.25'; });
+  var big=stoneEl(n,'lit reveal go'); ov.querySelector('.machine').appendChild(big);
+  ov.querySelector('.draw-title').textContent='Çıkan Taş';
+  var c=$('drumCount'); if(c) c.textContent='';
+  sndReveal();
+  clearTimeout(ovTimer);
+  ovTimer=setTimeout(function(){ closeDrum(); }, 2300);
+  return true;
+}
+function closeDrum(instant){
+  cancelAnimationFrame(raf); clearTimeout(ovTimer);
+  if (use3D && window.CAGE3D){ use3D=false; if (instant) CAGE3D.unmount(); else setTimeout(function(){ if(!use3D) CAGE3D.unmount(); }, 420); }
+  hideLast = false;
+  if (ov){ var o=ov; ov=null; if (instant){ if(o.parentNode) o.parentNode.removeChild(o); } else { o.classList.add('fade'); setTimeout(function(){ if(o.parentNode) o.parentNode.removeChild(o); }, 420); } }
+  if (state) renderIfGame();
+}
+function renderIfGame(){ if (state) onState(state); }
+
+window.__tb = { onAnnounce: function(a){ onAnnounce(a); }, st: function(){ return state; } };
+function onAnnounce(a){
+  if (a.kind==='spin'){ sndBag(); openDrum(); return; }
+  if (a.kind==='draw'){
+    if (autoMark && state && state.me && state.me.card && [].concat.apply([],state.me.card).indexOf(a.n)>=0) setTimeout(sndChip, 900);
+    var was3D = use3D && !!ov;
+    if (!revealDrum(a.n) && !a.manual){ sndReveal(); }
+    if (a.manual){ sndReveal(); }
+    if (!was3D) speak(numTr(a.n));
+    return;
+  }
+  if (a.kind==='cinko' || a.kind==='tombala'){
+    sndWin(); celebrate(a.stage===3 ? 'TOMBALA!' : a.stage+'. ÇİNKO!', a.who);
+    speak(a.who+', '+(a.stage===3?'tombala':(a.stage===1?'birinci':'ikinci')+' çinko')+' yaptı!');
+    return;
+  }
+  if (a.kind==='hata'){ sndBad(); toast(a.text, true); return; }
+  toast(a.text);
+}
+
+/* Olaylar */
+$('joinBtn').onclick = function(){
+  unlockAudio();
+  var name=$('nameInp').value.trim(); if(!name){ $('joinErr').textContent='Lütfen adını yaz.'; return; }
+  $('joinBtn').disabled=true;
+  post('/api/join',{name:name,pid:pid,watch:false}).then(function(r){
+    $('joinBtn').disabled=false;
+    if (r.error){ $('joinErr').textContent=r.error; return; }
+    pid=r.pid; LS.set('tb_pid',pid); LS.set('tb_name',name); $('joinErr').textContent='';
+    wantPlay=false; keepAwake(); connect();
+  });
+};
+$('nameInp').addEventListener('keydown', function(e){ if(e.key==='Enter') $('joinBtn').click(); });
+$('onlyAdminBtn').onclick = function(){
+  unlockAudio();
+  var name=$('nameInp').value.trim() || 'Ev Ekranı';
+  post('/api/join',{name:name,pid:pid,watch:true}).then(function(r){
+    if (r.error){ $('joinErr').textContent=r.error; return; }
+    pid=r.pid; LS.set('tb_pid',pid); connect();
+  });
+};
+$('playToo').onclick = function(){ wantPlay=true; suggested=false; renderIfGame(); };
+$('cinkoBtn').onclick = function(){ claim('cinko'); };
+$('tombalaBtn').onclick = function(){ claim('tombala'); };
+function claim(type){ post('/api/claim',{pid:pid,type:type}).then(function(r){ if (r.error) toast(r.error, true); else if (r.ok===false) toast(r.msg, true); }); }
+$('autoChk').checked = autoMark;
+$('autoChk').onchange = function(){ autoMark=this.checked; LS.set('tb_auto2', autoMark?'1':'0'); if(state && state.me) renderCard(); };
+$('voiceChk').checked = voiceOn;
+$('voiceChk').onchange = function(){ voiceOn=this.checked; unlockAudio(); LS.set('tb_voice', voiceOn?'1':'0'); if(voiceOn) speak('Ses açık'); };
+$('newCardBtn').onclick = function(){ post('/api/newcard',{pid:pid}).then(showErr); };
+var drawing=false;
+$('drawBtn').onclick = function(){
+  if (drawing) return; drawing=true; unlockAudio();
+  post('/api/admin/draw',{pid:pid}).then(function(r){ showErr(r); setTimeout(function(){ drawing=false; }, 600); });
+};
+function openSheet(){ $('sheet').classList.remove('hidden'); $('sheetBg').classList.remove('hidden'); }
+function closeSheet(){ $('sheet').classList.add('hidden'); $('sheetBg').classList.add('hidden'); }
+function openInv(){ $('invSheet').classList.remove('hidden'); $('sheetBg').classList.remove('hidden'); }
+function closeInv(){ $('invSheet').classList.add('hidden'); if($('sheet').classList.contains('hidden')) $('sheetBg').classList.add('hidden'); }
+$('inviteBtn').onclick = openInv; $('closeInv').onclick = closeInv;
+$('menuBtn').onclick = openSheet; $('closeSheet').onclick = closeSheet; $('sheetBg').onclick = function(){ closeSheet(); closeInv(); };
+$('undoBtn').onclick = function(){ if(confirm('Son çekilen taş geri alınsın mı?')) post('/api/admin/undo',{pid:pid}).then(showErr); };
+$('newGameBtn').onclick = function(){ if(confirm('Yeni oyun başlasın mı? Çekilen taşlar sıfırlanır, herkese yeni kart verilir.')) post('/api/admin/newgame',{pid:pid}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
+function inviteUrl(){ return ((state && state.urls && state.urls[0]) || location.origin)+'/tombala'; }
+function inviteText(){ return '🎄 Yılbaşı Tombalası\'na davetlisin! Evdeki Wi-Fi\'ye bağlan ve bu linke dokun: '+inviteUrl(); }
+if (navigator.share) $('invShare').classList.remove('hidden');
+$('invShare').onclick = function(){ try{ navigator.share({title:'Yılbaşı Tombalası', text:inviteText()}).catch(function(){}); }catch(e){} };
+$('invWa').onclick = function(){ window.location.href='https://wa.me/?text='+encodeURIComponent(inviteText()); };
+$('invSms').onclick = function(){ var ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); window.location.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(inviteText()); };
+$('invCopy').onclick = function(){
+  var t=inviteText(), ok=false;
+  try{ if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t); ok=true; } }catch(e){}
+  if (!ok){ try{ var ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length); ok=document.execCommand('copy'); document.body.removeChild(ta); }catch(e){} }
+  toast(ok ? 'Davet linki kopyalandı ✓' : inviteUrl(), !ok);
+};
+document.addEventListener('keydown', function(e){
+  if (state && state.admin && e.code==='Space' && document.activeElement.tagName!=='INPUT'){ e.preventDefault(); $('drawBtn').click(); }
+});
+
+/* Başlat */
+if (!pid) show('vJoin');
+connect(); keepAwake();
+})();
+</script>
+</body>
+</html>

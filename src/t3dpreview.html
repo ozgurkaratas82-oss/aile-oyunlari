@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#140d08}#st{position:fixed;top:0;left:0;right:0;bottom:0;background:url(/img/room.jpg) center/cover}.c3d{width:100%;height:100%;display:block}</style></head>
+<body><div id="st"></div><script src="/tombala3d.js"></script><script>
+T3D.init(document.getElementById('st'));
+var card=[[3,0,21,0,45,0,63,74,0],[0,15,0,38,49,0,0,77,86],[8,0,27,0,0,56,68,0,90]];
+var col=+(location.hash.slice(1)||0);
+T3D.setCard(card,col,'Özgür');
+T3D.setDrawn([21,45,63,5,88,15]);
+setTimeout(function(){ T3D.setMarks({21:1,45:1,15:1,38:1},63); },1200);
+setTimeout(function(){ T3D.spin(); },2000);
+setTimeout(function(){ T3D.reveal(49); },4500);
+</script></body></html>

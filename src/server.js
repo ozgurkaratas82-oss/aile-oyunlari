@@ -1,0 +1,749 @@
+// Yılbaşı Tombalası - yerel ağ sunucusu (bağımlılıksız Node.js)
+const http = require('http');
+const os = require('os');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const qrcode = require('qrcode-generator');
+const PAGE = require('./index.html');
+const HOME = require('./home.html');
+const TAVLA_PAGE = require('./tavla.html');
+const OKEY_PAGE = require('./okey.html');
+const OKEY3D = require('./okey3d.bundle.txt');
+const TOMB3D = require('./tombala3d.bundle.txt');
+const T3DPREV = require('./t3dpreview.html');
+const CAGE3D = require('./cage3d.bundle.txt');
+const TCARD3D = require('./tcard3d.bundle.txt');
+const CAGEPREV = require('./cagepreview.html');
+const T = require('./tavla.js');
+const ICONS = require('./icons.js');
+const IMGS = require('./imgs.js');
+const TILES = require('./tiles.js');
+const OK = require('./okeyserver.js');
+const RK = require('./ranks.js');
+const CALL = require('./callserver.js');
+const CALLJS = require('./call.js.txt');
+const TAVLA3D = require('./tavla3d.bundle.txt');
+const FSJS = require('./fs.txt');
+
+const BASE_DIR = process.pkg ? path.dirname(process.execPath) : process.cwd();
+const SAVE_FILE = path.join(BASE_DIR, 'tombala-kayit.json');
+// İnternette (bulut sunucuda) çalışırken PORT ortamdan gelir; adres sabittir, tünele gerek yoktur
+const CLOUD = !!process.env.PORT;
+let PORT = CLOUD ? +process.env.PORT : 3000;
+const CLOUD_URL = (process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, '');
+
+// ---------------- Oyun durumu ----------------
+let S = {
+  gameId: newId(),
+  drawn: [],
+  winners: { 1: [], 2: [], 3: [] }, // {pid, name, draw}
+  players: {}, // pid -> {name, card}
+};
+try {
+  const raw = JSON.parse(fs.readFileSync(SAVE_FILE, 'utf8'));
+  if (raw && raw.players && raw.drawn) S = raw;
+} catch (e) {}
+if (S.adminPid === undefined) S.adminPid = null;
+// İnternet tüneli (Cloudflare) üzerinden gelen istek: bilgisayardan gelmiş gibi görünür ama yerel DEĞİLDİR
+function viaTunnel(req) { return CLOUD || !!(req.headers['cf-ray'] || req.headers['cf-connecting-ip'] || req.headers['cdn-loop']); }
+function isLocal(req) { if (CLOUD || viaTunnel(req)) return false; const a = String(req.socket.remoteAddress || ''); return a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1'; }
+
+// ---------------- İnternetten davet (Cloudflare geçici tünel) ----------------
+const TUN = { url: CLOUD && CLOUD_URL ? CLOUD_URL : null, status: CLOUD && CLOUD_URL ? 'on' : 'off', proc: null, err: '' };
+function cfPath() {
+  const name = process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared';
+  for (const d of [BASE_DIR, path.join(BASE_DIR, 'bin'), process.cwd()]) { const f = path.join(d, name); try { if (fs.existsSync(f)) return f; } catch (e) {} }
+  return null;
+}
+function netInfo(full) {
+  if (!full) return { status: TUN.status };
+  return { status: TUN.status, url: TUN.url ? TUN.url + '/' : null, err: TUN.err };
+}
+function startTunnel() {
+  if (TUN.proc) return;
+  const bin = cfPath();
+  if (!bin) { TUN.status = 'off'; TUN.err = 'Tünel programı (cloudflared) bulunamadı. Klasördeki dosyaların hepsinin birlikte durduğundan emin ol.'; broadcast(); return; }
+  try { if (process.platform !== 'win32') fs.chmodSync(bin, 0o755); } catch (e) {}
+  TUN.status = 'starting'; TUN.err = ''; broadcast();
+  const { spawn } = require('child_process');
+  let pr;
+  try { pr = spawn(bin, ['tunnel', '--no-autoupdate', '--url', 'http://127.0.0.1:' + PORT], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }); }
+  catch (e) { TUN.status = 'off'; TUN.err = e.message; broadcast(); return; }
+  TUN.proc = pr;
+  const onData = (d) => {
+    const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(String(d));
+    if (m && TUN.url !== m[0]) {
+      TUN.url = m[0];
+      setTimeout(() => { if (TUN.proc === pr) { TUN.status = 'on'; broadcast(); } }, 2500); // adres dünyaya yayılsın
+      console.log('');
+      console.log('  İNTERNETTEN DAVET LİNKİ (farklı evdekiler için):');
+      console.log('     ' + TUN.url + '/');
+      console.log('');
+    }
+  };
+  pr.stdout.on('data', onData); pr.stderr.on('data', onData);
+  pr.on('exit', () => { if (TUN.proc === pr) { TUN.proc = null; TUN.url = null; if (TUN.status !== 'off') TUN.err = TUN.err || 'Bağlantı kapandı.'; TUN.status = 'off'; broadcast(); } });
+  pr.on('error', (e) => { if (TUN.proc === pr) { TUN.proc = null; TUN.status = 'off'; TUN.err = e.message; broadcast(); } });
+  setTimeout(() => { if (TUN.proc === pr && !TUN.url) { TUN.err = 'İnternet bağlantısı kurulamadı. İnterneti kontrol edip tekrar dene.'; try { pr.kill(); } catch (e) {} } }, 40000);
+}
+function stopTunnel() { const pr = TUN.proc; TUN.proc = null; TUN.url = null; TUN.status = 'off'; TUN.err = ''; if (pr) try { pr.kill(); } catch (e) {} broadcast(); }
+process.on('exit', () => { if (TUN.proc) try { TUN.proc.kill(); } catch (e) {} });
+process.on('SIGINT', () => process.exit(0));
+function ensureAdmin() {
+  if (S.adminPid && S.players[S.adminPid]) return;
+  const online = new Set([...clients].filter(x => x.pid).map(x => x.pid));
+  const ids = Object.keys(S.players);
+  S.adminPid = ids.find(id => online.has(id)) || ids[0] || null;
+}
+let spinning = false;
+const SPIN_MS = 3000;
+
+function newId() { return crypto.randomBytes(8).toString('hex'); }
+function save() { try { fs.writeFileSync(SAVE_FILE, JSON.stringify(S)); } catch (e) {} }
+
+function makeCard() {
+  // 3 satır x 9 sütun, 15 sayı, her satırda 5 sayı, her sütunda en az 1 sayı
+  for (;;) {
+    const counts = Array(9).fill(1);
+    let extra = 6;
+    while (extra > 0) {
+      const c = crypto.randomInt(0, 9);
+      const max = c === 0 ? 3 : 3;
+      if (counts[c] < max) { counts[c]++; extra--; }
+    }
+    const grid = [Array(9).fill(0), Array(9).fill(0), Array(9).fill(0)];
+    const rowCount = [0, 0, 0];
+    let ok = true;
+    // önce dolu sütunlar, sonra az olanlar
+    const order = [...Array(9).keys()].sort((a, b) => counts[b] - counts[a]);
+    for (const c of order) {
+      const rows = [0, 1, 2].filter(r => rowCount[r] < 5).sort(() => Math.random() - 0.5)
+        .sort((a, b) => rowCount[a] - rowCount[b]);
+      if (rows.length < counts[c]) { ok = false; break; }
+      // biraz rastgelelik: en az dolu satırları tercih et ama karıştır
+      const pick = rows.slice(0, counts[c]);
+      for (const r of pick) { grid[r][c] = -1; rowCount[r]++; }
+    }
+    if (!ok || rowCount.some(x => x !== 5)) continue;
+    for (let c = 0; c < 9; c++) {
+      const lo = c === 0 ? 1 : c * 10;
+      const hi = c === 8 ? 90 : c * 10 + 9;
+      const pool = [];
+      for (let n = lo; n <= hi; n++) pool.push(n);
+      const nums = [];
+      const need = grid.filter(r => r[c] === -1).length;
+      while (nums.length < need) {
+        const n = pool.splice(crypto.randomInt(0, pool.length), 1)[0];
+        nums.push(n);
+      }
+      nums.sort((a, b) => a - b);
+      let i = 0;
+      for (let r = 0; r < 3; r++) if (grid[r][c] === -1) grid[r][c] = nums[i++];
+    }
+    return grid;
+  }
+}
+
+function pickColor() {
+  const used = Array(7).fill(0);
+  for (const p of Object.values(S.players)) if (p.card && typeof p.color === 'number') used[p.color]++;
+  let best = 0; for (let i = 1; i < 7; i++) if (used[i] < used[best]) best = i;
+  return best;
+}
+function rowsDone(card) {
+  if (!card) return 0;
+  const d = new Set(S.drawn);
+  return card.filter(row => row.filter(n => n).every(n => d.has(n))).length;
+}
+function remaining(card) {
+  if (!card) return 99;
+  const d = new Set(S.drawn);
+  let k = 0;
+  for (const row of card) for (const n of row) if (n && !d.has(n)) k++;
+  return k;
+}
+function isOver() { return S.winners[3].length > 0; }
+
+// ---------------- Canlı bağlantılar (SSE) ----------------
+const clients = new Set(); // {res, pid, admin}
+let annId = 0;
+
+function publicState(c) {
+  ensureAdmin();
+  const isAdm = !!(c.local || (c.pid && c.pid === S.adminPid));
+  const online = new Set([...clients].filter(x => x.pid).map(x => x.pid));
+  const players = Object.entries(S.players).map(([pid, p]) => ({
+    id: isAdm ? pid : undefined,
+    name: p.name,
+    online: online.has(pid),
+    left: remaining(p.card),
+    watch: !p.card,
+    admin: pid === S.adminPid,
+    me: pid === c.pid,
+  })).sort((a, b) => a.left - b.left || a.name.localeCompare(b.name, 'tr'));
+  const w = k => S.winners[k].map(x => x.name);
+  const mp = c.pid && S.players[c.pid];
+  if (mp && mp.card && typeof mp.color !== 'number') mp.color = pickColor();
+  const me = mp ? { id: c.pid, name: mp.name, card: mp.card, color: mp.color } : null;
+  return {
+    gameId: S.gameId, drawn: S.drawn, winners: { 1: w(1), 2: w(2), 3: w(3) },
+    over: isOver(), spinning, players, me, recent, tavlaTables: Object.keys(S.tavla || {}).length, admin: isAdm, local: !!c.local, unknown: !!(c.pid && !me),
+    urls: lanUrls(), net: netInfo(isAdm || CLOUD),
+  };
+}
+function send(c, ev, data) {
+  try { c.res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch (e) {}
+}
+function broadcast() { save(); for (const c of clients) send(c, 'state', publicState(c)); }
+function tPlayersB(ps) { const o = {}; ['w', 'b'].forEach((c) => { const x = ps[c]; o[c] = x ? Object.assign({}, x, { b: x.bot ? null : RK.badge(x.name) }) : null; }); return o; }
+function tavlaState() {
+  return { tables: Object.values(S.tavla || {}).map(t => ({
+    id: t.id, name: t.name, target: t.target, score: t.score, players: tPlayersB(t.players), pos: t.pos, turn: t.turn,
+    phase: t.phase, dice: t.dice, rolled: t.rolled, rollId: t.rollId, opening: t.opening, msg: t.msg,
+    last: t.last, legal: t.phase === 'move' ? T.legalMoves(t.pos, t.turn, t.dice) : [], canUndo: !!(t.turnStart && t.phase === 'move' && t.moved),
+    winner: t.winner, created: t.created,
+  })) };
+}
+function broadcastTavla() { save(); const st = tavlaState(); for (const c of clients) send(c, 'tavla', st); }
+const recent = [];
+function announce(text, kind, extra) {
+  const a = Object.assign({ id: ++annId, text, kind, t: Date.now() }, extra || {});
+  if (kind === 'cinko' || kind === 'tombala' || kind === 'win') { recent.unshift({ text: (kind === 'win' ? '' : 'Tombala: ') + text, t: a.t }); if (recent.length > 8) recent.pop(); }
+  for (const c of clients) send(c, 'announce', a);
+}
+setInterval(() => { for (const c of clients) { try { c.res.write(': ping\n\n'); } catch (e) {} } }, 15000);
+
+// ---------------- Yardımcılar ----------------
+function lanUrls() {
+  const out = [];
+  const ifs = os.networkInterfaces();
+  for (const name of Object.keys(ifs)) {
+    for (const i of ifs[name] || []) {
+      if ((i.family === 'IPv4' || i.family === 4) && !i.internal && !i.address.startsWith('169.254.')) {
+        out.push(`http://${i.address}:${PORT}`);
+      }
+    }
+  }
+  out.sort((a, b) => (b.includes('//192.168.') ? 1 : 0) - (a.includes('//192.168.') ? 1 : 0));
+  return out;
+}
+function body(req) {
+  return new Promise(res => {
+    let b = '';
+    req.on('data', d => { b += d; if (b.length > 1e5) req.destroy(); });
+    req.on('end', () => { try { res(JSON.parse(b || '{}')); } catch (e) { res({}); } });
+  });
+}
+function json(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+// Telefonun ağ adından oyuncu adı tahmini (ör. "Ozgur-iPhone.local" -> "Ozgur")
+const dns = require('dns');
+function withTimeout(p, ms) { return Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]); }
+function nameFromHost(h) {
+  if (!h) return '';
+  let x = String(h).split('.')[0];
+  if (/^(desktop|laptop|android|localhost|unknown|dhcp|host|ip)[-_]?[0-9a-z]*$/i.test(x)) return '';
+  x = x.replace(/[_-]+/g, ' ');
+  x = x.replace(/\b(iphone|ipad|ipod|macbook|air|pro|max|mini|mac|android|galaxy|samsung|xiaomi|redmi|huawei|oppo|phone|telefonu?|tablet|pc|laptop|desktop|[0-9]+)(u|su|si)?\b/gi, ' ');
+  x = x.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü ]/g, ' ').replace(/\s+/g, ' ').trim();
+  x = x.split(' ').filter(w => w.length > 1 && !/^(nin|nın|nun|nün|in|un|adli|adlı|kullanicinin|kullanıcının|s|ve)$/i.test(w)).join(' ');
+  if (!x || x.length < 2) return '';
+  x = x.split(' ').slice(0, 2).map(w => w.charAt(0).toLocaleUpperCase('tr') + w.slice(1)).join(' ');
+  return x.slice(0, 20);
+}
+async function guessName(ip) {
+  ip = String(ip || '').replace(/^::ffff:/, '');
+  if (!ip || ip === '127.0.0.1' || ip === '::1') return '';
+  const names = [];
+  const a = await withTimeout(dns.promises.lookupService(ip, 80).then(r => r.hostname).catch(() => null), 1500);
+  if (a && a !== ip) names.push(a);
+  const b = await withTimeout(dns.promises.reverse(ip).catch(() => null), 1500);
+  if (b) names.push(...b);
+  for (const h of names) { const n = nameFromHost(h); if (n) return n; }
+  return '';
+}
+
+function cleanName(n) {
+  return String(n || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
+}
+
+// ---------------- İstekler ----------------
+const server = http.createServer(async (req, res) => {
+  if (CLOUD && !TUN.url && req.headers.host) { TUN.url = 'https://' + req.headers.host; TUN.status = 'on'; }
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname;
+  try {
+    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/yonetici')) {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : PAGE);
+    }
+    const icon = /^\/icon-(180|192|512)\.png$/.exec(p);
+    if (req.method === 'GET' && icon) {
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'max-age=86400' });
+      return res.end(Buffer.from(ICONS[icon[1]], 'base64'));
+    }
+    if (req.method === 'GET' && p === '/manifest.webmanifest') {
+      res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8' });
+      return res.end(JSON.stringify({
+        name: 'Aile Oyunları', short_name: 'Aile Oyunları', start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any',
+        background_color: '#0a1640', theme_color: '#0c1a4a', lang: 'tr',
+        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
+      }));
+    }
+    const tm = /^\/img\/tiles\/([a-z0-9]+\.(png|jpg))$/.exec(p);
+    if (req.method === 'GET' && tm && TILES[tm[1]]) {
+      res.writeHead(200, { 'Content-Type': tm[2] === 'png' ? 'image/png' : 'image/jpeg', 'Cache-Control': 'max-age=86400' });
+      return res.end(Buffer.from(TILES[tm[1]], 'base64'));
+    }
+    const im = /^\/img\/(tombala|tavla|okey|board|chkL|chkD|u_tombala|u_tavla|u_pullar|u_okey|istaka|rack|felt|okeytable|room|rackw|rack_modern|rack_wood|rback_modern|rback_wood|woodtable|rack_carved|rback_carved|walnut|tablewood|rback_photo|walnut_photo|chip|paper|tv_L|tv_R|tv_lid|tv_side|tv_ebony|tv_tray|tv_pw|tv_pd|tv_medal|tv_side2|tv_pbump|tv_pbump2|paper2|paper2b|m_klasik|m_renkli|m_c101|m_c101klasik|m_c101katlamali)\.(jpg|png|webp)$/.exec(p);
+    if (req.method === 'GET' && im) {
+      res.writeHead(200, { 'Content-Type': im[2] === 'png' ? 'image/png' : im[2] === 'webp' ? 'image/webp' : 'image/jpeg', 'Cache-Control': 'max-age=86400' });
+      return res.end(Buffer.from(IMGS[im[1]], 'base64'));
+    }
+    if (req.method === 'GET' && p === '/favicon.ico') {
+      res.writeHead(200, { 'Content-Type': 'image/png' });
+      return res.end(Buffer.from(ICONS['192'], 'base64'));
+    }
+    if (req.method === 'GET' && p === '/cage3d.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(CAGE3D);
+    }
+    if (req.method === 'GET' && p === '/cagepreview') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(CAGEPREV);
+    }
+    if (req.method === 'GET' && p === '/tombala3d.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(TOMB3D);
+    }
+    if (req.method === 'GET' && p === '/t3dpreview') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(T3DPREV);
+    }
+    if (req.method === 'GET' && p === '/okey3d.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(OKEY3D);
+    }
+    if (req.method === 'GET' && p === '/qr.svg') {
+      const target = url.searchParams.get('u') || lanUrls()[0] || '';
+      const qr = qrcode(0, 'M'); qr.addData(target); qr.make();
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
+      return res.end(qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }));
+    }
+    if (req.method === 'GET' && p === '/okey/events') return OK.events(req, res, url);
+    if (req.method === 'GET' && p === '/api/net/url') return json(res, 200, { url: TUN.status === 'on' && TUN.url ? TUN.url : null, lan: (lanUrls()[0] || null) });
+    if (req.method === 'GET' && p === '/call/events') return CALL.events(req, res, url);
+    if (req.method === 'GET' && p === '/call/watch') return CALL.watch(req, res, url);
+    if (req.method === 'GET' && p === '/tcard3d.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(TCARD3D); }
+    if (req.method === 'GET' && p === '/fs.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(FSJS); }
+    if (req.method === 'GET' && p === '/tavla3d.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(TAVLA3D); }
+    if (req.method === 'GET' && p === '/call.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(CALLJS); }
+    if (req.method === 'GET' && p === '/events') {
+      const pid = url.searchParams.get('pid') || '';
+      const local = isLocal(req);
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        Connection: 'keep-alive',
+        'X-Accel-Buffering': 'no',
+      });
+      res.write('retry: 2000\n\n');
+      const c = { res, pid, local };
+      clients.add(c);
+      send(c, 'state', publicState(c));
+      send(c, 'tavla', tavlaState());
+      broadcast();
+      req.on('close', () => { clients.delete(c); broadcast(); });
+      return;
+    }
+    if (req.method === 'GET' && p === '/api/rank') { const u = new URL(req.url, 'http://x'); const nm = u.searchParams.get('name') || ''; return json(res, 200, { me: RK.info(nm), rec: RK.raw(nm), top: RK.top(10), levels: RK.LEVELS }); }
+    if (req.method === 'POST' && (p === '/api/rank/okeybot' || p === '/api/rank/restore')) { let bd = ''; req.on('data', (d) => { bd += d; if (bd.length > 4000) req.destroy(); }); req.on('end', () => { try { const b = JSON.parse(bd || '{}'); const nm = String(b.name || '');
+      if (p === '/api/rank/restore') RK.restore(nm, b.rec); else if (b.resign) RK.penalty(nm, 5); else if (b.win) RK.win(nm, 'okey', 5); else RK.lose(nm); } catch (e) {} json(res, 200, { ok: true }); }); return; }
+    if (req.method === 'GET' && p === '/api/whoami') {
+      const name = viaTunnel(req) ? '' : await guessName(req.socket.remoteAddress);
+      return json(res, 200, { name });
+    }
+    if (req.method !== 'POST') { res.writeHead(404); return res.end('Bulunamadı'); }
+    const b = await body(req);
+
+    if (p === '/api/join') {
+      const name = cleanName(b.name);
+      if (!name) return json(res, 400, { error: 'Lütfen bir isim yaz.' });
+      let pid = b.pid && S.players[b.pid] ? b.pid : null;
+      const watch = !!b.watch && isLocal(req);
+      const taken = Object.entries(S.players).find(([id, x]) => x.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr') && id !== pid);
+      if (taken) return json(res, 400, { error: 'Bu isim alınmış, başka bir isim yaz.' });
+      if (!pid) {
+        if (Object.keys(S.players).length >= 60) return json(res, 400, { error: 'Oyun dolu.' });
+        pid = newId();
+        S.players[pid] = { name, card: watch ? null : makeCard() };
+        if (!S.adminPid || !S.players[S.adminPid]) S.adminPid = pid;
+        announce(watch ? `${name} oyunu yönetiyor` : `${name} oyuna katıldı`, 'info');
+      } else {
+        S.players[pid].name = name;
+        if (!watch && !S.players[pid].card) { S.players[pid].card = makeCard(); announce(`${name} oyuna katıldı`, 'info'); }
+      }
+      ensureAdmin();
+      broadcast();
+      return json(res, 200, { pid });
+    }
+    if (p === '/api/newcard') {
+      const pl = S.players[b.pid];
+      if (!pl) return json(res, 400, { error: 'Oyuncu bulunamadı.' });
+      if (S.drawn.length) return json(res, 400, { error: 'Oyun başladı, kart artık değiştirilemez.' });
+      if (!pl.card) return json(res, 400, { error: 'Önce oyuna katıl.' });
+      pl.card = makeCard(); broadcast();
+      return json(res, 200, { ok: true });
+    }
+    if (p === '/api/claim') {
+      const pl = S.players[b.pid];
+      if (!pl) return json(res, 400, { error: 'Oyuncu bulunamadı.' });
+      if (!pl.card) return json(res, 400, { error: 'Kartın yok, önce oyuna katıl.' });
+      if (!S.drawn.length) return json(res, 400, { error: 'Henüz taş çekilmedi.' });
+      const rows = rowsDone(pl.card);
+      const n = S.drawn.length;
+      const has = k => S.winners[k].some(x => x.pid === b.pid);
+      if (b.type === 'tombala') {
+        if (isOver() && S.winners[3][0].draw !== n) return json(res, 400, { error: 'Oyun bitti.' });
+        if (has(3)) return json(res, 400, { error: 'Zaten Tombala yaptın!' });
+        if (rows < 3) {
+          announce(`${pl.name} hatalı TOMBALA dedi! 😅`, 'hata');
+          return json(res, 200, { ok: false, msg: 'Kartında hâlâ çıkmamış sayılar var. Hatalı Tombala!' });
+        }
+        S.winners[3].push({ pid: b.pid, name: pl.name, draw: n });
+        broadcast();
+        announce(`${pl.name} TOMBALA yaptı!`, 'tombala', { who: pl.name, stage: 3 });
+        return json(res, 200, { ok: true });
+      }
+      // çinko
+      if (isOver()) return json(res, 400, { error: 'Oyun bitti.' });
+      for (const k of [1, 2]) {
+        const W = S.winners[k];
+        if (W.length) {
+          if (W[0].draw === n && !has(k) && rows >= k) { // aynı taşta beraberlik
+            W.push({ pid: b.pid, name: pl.name, draw: n }); broadcast();
+            announce(`${pl.name} de ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
+            return json(res, 200, { ok: true });
+          }
+          continue;
+        }
+        if (rows >= k) {
+          W.push({ pid: b.pid, name: pl.name, draw: n }); broadcast();
+          announce(`${pl.name} ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
+          return json(res, 200, { ok: true });
+        }
+        announce(`${pl.name} hatalı ÇİNKO dedi! 😅`, 'hata');
+        return json(res, 200, { ok: false, msg: k === 1 ? 'Tamamlanmış bir sıran yok. Hatalı Çinko!' : '2. Çinko için iki sıranın tamamlanması gerekiyor. Hatalı Çinko!' });
+      }
+      return json(res, 200, { ok: false, msg: 'Çinkolar tamamlandı, şimdi sıra Tombala\'da!' });
+    }
+
+    // ---- Tavla ----
+    if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
+    if (p.startsWith('/api/okey/')) return OK.api(p.slice(10), b, res, json);
+    if (p.startsWith('/api/call/')) return CALL.api(p.slice(10), b, res, json);
+
+    // ---- İnternetten davet ----
+    if ((p === '/api/net/start' || p === '/api/net/stop') && CLOUD) return json(res, 200, { ok: true });
+    if (p === '/api/net/start' || p === '/api/net/stop') {
+      ensureAdmin();
+      if (!(isLocal(req) || (b.pid && b.pid === S.adminPid))) return json(res, 403, { error: 'İnternet linkini sadece yönetici açabilir.' });
+      if (p === '/api/net/start') startTunnel(); else stopTunnel();
+      return json(res, 200, { ok: true, net: netInfo(true) });
+    }
+    // ---- Yönetici ----
+    if (p.startsWith('/api/admin/')) {
+      ensureAdmin();
+      if (!(isLocal(req) || (b.pid && b.pid === S.adminPid))) return json(res, 403, { error: 'Bu işlemi sadece yönetici yapabilir.' });
+      const act = p.slice(11);
+      if (act === 'transfer') {
+        const to = S.players[b.to];
+        if (!to) return json(res, 400, { error: 'Oyuncu bulunamadı.' });
+        S.adminPid = b.to; broadcast();
+        announce(`👑 ${to.name} artık yönetici`, 'info');
+        return json(res, 200, { ok: true });
+      }
+      if (act === 'draw' || act === 'pick') {
+        if (isOver()) return json(res, 400, { error: 'Oyun bitti. Yeni oyun başlat.' });
+        if (spinning) return json(res, 400, { error: 'Taş çekiliyor, bekle…' });
+        const left = []; for (let i = 1; i <= 90; i++) if (!S.drawn.includes(i)) left.push(i);
+        if (!left.length) return json(res, 400, { error: 'Torbada taş kalmadı.' });
+        let num = act === 'draw' ? left[crypto.randomInt(0, left.length)] : parseInt(b.n, 10);
+        if (!left.includes(num)) return json(res, 400, { error: 'Bu taş zaten çekildi.' });
+        if (act === 'pick') {
+          S.drawn.push(num); broadcast();
+          announce(String(num), 'draw', { n: num, manual: true });
+          return json(res, 200, { ok: true });
+        }
+        spinning = true; broadcast();
+        announce('', 'spin', { ms: SPIN_MS });
+        setTimeout(() => {
+          spinning = false;
+          if (!S.drawn.includes(num) && !isOver()) S.drawn.push(num);
+          broadcast();
+          announce(String(num), 'draw', { n: num });
+        }, SPIN_MS);
+        return json(res, 200, { ok: true });
+      }
+      if (spinning && (act === 'undo' || act === 'newgame')) return json(res, 400, { error: 'Taş çekiliyor, bekle…' });
+      if (act === 'undo') {
+        const num = S.drawn.pop();
+        if (num === undefined) return json(res, 400, { error: 'Geri alınacak taş yok.' });
+        for (const k of [1, 2, 3]) S.winners[k] = S.winners[k].filter(x => x.draw <= S.drawn.length);
+        broadcast(); announce(`${num} numaralı taş geri alındı`, 'info');
+        return json(res, 200, { ok: true });
+      }
+      if (act === 'newgame') {
+        S.gameId = newId(); S.drawn = []; S.winners = { 1: [], 2: [], 3: [] };
+        for (const pl of Object.values(S.players)) if (pl.card) pl.card = makeCard();
+        broadcast(); announce('Yeni oyun başladı! Kartlar yenilendi 🎉', 'info', { reset: true });
+        return json(res, 200, { ok: true });
+      }
+      if (act === 'kick') {
+        const pl = S.players[b.id];
+        if (b.id === b.pid) return json(res, 400, { error: 'Kendini çıkaramazsın.' });
+        if (pl) { delete S.players[b.id]; ensureAdmin(); broadcast(); announce(`${pl.name} oyundan çıkarıldı`, 'info'); }
+        return json(res, 200, { ok: true });
+      }
+    }
+    json(res, 404, { error: 'Bilinmeyen işlem' });
+  } catch (e) {
+    try { json(res, 500, { error: 'Sunucu hatası' }); } catch (_) {}
+  }
+});
+
+// ================= TAVLA MASALARI =================
+if (!S.tavla) S.tavla = {};
+const tTimers = {};
+function tSeat(t, uid) { return t.players.w && t.players.w.uid === uid ? 'w' : t.players.b && t.players.b.uid === uid ? 'b' : null; }
+function tOther(c) { return c === 'w' ? 'b' : 'w'; }
+function tLater(t, ms, fn) { clearTimeout(tTimers[t.id]); tTimers[t.id] = setTimeout(() => { if (S.tavla[t.id] === t) fn(); }, ms); }
+function tStartGame(t, starter) {
+  t.pos = T.initialPos(); t.dice = []; t.rolled = []; t.last = []; t.winner = null; t.turnStart = null; t.moved = false;
+  if (starter) { t.turn = starter; t.phase = 'roll'; t.readyAt = Date.now() + 3200; t.msg = `${t.players[starter].name} başlıyor`; t.opening = null; broadcastTavla(); tBot(t); return; }
+  // Başlangıç: herkes bir zar atar, büyük atan başlar
+  let a, b; do { a = T.rollDie(); b = T.rollDie(); } while (a === b);
+  t.opening = { w: a, b: b }; t.rollId++; t.phase = 'opening'; t.turn = null;
+  t.msg = 'Kim başlayacak? Zarlar atılıyor…';
+  broadcastTavla();
+  tLater(t, process.env.TAVLA_SLOW ? 12000 : 2600, () => {
+    t.turn = a > b ? 'w' : 'b'; t.phase = 'roll'; t.readyAt = Date.now() + 3600;
+    t.msg = `${t.players[t.turn].name} büyük attı (${Math.max(a, b)}), başlıyor`;
+    broadcastTavla(); tBot(t);
+  });
+}
+function tReady(t) { return t.players.w && t.players.b; }
+function tRoll(t) {
+  const d1 = T.rollDie(), d2 = T.rollDie();
+  t.rolled = [d1, d2]; t.dice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2]; t.rollId++;
+  t.turnStart = { pos: T.clone(t.pos), dice: t.dice.slice() }; t.moved = false; t.last = [];
+  const legal = T.legalMoves(t.pos, t.turn, t.dice);
+  if (!legal.length) {
+    t.phase = 'nomove'; t.msg = `${t.players[t.turn].name}: oynanacak hamle yok`;
+    broadcastTavla(); tLater(t, 2200, () => tNext(t));
+  } else { t.phase = 'move'; t.msg = d1 === d2 ? `Çift ${d1}! (${['','hep yek','dubara','dü se','dört cihar','pencü','düşeş'][d1]})` : ''; broadcastTavla(); tBot(t); }
+}
+function tNext(t) {
+  t.turn = tOther(t.turn); t.phase = 'roll'; t.dice = []; t.turnStart = null; t.moved = false; t.msg = '';
+  broadcastTavla(); tBot(t);
+}
+function tMove(t, from, to) {
+  const legal = T.legalMoves(t.pos, t.turn, t.dice);
+  const m = legal.filter(x => String(x.from) === String(from) && String(x.to) === String(to)).sort((a, b) => a.die - b.die)[0];
+  if (!m) return false;
+  const r = T.apply(t.pos, t.turn, m.from, m.to);
+  t.pos = r.pos; t.dice.splice(t.dice.indexOf(m.die), 1); t.moved = true;
+  t.last.push({ from: m.from, to: m.to, hit: r.hit, c: t.turn });
+  if (r.hit) t.msg = `${t.players[t.turn].name} kırdı! 💥`;
+  if (t.pos.off[t.turn] === 15) { tWin(t); return true; }
+  if (!t.dice.length || !T.legalMoves(t.pos, t.turn, t.dice).length) {
+    t.phase = 'done'; broadcastTavla(); tLater(t, 900, () => tNext(t));
+  } else broadcastTavla();
+  return true;
+}
+function tWin(t) {
+  const c = t.turn, mars = t.pos.off[tOther(c)] === 0;
+  const pts = mars ? 2 : 1;
+  t.score[c] += pts; t.winner = c; t.dice = []; t.turnStart = null;
+  const match = t.score[c] >= t.target;
+  t.phase = match ? 'matchover' : 'over';
+  tPoints(t, c, pts, match);
+  t.msg = `${t.players[c].name} ${mars ? 'MARS etti! (2 sayı)' : 'eli kazandı (1 sayı)'}` + (match ? ' — MAÇI KAZANDI! 🏆' : '');
+  broadcastTavla();
+  announce(`Tavla ${t.name}: ${t.msg}`, 'win', { table: t.id, game: 'tavla', who: t.players[c].name });
+  if (!match) tLater(t, 6500, () => tStartGame(t, c));
+}
+// beceri puanı: el kazanan +5 (mars +10), maçı kazanan +20 (bilgisayara karşı yarısı)
+function tPoints(t, c, pts, match) {
+  const W = t.players[c], L = t.players[tOther(c)]; if (!W || W.bot) { if (match && L && !L.bot) RK.lose(L.name); return; }
+  const vsBot = !L || L.bot, k = vsBot ? 0.5 : 1;
+  RK.win(W.name, 'tavla', Math.round((pts * 5 + (match ? 20 : 0)) * k));
+  if (match && L && !L.bot) RK.lose(L.name);
+}
+function tBot(t) {
+  const c = t.turn; if (!c || !t.players[c] || !t.players[c].bot) return;
+  if (t.phase === 'roll') tLater(t, Math.max(1100, (t.readyAt || 0) - Date.now() + 600), () => { if (t.phase === 'roll' && t.turn === c) tRoll(t); });
+  else if (t.phase === 'move') {
+    const seq = T.botPlay(t.pos, c, t.dice);
+    let i = 0;
+    const step = () => {
+      if (t.phase !== 'move' || t.turn !== c) return;
+      const m = seq[i++]; if (!m) return;
+      tMove(t, m.from, m.to);
+      if (t.phase === 'move') tLater(t, 750, step);
+    };
+    tLater(t, 1500, step);
+  }
+}
+function tavlaApi(act, b, res) {
+  const uid = String(b.uid || ''), name = cleanName(b.name) || 'Oyuncu';
+  if (!uid) return json(res, 400, { error: 'Kimlik yok.' });
+  if (b.id && S.tavla[b.id]) S.tavla[b.id].touched = Date.now();
+  if (act === 'create') {
+    // aynı kişinin eski bilgisayar masaları ve uzun süredir boş duran masalar yer açsın
+    for (const [k2, x] of Object.entries(S.tavla)) {
+      const mine = (x.players.w && x.players.w.uid === uid) || (x.players.b && x.players.b.uid === uid);
+      const botOnly = !(x.players.w && !x.players.w.bot) || !(x.players.b && !x.players.b.bot);
+      if ((b.bot && mine && botOnly) || Date.now() - (x.touched || (x.touched = Date.now())) > 6 * 3600e3) delete S.tavla[k2];
+    }
+    if (Object.keys(S.tavla).length >= 10) { const old = Object.entries(S.tavla).sort((a, c) => (a[1].touched || 0) - (c[1].touched || 0))[0]; if (old) delete S.tavla[old[0]]; }
+    let k = 1; const names = new Set(Object.values(S.tavla).map(x => x.name)); while (names.has('Masa ' + k)) k++;
+    const id = newId();
+    const target = 5;
+    const t = S.tavla[id] = { id, name: 'Masa ' + k, target, score: { w: 0, b: 0 }, players: { w: { uid, name }, b: b.bot ? { uid: 'bot', name: '🤖 Bilgisayar', bot: true } : null },
+      pos: T.initialPos(), turn: null, phase: 'waiting', dice: [], rolled: [], rollId: 0, opening: null, msg: 'Rakip bekleniyor…', last: [], created: Date.now() };
+    if (tReady(t)) tStartGame(t); else broadcastTavla();
+    return json(res, 200, { id });
+  }
+  const t = S.tavla[b.id];
+  if (!t) return json(res, 400, { error: 'Masa bulunamadı.' });
+  const seat = tSeat(t, uid);
+  if (act === 'join') {
+    if (seat) return json(res, 200, { ok: true });
+    const free = !t.players.w ? 'w' : !t.players.b ? 'b' : null;
+    if (!free) return json(res, 400, { error: 'Masa dolu, izleyebilirsin.' });
+    t.players[free] = { uid, name };
+    if (t.phase === 'waiting') tStartGame(t); else broadcastTavla();
+    return json(res, 200, { ok: true });
+  }
+  if (act === 'leave') {
+    if (!seat) return json(res, 200, { ok: true });
+    const other = t.players[tOther(seat)];
+    if (!other || other.bot) { clearTimeout(tTimers[t.id]); delete S.tavla[t.id]; broadcastTavla(); return json(res, 200, { ok: true }); }
+    t.players[seat] = null; clearTimeout(tTimers[t.id]);
+    t.phase = 'waiting'; t.score = { w: 0, b: 0 }; t.pos = T.initialPos(); t.dice = []; t.turn = null; t.msg = `${name} masadan kalktı. Rakip bekleniyor…`;
+    broadcastTavla(); return json(res, 200, { ok: true });
+  }
+  if (act === 'rematch') {
+    if (!seat || t.phase !== 'matchover') return json(res, 400, { error: 'Şu an yapılamaz.' });
+    t.score = { w: 0, b: 0 }; tStartGame(t); return json(res, 200, { ok: true });
+  }
+  if (!seat) return json(res, 400, { error: 'Bu masada oyuncu değilsin.' });
+  if (act === 'cheat' && process.env.TAVLA_TEST) { // yalnızca test: eli bitmek üzere kur
+    const p = T.initialPos(); p.pts.fill(0); p.pts[1] = 1; p.pts[24] = -2; p.off.w = 14; p.off.b = 13; t.pos = p; if (b.score) t.score = b.score; broadcastTavla(); return json(res, 200, { ok: true });
+  }
+  if (t.turn !== seat) return json(res, 400, { error: 'Sıra sende değil.' });
+  if (act === 'roll') {
+    if (t.phase !== 'roll') return json(res, 400, { error: 'Şu an zar atılamaz.' });
+    if (Date.now() < (t.readyAt || 0)) return json(res, 400, { error: 'Pullar diziliyor, biraz bekle…' });
+    tRoll(t); return json(res, 200, { ok: true });
+  }
+  if (act === 'move') {
+    if (t.phase !== 'move') return json(res, 400, { error: 'Şu an hamle yapılamaz.' });
+    const from = b.from === 'bar' ? 'bar' : parseInt(b.from, 10), to = b.to === 'off' ? 'off' : parseInt(b.to, 10);
+    if (!tMove(t, from, to)) return json(res, 400, { error: 'Bu hamle kurala uygun değil.' });
+    return json(res, 200, { ok: true });
+  }
+  if (act === 'resign') {
+    if (!seat) return json(res, 400, { error: 'Bu masada oynamıyorsun.' });
+    if (t.phase === 'waiting' || t.phase === 'matchover') return json(res, 400, { error: 'Şu an pes edilemez.' });
+    const o = tOther(seat); clearTimeout(tTimers[t.id]);
+    t.score[o] = Math.max(t.score[o], t.target); t.winner = o; t.dice = []; t.turnStart = null; t.phase = 'matchover';
+    t.msg = `${t.players[seat].name} pes etti — ${t.players[o] ? t.players[o].name : 'rakip'} MAÇI KAZANDI! 🏆`;
+    const W = t.players[o], L = t.players[seat];
+    if (W && !W.bot) RK.win(W.name, 'tavla', (L && L.bot) || !L ? 10 : 20); if (L && !L.bot) RK.penalty(L.name, 10);
+    broadcastTavla(); announce(`Tavla ${t.name}: ${t.msg}`, 'win', { table: t.id, game: 'tavla', who: W ? W.name : '' });
+    return json(res, 200, { ok: true });
+  }
+  if (act === 'undo') {
+    if (t.phase !== 'move' || !t.turnStart || !t.moved) return json(res, 400, { error: 'Geri alınacak hamle yok.' });
+    t.pos = T.clone(t.turnStart.pos); t.dice = t.turnStart.dice.slice(); t.last = []; t.moved = false; t.msg = '';
+    broadcastTavla(); return json(res, 200, { ok: true });
+  }
+  json(res, 400, { error: 'Bilinmeyen işlem' });
+}
+// Sıra süresi: 25 sn'de oyuncu uyarılır (istemci), 35 sn'de sistem onun yerine oynar
+const T_AUTO_MS = 35000;
+setInterval(() => {
+  const now = Date.now();
+  for (const t of Object.values(S.tavla)) {
+    const c = t.turn, pl = c && t.players[c];
+    const live = pl && !pl.bot && (t.phase === 'roll' || t.phase === 'move');
+    const k = live ? c + ':' + t.phase + ':' + t.rollId + ':' + (t.last || []).length : '';
+    if (k !== t.autoKey) { t.autoKey = k; t.autoAt = Math.max(now, t.readyAt || 0); continue; }
+    if (!live || t.autoBusy === k || now - t.autoAt < T_AUTO_MS) continue;
+    t.autoBusy = k;
+    if (t.phase === 'roll') { t.msg = `⏰ ${pl.name} oynamadı, sistem zar attı`; tRoll(t); continue; }
+    const seq = T.botPlay(t.pos, c, t.dice); let i = 0;
+    t.msg = `⏰ ${pl.name} oynamadı, sistem oynuyor`;
+    const step = () => {
+      if (S.tavla[t.id] !== t || t.phase !== 'move' || t.turn !== c) return;
+      const m = seq[i++]; if (!m) return;
+      tMove(t, m.from, m.to); t.autoBusy = t.autoKey = c + ':' + t.phase + ':' + t.rollId + ':' + (t.last || []).length;
+      if (t.phase === 'move') setTimeout(step, 750);
+    };
+    step();
+  }
+}, 1000);
+// Yeniden açılışta botlar ve bekleyen geçişler kaldığı yerden devam etsin
+setTimeout(() => {
+  for (const t of Object.values(S.tavla)) {
+    if (t.phase === 'opening' || t.phase === 'nomove' || t.phase === 'done') { if (t.turn) tNext(t); else tStartGame(t); }
+    else if (t.phase === 'over' && t.winner) tStartGame(t, t.winner);
+    else tBot(t);
+  }
+}, 500);
+
+function start() {
+  server.once('error', err => {
+    if (!CLOUD && err.code === 'EADDRINUSE' && PORT < 3020) { PORT++; start(); }
+    else { console.log('Sunucu başlatılamadı:', err.message); waitExit(); }
+  });
+  server.listen(PORT, '0.0.0.0', () => {
+    const urls = lanUrls();
+    const line = '='.repeat(60);
+    console.log(line);
+    console.log('   *** AİLE OYUNLARI SUNUCUSU ÇALIŞIYOR ***');
+    console.log(line);
+    console.log('');
+    console.log('  OYUNCULAR (aynı Wi-Fi ağındaki telefon/tablet/bilgisayar):');
+    if (urls.length) urls.forEach(u => console.log('     ' + u));
+    else console.log('     (Ağ bulunamadı! Wi-Fi bağlantını kontrol et.)');
+    console.log('');
+    console.log('  YÖNETİCİ: Oyuna ilk giren kişi yönetici olur.');
+    console.log('  Bu bilgisayardaki ekran da her zaman yönetebilir:');
+    console.log(`     http://localhost:${PORT}`);
+    console.log('');
+    console.log('  Bu pencereyi oyun bitene kadar KAPATMA.');
+    console.log('  Windows "erişime izin ver" sorarsa "Özel ağlar"ı işaretleyip izin ver.');
+    console.log('  Not: Bu pencerenin içine tıklarsan oyun donabilir; öyle olursa Enter tuşuna bas.');
+    console.log(line);
+    if (!CLOUD) openBrowser(`http://localhost:${PORT}/`);
+  });
+}
+function openBrowser(u) {
+  try {
+    const { exec } = require('child_process');
+    const cmd = process.platform === 'win32' ? `start "" "${u}"` : process.platform === 'darwin' ? `open "${u}"` : `xdg-open "${u}"`;
+    exec(cmd, () => {});
+  } catch (e) {}
+}
+function waitExit() {
+  console.log('Kapatmak için Enter tuşuna bas.');
+  process.stdin.resume(); process.stdin.on('data', () => process.exit(1));
+}
+process.on('uncaughtException', e => { console.log('Hata:', e && e.message); });
+start();

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Aile Oyunları</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
+<meta name="theme-color" content="#0c1a4a">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{--gold1:#ffe79a;--gold2:#e2a93b;--gold3:#9c6a14;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;color:#fff;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;
+  background:#0a1640;overflow-x:hidden}
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-2;
+  background:radial-gradient(70% 60% at 50% 35%,#2b55c9 0%,#173a9c 35%,#0e2266 70%,#081232 100%)}
+body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;opacity:.16;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 1px,transparent 1px 26px),repeating-linear-gradient(-45deg,rgba(255,255,255,.5) 0 1px,transparent 1px 26px)}
+.rays{position:fixed;left:50%;top:38%;width:160vmax;height:160vmax;transform:translate(-50%,-50%);z-index:-1;opacity:.12;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,#fff 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 60%);mask:radial-gradient(circle,#000 0,transparent 60%);animation:spin 120s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hidden{display:none!important}
+
+/* Üst çubuk */
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:calc(8px + var(--safe-t)) calc(14px + var(--safe-r)) 8px calc(14px + var(--safe-l));
+  background:linear-gradient(180deg,rgba(10,24,74,.95),rgba(10,24,74,.75));border-bottom:2px solid rgba(226,169,59,.7);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.avatar{width:48px;height:48px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#5a3a05;
+  background:radial-gradient(circle at 35% 30%,#fff6d0,#f2c55a 55%,#b98222);box-shadow:0 0 0 3px #0a1846,0 0 0 5px var(--gold2),0 4px 10px rgba(0,0,0,.5);cursor:pointer}
+.pname{font-weight:900;font-size:17px;line-height:1.1;cursor:pointer}
+.pname small{display:block;font-weight:700;font-size:12px;color:#9fd0ff}
+.brand{flex:1;text-align:center;font-weight:900;font-size:clamp(20px,3.2vw,34px);letter-spacing:1px;
+  background:linear-gradient(180deg,#fff7d6,var(--gold1) 35%,var(--gold2) 65%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #4a2a00) drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.tbtn{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:14px;border-radius:12px;padding:9px 13px;color:#4f3305;
+  background:linear-gradient(180deg,#fff1b8,#f0bd4f 55%,#c98d22);box-shadow:0 3px 0 #7a520e,0 6px 12px rgba(0,0,0,.35),inset 0 1px 0 #fff}
+.tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a520e}
+.ibtn{width:42px;height:42px;border-radius:50%;border:2px solid rgba(226,169,59,.7);background:rgba(255,255,255,.1);color:#fff;font-size:19px;cursor:pointer}
+
+/* Yerleşim */
+.main{display:grid;grid-template-columns:250px 1fr;gap:16px;max-width:1400px;margin:14px auto;padding:0 calc(14px + var(--safe-r)) calc(16px + var(--safe-b)) calc(14px + var(--safe-l))}
+.side{display:flex;flex-direction:column;gap:12px}
+.promo{position:relative;border-radius:18px;padding:12px;overflow:hidden;border:2px solid rgba(255,255,255,.18);box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.promo h4{margin:0 0 6px;font-size:15px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 3px rgba(0,0,0,.4)}
+.p1{background:linear-gradient(160deg,#3a7be8,#1c3f9e)}
+.p4{background:linear-gradient(160deg,#1fa37a,#0c5c44)}
+.hidden{display:none!important}
+.p2{background:linear-gradient(160deg,#7b3fd1,#40197e)}
+.p3{background:linear-gradient(160deg,#d43b5c,#7c1230)}
+.qr{background:#fff;border-radius:10px;padding:5px;width:110px;height:110px;flex:0 0 auto}
+.qr img{width:100%;height:100%;display:block}
+.addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:13px;color:#fff3c4;word-break:break-all;margin-top:4px}
+.mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mini button{border:0;border-radius:10px;padding:6px 9px;font:inherit;font-weight:800;font-size:12px;cursor:pointer;color:#fff;background:rgba(255,255,255,.2)}
+.wlist{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700}
+.wlist div{background:rgba(0,0,0,.2);border-radius:8px;padding:5px 8px}
+.wlist .none{opacity:.7;font-weight:600}
+.howto{font-size:12.5px;line-height:1.45;opacity:.95}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.card{position:relative;display:flex;flex-direction:column;border-radius:22px;padding:8px;
+  background:linear-gradient(180deg,#fff3c4,#e8b04a 40%,#a8721c);box-shadow:0 16px 30px rgba(0,0,0,.45),0 0 0 1px #5e3d08}
+.inner{flex:1;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#fdf7e8,#efe2c5)}
+.ttl{position:relative;padding:12px 10px 10px;text-align:center;font-weight:900;font-size:clamp(22px,2.6vw,34px);letter-spacing:2px;color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 14px rgba(255,255,255,.25)}
+.ttl::after{content:"";position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))}
+.c1 .ttl{background:linear-gradient(180deg,#36c46e,#13803f)}
+.c2 .ttl{background:linear-gradient(180deg,#c47a3e,#7a4219)}
+.c3 .ttl{background:linear-gradient(180deg,#4a8fe8,#1b4fa8)}
+.art{position:relative;flex:1;min-height:200px;display:flex;align-items:center;justify-content:center;padding:14px;
+  background:radial-gradient(circle at 50% 40%,#ffffff 0%,#f5ead0 60%,#e6d3a8 100%)}
+.art img{max-width:100%;max-height:230px;border-radius:12px;box-shadow:0 14px 24px rgba(60,40,10,.35);background:#fff}
+.art .tag{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:900;color:#5a3a05;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 9px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.ribbon{position:absolute;right:-6px;top:56px;z-index:2;background:linear-gradient(180deg,#ff5a6f,#c8102e);color:#fff;font-weight:900;font-size:12px;padding:5px 12px;border-radius:8px 0 0 8px;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.btns{display:flex;gap:8px;padding:10px;background:linear-gradient(180deg,#24418f,#162a66)}
+.play{flex:1;text-align:center;text-decoration:none;border-radius:14px;padding:13px 8px;font-weight:900;font-size:18px;letter-spacing:1px;color:#4f3305;
+  background:linear-gradient(180deg,#fff1b8,#f0bd4f 55%,#c98d22);box-shadow:0 4px 0 #7a520e,0 8px 14px rgba(0,0,0,.4),inset 0 1px 0 #fff;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.play.g{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);background:linear-gradient(180deg,#5fe08e,#20a356 55%,#13723a);box-shadow:0 4px 0 #0b4a24,0 8px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.play:active{transform:translateY(3px)}
+
+@media (min-width:901px){
+  .art{min-height:min(52vh,560px);padding:0;background:#fff}
+  .art img{position:absolute;top:4%;right:4%;bottom:4%;left:4%;width:92%;height:92%;max-height:none;object-fit:contain;border-radius:0;box-shadow:none;background:transparent}
+  .art .tag{z-index:2}
+}
+@media (max-width:900px){
+  .main{grid-template-columns:1fr}
+  .side{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .cards{grid-template-columns:1fr}
+  .art{min-height:160px}.art img{max-height:180px}
+  .brand{display:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .topbar{padding-top:calc(4px + var(--safe-t));padding-bottom:4px}.avatar{width:36px;height:36px;font-size:17px}.pname{font-size:15px}.ibtn{width:36px;height:36px;font-size:16px}.tbtn{padding:7px 10px;font-size:13px}
+  .main{grid-template-columns:170px 1fr;margin-top:6px;gap:10px}
+  .side{order:0;display:flex}
+  .p2,.p3{display:none}
+  .promo{padding:8px}.promo h4{font-size:12px}
+  .qr{width:120px;height:120px;margin:0 auto}.p1 > div{flex-direction:column}.p1 > div > div:last-child{display:none}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;height:calc(100vh - 66px)}
+  .card{padding:5px;border-radius:16px}.inner{border-radius:12px}
+  .art{min-height:0;padding:6px}.art img{max-height:100%;max-width:100%;object-fit:contain}
+  .art .tag{font-size:10px;padding:2px 6px;left:6px;bottom:6px}
+  .ttl{font-size:18px;padding:6px}.btns{padding:6px;gap:6px}.play{font-size:13px;padding:8px 4px;border-radius:10px}
+  .ribbon{top:36px;font-size:10px;padding:3px 8px}
+}
+@supports (height:100dvh){ @media (orientation:landscape) and (max-height:520px){ .cards{height:calc(100dvh - 66px)} } }
+
+/* İsim penceresi */
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(5,12,40,.6);display:flex;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.mbox{position:relative;max-width:400px;width:100%;border-radius:24px;padding:8px;background:linear-gradient(180deg,#fff3c4,#e8b04a 40%,#a8721c);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.mbox .in{border-radius:18px;background:linear-gradient(180deg,#1d3d97,#0f2263);padding:22px;text-align:center}
+.mbox h3{margin:0 0 4px;font-size:24px;color:var(--gold1)}
+.mbox .hint{color:#cfe2ff;font-size:14px}
+.mbox .inp{width:100%;font:inherit;font-size:24px;font-weight:900;padding:12px 14px;border-radius:14px;border:3px solid var(--gold2);background:#fff;text-align:center;margin:16px 0;color:#1c2a55;outline:none;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
+.mbox .play{display:block;width:100%;border:0;cursor:pointer;font:inherit;font-weight:900}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);z-index:60;background:linear-gradient(180deg,#fff3c4,#f0bd4f);color:#4f3305;padding:12px 18px;border-radius:14px;font-weight:900;box-shadow:0 12px 30px rgba(0,0,0,.4);transition:opacity .4s;max-width:92vw;text-align:center}
+@media (max-width:420px){ .pname small{display:none} .tbtn{font-size:12px;padding:8px 10px} .avatar{width:40px;height:40px;font-size:18px} }
+@media (orientation:landscape) and (max-height:520px) and (max-width:720px){ .c2 .play:not(.g){display:none} .main{grid-template-columns:150px 1fr} .qr{width:100px;height:100px} }
+.rk{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:900;color:#7a4a00;background:linear-gradient(#fff2c4,#f2bf4a);vertical-align:middle;cursor:pointer}
+.rk:empty{display:none}
+#rankModal .sheet{max-width:420px}
+#rankModal table{width:100%;border-collapse:collapse;font-size:14px}#rankModal td{padding:6px 4px;border-bottom:1px solid #eadfcc}
+#rankModal .lvl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}#rankModal .lvl span{padding:3px 8px;border-radius:10px;background:#f6ecd6;font-size:12px;font-weight:800}
+</style>
+<script src="/fs.js"></script>
+</head>
+<body>
+<div class="rays"></div>
+<div class="topbar">
+  <div class="avatar" id="avatar">?</div>
+  <div class="pname" id="pname"><span id="whoName">Adını gir</span> ✎<span class="rk" id="rankChip"></span><small id="online">● bağlanıyor…</small></div>
+  <div class="brand">AİLE OYUNLARI</div>
+  <button class="ibtn" id="muteBtn" title="Ses">🔊</button>
+  <button class="tbtn" id="inviteTop">📨 Davet Et</button>
+</div>
+
+<div class="main">
+  <div class="side">
+    <div class="promo p1" id="invitePanel">
+      <h4>📨 AİLEYİ DAVET ET</h4>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="qr"><img id="qr" alt="QR"></div>
+        <div style="font-size:12px;line-height:1.35">Aynı Wi-Fi'deki telefonun kamerasıyla okut
+          <div class="addr" id="addr"></div></div>
+      </div>
+      <div class="mini"><button id="wa">💬 WhatsApp</button><button id="sms">✉️ SMS</button></div>
+    </div>
+    <div class="promo p4 hidden" id="netPanel">
+      <h4>🌍 FARKLI EVDEKİLERİ DAVET ET</h4>
+      <div id="netOff"><div style="font-size:12px;line-height:1.35;margin-bottom:8px">Başka şehirde/evdeki kişiler internetten katılsın. Link sadece bu program açıkken çalışır.</div>
+        <div class="mini"><button id="netStart" style="flex:1">🌍 İnternet linkini aç</button></div></div>
+      <div id="netWait" class="hidden" style="font-size:13px;font-weight:800">⏳ İnternet bağlantısı kuruluyor…</div>
+      <div id="netOn" class="hidden">
+        <div style="display:flex;gap:10px;align-items:center"><div class="qr"><img id="netQr" alt="QR"></div>
+          <div style="font-size:12px;line-height:1.35">Bu linki WhatsApp'tan gönder, nerede olursa olsun dokunup girsin<div class="addr" id="netAddr" style="word-break:break-all"></div></div></div>
+        <div class="mini"><button id="netWa">💬 WhatsApp</button><button id="netCopy">🔗 Kopyala</button><button id="netStop">✖ Kapat</button></div>
+      </div>
+      <div id="netErr" class="hidden" style="font-size:12px;margin-top:6px;color:#ffe0a0"></div>
+    </div>
+    <div class="promo p2">
+      <h4>🏆 SON KAZANANLAR</h4>
+      <div class="wlist" id="wlist"><div class="none">Henüz kazanan yok. İlk sen ol!</div></div>
+    </div>
+    <div class="promo p3">
+      <h4>❓ NASIL OYNANIR</h4>
+      <div class="howto">Herkes aynı Wi-Fi'ye bağlanır, QR'ı okutur. Tombala'da ilk giren yönetici olur. Tavla'da bilgisayara karşı ya da aile üyesiyle oynanır.</div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card c1"><div class="inner">
+      <div class="ttl">TOMBALA</div>
+      <div class="art"><img src="/img/u_tombala.jpg" alt=""><span class="tag" id="tagT">👥 0 oyuncu</span></div>
+      <div class="btns"><a class="play g" href="/tombala">▶ OYNA</a></div>
+    </div></div>
+    <div class="card c2"><div class="inner">
+      <div class="ttl">TAVLA</div>
+      <div class="art"><img src="/img/u_tavla.jpg" alt=""><span class="tag" id="tagV">🎲 0 masa</span></div>
+      <div class="btns"><a class="play g" href="/tavla">▶ OYNA</a><a class="play" href="/tavla">🤖 Bilgisayar</a></div>
+    </div></div>
+    <div class="card c3"><span class="ribbon">YENİ · 3D</span><div class="inner">
+      <div class="ttl">OKEY</div>
+      <div class="art"><img src="/img/u_okey.jpg" alt=""><span class="tag">Klasik · Düşmeli · 101</span></div>
+      <div class="btns"><a class="play" href="/okey">▶ OYNA</a></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="nameModal"><div class="mbox"><div class="in">
+  <h3>Hoş geldin! 👋</h3>
+  <div class="hint" id="nameHint">Oyunlarda görünecek adın:</div>
+  <input class="inp" id="nameInp" maxlength="20" placeholder="Adın" autocomplete="off" autocapitalize="words">
+  <button class="play g" id="nameOk">✓ ONAYLA</button>
+  <div class="hint" style="margin-top:10px;font-size:12px">İstersen kutuya dokunup değiştirebilirsin.</div>
+</div></div></div>
+
+<script>
+(function(){
+  function $(i){ return document.getElementById(i); }
+  function LSg(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function LSs(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function SSg(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function SSs(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+  var url=location.origin;
+  function setUrl(u){ url=u; $('addr').textContent=u; var q=$('qr'); if(q.getAttribute('data-u')!==u){ q.setAttribute('data-u',u); q.src='/qr.svg?u='+encodeURIComponent(u); } }
+  setUrl(url);
+  // ses
+  var MUTED=LSg('ao_mute')==='1';
+  function mi(){ $('muteBtn').textContent=MUTED?'🔇':'🔊'; } mi();
+  $('muteBtn').onclick=function(){ MUTED=!MUTED; LSs('ao_mute',MUTED?'1':'0'); mi(); };
+  var AC=null; function unlock(){ try{ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC.state==='suspended') AC.resume(); }catch(e){} }
+  document.addEventListener('click',unlock); document.addEventListener('touchend',unlock,{passive:true});
+  function chime(){ if(!AC||MUTED) return; [784,1047,1319].forEach(function(f,i){ try{ var o=AC.createOscillator(),g=AC.createGain(); o.type='triangle'; o.frequency.value=f; var t=AC.currentTime+i*.12; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.15,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.35); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+.4);}catch(e){} }); }
+  // canlı durum
+  function renderRecent(list){
+    var el=$('wlist'); el.innerHTML='';
+    if(!list||!list.length){ var d=document.createElement('div'); d.className='none'; d.textContent='Henüz kazanan yok. İlk sen ol!'; el.appendChild(d); return; }
+    list.slice(0,5).forEach(function(w){ var d=document.createElement('div'); d.textContent='🏆 '+w.text; el.appendChild(d); });
+  }
+  // internetten davet (yalnızca yönetici / bu bilgisayar görür)
+  var netUrl='';
+  function netRender(n){
+    var P=$('netPanel'); if(!n || !('err' in n)){ P.classList.add('hidden'); return; } P.classList.remove('hidden');
+    $('netOff').classList.toggle('hidden', n.status!=='off'); $('netWait').classList.toggle('hidden', n.status!=='starting'); $('netOn').classList.toggle('hidden', !(n.status==='on'&&n.url));
+    $('netErr').classList.toggle('hidden', !n.err); $('netErr').textContent=n.err?('⚠️ '+n.err):'';
+    if(n.url && n.url!==netUrl){ netUrl=n.url; $('netAddr').textContent=n.url; $('netQr').src='/qr.svg?u='+encodeURIComponent(n.url); }
+  }
+  function netPost(a){ fetch('/api/net/'+a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:LSg('tb_pid')||''})}).then(function(r){return r.json()}).then(function(r){ if(r&&r.error) toast(r.error); else if(r&&r.net) netRender(r.net); }).catch(function(){}); }
+  $('netStart').onclick=function(){ netPost('start'); };
+  $('netStop').onclick=function(){ netPost('stop'); };
+  $('netWa').onclick=function(){ location.href='https://wa.me/?text='+encodeURIComponent('🎲 Aile Oyunları: Tombala, Tavla, Okey! Bu linke dokun, oyuna gel: '+netUrl); };
+  $('netCopy').onclick=function(){ try{ navigator.clipboard.writeText(netUrl).then(function(){ toast('Link kopyalandı ✓'); }); }catch(e){ toast(netUrl); } };
+  var remote=/trycloudflare\.com$/.test(location.hostname);
+  var es=new EventSource('/events?pid='+encodeURIComponent(LSg('tb_pid')||''));
+  es.addEventListener('state',function(e){ try{ var s=JSON.parse(e.data);
+    if(s.urls&&s.urls[0]&&!remote) setUrl(s.urls[0]);
+    netRender(s.net);
+    var on=(s.players||[]).filter(function(p){return p.online;}).length;
+    $('tagT').textContent='👥 '+(s.players||[]).length+' oyuncu';
+    $('online').textContent='● '+on+' kişi Tombala\'da çevrimiçi';
+    renderRecent(s.recent);
+  }catch(x){} });
+  es.addEventListener('tavla',function(e){ try{ var s=JSON.parse(e.data); var n=(s.tables||[]).length; $('tagV').textContent='🎲 '+n+' masa açık'; }catch(x){} });
+  es.addEventListener('announce',function(e){ try{ var a=JSON.parse(e.data); if(a.kind==='cinko'||a.kind==='tombala'||a.kind==='win'){ toast('🏆 '+a.text); chime(); } }catch(x){} });
+  var tt; function toast(t){ var el=$('toastEl'); if(!el){ el=document.createElement('div'); el.id='toastEl'; el.className='toast'; document.body.appendChild(el);} el.textContent=t; el.style.opacity='1'; clearTimeout(tt); tt=setTimeout(function(){ el.style.opacity='0'; },5000); }
+  function txt(){ return '🎲 Aile Oyunları: Tombala, Tavla, Okey! Evdeki Wi-Fi\'ye bağlan ve bu linke dokun: '+url; }
+  $('wa').onclick=function(){ location.href='https://wa.me/?text='+encodeURIComponent(txt()); };
+  $('sms').onclick=function(){ var ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); location.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(txt()); };
+  $('inviteTop').onclick=function(){ var p=$('invitePanel'); p.scrollIntoView({behavior:'smooth',block:'center'}); p.style.transition='box-shadow .3s'; p.style.boxShadow='0 0 0 4px #ffe79a,0 0 30px #ffe79a'; setTimeout(function(){ p.style.boxShadow=''; },1500); };
+  // ad: otomatik bul, onaylat
+  var nm=LSg('tb_name')||'';
+  function showName(){ $('whoName').textContent=nm||'Adını gir'; $('avatar').textContent=nm?nm.charAt(0).toLocaleUpperCase('tr'):'?'; }
+  function openModal(){
+    var inp=$('nameInp'); inp.value=nm; $('nameModal').classList.remove('hidden');
+    if(!nm){ $('nameHint').textContent='Adın aranıyor…';
+      fetch('/api/whoami').then(function(r){return r.json()}).then(function(r){
+        if(r&&r.name&&!inp.value){ inp.value=r.name; $('nameHint').textContent='Telefonundan adını bulduk. Doğru mu?'; }
+        else $('nameHint').textContent='Oyunlarda görünecek adını yaz:';
+      }).catch(function(){ $('nameHint').textContent='Oyunlarda görünecek adını yaz:'; });
+    } else $('nameHint').textContent='Oyunlarda görünecek adın bu mu?';
+  }
+  $('nameOk').onclick=function(){ var v=$('nameInp').value.trim(); if(!v){ $('nameInp').focus(); return; } nm=v.slice(0,20); LSs('tb_name',nm); SSs('ao_named','1'); showName(); $('nameModal').classList.add('hidden'); };
+  $('nameInp').addEventListener('keydown',function(e){ if(e.key==='Enter') $('nameOk').click(); });
+  $('avatar').onclick=$('pname').onclick=openModal;
+  // beceri puanı ve unvan (Acemi → Usta)
+  function rankRestore(){ var c=null; try{ c=JSON.parse(LSg('ao_rank')||'null'); }catch(e){} if(!c||!c.rec||String(c.name).toLocaleLowerCase('tr')!==nm.toLocaleLowerCase('tr')) return Promise.resolve(); return fetch('/api/rank/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nm,rec:c.rec})}).catch(function(){}); }
+  function loadRank(){ if(!nm) return; rankRestore().then(function(){ return fetch('/api/rank?name='+encodeURIComponent(nm)); }).then(function(r){return r.json()}).then(function(r){ var m=r.me; if(r.rec) LSs('ao_rank',JSON.stringify({name:nm,rec:r.rec})); $('rankChip').textContent=m.icon+' '+m.name+' · '+m.pts+' puan'; window.__rank=r; }).catch(function(){}); }
+  $('rankChip').onclick=function(e){ e.stopPropagation(); var r=window.__rank; if(!r) return;
+    var d=$('rankModal'); if(!d){ d=document.createElement('div'); d.id='rankModal'; d.className='modal'; d.onclick=function(ev){ if(ev.target===d) d.remove(); }; document.body.appendChild(d); }
+    var m=r.me, h='<div class="sheet" style="background:#fffdf8;color:#3b2a1d;border-radius:20px;padding:18px;border:3px solid #c99a3e;margin:auto;max-width:420px">';
+    h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+m.icon+' '+m.name+'</h2><div style="text-align:center;color:#7d6655;margin:4px 0 8px">'+m.pts+' beceri puanı · '+m.win+' galibiyet'+(m.next?' · '+m.nextName+' için '+(m.next-m.pts)+' puan':'')+'</div>';
+    h+='<div class="lvl">'+r.levels.map(function(l){ return '<span>'+l.icon+' '+l.name+' '+l.min+'+</span>'; }).join('')+'</div>';
+    h+='<b>🏆 En iyiler</b><table>'+r.top.map(function(x,i){ return '<tr><td>'+(i+1)+'.</td><td>'+x.icon+' '+x.name.replace(/</g,'')+' <small style="color:#9c6f1c">'+x.lv+'</small></td><td>'+x.pts+' puan</td></tr>'; }).join('')+'</table>';
+    h+='<div style="font-size:12px;color:#7d6655;margin-top:8px">Okey: eli bitiren +10 (çiftten/okey atarak +5). Tavla: el +5 (mars +10), maç +20. Bilgisayara karşı yarısı.</div>';
+    h+='<button class="mbtn" style="width:100%;margin-top:12px;padding:12px;border-radius:14px;border:0;font-weight:900;background:#f2bf4a" onclick="this.closest(\'.modal\').remove()">Tamam</button></div>';
+    d.innerHTML=h; d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(10,8,5,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+  };
+  var _so=showName; showName=function(){ _so(); loadRank(); };
+  showName(); if(!SSg('ao_named')) openModal();
+})();
+</script>
+</body>
+</html>
