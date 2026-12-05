@@ -1,0 +1,32 @@
+diff --git a/src/okeyserver.js b/src/okeyserver.js
+index d628c76..565221c 100644
+--- a/src/okeyserver.js
++++ b/src/okeyserver.js
+@@ -353,2 +353,13 @@ function events(req, res, url) {
+ setInterval(() => { for (const c of okClients) { try { c.res.write(': k\n\n'); } catch (e) {} } }, 20000);
++// kimsenin bağlı olmadığı masalar 15 dk sonra kapanır (uygulamayı kapatıp giden oyuncuların masaları listede kalmasın)
++setInterval(() => {
++  const now = Date.now(); let gone = false;
++  for (const t of Object.values(tables)) {
++    const anyone = [...okClients].some((c) => c.table === t.id);
++    if (anyone) { t.emptySince = 0; continue; }
++    if (!t.emptySince) { t.emptySince = now; continue; }
++    if (now - t.emptySince > 15 * 60e3) { clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
++  }
++  if (gone) pushLobby();
++}, 60000);
+ module.exports = { api, events, tables };
+diff --git a/src/server.js b/src/server.js
+index d3ef9a7..785e8fd 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -681,2 +681,9 @@ setInterval(() => {
+   const now = Date.now();
++  // terk edilmiş masalar listede kalmasın: bilgisayarlı masa 10 dk, iki kişilik masa 30 dk hiç dokunulmazsa kapanır
++  let gone = false;
++  for (const [id, t] of Object.entries(S.tavla)) {
++    const idle = now - (t.touched || (t.touched = now)), hasBot = (t.players.w && t.players.w.bot) || (t.players.b && t.players.b.bot);
++    if (idle > (hasBot ? 10 : 30) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; }
++  }
++  if (gone) broadcastTavla();
+   for (const t of Object.values(S.tavla)) {
