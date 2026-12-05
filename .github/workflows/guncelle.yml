@@ -1,0 +1,41 @@
+name: Guncelle
+# Kaynak (src.zip, yamalar/*.patch veya src/) değişince tombala.js'yi yeniden üretir, depoya koyar ve Render'a yükletir.
+on:
+  push:
+    branches: [main]
+    paths: ['src.zip', 'yamalar/**', 'src/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: guncelle
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Kaynagi hazirla
+        run: |
+          if [ -f src.zip ]; then rm -rf src; unzip -q -o src.zip; git rm -q --cached src.zip; rm src.zip; fi
+          if ls yamalar/*.patch >/dev/null 2>&1; then
+            for p in $(ls yamalar/*.patch | sort); do git apply --whitespace=nowarn "$p"; git rm -q "$p"; done
+          fi
+      - name: Derle
+        run: |
+          npm i --no-save --no-package-lock esbuild@0.28.2 three@0.170.0 qrcode-generator@2.0.4
+          sh scripts/build.sh
+          node -e "require('fs').statSync('tombala.js')"
+      - name: Depoya koy
+        run: |
+          git config user.name "Aile Oyunlari Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A src tombala.js
+          git commit -q -m "tombala.js yeniden derlendi" || echo "degisiklik yok"
+          git push
+      - name: Render'a yukle
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$HOOK" ]; then curl -s -X POST "$HOOK" >/dev/null && echo "Render yuklemesi baslatildi"; else echo "RENDER_DEPLOY_HOOK yok, Render'da elle Deploy gerekir"; fi
