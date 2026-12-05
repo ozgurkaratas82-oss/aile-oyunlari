@@ -746,6 +746,12 @@ function showIndicator() {
 }
 
 // ---------- Tur akışı ----------
+// Türkçe ilgi eki: Gül'ün, Mehmet'in, Ayşe'nin, Hasan'ın
+function gen(n) {
+  const v = (n || '').toLocaleLowerCase('tr').match(/[aeıioöuü]/g); const last = v ? v[v.length - 1] : 'e';
+  const h = { a: 'ın', ı: 'ın', e: 'in', i: 'in', o: 'un', u: 'un', ö: 'ün', ü: 'ün' }[last];
+  return n + "'" + (/[aeıioöuü]$/i.test(n.toLocaleLowerCase('tr')) ? 'n' : '') + h;
+}
 let msgT; function setMsg(t) { const e = $('msg'); if (e.textContent === t) return; e.textContent = t; const box = e.parentNode; box.style.opacity = '1'; clearTimeout(msgT); msgT = setTimeout(() => { box.style.opacity = '0'; }, 3500); } // uyarı kısa kalsın, taş çekmeyi engellemesin
 function leftOf(s) { return (s + 3) % 4; }
 function turnUI() {
@@ -757,13 +763,13 @@ function turnUI() {
   if (G.phase === 'over') setMsg('El bitti');
   else if (is101() && G.turn === 0 && !NET.watch) {
     const thr = thr101(), pthr = pthr101();
-    if (G.phase === 'draw') setMsg('Sıra sende: desteden' + (O.opened[0] && G.disc[3].length ? ' ya da ' + NAMES[3] + "'nin attığından" : '') + ' tut, ıstakana sürükle');
+    if (G.phase === 'draw') setMsg('Sıra sende: desteden' + (O.opened[0] && G.disc[3].length ? ' ya da ' + gen(NAMES[3]) + ' attığından' : '') + ' tut, ıstakana sürükle');
     else if (!O.opened[0]) { const b = R101.bestMelds(myCodes(), G.okey), pc = R101.bestPairs(myCodes(), G.okey).count; setMsg('Elin: ' + b.value + ' / ' + thr + ' · çift: ' + pc + ' / ' + pthr + ' — açabiliyorsan "El Aç", yoksa taş at'); }
     else setMsg('Taş işle (masadaki perlere sürükle) ya da bir taş at');
   }
   else if (NET.watch) setMsg('👁 ' + NAMES[0] + (G.turn === 0 ? ' oynuyor…' : ' bekliyor · sıra: ' + NAMES[G.turn]));
   else if (G.turn === 0) {
-    if (G.phase === 'draw') setMsg('Sıra sende: ortadaki desteden' + (ld ? ' ya da ' + NAMES[3] + "'nin attığı taştan" : '') + ' tut, ıstakana sürükle');
+    if (G.phase === 'draw') setMsg('Sıra sende: ortadaki desteden' + (ld ? ' ya da ' + gen(NAMES[3]) + ' attığı taştan' : '') + ' tut, ıstakana sürükle');
     else setMsg('Bir taş at: taşı masaya sürükle (bitirmek için gösterge taşının üstüne bırak)');
   } else setMsg(NAMES[G.turn] + ' oynuyor…');
   $('finishBtn').disabled = !(G.turn === 0 && G.phase === 'discard') || (is101() && O.opened[0]);
@@ -926,7 +932,7 @@ canvas.addEventListener('pointerdown', (e) => {
       const dd = (v) => { const s = screenOf(v); return Math.hypot(s.x - tx, s.y - ty); };
       const dDeck = dd(new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD * 5, 0)), dLeft = top ? dd(top.position) : 1e9;
       if (Math.min(dDeck, dLeft) < tol) { r2DrawStart(e, dLeft < dDeck); return; } }
-    toast('Ortadaki desteden ya da ' + NAMES[3] + "'nin attığı taştan tutup ıstakana sürükle");
+    toast('Ortadaki desteden ya da ' + gen(NAMES[3]) + ' attığı taştan tutup ıstakana sürükle');
   }
 });
 canvas.addEventListener('pointermove', (e) => {
@@ -1001,11 +1007,12 @@ function resize() {
     // karşıdaki üç ıstaka da tamamen görünsün (yan ıstakalar ve üstteki dahil)
     // yatayda masa ekranı doldursun: kendi masa ıstakam zaten alttaki büyük ıstakada görünüyor, onun ön kısmı kırpılır
     const fv = (h - ov) / h; const zMin = portrait ? -0.93 : -0.78, zVis = portrait ? 0.93 : 0.84, zMax = zMin + (zVis - zMin) / fv;
-    const hx = 0.92, cz = (zMin + zMax) / 2, hz = (zMax - zMin) / 2;
+    const hx = portrait ? 0.85 : 0.92, cz = (zMin + zMax) / 2, hz = (zMax - zMin) / 2; // dikeyde dış ahşap kenar biraz kırpılır, masa büyür
     const d = Math.max(hz / tf, hx / (tf * asp)) * 1.02;
     camera.position.set(0, d, cz + d * 0.17); camera.lookAt(0, 0, cz);
-    // dikeyde üstte boşluk kalıyor: masayı biraz yukarı al, alttaki düğmelere yer açılsın
+    // dikeyde masa genişliğe göre sığdığı için üstte boşluk kalıyordu: masayı üst çubuğun hemen altına al, boşluk alta (mesaj/düğmeler) geçsin
     camera.clearViewOffset();
+    if (portrait) { const ex = h * (1 - hz / (d * tf)); const sh = Math.round(Math.max(0, ex / 2 - 54)); if (sh > 0) camera.setViewOffset(w, h, 0, sh, w, h); }
   } else if (portrait) { camera.clearViewOffset(); camera.fov = 58; const d = 0.66 / Math.tan(Math.atan(Math.tan(THREE.MathUtils.degToRad(29)) * asp)); camera.position.set(0, d * 0.78 + 0.25, d * 0.62 + 0.62); camera.lookAt(0, 0, 0.2); }
   else { camera.clearViewOffset(); camera.fov = narrow ? 50 : 46; const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * asp; const d = 0.92 / hh; camera.position.set(0, 0.45 + d * 1.0, 0.78 + d * 0.5); camera.lookAt(0, -0.02, 0.3); }
   camera.updateProjectionMatrix();

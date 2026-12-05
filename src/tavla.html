@@ -153,7 +153,11 @@ html body #cvJoin{top:calc(3px + var(--safe-t));bottom:auto!important;left:auto!
 html body #cvBar{top:calc(3px + var(--safe-t));bottom:auto!important;left:auto!important;right:calc(76px + var(--safe-r));transform:scale(.72);transform-origin:top right}
 html body #cvSelf{top:calc(62px + var(--safe-t));bottom:auto!important;left:auto!important;right:calc(10px + var(--safe-r))}
 .top h1{font-size:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
-#turnWarn{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:50;background:#e5383b;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+/* süre uyarısı küçük kalsın, tahtayı ve rakibin adını kapatmasın */
+#turnWarn{position:fixed;left:50%;top:auto;bottom:calc(76px + var(--safe-b,0px));transform:translateX(-50%);z-index:50;background:#e5383b;color:#fff;font-weight:900;font-size:14px;line-height:1.3;text-align:center;padding:7px 14px;border-radius:12px;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:88vw;pointer-events:none}
+@media (orientation:landscape) and (max-height:600px){ #turnWarn{left:auto;right:calc(14px + var(--safe-r,0px));bottom:calc(10px + var(--safe-b,0px));transform:none;max-width:38vw;font-size:13px} }
+/* dikeyde arama düğmeleri alttaki boş alana: başlığın üstüne binmesin */
+@media (orientation:portrait){ html body #cvJoin,html body #cvBar{top:auto!important;bottom:calc(14px + var(--safe-b,0px))!important;right:auto!important;left:50%!important;transform:translateX(-50%) scale(.9)!important;transform-origin:bottom center!important} }
 .pl.talk{outline:3px solid #3fe08a;outline-offset:2px;box-shadow:0 0 18px rgba(63,224,138,.85)}
 .lvb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font-size:.72em;font-weight:800;color:#7a4a00;background:linear-gradient(#fff2c4,#f2bf4a);vertical-align:middle;white-space:nowrap}
 </style>

@@ -76,6 +76,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   background:radial-gradient(circle at 50% 40%,#ffffff 0%,#f5ead0 60%,#e6d3a8 100%)}
 .art img{max-width:100%;max-height:230px;border-radius:12px;box-shadow:0 14px 24px rgba(60,40,10,.35);background:#fff}
 .art .tag{position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:900;color:#5a3a05;background:rgba(255,255,255,.9);border-radius:10px;padding:4px 9px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.sub{display:none}
 .ribbon{position:absolute;right:-6px;top:56px;z-index:2;background:linear-gradient(180deg,#ff5a6f,#c8102e);color:#fff;font-weight:900;font-size:12px;padding:5px 12px;border-radius:8px 0 0 8px;box-shadow:0 4px 8px rgba(0,0,0,.35)}
 .btns{display:flex;gap:8px;padding:10px;background:linear-gradient(180deg,#24418f,#162a66)}
 .play{flex:1;text-align:center;text-decoration:none;border-radius:14px;padding:13px 8px;font-weight:900;font-size:18px;letter-spacing:1px;color:#4f3305;
@@ -110,6 +111,22 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   .ribbon{top:36px;font-size:10px;padding:3px 8px}
 }
 @supports (height:100dvh){ @media (orientation:landscape) and (max-height:520px){ .cards{height:calc(100dvh - 66px)} } }
+/* Telefon dikey: üç oyun kaydırmadan tek ekrana sığsın — resim solda, ad ve düğmeler sağda */
+@media (orientation:portrait) and (max-width:600px){
+  .main{margin-top:8px;gap:10px}
+  .cards{grid-template-columns:1fr;gap:10px}
+  .card{padding:5px;border-radius:16px}
+  .inner{display:grid;grid-template-columns:46% 1fr;grid-template-rows:auto 1fr auto;border-radius:12px}
+  .ttl{grid-column:2;grid-row:1;font-size:21px;letter-spacing:1px;padding:9px 6px}
+  .art{grid-column:1;grid-row:1/4;min-height:0;padding:6px}
+  .art img{max-height:min(150px,17vh);border-radius:9px}
+  .art .tag{font-size:10.5px;padding:2px 7px;left:6px;bottom:6px}
+  .sub{display:flex;grid-column:2;grid-row:2;align-items:center;justify-content:center;text-align:center;padding:4px 8px;font-size:13px;font-weight:800;color:#6b4a14;line-height:1.25}
+  .art .tag{display:none}
+  .btns{grid-column:2;grid-row:3;flex-direction:column;padding:8px;gap:7px}
+  .play{font-size:15px;padding:10px 6px;border-radius:11px}
+  .ribbon{top:8px;right:-4px;font-size:10px;padding:3px 8px}
+}
 
 /* İsim penceresi */
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(5,12,40,.6);display:flex;align-items:center;justify-content:center;padding:20px;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
@@ -175,18 +192,18 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
 
   <div class="cards">
     <div class="card c1"><div class="inner">
-      <div class="ttl">TOMBALA</div>
+      <div class="ttl">TOMBALA</div><div class="sub">Çinko · Tombala · Ailece</div>
       <div class="art"><img src="/img/u_tombala.jpg" alt=""><span class="tag" id="tagT">👥 0 oyuncu</span></div>
       <div class="btns"><a class="play g" href="/tombala">▶ OYNA</a></div>
     </div></div>
     <div class="card c2"><div class="inner">
-      <div class="ttl">TAVLA</div>
+      <div class="ttl">TAVLA</div><div class="sub">Mars · Pes et · Puan</div>
       <div class="art"><img src="/img/u_tavla.jpg" alt=""><span class="tag" id="tagV">🎲 0 masa</span></div>
       <div class="btns"><a class="play g" href="/tavla">▶ OYNA</a><a class="play" href="/tavla">🤖 Bilgisayar</a></div>
     </div></div>
     <div class="card c3"><span class="ribbon">YENİ · 3D</span><div class="inner">
-      <div class="ttl">OKEY</div>
-      <div class="art"><img src="/img/u_okey.jpg" alt=""><span class="tag">Klasik · Düşmeli · 101</span></div>
+      <div class="ttl">OKEY</div><div class="sub">Klasik · Renkli · 101</div>
+      <div class="art"><img src="/img/u_okey.jpg" alt=""><span class="tag">Klasik · Renkli · 101</span></div>
       <div class="btns"><a class="play" href="/okey">▶ OYNA</a></div>
     </div></div>
   </div>
