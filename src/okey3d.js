@@ -1145,7 +1145,9 @@ function slotAt(clientX, clientY) {
   const r = Math.max(0, Math.min(R2.rows - 1, Math.floor((y + R2.rg / 2) / (R2.th + R2.rg))));
   return Math.min(29, r * R2.cols + c);
 }
-function landSlot() { const w = R2.want; R2.want = null; return (w != null && w >= 0 && w < 30 && !myTiles[w]) ? w : firstFree(); }
+// çekilen taş: elle bir yere bırakılmadıysa dizilmiş grupların arasındaki boşluğa değil, son taştan sonraki boş yere (yoksa alt sıraya) gelsin
+function freeAfterLast() { let last = -1; for (let i = 0; i < 30; i++) if (myTiles[i]) last = i; for (let i = last + 2; i < 30; i++) if (!myTiles[i]) return i; for (let i = last + 1; i < 30; i++) if (!myTiles[i]) return i; return firstFree(); }
+function landSlot() { const w = R2.want; R2.want = null; return (w != null && w >= 0 && w < 30 && !myTiles[w]) ? w : freeAfterLast(); }
 function setRackOn(on) {
   if (on === R2.on) return;
   R2.on = on; R2.el.classList.toggle('on', on); document.documentElement.classList.toggle('r2', on);
