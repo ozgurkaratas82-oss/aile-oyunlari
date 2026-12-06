@@ -189,7 +189,7 @@ function publicState(c) {
   return {
     gameId: S.gameId, drawn: S.drawn, winners: { 1: w(1), 2: w(2), 3: w(3) },
     over: isOver(), spinning, players, me, recent, tavlaTables: Object.keys(S.tavla || {}).length, admin: isAdm, local: !!c.local, unknown: !!(c.pid && !me),
-    urls: lanUrls(), net: netInfo(isAdm || CLOUD),
+    urls: CLOUD_URL ? [CLOUD_URL] : lanUrls(), net: netInfo(isAdm || CLOUD), // internette çalışırken davet linki herkese açık adres
   };
 }
 function send(c, ev, data) {

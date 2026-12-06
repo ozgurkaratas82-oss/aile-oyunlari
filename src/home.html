@@ -163,7 +163,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
       <h4>📨 AİLEYİ DAVET ET</h4>
       <div style="display:flex;gap:10px;align-items:center">
         <div class="qr"><img id="qr" alt="QR"></div>
-        <div style="font-size:12px;line-height:1.35">Aynı Wi-Fi'deki telefonun kamerasıyla okut
+        <div style="font-size:12px;line-height:1.35">Telefonun kamerasıyla okut ya da linki gönder
           <div class="addr" id="addr"></div></div>
       </div>
       <div class="mini"><button id="wa">💬 WhatsApp</button><button id="sms">✉️ SMS</button></div>
@@ -186,7 +186,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
     </div>
     <div class="promo p3">
       <h4>❓ NASIL OYNANIR</h4>
-      <div class="howto">Herkes aynı Wi-Fi'ye bağlanır, QR'ı okutur. Tombala'da ilk giren yönetici olur. Tavla'da bilgisayara karşı ya da aile üyesiyle oynanır.</div>
+      <div class="howto">Herkes aynı linkle gelir: QR'ı okutur ya da WhatsApp'tan gelen linke dokunur. Tombala'da ilk giren yönetici olur. Tavla'da bilgisayara karşı ya da aile üyesiyle oynanır.</div>
     </div>
   </div>
 
@@ -266,7 +266,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   es.addEventListener('tavla',function(e){ try{ var s=JSON.parse(e.data); var n=(s.tables||[]).length; $('tagV').textContent='🎲 '+n+' masa açık'; }catch(x){} });
   es.addEventListener('announce',function(e){ try{ var a=JSON.parse(e.data); if(a.kind==='cinko'||a.kind==='tombala'||a.kind==='win'){ toast('🏆 '+a.text); chime(); } }catch(x){} });
   var tt; function toast(t){ var el=$('toastEl'); if(!el){ el=document.createElement('div'); el.id='toastEl'; el.className='toast'; document.body.appendChild(el);} el.textContent=t; el.style.opacity='1'; clearTimeout(tt); tt=setTimeout(function(){ el.style.opacity='0'; },5000); }
-  function txt(){ return '🎲 Aile Oyunları: Tombala, Tavla, Okey! Evdeki Wi-Fi\'ye bağlan ve bu linke dokun: '+url; }
+  function txt(){ return '🎲 Aile Oyunları: Tombala, Tavla, Okey! Bu linke dokun, oyuna gel: '+url; }
   $('wa').onclick=function(){ location.href='https://wa.me/?text='+encodeURIComponent(txt()); };
   $('sms').onclick=function(){ var ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); location.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(txt()); };
   $('inviteTop').onclick=function(){ var p=$('invitePanel'); p.scrollIntoView({behavior:'smooth',block:'center'}); p.style.transition='box-shadow .3s'; p.style.boxShadow='0 0 0 4px #ffe79a,0 0 30px #ffe79a'; setTimeout(function(){ p.style.boxShadow=''; },1500); };

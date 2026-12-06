@@ -2187,7 +2187,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
   <div class="sec" style="text-align:center">
     <div class="qr big"><img id="qrImg" alt="QR"></div>
     <div>
-      <div class="muted">Ayn\u0131 Wi-Fi'deki telefonun kameras\u0131yla QR'\u0131 okut ya da adresi taray\u0131c\u0131ya yaz:</div>
+      <div class="muted">Telefonun kameras\u0131yla QR'\u0131 okut ya da adresi g\xF6nder:</div>
       <div id="urls"></div>
     </div>
   </div>
@@ -2199,7 +2199,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
       <button class="btn light" id="invCopy">\u{1F517} Linki kopyala</button>
       <button class="btn light hidden" id="invShare">\u{1F4E4} Payla\u015F</button>
     </div>
-    <div class="muted" style="margin-top:6px">Davet edilen ki\u015Fi ayn\u0131 Wi-Fi'ye ba\u011Flan\u0131p linke dokununca oyun a\xE7\u0131l\u0131r, hi\xE7bir \u015Fey kurmas\u0131 gerekmez.</div>
+    <div class="muted" style="margin-top:6px">Davet edilen ki\u015Fi linke dokununca oyun a\xE7\u0131l\u0131r (evde de uzakta da), hi\xE7bir \u015Fey kurmas\u0131 gerekmez.</div>
   </div>
 </div>
 <script src="/cage3d.js"></script>
@@ -2630,7 +2630,7 @@ $('menuBtn').onclick = openSheet; $('closeSheet').onclick = closeSheet; $('sheet
 $('undoBtn').onclick = function(){ if(confirm('Son \xE7ekilen ta\u015F geri al\u0131ns\u0131n m\u0131?')) post('/api/admin/undo',{pid:pid}).then(showErr); };
 $('newGameBtn').onclick = function(){ if(confirm('Yeni oyun ba\u015Flas\u0131n m\u0131? \xC7ekilen ta\u015Flar s\u0131f\u0131rlan\u0131r, herkese yeni kart verilir.')) post('/api/admin/newgame',{pid:pid}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
 function inviteUrl(){ return ((state && state.urls && state.urls[0]) || location.origin)+'/tombala'; }
-function inviteText(){ return '\u{1F384} Y\u0131lba\u015F\u0131 Tombalas\u0131\\'na davetlisin! Evdeki Wi-Fi\\'ye ba\u011Flan ve bu linke dokun: '+inviteUrl(); }
+function inviteText(){ return '\u{1F384} Y\u0131lba\u015F\u0131 Tombalas\u0131\\'na davetlisin! Bu linke dokun, oyuna gel: '+inviteUrl(); }
 if (navigator.share) $('invShare').classList.remove('hidden');
 $('invShare').onclick = function(){ try{ navigator.share({title:'Y\u0131lba\u015F\u0131 Tombalas\u0131', text:inviteText()}).catch(function(){}); }catch(e){} };
 $('invWa').onclick = function(){ window.location.href='https://wa.me/?text='+encodeURIComponent(inviteText()); };
@@ -2825,7 +2825,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
       <h4>\u{1F4E8} A\u0130LEY\u0130 DAVET ET</h4>
       <div style="display:flex;gap:10px;align-items:center">
         <div class="qr"><img id="qr" alt="QR"></div>
-        <div style="font-size:12px;line-height:1.35">Ayn\u0131 Wi-Fi'deki telefonun kameras\u0131yla okut
+        <div style="font-size:12px;line-height:1.35">Telefonun kameras\u0131yla okut ya da linki g\xF6nder
           <div class="addr" id="addr"></div></div>
       </div>
       <div class="mini"><button id="wa">\u{1F4AC} WhatsApp</button><button id="sms">\u2709\uFE0F SMS</button></div>
@@ -2848,7 +2848,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
     </div>
     <div class="promo p3">
       <h4>\u2753 NASIL OYNANIR</h4>
-      <div class="howto">Herkes ayn\u0131 Wi-Fi'ye ba\u011Flan\u0131r, QR'\u0131 okutur. Tombala'da ilk giren y\xF6netici olur. Tavla'da bilgisayara kar\u015F\u0131 ya da aile \xFCyesiyle oynan\u0131r.</div>
+      <div class="howto">Herkes ayn\u0131 linkle gelir: QR'\u0131 okutur ya da WhatsApp'tan gelen linke dokunur. Tombala'da ilk giren y\xF6netici olur. Tavla'da bilgisayara kar\u015F\u0131 ya da aile \xFCyesiyle oynan\u0131r.</div>
     </div>
   </div>
 
@@ -2928,7 +2928,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   es.addEventListener('tavla',function(e){ try{ var s=JSON.parse(e.data); var n=(s.tables||[]).length; $('tagV').textContent='\u{1F3B2} '+n+' masa a\xE7\u0131k'; }catch(x){} });
   es.addEventListener('announce',function(e){ try{ var a=JSON.parse(e.data); if(a.kind==='cinko'||a.kind==='tombala'||a.kind==='win'){ toast('\u{1F3C6} '+a.text); chime(); } }catch(x){} });
   var tt; function toast(t){ var el=$('toastEl'); if(!el){ el=document.createElement('div'); el.id='toastEl'; el.className='toast'; document.body.appendChild(el);} el.textContent=t; el.style.opacity='1'; clearTimeout(tt); tt=setTimeout(function(){ el.style.opacity='0'; },5000); }
-  function txt(){ return '\u{1F3B2} Aile Oyunlar\u0131: Tombala, Tavla, Okey! Evdeki Wi-Fi\\'ye ba\u011Flan ve bu linke dokun: '+url; }
+  function txt(){ return '\u{1F3B2} Aile Oyunlar\u0131: Tombala, Tavla, Okey! Bu linke dokun, oyuna gel: '+url; }
   $('wa').onclick=function(){ location.href='https://wa.me/?text='+encodeURIComponent(txt()); };
   $('sms').onclick=function(){ var ios=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent); location.href='sms:'+(ios?'&':'?')+'body='+encodeURIComponent(txt()); };
   $('inviteTop').onclick=function(){ var p=$('invitePanel'); p.scrollIntoView({behavior:'smooth',block:'center'}); p.style.transition='box-shadow .3s'; p.style.boxShadow='0 0 0 4px #ffe79a,0 0 30px #ffe79a'; setTimeout(function(){ p.style.boxShadow=''; },1500); };
@@ -5940,8 +5940,9 @@ function publicState(c) {
     admin: isAdm,
     local: !!c.local,
     unknown: !!(c.pid && !me),
-    urls: lanUrls(),
+    urls: CLOUD_URL ? [CLOUD_URL] : lanUrls(),
     net: netInfo(isAdm || CLOUD)
+    // internette çalışırken davet linki herkese açık adres
   };
 }
 function send(c, ev, data) {

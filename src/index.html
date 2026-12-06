@@ -488,7 +488,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
   <div class="sec" style="text-align:center">
     <div class="qr big"><img id="qrImg" alt="QR"></div>
     <div>
-      <div class="muted">Aynı Wi-Fi'deki telefonun kamerasıyla QR'ı okut ya da adresi tarayıcıya yaz:</div>
+      <div class="muted">Telefonun kamerasıyla QR'ı okut ya da adresi gönder:</div>
       <div id="urls"></div>
     </div>
   </div>
@@ -500,7 +500,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
       <button class="btn light" id="invCopy">🔗 Linki kopyala</button>
       <button class="btn light hidden" id="invShare">📤 Paylaş</button>
     </div>
-    <div class="muted" style="margin-top:6px">Davet edilen kişi aynı Wi-Fi'ye bağlanıp linke dokununca oyun açılır, hiçbir şey kurması gerekmez.</div>
+    <div class="muted" style="margin-top:6px">Davet edilen kişi linke dokununca oyun açılır (evde de uzakta da), hiçbir şey kurması gerekmez.</div>
   </div>
 </div>
 <script src="/cage3d.js"></script>
@@ -931,7 +931,7 @@ $('menuBtn').onclick = openSheet; $('closeSheet').onclick = closeSheet; $('sheet
 $('undoBtn').onclick = function(){ if(confirm('Son çekilen taş geri alınsın mı?')) post('/api/admin/undo',{pid:pid}).then(showErr); };
 $('newGameBtn').onclick = function(){ if(confirm('Yeni oyun başlasın mı? Çekilen taşlar sıfırlanır, herkese yeni kart verilir.')) post('/api/admin/newgame',{pid:pid}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
 function inviteUrl(){ return ((state && state.urls && state.urls[0]) || location.origin)+'/tombala'; }
-function inviteText(){ return '🎄 Yılbaşı Tombalası\'na davetlisin! Evdeki Wi-Fi\'ye bağlan ve bu linke dokun: '+inviteUrl(); }
+function inviteText(){ return '🎄 Yılbaşı Tombalası\'na davetlisin! Bu linke dokun, oyuna gel: '+inviteUrl(); }
 if (navigator.share) $('invShare').classList.remove('hidden');
 $('invShare').onclick = function(){ try{ navigator.share({title:'Yılbaşı Tombalası', text:inviteText()}).catch(function(){}); }catch(e){} };
 $('invWa').onclick = function(){ window.location.href='https://wa.me/?text='+encodeURIComponent(inviteText()); };
