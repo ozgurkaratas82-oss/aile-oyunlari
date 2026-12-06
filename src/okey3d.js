@@ -1552,15 +1552,32 @@ function localDice(cb) {
 }
 
 // =================== ÇOK OYUNCULU (davetlilerle) ===================
-function inviteBase() { return fetch('/api/net/url').then((r) => r.json()).then((r) => (location.hostname.endsWith('trycloudflare.com') ? location.origin : (r.url || location.origin))).catch(() => location.origin); }
+let DV_BASE = null; try { fetch('/api/net/url').then((r) => r.json()).then((r) => { DV_BASE = r.url || null; }).catch(() => {}); } catch (e) {}
+function dvBase() { const h = location.hostname; return (/^(\d+\.){3}\d+$|^localhost$/.test(h) ? (DV_BASE || location.origin) : location.origin).replace(/\/$/, ''); }
+function davetSheet(baslik, txt, link){ // davet penceresi: dokunuşla doğrudan WhatsApp/SMS açılır (iPhone engellemez)
+  var o=document.getElementById('dvSheet'); if(o) o.remove();
+  var d=document.createElement('div'); d.id='dvSheet';
+  d.setAttribute('style','position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))');
+  var b='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0;padding:13px;border-radius:14px;font:inherit;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer;';
+  var e=encodeURIComponent(txt);
+  d.innerHTML='<div style="background:#fffaf0;color:#3a2410;border-radius:20px;padding:16px;width:min(440px,100%);box-shadow:0 20px 40px rgba(0,0,0,.4)">'
+   +'<div style="font-weight:900;font-size:18px;text-align:center;margin-bottom:4px">'+baslik+'</div>'
+   +'<div style="font-size:13px;text-align:center;opacity:.75;word-break:break-all;margin-bottom:8px">'+link+'</div>'
+   +'<a href="https://wa.me/?text='+e+'" style="'+b+'background:#25d366;color:#fff">💬 WhatsApp ile gönder</a>'
+   +'<a href="sms:?&body='+e+'" style="'+b+'background:#e9e2d4;color:#3a2410">✉️ SMS ile gönder</a>'
+   +(navigator.share?'<button data-a="share" style="'+b+'background:#e9e2d4;color:#3a2410">📤 Başka uygulama…</button>':'')
+   +'<button data-a="copy" style="'+b+'background:#e9e2d4;color:#3a2410">🔗 Linki kopyala</button>'
+   +'<button data-a="close" style="'+b+'background:none;color:#8a5a2a;font-size:15px">Kapat</button></div>';
+  document.body.appendChild(d);
+  d.onclick=function(ev){ var a=ev.target.closest('[data-a]'); if(ev.target===d){ d.remove(); return; } if(!a) return;
+    if(a.dataset.a==='close') d.remove();
+    else if(a.dataset.a==='share') navigator.share({text:txt}).catch(function(){});
+    else if(a.dataset.a==='copy'){ var ok=function(){ a.textContent='✓ Kopyalandı'; }; try{ navigator.clipboard.writeText(link).then(ok,function(){ prompt('Linki kopyala:',link); }); }catch(x){ prompt('Linki kopyala:',link); } } };
+}
 function inviteTable() {
   if (!NET.id) return;
-  inviteBase().then((base) => {
-    const link = base.replace(/\/$/, '') + '/okey?masa=' + NET.id;
-    const txt = '🀄 Okey masama gel! Linke dokun, doğrudan masaya oturursun: ' + link;
-    if (navigator.share) navigator.share({ text: txt }).catch(() => { location.href = 'https://wa.me/?text=' + encodeURIComponent(txt); });
-    else location.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
-  });
+  const link = dvBase() + '/okey?masa=' + NET.id;
+  davetSheet('🀄 Okey masana davet et', '🀄 Okey masama gel! Linke dokun, doğrudan masaya oturursun: ' + link, link);
 }
 function autoJoinFromLink() {
   const m = /[?&]masa=([a-f0-9]+)/.exec(location.search); if (!m) return false;
