@@ -1,0 +1,72 @@
+diff --git a/src/call.js b/src/call.js
+index 2380c0d..1df20ec 100644
+--- a/src/call.js
++++ b/src/call.js
+@@ -226,2 +226,27 @@
+   };
++  // uygulamadan çıkıp dönünce (ekran görüntüsü, başka uygulama) telefon mikrofonu/kamerayı kapatır: geri aç
++  function revive() {
++    if (!inCall || !local) return;
++    Object.keys(peers).forEach(function (k) { var v = peers[k].video; if (v && v.paused && v.play) v.play().catch(function () {}); });
++    try { if (AC && AC.state !== 'running') AC.resume(); } catch (e) {}
++    var dead = local.getTracks().some(function (t) { return t.readyState === 'ended' || t.muted; });
++    if (!dead) return;
++    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 20 } } : false })
++      .catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true, video: false }); })
++      .then(function (s) {
++        if (!inCall) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
++        var old = local; local = s;
++        s.getAudioTracks().forEach(function (t) { t.enabled = mic; }); s.getVideoTracks().forEach(function (t) { t.enabled = cam; });
++        Object.keys(peers).forEach(function (k) {
++          var pc = peers[k].pc; if (!pc || !pc.getSenders) return;
++          pc.getSenders().forEach(function (sd) { var kind = sd.track && sd.track.kind; if (!kind) return; var nt = s.getTracks().filter(function (t) { return t.kind === kind; })[0]; if (nt) sd.replaceTrack(nt).catch(function () {}); });
++        });
++        var sv = $('cvSelf'), vv = sv && sv.querySelector('video'); if (vv) { vv.srcObject = s; vv.play && vv.play().catch(function () {}); }
++        try { selfMeter = s.getAudioTracks().length ? meterOf(s) : null; } catch (e) { selfMeter = null; }
++        if (old) old.getTracks().forEach(function (t) { t.stop(); });
++      }).catch(function () {});
++  }
++  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { setTimeout(revive, 400); setTimeout(revive, 2000); } });
++  window.addEventListener('pageshow', function () { setTimeout(revive, 400); });
++  window.addEventListener('focus', function () { setTimeout(revive, 400); });
+   C.active = function () { return inCall; };
+diff --git a/src/tavla.html b/src/tavla.html
+index c143c72..579b9f6 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -210,3 +210,10 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
+ @media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important;width:58px!important;aspect-ratio:1/1!important} } /* dikeyde kendi kameran sağ alt köşede, kare ve küçük: düğmelere binmez */
+-@media (orientation:portrait){ body:has(#cvBar) .game{padding-top:86px} html.tv3d-on body:has(#cvBar) .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 386px))!important} } /* aramada: üstte rakibin görüntüsüne yer aç, tahta biraz küçülür */
++@media (orientation:portrait){ body:has(#cvBar) .game{padding-top:86px} html.tv3d-on body:has(#cvBar) .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 400px))!important} } /* aramada: üstte rakibin görüntüsüne yer aç, tahta biraz küçülür */
++
++/* Zar At: sırası gelenin tahtasının ortasında, yarı şeffaf, kalın yazı */
++#rollOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:rgba(31,157,85,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
++#rollOv:active{transform:translate(-50%,-50%) scale(.96)}
++@keyframes roPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(95,224,143,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 12px rgba(95,224,143,0)}}
++html:not(.tv3d-on) #rollOv{display:none!important}
++html.tv3d-on #rollBtn{display:none!important}
+ </style>
+@@ -268,2 +275,3 @@ function pcSrc(c){ if(!document.body.classList.contains('th-ahsap')) return c===
+     <div id="diceRead" class="hidden"></div>
++    <button id="rollOv" class="hidden" type="button">🎲 Zar At</button>
+   </div></div>
+@@ -627,3 +635,3 @@ function renderGame(){
+   var myTurn = me && t.turn===me;
+-  $('rollBtn').classList.toggle('hidden', !(myTurn && t.phase==='roll'));
++  $('rollBtn').classList.toggle('hidden', !(myTurn && t.phase==='roll')); $('rollOv').classList.toggle('hidden', !(myTurn && t.phase==='roll'));
+   $('undoBtn').classList.toggle('hidden', !(myTurn && t.canUndo));
+@@ -808,2 +816,9 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
+       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
++      if(!mv && !cancel && b && to!==d.pt){ // tam hanenin üstüne bırakılmadıysa: en yakın geçerli hedefe (bir hane payı) oynat
++        var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*1.25;
++        myLegal().filter(function(m){ return String(m.from)===String(d.pt); }).forEach(function(m){
++          var tx, ok; if(m.to==='off'){ tx=FX.R+30; ok=true; } else { tx=ptX(+m.to); ok=((+m.to>=13)===(yy<350)); }
++          var dd=Math.abs(b.x-tx); if(ok && dd<bd){ bd=dd; best=m; } });
++        mv=best;
++      }
+       if(!mv){ TV3D.release(false); if(to===d.pt||!to){ renderHL(); } else { sel=null; renderHL(); } return; }
+@@ -832,2 +847,4 @@ setInterval(function(){
+ $('rollBtn').onclick=function(){ unlock(); post('/api/tavla/roll',{id:cur.id}).then(showErr); };
++$('rollOv').addEventListener('pointerdown',function(e){ e.stopPropagation(); });
++$('rollOv').onclick=function(e){ e.stopPropagation(); $('rollOv').classList.add('hidden'); $('rollBtn').onclick(); };
+ $('undoBtn').onclick=function(){ sel=null; post('/api/tavla/undo',{id:cur.id}).then(showErr); };
