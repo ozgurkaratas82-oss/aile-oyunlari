@@ -419,19 +419,22 @@ function showRead(k){ var el=$('diceRead'); if(!k||!cur){ el.classList.add('hidd
     h='<span class="nm">'+esc(nameOf(t.turn))+'</span> <b class="dv d'+a+'">'+a+'</b><span class="sep"> </span><b class="dv d'+b+'">'+b+'</b>'+(a===b?' <span class="cift">'+['','Hep yek','Dubara','Dü se','Dört cihar','Pencü','Düşeş'][a]+'!</span>':''); }
   el.innerHTML=h; el.dataset.k=k; el.classList.remove('hidden'); el.classList.remove('fade'); clearTimeout(showRead._t); showRead._t=setTimeout(function(){ el.classList.add('fade'); },1800); }
 function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-function render3D(){
-  var t=cur, p=t.pos, ps=[];
-  for (var i=1;i<=24;i++){ var v=p.pts[i]; if(!v) continue; var c=v>0?'w':'b', n=Math.abs(v); for (var k=0;k<n;k++){ var q=stackPos(i,k,n); ps.push({c:c,x:q.x,y:q.y}); } }
-  ['w','b'].forEach(function(c){ for (var k=0;k<p.bar[c];k++){ var y=c==='w'?420+k*34:280-k*34; ps.push({c:c,x:500,y:Y(y),bar:true}); } });
-  ['w','b'].forEach(function(c){ for (var k=0;k<p.off[c];k++) ps.push(traySlot(c,k)); });
-  if (inTrays()){ ps=[]; ['w','b'].forEach(function(c){ for (var k=0;k<15;k++) ps.push(traySlot(c,k)); }); }
-  // vurgular
+function hl3D(){
   var L=myLegal(), srcs={}, hl={srcs:[],dots:[],off:null}; L.forEach(function(m){ srcs[m.from]=1; });
   Object.keys(srcs).forEach(function(f){ var pos=topPiece(f==='bar'?'bar':+f); if(pos) hl.srcs.push({x:pos.x,y:pos.y,sel:sel===f}); });
   if (sel!==null) L.filter(function(m){ return String(m.from)===String(sel); }).forEach(function(m){
     if (m.to==='off'){ hl.off={x:922,y:378,w:54,h:298}; }
     else { var n=Math.abs(cur.pos.pts[m.to]), opp=cur.pos.pts[m.to]&&((cur.pos.pts[m.to]>0)!==(myColor()==='w')); var q=stackPos(m.to,opp?0:n,opp?1:Math.max(n+1,1)); hl.dots.push({x:q.x,y:q.y}); }
   });
+  return hl;
+}
+function render3D(){
+  var t=cur, p=t.pos, ps=[];
+  for (var i=1;i<=24;i++){ var v=p.pts[i]; if(!v) continue; var c=v>0?'w':'b', n=Math.abs(v); for (var k=0;k<n;k++){ var q=stackPos(i,k,n); ps.push({c:c,x:q.x,y:q.y}); } }
+  ['w','b'].forEach(function(c){ for (var k=0;k<p.bar[c];k++){ var y=c==='w'?420+k*34:280-k*34; ps.push({c:c,x:500,y:Y(y),bar:true}); } });
+  ['w','b'].forEach(function(c){ for (var k=0;k<p.off[c];k++) ps.push(traySlot(c,k)); });
+  if (inTrays()){ ps=[]; ['w','b'].forEach(function(c){ for (var k=0;k<15;k++) ps.push(traySlot(c,k)); }); }
+  var hl=hl3D();
   // zarlar
   var d=null, me=myColor();
   if (t.phase==='opening' && t.opening){ d={vals:[t.opening[me==='b'?'b':'w'],t.opening[me==='b'?'w':'b']],key:'o'+t.rollId+':'+t.opening.w+t.opening.b,opening:true,fromMe:true}; }
@@ -467,7 +470,7 @@ function renderHL(){
         var q=stackPos(m.to, opp?0:n, opp?1:Math.max(n+1,1)); h+='<circle cx="'+q.x+'" cy="'+q.y+'" r="24" fill="#ffd27a" opacity=".7" stroke="#fff" stroke-width="3"/>'; }
     });
   }
-  $('hl').innerHTML=h;
+  $('hl').innerHTML=h; if (window.TV3D && TV3D.ok && TV3D.setHL && cur) TV3D.setHL(hl3D()); // 3B tahtada da seçili pulun gideceği yerler hemen görünsün
   // dokunma alanları
   for (var i=1;i<=24;i++){ var top=i>=13; var y0=top?FX.T:350; z+='<rect data-pt="'+i+'" x="'+(ptX(i)-FX.W/2)+'" y="'+(flip()?700-y0-310:y0)+'" width="'+FX.W+'" height="310" fill="transparent"/>'; }
   z+='<rect data-pt="bar" x="'+(FX.M1)+'" y="28" width="'+(FX.M2-FX.M1)+'" height="644" fill="transparent"/>';
@@ -799,20 +802,23 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
     bw.style.touchAction='none';
     bw.addEventListener('pointerdown',function(e){
       if(!cur || dg) return; var b=TV3D.toBoard(e.clientX,e.clientY); if(!b) return; var pt=ptFromBoard(b.x,b.y); if(!pt) return;
-      dg={id:e.pointerId,pt:pt,x:e.clientX,y:e.clientY,on:false,can:false};
+      var L0=myLegal(), isSrc=function(q){ return L0.some(function(m){ return String(m.from)===q; }); };
+      if(!isSrc(pt) && !(sel!==null && L0.some(function(m){ return String(m.from)===String(sel) && String(m.to)===pt; }))){ // parmak hafif kaydıysa yandaki oynanabilir pulu tut
+        [-0.55,0.55,-0.9,0.9].some(function(k){ var q=ptFromBoard(b.x+k*FX.W,b.y); if(q && q!=='off' && isSrc(q)){ pt=q; return true; } return false; }); }
+      dg={id:e.pointerId,pt:pt,x:e.clientX,y:e.clientY,on:false,can:false,off:(e.pointerType==='touch'?95:0)};
       var L=myLegal(); var tgt = sel!==null && L.some(function(m){ return String(m.from)===String(sel) && String(m.to)===pt; });
       if (!tgt && L.some(function(m){ return String(m.from)===pt; })){ var tp=topPiece(pt); if(tp) dg.can=true, dg.tp=tp; }
       try{ bw.setPointerCapture(e.pointerId); }catch(x){}
     });
     bw.addEventListener('pointermove',function(e){
       if(!dg || e.pointerId!==dg.id || !dg.can) return;
-      if(!dg.on){ if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<8) return; if(!TV3D.grab(dg.tp.x,dg.tp.y)){ dg.can=false; return; } dg.on=true; sel=dg.pt; renderHL(); unlock(); }
-      var b=TV3D.toBoard(e.clientX,e.clientY); if(b) TV3D.dragTo(b.x,b.y);
+      if(!dg.on){ if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<5) return; if(!TV3D.grab(dg.tp.x,dg.tp.y)){ dg.can=false; return; } dg.on=true; sel=dg.pt; renderHL(); unlock(); }
+      var b=TV3D.toBoard(e.clientX,e.clientY); if(b) TV3D.dragTo(b.x,b.y-dg.off); // dokunmatikte pul parmağın biraz üstünde durur, parmak örtmez
     });
     function endDrag(e,cancel){
       if(!dg || e.pointerId!==dg.id) return; var d=dg; dg=null;
       if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Oynayabileceğin pullar işaretli; pulu tutup sürükle'); } return; }
-      var b=TV3D.toBoard(e.clientX,e.clientY), to=b&&ptFromBoard(b.x,b.y);
+      var b=TV3D.toBoard(e.clientX,e.clientY); if(b) b.y-=d.off; var to=b&&ptFromBoard(b.x,b.y);
       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
       if(!mv && !cancel && b && to!==d.pt){ // tam hanenin üstüne bırakılmadıysa: en yakın geçerli hedefe (bir hane payı) oynat
         var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*1.25;

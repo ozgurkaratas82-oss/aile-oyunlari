@@ -293,6 +293,14 @@ function targetOf(p) {
   if (!p.tray) { if (!p.bar) to.y = TOP + PH / 2 + 0.0006; q.setFromEuler(_e.set(0, (p.spin || 0), 0)); }
   return { to, q };
 }
+function buildHL(hl) { // vurgular (oynanabilir pullar, hedef noktalar)
+  root.remove(hlGroup); hlGroup.clear();
+  (hl.srcs || []).forEach((s) => { const r = new THREE.Mesh(ringGeo, ringMat); r.rotation.x = -Math.PI / 2; const p = S(s.x, s.y); r.position.set(p.x, TOP + PH + 0.0025, p.z); r.scale.setScalar(s.sel ? 1.15 : 1); hlGroup.add(r); });
+  (hl.dots || []).forEach((s) => { const d = new THREE.Mesh(dotGeo, dotMat); d.rotation.x = -Math.PI / 2; const p = S(s.x, s.y); d.position.set(p.x, TOP + 0.0015, p.z); hlGroup.add(d); });
+  if (hl.off) { const o = hl.off; const z0 = zOf(o.y), z1 = zOf(o.y + o.h); const pl = new THREE.Mesh(new THREE.PlaneGeometry(o.w / 1000, Math.abs(z1 - z0)), dotMat); pl.rotation.x = -Math.PI / 2; const p = S(o.x + o.w / 2, o.y); pl.position.set(p.x, TOP + 0.0015, (z0 + z1) / 2); hlGroup.add(pl); }
+  root.add(hlGroup);
+}
+TV.setHL = function (hl) { if (TV._last) TV._last = Object.assign({}, TV._last, { hl }); buildHL(hl); };
 TV.setState = function (st) {
   TV._last = st;
   // st: { pieces: [{c,x,y,tray?:±1}], hl, dice }
@@ -325,11 +333,7 @@ TV.setState = function (st) {
     free.forEach((m) => { m.visible = false; });
   });
   // vurgular
-  root.remove(hlGroup); hlGroup.clear();
-  (st.hl.srcs || []).forEach((s) => { const r = new THREE.Mesh(ringGeo, ringMat); r.rotation.x = -Math.PI / 2; const p = S(s.x, s.y); r.position.set(p.x, TOP + PH + 0.0025, p.z); r.scale.setScalar(s.sel ? 1.15 : 1); hlGroup.add(r); });
-  (st.hl.dots || []).forEach((s) => { const d = new THREE.Mesh(dotGeo, dotMat); d.rotation.x = -Math.PI / 2; const p = S(s.x, s.y); d.position.set(p.x, TOP + 0.0015, p.z); hlGroup.add(d); });
-  if (st.hl.off) { const o = st.hl.off; const z0 = zOf(o.y), z1 = zOf(o.y + o.h); const pl = new THREE.Mesh(new THREE.PlaneGeometry(o.w / 1000, Math.abs(z1 - z0)), dotMat); pl.rotation.x = -Math.PI / 2; const p = S(o.x + o.w / 2, o.y); pl.position.set(p.x, TOP + 0.0015, (z0 + z1) / 2); hlGroup.add(pl); }
-  root.add(hlGroup);
+  buildHL(st.hl);
   // zarlar
   if (st.dice && st.dice.key !== lastKey) {
     lastKey = st.dice.key; clearDice(); diceDone = null;
@@ -390,7 +394,7 @@ TV.toBoard = function (clientX, clientY) {
 // ---------- sürükle-bırak: pulu tutup çek, yerine koy ----------
 let drag = null;
 TV.grab = function (bx, by) {
-  const tp = S(bx, by); let best = null, bd = 0.05;
+  const tp = S(bx, by); let best = null, bd = 0.08; // geniş tutma payı
   ['w', 'b'].forEach((c) => pieces[c].forEach((m) => { if (!m.visible || m.parent !== root) return; const d = Math.hypot(m.position.x - tp.x, m.position.z - tp.z) - m.position.y * 0.2; if (d < bd) { bd = d; best = m; } }));
   if (!best) return false;
   for (let i = anims.length - 1; i >= 0; i--) if (anims[i].o === best) { const a = anims[i]; anims.splice(i, 1); best.position.copy(a.to); if (a.q1) best.quaternion.copy(a.q1); }
@@ -399,7 +403,7 @@ TV.grab = function (bx, by) {
 TV.dragTo = function (bx, by) {
   if (!drag) return; const p = S(bx, by); const m = drag.m;
   m.position.set(Math.max(-0.49, Math.min(0.49, p.x)), RT + PH + 0.012, Math.max(-0.34 - 0.35 * (ZS - 1), Math.min(0.34 + 0.35 * (ZS - 1), p.z)));
-  m.quaternion.setFromEuler(_e.set(0, 0, 0)); m.scale.setScalar(1.12);
+  m.quaternion.setFromEuler(_e.set(0, 0, 0)); m.scale.setScalar(1.22);
 };
 TV.release = function (ok) {
   if (!drag) return; const d = drag; drag = null; d.m.scale.setScalar(1);
