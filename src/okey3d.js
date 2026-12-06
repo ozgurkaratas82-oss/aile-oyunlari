@@ -137,7 +137,7 @@ function yellowFix(code) {
       for (let i = 0; i < p.length; i += 4) { const r = p[i], g = p[i + 1], b = p[i + 2]; if (g >= r - 15) continue; const a = Math.min(1, Math.max(0, (r - b) / 235)); if (a < 0.02) continue; p[i] = 255 * (1 - a) + T[0] * a; p[i + 1] = 255 * (1 - a) + T[1] * a; p[i + 2] = 255 * (1 - a) + T[2] * a; }
       x.putImageData(d, 0, 0); YEL[code].canvas = c; YEL[code].url = c.toDataURL('image/jpeg', 0.92);
       const fm = faceCache[code]; if (fm && fm.map) { fm.map.image = c; fm.map.needsUpdate = true; }
-      if (typeof R2 !== 'undefined' && R2.divs) R2.divs.forEach((dv) => { if (dv._m && dv._m.userData.code === code) dv.style.backgroundImage = 'url(' + YEL[code].url + ')'; });
+      if (typeof R2 !== 'undefined' && R2.divs) R2.divs.forEach((dv) => { if (dv._m && dv._m.userData.code === code && !dv._m.userData.flip) { dv.style.backgroundImage = 'url(' + YEL[code].url + ')'; dv._bg = dv.style.backgroundImage; } });
     } catch (e) {}
   };
   img.src = '/img/tiles/f' + code + '.jpg';
@@ -1035,7 +1035,7 @@ function placeLabels() {
 const R2 = { on: false, h: 0, cols: 15, rows: 2, tw: 40, th: 56, gap: 3, rg: 8, x0: 0, top: 0, divs: new Map(), drag: null, ghost: null, want: null, sig: '' };
 function resize() {
   // yatayda masa büyük ıstakanın arkasına kadar uzansın (kendi masa ıstakam zaten alttaki ıstakada); masa büyük görünür
-  const land = R2.on && window.innerWidth > window.innerHeight, ov = land ? Math.round(R2.h * 0.4) : 0;
+  const land = R2.on && window.innerWidth > window.innerHeight, ov = land ? Math.round(R2.h * 0.5) : 0;
   const w = window.innerWidth, h = Math.max(140, window.innerHeight - R2.h + ov);
   canvas.style.height = h + 'px'; canvas.style.bottom = 'auto';
   renderer.setSize(w, h, false); camera.aspect = w / h;
@@ -1046,7 +1046,7 @@ function resize() {
     camera.fov = 38; const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     // karşıdaki üç ıstaka da tamamen görünsün (yan ıstakalar ve üstteki dahil)
     // yatayda masa ekranı doldursun: kendi masa ıstakam zaten alttaki büyük ıstakada görünüyor, onun ön kısmı kırpılır
-    const fv = (h - ov) / h; const zMin = portrait ? -0.93 : -0.78, zVis = portrait ? 0.93 : 0.84, zMax = zMin + (zVis - zMin) / fv;
+    const fv = (h - ov) / h; const zMin = portrait ? -0.93 : -0.64, zVis = portrait ? 0.93 : 0.76, zMax = zMin + (zVis - zMin) / fv;
     const hx = portrait ? 0.85 : 0.92, cz = (zMin + zMax) / 2, hz = (zMax - zMin) / 2; // dikeyde dış ahşap kenar biraz kırpılır, masa büyür
     const d = Math.max(hz / tf, hx / (tf * asp)) * 1.02;
     camera.position.set(0, d, cz + d * 0.17); camera.lookAt(0, 0, cz);
@@ -1164,11 +1164,11 @@ html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 const faceUrl = (code) => (YEL[code] && YEL[code].url) || '/img/tiles/f' + code + '.jpg';
 function rackLayout() {
   const W = window.innerWidth, H = window.innerHeight, port = H > W;
-  R2.cols = port ? 8 : 15; R2.rows = port ? 4 : 2; // dikeyde 8 sütun × 4 sıra: taşlar daha iri
+  R2.cols = port ? 10 : 15; R2.rows = port ? 3 : 2;
   const gap = R2.gap = Math.max(2, Math.round(W * 0.004)); R2.rg = port ? 12 : 11;
   let tw = Math.floor((W - 16 - (R2.cols - 1) * gap) / R2.cols);
   let th = Math.round(tw * 1.385);
-  const maxH = (port ? 0.36 : 0.27) * H - 20 - (R2.rows - 1) * R2.rg;
+  const maxH = (port ? 0.25 : 0.30) * H - 20 - (R2.rows - 1) * R2.rg;
   if (th * R2.rows > maxH) { th = Math.floor(maxH / R2.rows); tw = Math.floor(th / 1.385); }
   R2.tw = tw; R2.th = th; R2.top = 10;
   // ıstaka genişliği taşlara göre: yan çevirince ekran boyu uzamasın, standart boyda ortada dursun
@@ -1229,7 +1229,7 @@ function r2dFrame() {
     sig += hideMine ? 'H' : '';
     if (!m.userData.r2d && !animSet.has(m)) { m.userData.r2d = true; m.userData.pop = true; }
     mattify(m);
-    sig += m.id + (m.userData.r2d ? 'v' : 'h') + (m.userData.sel ? 's' : '') + ',';
+    sig += m.id + (m.userData.r2d ? 'v' : 'h') + (m.userData.sel ? 's' : '') + (m.userData.flip ? 'f' : '') + ',';
   }
   handRender();
   if (sig === R2.sig) return; R2.sig = sig;
@@ -1238,7 +1238,8 @@ function r2dFrame() {
     const m = myTiles[i]; if (!m || !m.userData.r2d) continue;
     seen.add(m.id);
     let d = R2.divs.get(m.id);
-    if (!d) { d = document.createElement('div'); d.className = 't2'; d.style.backgroundImage = 'url(' + faceUrl(m.userData.code) + ')'; d._m = m; R2.el.appendChild(d); R2.divs.set(m.id, d); }
+    if (!d) { d = document.createElement('div'); d.className = 't2'; d._m = m; R2.el.appendChild(d); R2.divs.set(m.id, d); }
+    { const bg = 'url(' + faceUrl(m.userData.flip ? 'back' : m.userData.code) + ')'; if (d._bg !== bg) { d.style.backgroundImage = bg; d._bg = bg; } } // basılı tutunca ters çevrilen taş
     if (m.userData.pop) { m.userData.pop = false; d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
     d.style.width = R2.tw + 'px'; d.style.height = R2.th + 'px';
     if (!(R2.drag && R2.drag.d === d && R2.drag.moved)) { const p = slotXY(i); d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; }
@@ -1282,11 +1283,12 @@ R2.el.addEventListener('pointerdown', (e) => {
   unlock(); const d = e.target.closest && e.target.closest('.t2'); if (!d || R2.drag || R2.show || NET.watch) return;
   const rt = d.getBoundingClientRect();
   R2.drag = { d, m: d._m, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - rt.left, oy: e.clientY - rt.top, moved: false };
+  R2.drag.lp = setTimeout(() => { const g2 = R2.drag; if (g2 && g2.d === d && !g2.moved) { g2.flipped = true; d._m.userData.flip = !d._m.userData.flip; try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} clack(); R2.sig = ''; handSync(); } }, 480); // basılı tut: taşı ters çevir / geri çevir
   try { R2.el.setPointerCapture(e.pointerId); } catch (x) {}
 });
 R2.el.addEventListener('pointermove', (e) => {
   const g = R2.drag; if (!g || e.pointerId !== g.id) return;
-  if (!g.moved) { if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; g.moved = true; g.d.classList.add('drag'); g.d.classList.remove('sel'); handSync(); }
+  if (!g.moved) { if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; if (g.flipped) return; clearTimeout(g.lp); g.moved = true; g.d.classList.add('drag'); g.d.classList.remove('sel'); handSync(); }
   const rt = R2.el.getBoundingClientRect();
   g.d.style.left = (e.clientX - rt.left - g.ox) + 'px'; g.d.style.top = (e.clientY - rt.top - g.oy) + 'px';
   if (e.clientY < rt.top - 6) {
@@ -1301,10 +1303,10 @@ R2.el.addEventListener('pointermove', (e) => {
   }
 });
 function r2End(e, cancel) {
-  const g = R2.drag; if (!g || e.pointerId !== g.id) return; R2.drag = null;
+  const g = R2.drag; if (!g || e.pointerId !== g.id) return; R2.drag = null; clearTimeout(g.lp);
   R2.ph.style.display = 'none'; showHint(null); R2.indHot = 0; g.d.classList.remove('drag');
   const m = g.m; R2.sig = ''; handSync();
-  if (!g.moved) { if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
+  if (!g.moved) { if (g.flipped) return; if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
   if (cancel) return;
   const rt = R2.el.getBoundingClientRect();
   if (e.clientY < rt.top - 6) { if (is101()) { const mi = meldAt(e.clientX, e.clientY); if (mi >= 0) { isleMe(m, mi); return; } r2Discard(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
@@ -1408,6 +1410,7 @@ function handSync() {
     const kk = (R2.show ? 'W:' : '') + key; seen.add(kk);
     let h = H3.meshes.get(kk);
     if (!h) { h = h3Tile(c); H3.group.add(h); H3.meshes.set(kk, h); }
+    { const want = m.userData.flip ? h3Mat('back') : h3Mat(c); if (h.material[4] !== want) { const mats = h.material.slice(); mats[4] = want; h.material = mats; } } // basılı tutunca ters çevrilmiş taş
     const p = slotXY(i);
     h.scale.set(sx, sy, sx * 1.15);
     h.userData.tx = p.x + R2.tw / 2; h.userData.ty = -(p.y + R2.th / 2) + (m.userData.sel ? 12 : 0);

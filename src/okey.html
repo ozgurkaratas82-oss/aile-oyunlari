@@ -99,6 +99,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
   #diceRes .drow img{height:20px!important;width:20px!important}
   #diceBtn{top:69%;font-size:22px;padding:11px 30px}
 }
+
+/* Yeni oyun düğmesi belirgin */
+#dealBtn{background:linear-gradient(180deg,#5fe08f,#1f9d55)!important;border-color:#178046!important;color:#fff!important;box-shadow:0 3px 0 #146c3b,0 0 12px rgba(95,224,143,.45)}
+/* yatay telefonda puan tablosu ekrana sığsın */
+@media (orientation:landscape) and (max-height:520px){
+  #scoreModal{padding:6px}
+  #scoreModal .sheet{padding:8px 16px;max-height:96vh;width:min(620px,96vw);border-radius:16px}
+  #scoreModal h2{font-size:17px}
+  #scoreModal .sub{font-size:12px;margin:0}
+  #scoreModal .gost{margin:2px 0 4px;font-size:13px}
+  #scoreModal .gost img{height:34px!important;width:auto!important}
+  #scoreModal table{font-size:13px}
+  #scoreModal th,#scoreModal td{padding:3px 8px}
+  #scoreModal th{font-size:10px}
+  #scNote{font-size:10.5px!important;margin-top:3px!important;line-height:1.25}
+  #scoreModal #okBtn{margin-top:6px;padding:8px 14px}
+}
 </style>
 <script src="/call.js"></script>
 <script src="/fs.js"></script>
