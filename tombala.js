@@ -6655,6 +6655,17 @@ setTimeout(() => {
     else tBot(t);
   }
 }, 500);
+(function uyanikTut() {
+  const url = process.env.RENDER_EXTERNAL_URL;
+  if (!url) return;
+  setInterval(() => {
+    try {
+      require("https").get(url + "/favicon.ico", (r) => r.resume()).on("error", () => {
+      });
+    } catch (e) {
+    }
+  }, 9 * 6e4);
+})();
 function start() {
   server.once("error", (err) => {
     if (!CLOUD && err.code === "EADDRINUSE" && PORT < 3020) {

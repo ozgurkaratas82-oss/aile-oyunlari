@@ -714,6 +714,11 @@ setTimeout(() => {
   }
 }, 500);
 
+// Render ücretsiz sürüm 15 dk istek gelmezse uyur: sunucu 9 dakikada bir kendi dış adresini çağırır, uyumaz
+(function uyanikTut() {
+  const url = process.env.RENDER_EXTERNAL_URL; if (!url) return;
+  setInterval(() => { try { require('https').get(url + '/favicon.ico', (r) => r.resume()).on('error', () => {}); } catch (e) {} }, 9 * 60e3);
+})();
 function start() {
   server.once('error', err => {
     if (!CLOUD && err.code === 'EADDRINUSE' && PORT < 3020) { PORT++; start(); }
