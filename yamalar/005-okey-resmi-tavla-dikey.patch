@@ -1,0 +1,54 @@
+diff --git a/src/home.html b/src/home.html
+index b9c230d..b8dba4c 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -205,3 +205,3 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
+       <div class="ttl">OKEY</div><div class="sub">Klasik · Renkli · 101</div>
+-      <div class="art"><img src="/img/u_okey.jpg" alt=""><span class="tag">Klasik · Renkli · 101</span></div>
++      <div class="art"><img src="/img/u_okey2.jpg" alt=""><span class="tag">Klasik · Renkli · 101</span></div>
+       <div class="btns"><a class="play" href="/okey">▶ OYNA</a></div>
+diff --git a/src/server.js b/src/server.js
+index 785e8fd..2b1462c 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -19,3 +19,3 @@ const T = require('./tavla.js');
+ const ICONS = require('./icons.js');
+-const IMGS = require('./imgs.js');
++const IMGS = Object.assign({}, require('./imgs.js'), require('./imgs2.js'));
+ const TILES = require('./tiles.js');
+@@ -300,6 +300,6 @@ const server = http.createServer(async (req, res) => {
+     }
+-    const im = /^\/img\/(tombala|tavla|okey|board|chkL|chkD|u_tombala|u_tavla|u_pullar|u_okey|istaka|rack|felt|okeytable|room|rackw|rack_modern|rack_wood|rback_modern|rback_wood|woodtable|rack_carved|rback_carved|walnut|tablewood|rback_photo|walnut_photo|chip|paper|tv_L|tv_R|tv_lid|tv_side|tv_ebony|tv_tray|tv_pw|tv_pd|tv_medal|tv_side2|tv_pbump|tv_pbump2|paper2|paper2b|m_klasik|m_renkli|m_c101|m_c101klasik|m_c101katlamali)\.(jpg|png|webp)$/.exec(p);
++    const im = /^\/img\/(tombala|tavla|okey|board|chkL|chkD|u_tombala|u_tavla|u_pullar|u_okey|u_okey2|istaka|rack|felt|okeytable|room|rackw|rack_modern|rack_wood|rback_modern|rback_wood|woodtable|rack_carved|rback_carved|walnut|tablewood|rback_photo|walnut_photo|chip|paper|tv_L|tv_R|tv_lid|tv_side|tv_ebony|tv_tray|tv_pw|tv_pd|tv_medal|tv_side2|tv_pbump|tv_pbump2|paper2|paper2b|m_klasik|m_renkli|m_c101|m_c101klasik|m_c101katlamali)\.(jpg|png|webp)$/.exec(p);
+     if (req.method === 'GET' && im) {
+       res.writeHead(200, { 'Content-Type': im[2] === 'png' ? 'image/png' : im[2] === 'webp' ? 'image/webp' : 'image/jpeg', 'Cache-Control': 'max-age=86400' });
+-      return res.end(Buffer.from(IMGS[im[1]], 'base64'));
++      return res.end(Buffer.from(IMGS[im[1]] || IMGS[im[1].replace(/2$/, '')], 'base64')); // yeni resim henüz yüklenmediyse eskisi
+     }
+diff --git a/src/tavla.html b/src/tavla.html
+index 6e02a72..09204eb 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -158,2 +158,13 @@ html body #cvSelf{top:calc(62px + var(--safe-t));bottom:auto!important;left:auto
+ @media (orientation:landscape) and (max-height:600px){ #turnWarn{left:auto;right:calc(14px + var(--safe-r,0px));bottom:calc(10px + var(--safe-b,0px));transform:none;max-width:38vw;font-size:13px} }
++/* dikeyde oyun ekranın ortasına toplansın: alt yarı boş kalmasın */
++@media (orientation:portrait){
++  .game:not(.hidden){min-height:calc(100dvh - 150px - var(--safe-b,0px));justify-content:center;gap:6px}
++  /* isim satırları ince: tahta büyüsün */
++  .game .pl{padding:4px 12px;min-height:0;border-radius:12px;gap:8px}.game .pl .pc{width:24px;height:24px}.game .pl .n{font-size:15px}.game .pl .s{font-size:17px}.game .pl .pip{font-size:11px}
++  /* tahta kenardan kenara */
++  .tv3d-on .bwrap{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw);border-radius:0!important;height:min(calc(100vw * 0.70), calc(100dvh - 250px))!important}
++  /* Zar At belirgin: tek başına, yeşil, büyük */
++  .game .controls{flex-wrap:wrap}
++  #rollBtn{order:-1;flex:1 0 100%;font-size:21px;padding:15px 10px;background:linear-gradient(180deg,#5fe08f,#1f9d55);color:#fff;border-color:#178046;box-shadow:0 5px 0 #146c3b,0 8px 18px rgba(31,157,85,.35)}
++}
+ /* dikeyde arama düğmeleri alttaki boş alana: başlığın üstüne binmesin */
+diff --git a/src/tavla3d.js b/src/tavla3d.js
+index 5ba947e..3ed8b04 100644
+--- a/src/tavla3d.js
++++ b/src/tavla3d.js
+@@ -324,3 +324,3 @@ function resize() {
+   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+-  const hw = 0.5 * 1.012, hh = 0.35 * 1.03;
++  const hw = 0.5 * (portrait ? 0.985 : 1.012), hh = 0.35 * (portrait ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
+   const dist = Math.max(hw / (tf * camera.aspect), hh / tf);
