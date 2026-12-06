@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const TV = { ok: false, tema: (() => { try { return localStorage.getItem('tv_tema') || 'ahsap'; } catch (e) { return 'ahsap'; } })() };
-const AH = TV.tema !== 'sedef'; // ahşap tema (varsayılan); 'sedef' eski abanoz-sedef görünüm
+const TV = { ok: false, tema: (() => { try { return localStorage.getItem('tv_tema') || 'turk'; } catch (e) { return 'turk'; } })() };
+const AH = TV.tema !== 'sedef'; // 'turk' sedef kakma (varsayılan), 'ahsap' ahşap; 'sedef' eski abanoz-sedef görünüm
 window.TV3D = TV;
 
 let renderer, scene, camera, host, canvas, LOW = false;
