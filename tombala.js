@@ -3182,7 +3182,8 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
 #temaPick button.opt small{display:block;font-weight:600;font-size:12px;opacity:.75}
 #temaPick .kapat{display:block;margin:10px auto 0;background:none;border:0;color:#f1d48a;font:inherit;font-weight:800;cursor:pointer}
 @media (orientation:portrait){ .temaBtn{padding-left:12px;padding-right:12px} .th-ahsap .top h1{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:58px} body:has(#cvBar) .game,body:has(#cvJoin) .game{padding-bottom:96px} }
-@media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important;width:62px!important} } /* dikeyde kendi kameran sa\u011F alt k\xF6\u015Fede */
+@media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important;width:58px!important;aspect-ratio:1/1!important} } /* dikeyde kendi kameran sa\u011F alt k\xF6\u015Fede, kare ve k\xFC\xE7\xFCk: d\xFC\u011Fmelere binmez */
+@media (orientation:portrait){ body:has(#cvBar) .game{padding-top:86px} html.tv3d-on body:has(#cvBar) .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 386px))!important} } /* aramada: \xFCstte rakibin g\xF6r\xFCnt\xFCs\xFCne yer a\xE7, tahta biraz k\xFC\xE7\xFCl\xFCr */
 </style>
 <script src="/fs.js"></script>
 </head>
@@ -3516,7 +3517,7 @@ function onTavla(st){
   if (window.CALL && myColor()){
     var room='tavla:'+cur.id;
     if (!window.__callRoom || window.__callRoom!==room){ window.__callRoom=room;
-      CALL.setup({ room: room, name: myName||'Oyuncu', pid: uid, place: function(m){ var r=$('bwrap').getBoundingClientRect(), o=$('oppBox').getBoundingClientRect(); if (innerHeight>innerWidth){ var sb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b'))||0; return { x: 10+48, y: innerHeight-12-sb, w: 96 }; } /* dikeyde: sol alt k\xF6\u015Fe, tahtan\u0131n ve isimlerin \xFCst\xFCne binmez */ if (o.left>r.right-10){ var w=Math.min(o.width*0.62,128); return { x: o.left+o.width/2, y: o.top-8, w: w }; } var side=r.left; if (side>200) return { x: side/2, y: r.top+Math.min(220,r.height*0.45), w: Math.min(220, side-20) }; return { x: r.right-66, y: r.top+96, w: 112 }; } });
+      CALL.setup({ room: room, name: myName||'Oyuncu', pid: uid, place: function(m){ var r=$('bwrap').getBoundingClientRect(), o=$('oppBox').getBoundingClientRect(); if (innerHeight>innerWidth){ return { x: o.left+o.width/2, y: o.top-6, w: 100 }; } /* dikeyde: rakip \xFCstte, isim kart\u0131n\u0131n hemen \xFCst\xFCndeki bo\u015Flukta (tahtay\u0131, isimleri, d\xFC\u011Fmeleri \xF6rtmez) */ if (o.left>r.right-10){ var w=Math.min(o.width*0.62,128); return { x: o.left+o.width/2, y: o.top-8, w: w }; } var side=r.left; if (side>200) return { x: side/2, y: r.top+Math.min(220,r.height*0.45), w: Math.min(220, side-20) }; return { x: r.right-66, y: r.top+96, w: 112 }; } });
       CALL.setRoom(room);
     }
   }
