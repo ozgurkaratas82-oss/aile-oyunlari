@@ -1,0 +1,9 @@
+diff --git a/src/tavla.html b/src/tavla.html
+index 68e0c33..df19bca 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -209,3 +209,3 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
+ @media (orientation:portrait){ .temaBtn{padding-left:12px;padding-right:12px} .th-ahsap .top h1{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:58px} body:has(#cvBar) .game,body:has(#cvJoin) .game{padding-bottom:96px} }
+-@media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important} } /* dikeyde kendi kameran sağ alt köşede */
++@media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important;width:62px!important} } /* dikeyde kendi kameran sağ alt köşede */
+ </style>
