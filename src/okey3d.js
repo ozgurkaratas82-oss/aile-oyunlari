@@ -463,7 +463,7 @@ const faceUpQ = (s) => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math
 const myTiles = new Array(30).fill(null);
 function slotOf(i) {
   // dikeyde el ıstakası 3x10: masadaki ıstaka da aynı diziliş görünsün (1. sıra üst, 2. sıra alt, 3. sıra sağ uçlara)
-  if (typeof R2 !== 'undefined' && R2.on && R2.cols === 10) { const r = Math.floor(i / 10), c = i % 10; if (r === 0) return [1, c]; if (r === 1) return [0, c]; return c < 5 ? [1, 10 + c] : [0, 5 + c]; }
+  if (typeof R2 !== 'undefined' && R2.on && R2.cols < 15) { const n = R2.cols, r = Math.floor(i / n), c = i % n; if (r === 0) return [1, c]; if (r === 1) return [0, c]; const rem = i - 2 * n, half = 15 - n; return rem < half ? [1, n + rem] : [0, n + rem - half]; }
   return i < 15 ? [1, i] : [0, i - 15];
 }
 function placeMine(i, mesh, dur = 300, delay = 0, arc = 0.05) {
@@ -501,10 +501,27 @@ function sortSeri(h) {
   const groups = res.melds.map(orderRunCodes);
   const key = (c) => c === G.okey ? 999 : COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
   const rest = (res.rest || []).slice().sort((a, b) => key(a) - key(b));
-  // kalanlar (pere girmeyenler): tek blokta, sayı sırasıyla (renkler karışık) — yan yana aynı renk dizilip seri sanılmasın; okey en sonda
-  const nk = (c) => (c === G.okey ? 999 : parseInt(R101.norm(c, G.okey).slice(1), 10) * 10 + COLORS.indexOf(R101.norm(c, G.okey)[0]));
-  const left = rest.slice().sort((a, b) => nk(a) - nk(b)); if (left.length) groups.push(left);
-  return packGroups(groups);
+  // kalanlar (pere girmeyenler): renk renk; aynı rengin ardışık olmayanları (4-5 | 8-9) yer yettikçe ayrı gruplara bölünür — seri sanılmasın
+  const byC = {}; rest.forEach((c) => { const g = c === G.okey ? 'J' : R101.norm(c, G.okey)[0]; (byC[g] = byC[g] || []).push(c); });
+  const num = (c) => parseInt(R101.norm(c, G.okey).slice(1), 10);
+  let lefts = COLORS.filter((g) => byC[g]).map((g) => byC[g].slice()); if (byC.J) lefts.push(byC.J);
+  const cols = R2.on ? R2.cols : 15, rows = Math.ceil(30 / cols), cap = (r) => Math.min(cols, 30 - r * cols);
+  const fit = (gs) => { // ilk boş yere yerleştir (sırayı koruyarak, satırdaki boşlukları doldurarak)
+    const used = new Array(rows).fill(0), slot = []; for (let r = 0; r < rows; r++) slot.push([]);
+    for (const g of gs) { let ok = false;
+      for (let r = 0; r < rows; r++) { const need = g.length + (used[r] ? 1 : 0); if (used[r] + need <= cap(r)) { if (used[r]) slot[r].push(null); g.forEach((c) => slot[r].push(c)); used[r] += need; ok = true; break; } }
+      if (!ok) return null; }
+    const out = []; for (let r = 0; r < rows; r++) { for (let k = 0; k < cap(r); k++) out.push(slot[r][k] === undefined ? null : slot[r][k]); }
+    return out; };
+  let best = fit(groups.concat(lefts));
+  if (best) { // seriye benzeyen yerlerden (fark 2-3) başlayarak böl
+    const cand = []; lefts.forEach((g, gi) => { for (let i = 1; i < g.length; i++) { if (g[i] === G.okey || g[i - 1] === G.okey) continue; const d = num(g[i]) - num(g[i - 1]); if (d >= 2 && d <= 3) cand.push({ c: g[i], d }); /* yalnızca seriye benzeyen boşluklar (5-8 gibi) */ } });
+    cand.sort((x, y) => x.d - y.d);
+    for (const k of cand) { const trial = []; lefts.forEach((g) => { const i = g.indexOf(k.c); if (i > 0) { trial.push(g.slice(0, i), g.slice(i)); } else trial.push(g); });
+      const o = fit(groups.concat(trial)); if (o) { lefts = trial; best = o; } }
+    return best;
+  }
+  return packGroups(groups.concat([rest]));
 }
 function sortCift(h) {
   const cnt = {}; h.forEach((x) => cnt[x] = (cnt[x] || 0) + 1);
@@ -1115,7 +1132,7 @@ html.r2 #cvSelf{top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!import
 html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 @media (orientation:portrait){
   html.r2 .actions{left:0!important;right:0!important;flex-direction:row!important;justify-content:center}
-  html.r2 .msg{top:auto!important;bottom:calc(var(--rk) + 54px)!important;max-width:94vw!important;left:50%!important;transform:translateX(-50%)!important}
+  html.r2 .msg{top:calc(env(safe-area-inset-top,0px) + 58px)!important;bottom:auto!important;max-width:94vw!important;left:50%!important;transform:translateX(-50%)!important}
   html.r2 #turnTimer{bottom:calc(var(--rk) + 96px)!important}
 }
 }`;
@@ -1130,11 +1147,11 @@ html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 const faceUrl = (code) => '/img/tiles/f' + code + '.jpg';
 function rackLayout() {
   const W = window.innerWidth, H = window.innerHeight, port = H > W;
-  R2.cols = port ? 10 : 15; R2.rows = port ? 3 : 2;
+  R2.cols = port ? 8 : 15; R2.rows = port ? 4 : 2; // dikeyde 8 sütun × 4 sıra: taşlar daha iri
   const gap = R2.gap = Math.max(2, Math.round(W * 0.004)); R2.rg = port ? 12 : 11;
   let tw = Math.floor((W - 16 - (R2.cols - 1) * gap) / R2.cols);
   let th = Math.round(tw * 1.385);
-  const maxH = (port ? 0.25 : 0.27) * H - 20 - (R2.rows - 1) * R2.rg;
+  const maxH = (port ? 0.36 : 0.27) * H - 20 - (R2.rows - 1) * R2.rg;
   if (th * R2.rows > maxH) { th = Math.floor(maxH / R2.rows); tw = Math.floor(th / 1.385); }
   R2.tw = tw; R2.th = th; R2.top = 10;
   // ıstaka genişliği taşlara göre: yan çevirince ekran boyu uzamasın, standart boyda ortada dursun
