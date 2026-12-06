@@ -63,6 +63,58 @@ function ahsapZemin() { // ahşap tavla zemini: açık ahşap, koyu ceviz / aç�
   x.restore();
   _kz = new THREE.CanvasTexture(c); _kz.colorSpace = THREE.SRGBColorSpace; _kz.anisotropy = 8; return _kz;
 }
+
+function inci(x, dark, x0, y0, w, h) { // sedef (inci) dokusu: dalgalı damarlar
+  for (let i = 0; i < 18; i++) { x.strokeStyle = dark ? `rgba(200,200,205,${0.08 + Math.random() * 0.14})` : `rgba(150,150,165,${0.08 + Math.random() * 0.16})`; x.lineWidth = 1 + Math.random() * 3; x.beginPath(); let px = x0 + Math.random() * w, py = y0 + Math.random() * h; x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (Math.random() - .5) * 60; py += (Math.random() - .5) * 60; x.quadraticCurveTo(px + 20, py - 20, px, py); } x.stroke(); }
+}
+function seritDesen(x) { // kakma şerit: kırmızı-yeşil-beyaz-siyah çapraz
+  const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d');
+  const cols = ['#b3262a', '#f4efe2', '#2e6b3a', '#111'];
+  for (let i = -2; i < 6; i++) { g.fillStyle = cols[(i + 8) % 4]; g.beginPath(); g.moveTo(i * 4, 0); g.lineTo(i * 4 + 4, 0); g.lineTo(i * 4 + 4 - 16, 16); g.lineTo(i * 4 - 16, 16); g.closePath(); g.fill(); }
+  return x.createPattern(c, 'repeat');
+}
+function yildizMozaik(x, cx, cy, r) { // sedef kakma yıldız: siyah-beyaz üçgenler, kırmızı göbek
+  x.save(); x.translate(cx, cy);
+  x.fillStyle = '#f4efe2'; x.fillRect(-r, -r, 2 * r, 2 * r);
+  for (let k = 0; k < 16; k++) { const a0 = k * Math.PI / 8, a1 = a0 + Math.PI / 8; x.fillStyle = k % 2 ? '#141414' : '#f4efe2'; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a0) * r, Math.sin(a0) * r); x.lineTo(Math.cos(a1) * r * 0.62, Math.sin(a1) * r * 0.62); x.closePath(); x.fill(); }
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; x.fillStyle = '#141414'; x.beginPath(); x.moveTo(Math.cos(a) * r * 0.25, Math.sin(a) * r * 0.25); x.lineTo(Math.cos(a + 0.2) * r * 0.55, Math.sin(a + 0.2) * r * 0.55); x.lineTo(Math.cos(a) * r * 0.95, Math.sin(a) * r * 0.95); x.lineTo(Math.cos(a - 0.2) * r * 0.55, Math.sin(a - 0.2) * r * 0.55); x.closePath(); x.fill(); }
+  x.fillStyle = '#c0282c'; x.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, rr = k % 2 ? r * 0.12 : r * 0.24; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill();
+  x.strokeStyle = '#141414'; x.lineWidth = 2; x.strokeRect(-r, -r, 2 * r, 2 * r);
+  x.restore();
+}
+function sekizgen(x, cx, cy, r) { // nokta işi sekizgen madalyon
+  x.save(); x.translate(cx, cy);
+  const oct = (rr) => { x.beginPath(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); };
+  oct(r); x.fillStyle = '#141414'; x.fill(); oct(r * 0.86); x.fillStyle = '#f4efe2'; x.fill();
+  for (let ring = 1; ring <= 3; ring++) { const rr = r * 0.22 * ring, n = 6 * ring + 2; for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n; x.fillStyle = (k + ring) % 3 === 0 ? '#c0282c' : '#141414'; x.beginPath(); x.arc(Math.cos(a) * rr, Math.sin(a) * rr, r * 0.06, 0, Math.PI * 2); x.fill(); } }
+  x.fillStyle = '#c0282c'; x.beginPath(); x.arc(0, 0, r * 0.1, 0, Math.PI * 2); x.fill();
+  x.restore();
+}
+function turkZemin() { // otantik Türk sedef kakma tavla: ceviz zemin, sedef haneler, kakma şeritler, ortada mozaik pano
+  if (_kz) return _kz;
+  const W = 760, H = 1312, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#2a150a'); gr.addColorStop(0.5, '#351b0d'); gr.addColorStop(1, '#28140a'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  grain(x, 0, 0, W, H, 'rgba(20,8,2,A)', 140, 8);
+  const pw = W / 6, ph = H * 0.42, band = seritDesen(x);
+  for (let i = 0; i < 6; i++) for (const top of [true, false]) {
+    const white = (i + (top ? 0 : 1)) % 2 === 0, x0 = i * pw + 4, x1 = (i + 1) * pw - 4, y0 = top ? 0 : H, y1 = top ? ph : H - ph, cx = (x0 + x1) / 2, sg = top ? 1 : -1;
+    const tri = (ins) => { x.beginPath(); x.moveTo(x0 + ins, y0); x.lineTo(x1 - ins, y0); x.lineTo(cx, y1 - sg * ins * 2.6); x.closePath(); };
+    tri(0); x.fillStyle = '#a8833f'; x.fill();            // ince pirinç kenar
+    tri(3); x.fillStyle = band; x.fill();                  // kakma şerit
+    tri(13); x.fillStyle = '#c9a25a'; x.fill();
+    tri(15); x.save(); x.clip(); x.fillStyle = white ? '#e6e3dc' : '#2c2b29'; x.fillRect(x0, Math.min(y0, y1), pw, ph); inci(x, !white, x0, Math.min(y0, y1), pw, ph); x.restore();
+  }
+  // orta pano: dış çerçeve, köşelerde yıldız, kenarlarda sekizgen, ortada büyük yıldız
+  const P = 380, px = (W - P) / 2, py = (H - P) / 2;
+  x.fillStyle = '#c9a25a'; x.fillRect(px - 6, py - 6, P + 12, P + 12);
+  x.fillStyle = '#141414'; x.fillRect(px - 3, py - 3, P + 6, P + 6);
+  x.fillStyle = '#d9d2c2'; x.fillRect(px, py, P, P);
+  for (let k = 0; k < 44; k++) for (const [ax, ay, bx, by] of [[px, py, P, 0], [px, py + P, P, 0], [px, py, 0, P], [px + P, py, 0, P]]) { x.fillStyle = k % 2 ? '#141414' : '#c0282c'; x.beginPath(); x.arc(ax + bx * (k + .5) / 44, ay + by * (k + .5) / 44, 2.6, 0, Math.PI * 2); x.fill(); }
+  const q = P / 3;
+  for (let gx = 0; gx < 3; gx++) for (let gy = 0; gy < 3; gy++) { const cx = px + q * (gx + .5), cy = py + q * (gy + .5); if (gx === 1 && gy === 1) continue; if ((gx + gy) % 2 === 0) yildizMozaik(x, cx, cy, q * 0.44); else sekizgen(x, cx, cy, q * 0.47); }
+  yildizMozaik(x, px + P / 2, py + P / 2, q * 0.48);
+  _kz = new THREE.CanvasTexture(c); _kz.colorSpace = THREE.SRGBColorSpace; _kz.anisotropy = 8; return _kz;
+}
 function buildHalf(g, side) { // side: -1 sol, +1 sağ
   const X = (a) => (side < 0 ? a : 1000 - a); // sol yarı koordinatını aynala
   const xr = (a, b) => (side < 0 ? [a, b] : [1000 - b, 1000 - a]);
@@ -72,7 +124,7 @@ function buildHalf(g, side) { // side: -1 sol, +1 sağ
   box(...xr(80, 500), 0, BASE, 0, 700, [ebonyM, ebonyM, ebonyM, lidM, ebonyM, ebonyM], g, 0);
   box(...xr(0, 80), 0, TRAYF, 0, 700, [ebonyM, ebonyM, ebonyM, lidM, ebonyM, ebonyM], g, 0);
   // oyun zemini (fotoğraftan)
-    const floorM = new THREE.MeshPhysicalMaterial({ map: AH ? ahsapZemin() : tex(side < 0 ? '/img/tv_L.jpg' : '/img/tv_R.jpg'), color: AH ? 0xffffff : 0xe0dcd6, roughness: 0.6, envMapIntensity: 0.15, clearcoat: 0.3, clearcoatRoughness: 0.25 });
+    const floorM = new THREE.MeshPhysicalMaterial({ map: AH ? (TV.tema === 'turk' ? turkZemin() : ahsapZemin()) : tex(side < 0 ? '/img/tv_L.jpg' : '/img/tv_R.jpg'), color: AH ? 0xffffff : 0xe0dcd6, roughness: 0.6, envMapIntensity: 0.15, clearcoat: 0.3, clearcoatRoughness: 0.25 });
   plane(...xr(90, 470), 22, 678, TOP + 0.0004, floorM, g);
   // pul haznesi zemini
   const trT = tex('/img/tv_tray.jpg'); trT.wrapS = trT.wrapT = THREE.RepeatWrapping; trT.repeat.set(1, 3);

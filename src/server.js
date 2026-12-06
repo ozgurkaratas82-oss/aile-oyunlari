@@ -675,8 +675,9 @@ function tavlaApi(act, b, res) {
   }
   json(res, 400, { error: 'Bilinmeyen işlem' });
 }
-// Sıra süresi: 25 sn'de oyuncu uyarılır (istemci), 35 sn'de sistem onun yerine oynar
-const T_AUTO_MS = 35000;
+// Sıra süresi (yalnız iki kişilik masada): 45 sn'de oyuncu uyarılır (istemci), 60 sn'de sistem onun yerine oynar.
+// Bilgisayara karşı oyunda süre yok: oyuncu istediği kadar düşünür.
+const T_AUTO_MS = 60000;
 setInterval(() => {
   const now = Date.now();
   // terk edilmiş masalar listede kalmasın: bilgisayarlı masa 10 dk, iki kişilik masa 30 dk hiç dokunulmazsa kapanır
@@ -688,7 +689,8 @@ setInterval(() => {
   if (gone) broadcastTavla();
   for (const t of Object.values(S.tavla)) {
     const c = t.turn, pl = c && t.players[c];
-    const live = pl && !pl.bot && (t.phase === 'roll' || t.phase === 'move');
+    const vsBot = (t.players.w && t.players.w.bot) || (t.players.b && t.players.b.bot);
+    const live = pl && !pl.bot && !vsBot && (t.phase === 'roll' || t.phase === 'move');
     const k = live ? c + ':' + t.phase + ':' + t.rollId + ':' + (t.last || []).length : '';
     if (k !== t.autoKey) { t.autoKey = k; t.autoAt = Math.max(now, t.readyAt || 0); continue; }
     if (!live || t.autoBusy === k || now - t.autoAt < T_AUTO_MS) continue;

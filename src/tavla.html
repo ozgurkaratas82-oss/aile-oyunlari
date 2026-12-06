@@ -786,12 +786,12 @@ setInterval(function(){ var on=!!(window.CALL&&CALL.active()); if(document.body.
 var turnKey='', turnAt=0, warned=false;
 setInterval(function(){
   var w=$('turnWarn'); if(!w) return;
-  var me=myColor(); var mine=cur && me && cur.turn===me && (cur.phase==='roll'||cur.phase==='move');
+  var me=myColor(); var vsBot=cur && ((cur.players.w&&cur.players.w.bot)||(cur.players.b&&cur.players.b.bot)); var mine=cur && me && !vsBot && cur.turn===me && (cur.phase==='roll'||cur.phase==='move');
   var k=mine?cur.id+':'+cur.turn+':'+cur.phase+':'+cur.rollId+':'+((cur.last||[]).length):'';
   if (k!==turnKey){ turnKey=k; turnAt=Date.now(); warned=false; }
-  var el=Date.now()-turnAt, show=mine && el>25000;
+  var el=Date.now()-turnAt, show=mine && el>45000;
   w.classList.toggle('hidden',!show);
-  if (show){ w.textContent='⏰ Sıra sende! '+(cur.phase==='roll'?'Zarını at':'Hamleni yap')+' — '+Math.max(0,Math.ceil((35000-el)/1000))+' sn sonra sistem oynayacak'; if(!warned){ warned=true; [880,660].forEach(function(f,i){ try{ if(!AC||MUTED) return; var o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=f; var tt=AC.currentTime+i*.18; g.gain.setValueAtTime(.0001,tt); g.gain.exponentialRampToValueAtTime(.2,tt+.02); g.gain.exponentialRampToValueAtTime(.0001,tt+.25); o.connect(g); g.connect(AC.destination); o.start(tt); o.stop(tt+.3);}catch(e){} }); } }
+  if (show){ w.textContent='⏰ Sıra sende! '+(cur.phase==='roll'?'Zarını at':'Hamleni yap')+' — '+Math.max(0,Math.ceil((60000-el)/1000))+' sn sonra sistem oynayacak'; if(!warned){ warned=true; [880,660].forEach(function(f,i){ try{ if(!AC||MUTED) return; var o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=f; var tt=AC.currentTime+i*.18; g.gain.setValueAtTime(.0001,tt); g.gain.exponentialRampToValueAtTime(.2,tt+.02); g.gain.exponentialRampToValueAtTime(.0001,tt+.25); o.connect(g); g.connect(AC.destination); o.start(tt); o.stop(tt+.3);}catch(e){} }); } }
 },500);
 $('rollBtn').onclick=function(){ unlock(); post('/api/tavla/roll',{id:cur.id}).then(showErr); };
 $('undoBtn').onclick=function(){ sel=null; post('/api/tavla/undo',{id:cur.id}).then(showErr); };
