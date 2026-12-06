@@ -1,0 +1,86 @@
+diff --git a/src/okey.html b/src/okey.html
+index 49afa43..cbc1a8c 100644
+--- a/src/okey.html
++++ b/src/okey.html
+@@ -101,2 +101,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
+ }
++
++/* Yeni oyun düğmesi belirgin */
++#dealBtn{background:linear-gradient(180deg,#5fe08f,#1f9d55)!important;border-color:#178046!important;color:#fff!important;box-shadow:0 3px 0 #146c3b,0 0 12px rgba(95,224,143,.45)}
++/* yatay telefonda puan tablosu ekrana sığsın */
++@media (orientation:landscape) and (max-height:520px){
++  #scoreModal{padding:6px}
++  #scoreModal .sheet{padding:8px 16px;max-height:96vh;width:min(620px,96vw);border-radius:16px}
++  #scoreModal h2{font-size:17px}
++  #scoreModal .sub{font-size:12px;margin:0}
++  #scoreModal .gost{margin:2px 0 4px;font-size:13px}
++  #scoreModal .gost img{height:34px!important;width:auto!important}
++  #scoreModal table{font-size:13px}
++  #scoreModal th,#scoreModal td{padding:3px 8px}
++  #scoreModal th{font-size:10px}
++  #scNote{font-size:10.5px!important;margin-top:3px!important;line-height:1.25}
++  #scoreModal #okBtn{margin-top:6px;padding:8px 14px}
++}
+ </style>
+diff --git a/src/okey3d.js b/src/okey3d.js
+index baa7dc8..958670e 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -139,3 +139,3 @@ function yellowFix(code) {
+       const fm = faceCache[code]; if (fm && fm.map) { fm.map.image = c; fm.map.needsUpdate = true; }
+-      if (typeof R2 !== 'undefined' && R2.divs) R2.divs.forEach((dv) => { if (dv._m && dv._m.userData.code === code) dv.style.backgroundImage = 'url(' + YEL[code].url + ')'; });
++      if (typeof R2 !== 'undefined' && R2.divs) R2.divs.forEach((dv) => { if (dv._m && dv._m.userData.code === code && !dv._m.userData.flip) { dv.style.backgroundImage = 'url(' + YEL[code].url + ')'; dv._bg = dv.style.backgroundImage; } });
+     } catch (e) {}
+@@ -1037,3 +1037,3 @@ function resize() {
+   // yatayda masa büyük ıstakanın arkasına kadar uzansın (kendi masa ıstakam zaten alttaki ıstakada); masa büyük görünür
+-  const land = R2.on && window.innerWidth > window.innerHeight, ov = land ? Math.round(R2.h * 0.4) : 0;
++  const land = R2.on && window.innerWidth > window.innerHeight, ov = land ? Math.round(R2.h * 0.5) : 0;
+   const w = window.innerWidth, h = Math.max(140, window.innerHeight - R2.h + ov);
+@@ -1048,3 +1048,3 @@ function resize() {
+     // yatayda masa ekranı doldursun: kendi masa ıstakam zaten alttaki büyük ıstakada görünüyor, onun ön kısmı kırpılır
+-    const fv = (h - ov) / h; const zMin = portrait ? -0.93 : -0.78, zVis = portrait ? 0.93 : 0.84, zMax = zMin + (zVis - zMin) / fv;
++    const fv = (h - ov) / h; const zMin = portrait ? -0.93 : -0.64, zVis = portrait ? 0.93 : 0.76, zMax = zMin + (zVis - zMin) / fv;
+     const hx = portrait ? 0.85 : 0.92, cz = (zMin + zMax) / 2, hz = (zMax - zMin) / 2; // dikeyde dış ahşap kenar biraz kırpılır, masa büyür
+@@ -1166,3 +1166,3 @@ function rackLayout() {
+   const W = window.innerWidth, H = window.innerHeight, port = H > W;
+-  R2.cols = port ? 8 : 15; R2.rows = port ? 4 : 2; // dikeyde 8 sütun × 4 sıra: taşlar daha iri
++  R2.cols = port ? 10 : 15; R2.rows = port ? 3 : 2;
+   const gap = R2.gap = Math.max(2, Math.round(W * 0.004)); R2.rg = port ? 12 : 11;
+@@ -1170,3 +1170,3 @@ function rackLayout() {
+   let th = Math.round(tw * 1.385);
+-  const maxH = (port ? 0.36 : 0.27) * H - 20 - (R2.rows - 1) * R2.rg;
++  const maxH = (port ? 0.25 : 0.30) * H - 20 - (R2.rows - 1) * R2.rg;
+   if (th * R2.rows > maxH) { th = Math.floor(maxH / R2.rows); tw = Math.floor(th / 1.385); }
+@@ -1231,3 +1231,3 @@ function r2dFrame() {
+     mattify(m);
+-    sig += m.id + (m.userData.r2d ? 'v' : 'h') + (m.userData.sel ? 's' : '') + ',';
++    sig += m.id + (m.userData.r2d ? 'v' : 'h') + (m.userData.sel ? 's' : '') + (m.userData.flip ? 'f' : '') + ',';
+   }
+@@ -1240,3 +1240,4 @@ function r2dFrame() {
+     let d = R2.divs.get(m.id);
+-    if (!d) { d = document.createElement('div'); d.className = 't2'; d.style.backgroundImage = 'url(' + faceUrl(m.userData.code) + ')'; d._m = m; R2.el.appendChild(d); R2.divs.set(m.id, d); }
++    if (!d) { d = document.createElement('div'); d.className = 't2'; d._m = m; R2.el.appendChild(d); R2.divs.set(m.id, d); }
++    { const bg = 'url(' + faceUrl(m.userData.flip ? 'back' : m.userData.code) + ')'; if (d._bg !== bg) { d.style.backgroundImage = bg; d._bg = bg; } } // basılı tutunca ters çevrilen taş
+     if (m.userData.pop) { m.userData.pop = false; d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
+@@ -1284,2 +1285,3 @@ R2.el.addEventListener('pointerdown', (e) => {
+   R2.drag = { d, m: d._m, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - rt.left, oy: e.clientY - rt.top, moved: false };
++  R2.drag.lp = setTimeout(() => { const g2 = R2.drag; if (g2 && g2.d === d && !g2.moved) { g2.flipped = true; d._m.userData.flip = !d._m.userData.flip; try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} clack(); R2.sig = ''; handSync(); } }, 480); // basılı tut: taşı ters çevir / geri çevir
+   try { R2.el.setPointerCapture(e.pointerId); } catch (x) {}
+@@ -1288,3 +1290,3 @@ R2.el.addEventListener('pointermove', (e) => {
+   const g = R2.drag; if (!g || e.pointerId !== g.id) return;
+-  if (!g.moved) { if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; g.moved = true; g.d.classList.add('drag'); g.d.classList.remove('sel'); handSync(); }
++  if (!g.moved) { if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; if (g.flipped) return; clearTimeout(g.lp); g.moved = true; g.d.classList.add('drag'); g.d.classList.remove('sel'); handSync(); }
+   const rt = R2.el.getBoundingClientRect();
+@@ -1303,6 +1305,6 @@ R2.el.addEventListener('pointermove', (e) => {
+ function r2End(e, cancel) {
+-  const g = R2.drag; if (!g || e.pointerId !== g.id) return; R2.drag = null;
++  const g = R2.drag; if (!g || e.pointerId !== g.id) return; R2.drag = null; clearTimeout(g.lp);
+   R2.ph.style.display = 'none'; showHint(null); R2.indHot = 0; g.d.classList.remove('drag');
+   const m = g.m; R2.sig = ''; handSync();
+-  if (!g.moved) { if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
++  if (!g.moved) { if (g.flipped) return; if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
+   if (cancel) return;
+@@ -1410,2 +1412,3 @@ function handSync() {
+     if (!h) { h = h3Tile(c); H3.group.add(h); H3.meshes.set(kk, h); }
++    { const want = m.userData.flip ? h3Mat('back') : h3Mat(c); if (h.material[4] !== want) { const mats = h.material.slice(); mats[4] = want; h.material = mats; } } // basılı tutunca ters çevrilmiş taş
+     const p = slotXY(i);
