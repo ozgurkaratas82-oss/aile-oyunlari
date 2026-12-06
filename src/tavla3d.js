@@ -168,8 +168,8 @@ function stepAnims(now) {
   }
 }
 // ---------- zar ----------
-const DIE = 0.032;
-const dieGeo = new RoundedBoxGeometry(DIE, DIE, DIE, 4, 0.0055);
+const DIE = 0.04; // zarlar iri: ne atıldığı tahtada kolay okunsun
+const dieGeo = new RoundedBoxGeometry(DIE, DIE, DIE, 4, 0.007);
 let dieMats = null, dieUsedMats = null;
 const DIE_N = { 1: new THREE.Vector3(0, 1, 0), 6: new THREE.Vector3(0, -1, 0), 3: new THREE.Vector3(1, 0, 0), 4: new THREE.Vector3(-1, 0, 0), 2: new THREE.Vector3(0, 0, 1), 5: new THREE.Vector3(0, 0, -1) };
 let dice = [], diceDone = null;
