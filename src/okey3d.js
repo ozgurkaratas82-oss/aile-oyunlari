@@ -501,9 +501,9 @@ function sortSeri(h) {
   const groups = res.melds.map(orderRunCodes);
   const key = (c) => c === G.okey ? 999 : COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
   const rest = (res.rest || []).slice().sort((a, b) => key(a) - key(b));
-  // kalanlar: renklerine göre küçük gruplar, okey en sonda
-  const byC = {}; rest.forEach((c) => { const g = c === G.okey ? 'J' : R101.norm(c, G.okey)[0]; (byC[g] = byC[g] || []).push(c); });
-  COLORS.concat(['J']).forEach((g) => byC[g] && groups.push(byC[g]));
+  // kalanlar (pere girmeyenler): tek blokta, sayı sırasıyla (renkler karışık) — yan yana aynı renk dizilip seri sanılmasın; okey en sonda
+  const nk = (c) => (c === G.okey ? 999 : parseInt(R101.norm(c, G.okey).slice(1), 10) * 10 + COLORS.indexOf(R101.norm(c, G.okey)[0]));
+  const left = rest.slice().sort((a, b) => nk(a) - nk(b)); if (left.length) groups.push(left);
   return packGroups(groups);
 }
 function sortCift(h) {
