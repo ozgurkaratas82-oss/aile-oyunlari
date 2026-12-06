@@ -1652,7 +1652,7 @@ function onTable(msg) {
     NET.callRoom = 'okey:' + sn.id;
     CALL.setup({ room: NET.callRoom, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), place: (m) => {
       // görüntü, o kişinin oturduğu ıstakanın yanında (kim hangi taraftaysa orada)
-      const at = (v) => { const r = $('lb' + v).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 4, w: window.innerHeight < 500 ? 104 : 150 }; };
+      const at = (v) => { const r = $('lb' + v).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 4, w: window.innerHeight < 500 ? 104 : (innerHeight > innerWidth ? 104 : 150) /* dikeyde küçük: masayı örtmesin */ }; };
       const seats = (NET.snap && NET.snap.seats) || [];
       for (let v = 1; v < 4; v++) { const s = (NET.my + v) % 4, x = seats[s]; if (x && x.ph && m.ph && x.ph === m.ph) return at(v); }
       for (let v = 1; v < 4; v++) if (NAMES[v] === m.name) return at(v);
@@ -1880,7 +1880,7 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 .mseg button .si{font-size:24px;line-height:1}
 .mseg button b{font-size:15px;font-weight:900}
 .mseg button small{font-size:11.5px;font-weight:600;opacity:.85}
-#startMenu .sheet{position:relative} #smSub{display:none} #startMenu h2{margin-bottom:10px}
+#startMenu .sheet{position:relative} #startMenu:has(#smRoom:not(.hidden)) #mstep1{display:none} #smSub{display:none} #startMenu h2{margin-bottom:10px}
 .mhome{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#efe2c8;color:#6b4a2a;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 2px 0 #c9ab78}
 .mhome:active{transform:translateY(2px);box-shadow:none}
 .mstep{font-weight:900;font-size:13px;color:#8a5a2a;margin:2px 2px 4px;letter-spacing:.2px}
@@ -1918,7 +1918,7 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
   // üst seçim
   const seg = document.createElement('div'); seg.className = 'mseg'; seg.innerHTML = '<button data-s="l" class="on"><span class="si">🤖</span><b>Bilgisayara Karşı</b><small>Tek başına oyna</small></button><button data-s="n"><span class="si">👥</span><b>Davetlilerle</b><small>Ailenle, arkadaşlarınla</small></button>';
   const mk = (n, t) => { const d = document.createElement('div'); d.className = 'mstep'; d.innerHTML = '<span>' + n + '</span>' + t; return d; };
-  $('smMain').parentNode.insertBefore(mk(1, 'Kiminle oynayacaksın?'), $('smMain'));
+  { const m1 = mk(1, 'Kiminle oynayacaksın?'); m1.id = 'mstep1'; $('smMain').parentNode.insertBefore(m1, $('smMain')); }
   $('smMain').parentNode.insertBefore(seg, $('smMain'));
   $('smMain').insertBefore(mk(2, 'Oyun türünü seç'), gl);
   gn.parentNode.insertBefore(mk(2, 'Yeni masa aç — oyun türünü seç'), gn);
