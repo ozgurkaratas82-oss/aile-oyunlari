@@ -57,10 +57,6 @@ function ahsapZemin() { // ahşap tavla zemini: açık ahşap, koyu ceviz / aç�
     grain(x, x0, Math.min(y0, y1), pw, ph, dark ? 'rgba(15,6,2,A)' : 'rgba(120,70,25,A)', 26, 4);
     x.restore();
   }
-  // ortada silik yıldız işleme
-  x.save(); x.translate(W / 2, H / 2); x.strokeStyle = 'rgba(80,40,12,.32)'; x.fillStyle = 'rgba(90,45,15,.13)'; x.lineWidth = 3;
-  for (let k = 0; k < 8; k++) { x.rotate(Math.PI / 4); x.beginPath(); x.moveTo(0, 0); x.lineTo(22, -40); x.lineTo(0, -105); x.lineTo(-22, -40); x.closePath(); x.fill(); x.stroke(); }
-  x.restore();
   _kz = new THREE.CanvasTexture(c); _kz.colorSpace = THREE.SRGBColorSpace; _kz.anisotropy = 8; return _kz;
 }
 
@@ -104,17 +100,30 @@ function turkZemin() { // otantik Türk sedef kakma tavla: ceviz zemin, sedef ha
     tri(13); x.fillStyle = '#c9a25a'; x.fill();
     tri(15); x.save(); x.clip(); x.fillStyle = white ? '#e6e3dc' : '#2c2b29'; x.fillRect(x0, Math.min(y0, y1), pw, ph); inci(x, !white, x0, Math.min(y0, y1), pw, ph); x.restore();
   }
-  // orta pano: dış çerçeve, köşelerde yıldız, kenarlarda sekizgen, ortada büyük yıldız
-  const P = 380, px = (W - P) / 2, py = (H - P) / 2;
-  x.fillStyle = '#c9a25a'; x.fillRect(px - 6, py - 6, P + 12, P + 12);
-  x.fillStyle = '#141414'; x.fillRect(px - 3, py - 3, P + 6, P + 6);
-  x.fillStyle = '#d9d2c2'; x.fillRect(px, py, P, P);
-  for (let k = 0; k < 44; k++) for (const [ax, ay, bx, by] of [[px, py, P, 0], [px, py + P, P, 0], [px, py, 0, P], [px + P, py, 0, P]]) { x.fillStyle = k % 2 ? '#141414' : '#c0282c'; x.beginPath(); x.arc(ax + bx * (k + .5) / 44, ay + by * (k + .5) / 44, 2.6, 0, Math.PI * 2); x.fill(); }
-  const q = P / 3;
-  for (let gx = 0; gx < 3; gx++) for (let gy = 0; gy < 3; gy++) { const cx = px + q * (gx + .5), cy = py + q * (gy + .5); if (gx === 1 && gy === 1) continue; if ((gx + gy) % 2 === 0) yildizMozaik(x, cx, cy, q * 0.44); else sekizgen(x, cx, cy, q * 0.47); }
-  yildizMozaik(x, px + P / 2, py + P / 2, q * 0.48);
   _kz = new THREE.CanvasTexture(c); _kz.colorSpace = THREE.SRGBColorSpace; _kz.anisotropy = 8; return _kz;
 }
+// orta motif ayrı bir kare levhada: tahta dikeyde uzasa da motif kare kalır
+let _mt = null;
+function ortaMotif() {
+  if (_mt) return _mt;
+  const N = 400, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
+  if (TV.tema === 'turk') {
+    const P = 380, px = 10, py = 10;
+    x.fillStyle = '#c9a25a'; x.fillRect(px - 6, py - 6, P + 12, P + 12);
+    x.fillStyle = '#141414'; x.fillRect(px - 3, py - 3, P + 6, P + 6);
+    x.fillStyle = '#d9d2c2'; x.fillRect(px, py, P, P);
+    for (let k = 0; k < 44; k++) for (const [ax, ay, bx, by] of [[px, py, P, 0], [px, py + P, P, 0], [px, py, 0, P], [px + P, py, 0, P]]) { x.fillStyle = k % 2 ? '#141414' : '#c0282c'; x.beginPath(); x.arc(ax + bx * (k + .5) / 44, ay + by * (k + .5) / 44, 2.6, 0, Math.PI * 2); x.fill(); }
+    const q = P / 3;
+    for (let gx = 0; gx < 3; gx++) for (let gy = 0; gy < 3; gy++) { const cx = px + q * (gx + .5), cy = py + q * (gy + .5); if (gx === 1 && gy === 1) continue; if ((gx + gy) % 2 === 0) yildizMozaik(x, cx, cy, q * 0.44); else sekizgen(x, cx, cy, q * 0.47); }
+    yildizMozaik(x, px + P / 2, py + P / 2, q * 0.48);
+  } else {
+    x.save(); x.translate(N / 2, N / 2); x.scale(1.8, 1.8); x.strokeStyle = 'rgba(80,40,12,.32)'; x.fillStyle = 'rgba(90,45,15,.13)'; x.lineWidth = 3 / 1.8;
+    for (let k = 0; k < 8; k++) { x.rotate(Math.PI / 4); x.beginPath(); x.moveTo(0, 0); x.lineTo(22, -40); x.lineTo(0, -105); x.lineTo(-22, -40); x.closePath(); x.fill(); x.stroke(); }
+    x.restore();
+  }
+  _mt = new THREE.CanvasTexture(c); _mt.colorSpace = THREE.SRGBColorSpace; _mt.anisotropy = 8; return _mt;
+}
+const motifler = [];
 function buildHalf(g, side) { // side: -1 sol, +1 sağ
   const X = (a) => (side < 0 ? a : 1000 - a); // sol yarı koordinatını aynala
   const xr = (a, b) => (side < 0 ? [a, b] : [1000 - b, 1000 - a]);
@@ -126,6 +135,7 @@ function buildHalf(g, side) { // side: -1 sol, +1 sağ
   // oyun zemini (fotoğraftan)
     const floorM = new THREE.MeshPhysicalMaterial({ map: AH ? (TV.tema === 'turk' ? turkZemin() : ahsapZemin()) : tex(side < 0 ? '/img/tv_L.jpg' : '/img/tv_R.jpg'), color: AH ? 0xffffff : 0xe0dcd6, roughness: 0.6, envMapIntensity: 0.15, clearcoat: 0.3, clearcoatRoughness: 0.25 });
   plane(...xr(90, 470), 22, 678, TOP + 0.0004, floorM, g);
+  if (AH) { const ms = TV.tema === 'turk' ? 100 : 60; const mm = plane(...xr(280 - ms, 280 + ms), 350 - ms, 350 + ms, TOP + 0.0007, new THREE.MeshPhysicalMaterial({ map: ortaMotif(), transparent: TV.tema !== 'turk', roughness: 0.5, envMapIntensity: 0.15, clearcoat: 0.3, clearcoatRoughness: 0.25, depthWrite: TV.tema === 'turk' }), g); mm.scale.y = 1 / ZS; motifler.push(mm); }
   // pul haznesi zemini
   const trT = tex('/img/tv_tray.jpg'); trT.wrapS = trT.wrapT = THREE.RepeatWrapping; trT.repeat.set(1, 3);
   plane(...xr(22, 80), 22, 678, TRAYF + 0.0003, new THREE.MeshStandardMaterial({ map: trT, color: AH ? 0x6a4428 : 0xa08878, roughness: 0.6 }), g);
@@ -410,7 +420,7 @@ function resize() {
   const hw = 0.5 * (portrait ? 0.985 : 1.012), hh = 0.35 * (portrait ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
   // dikeyde tahta boyuna uzar: kare gibi olur, ekranın genişliğini doldurur (pullar aynı boyda kalır)
   const zs = portrait ? Math.max(1, Math.min(1.42, (h / w) * (hw / 0.35) * 0.985)) : 1;
-  if (Math.abs(zs - ZS) > 0.001) { ZS = zs; leftH.scale.z = rightH.scale.z = ZS; if (TV._cloth) TV._cloth.scale.y = ZS; if (TV._last) { const L = TV._last; TV._last = null; ['w', 'b'].forEach((c) => pieces[c].forEach((m) => { m.visible = false; })); lastKey = '__'; TV.setState(Object.assign({}, L, { dice: L.dice ? Object.assign({}, L.dice, { animate: false }) : L.dice })); } }
+  if (Math.abs(zs - ZS) > 0.001) { ZS = zs; leftH.scale.z = rightH.scale.z = ZS; motifler.forEach((m) => { m.scale.y = 1 / ZS; }); if (TV._cloth) TV._cloth.scale.y = ZS; if (TV._last) { const L = TV._last; TV._last = null; ['w', 'b'].forEach((c) => pieces[c].forEach((m) => { m.visible = false; })); lastKey = '__'; TV.setState(Object.assign({}, L, { dice: L.dice ? Object.assign({}, L.dice, { animate: false }) : L.dice })); } }
   const hz = 0.35 * ZS * (portrait ? 1.0 : 1.03);
   const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * 0.1); camera.lookAt(0, 0, 0.004);
   camera.updateProjectionMatrix();
