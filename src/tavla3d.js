@@ -10,6 +10,8 @@ window.TV3D = TV;
 
 let renderer, scene, camera, host, canvas, LOW = false;
 const loader = new THREE.TextureLoader();
+let dirty = 8; // yalnızca bir şey değişince çiz: telefon ısınmaz, görüntülü konuşma takılmaz
+THREE.DefaultLoadingManager.onLoad = () => { dirty = 8; }; THREE.DefaultLoadingManager.onProgress = () => { dirty = 8; };
 const Y = new THREE.Vector3(0, 1, 0);
 // Ölçüler: svg 1000x700 birim = 1.0 x 0.7 m
 const BASE = 0.012, RAIL = 0.018, TOP = BASE, RT = BASE + RAIL;
@@ -300,9 +302,9 @@ function buildHL(hl) { // vurgular (oynanabilir pullar, hedef noktalar)
   if (hl.off) { const o = hl.off; const z0 = zOf(o.y), z1 = zOf(o.y + o.h); const pl = new THREE.Mesh(new THREE.PlaneGeometry(o.w / 1000, Math.abs(z1 - z0)), dotMat); pl.rotation.x = -Math.PI / 2; const p = S(o.x + o.w / 2, o.y); pl.position.set(p.x, TOP + 0.0015, (z0 + z1) / 2); hlGroup.add(pl); }
   root.add(hlGroup);
 }
-TV.setHL = function (hl) { if (TV._last) TV._last = Object.assign({}, TV._last, { hl }); buildHL(hl); };
+TV.setHL = function (hl) { dirty = 4; if (TV._last) TV._last = Object.assign({}, TV._last, { hl }); buildHL(hl); };
 TV.setState = function (st) {
-  TV._last = st;
+  TV._last = st; dirty = 6;
   // st: { pieces: [{c,x,y,tray?:±1}], hl, dice }
   const want = { w: [], b: [] };
   st.pieces.forEach((p) => want[p.c].push(p));
@@ -346,7 +348,7 @@ TV.setState = function (st) {
   }
   if (st.dice && st.dice.used) dice.forEach((d, i) => { d.m.material = st.dice.used[i] ? dieUsedMats : dieMats; });
 };
-TV.newGame = function () { clearDice(); lastKey = ''; };
+TV.newGame = function () { clearDice(); lastKey = ''; dirty = 6; };
 
 // ---------- kapanış: sağ yarı sola kapanır, kutu kalkar ----------
 let closeAnim = null;
@@ -405,7 +407,7 @@ TV.dragTo = function (bx, by) {
   m.position.set(Math.max(-0.49, Math.min(0.49, p.x)), RT + PH + 0.012, Math.max(-0.34 - 0.35 * (ZS - 1), Math.min(0.34 + 0.35 * (ZS - 1), p.z)));
   m.quaternion.setFromEuler(_e.set(0, 0, 0)); m.scale.setScalar(1.22);
 };
-TV.release = function (ok) {
+TV.release = function (ok) { dirty = 6;
   if (!drag) return; const d = drag; drag = null; d.m.scale.setScalar(1);
   if (!ok) animate(d.m, d.p0, d.q0, 260, 0, 0.02);
   else { d.m.position.y = TOP + PH / 2 + 0.004; }
@@ -415,6 +417,7 @@ TV.toScreen = function (x, y) { const v = S(x, y).project(camera); const r = can
 // ---------- kurulum ----------
 TV.supported = function () { try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { return false; } };
 function resize() {
+  dirty = 6;
   if (window.__freeze) return;
   const w = host.clientWidth || 300, h = host.clientHeight || 300; renderer.setSize(w, h, false); camera.aspect = w / h;
   const portrait = window.innerHeight > window.innerWidth && h > w * 0.8; TV.portrait = portrait;
@@ -433,8 +436,10 @@ const BW2 = 1.0;
 let last = 0;
 function loop(now) {
   const rawDt = Math.min(0.06, (now - (last || now)) / 1000), dt = Math.min(0.033, rawDt); last = now;
+  const busy = anims.length > 0 || dice.some((d) => !d.finished) || !!closeAnim || !!drag;
   stepAnims(now); stepDice(dt); stepClose(rawDt);
-  renderer.render(scene, camera); requestAnimationFrame(loop);
+  if (busy || dirty > 0) { renderer.render(scene, camera); if (!busy && dirty > 0) dirty--; else if (busy) dirty = 3; }
+  requestAnimationFrame(loop);
 }
 TV.init = function (el) {
   if (!TV.supported()) return false;

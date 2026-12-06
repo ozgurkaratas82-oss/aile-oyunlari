@@ -1521,6 +1521,8 @@ function stepDice(dt) {
 // zar paneli (ekranda düğme + sonuçlar)
 function diceUI(show, opts = {}) {
   const el = $('dicePanel'); if (!el) return;
+  const db = $('diceBtn'); if (db && db.parentNode !== document.body) document.body.appendChild(db); // Zar At masanın ortasında (Tavla'daki gibi)
+  if (!show && db) db.classList.add('hidden');
   el.classList.toggle('hidden', !show); if (!show) return;
   $('diceTitle').textContent = opts.title || 'Kim başlayacak? Zar atın!';
   $('diceBtn').classList.toggle('hidden', !opts.canRoll); $('goBtn').classList.toggle('hidden', !opts.goBtn);
