@@ -300,7 +300,7 @@ const server = http.createServer(async (req, res) => {
     }
     const im = /^\/img\/(tombala|tavla|okey|board|chkL|chkD|u_tombala|u_tavla|u_pullar|u_okey|u_okey2|istaka|rack|felt|okeytable|room|rackw|rack_modern|rack_wood|rback_modern|rback_wood|woodtable|rack_carved|rback_carved|walnut|tablewood|rback_photo|walnut_photo|chip|paper|tv_L|tv_R|tv_lid|tv_side|tv_ebony|tv_tray|tv_pw|tv_pd|tv_medal|tv_side2|tv_pbump|tv_pbump2|paper2|paper2b|m_klasik|m_renkli|m_c101|m_c101klasik|m_c101katlamali)\.(jpg|png|webp)$/.exec(p);
     if (req.method === 'GET' && im) {
-      res.writeHead(200, { 'Content-Type': im[2] === 'png' ? 'image/png' : im[2] === 'webp' ? 'image/webp' : 'image/jpeg', 'Cache-Control': 'max-age=86400' });
+      res.writeHead(200, { 'Content-Type': im[2] === 'png' ? 'image/png' : im[2] === 'webp' ? 'image/webp' : 'image/jpeg', 'Cache-Control': IMGS[im[1]] ? 'max-age=86400' : 'no-cache' }); // yedek resim önbelleğe takılmasın
       return res.end(Buffer.from(IMGS[im[1]] || IMGS[im[1].replace(/2$/, '')], 'base64')); // yeni resim henüz yüklenmediyse eskisi
     }
     if (req.method === 'GET' && p === '/favicon.ico') {
