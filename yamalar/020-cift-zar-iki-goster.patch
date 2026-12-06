@@ -1,0 +1,13 @@
+diff --git a/src/tavla.html b/src/tavla.html
+index 02129ef..c143c72 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -399,5 +399,6 @@ function diceBarUpd(t){ var el=$('diceBar'); if(!el) return;
+   if(!t||!t.rolled||!t.rolled.length||t.phase==='opening'){ el.classList.add('hidden'); return; }
+-  var a=t.rolled[0], b=t.rolled[1], rem=t.phase==='roll'?[]:(t.dice?t.dice.slice():[]), who, vals=a===b?[a,a,a,a]:[a,b], who=t.phase==='roll'?(t.turn==='w'?'b':'w'):t.turn, h='<span>'+(who===myColor()?'Attığın':esc(nameOf(who))+' attı')+':</span>';
++  var a=t.rolled[0], b=t.rolled[1], rem=t.phase==='roll'?[]:(t.dice?t.dice.slice():[]), who, vals=[a,b], who=t.phase==='roll'?(t.turn==='w'?'b':'w'):t.turn, h='<span>'+(who===myColor()?'Attığın':esc(nameOf(who))+' attı')+':</span>';
+   var left=a===b?rem.length:-1;
+-  vals.forEach(function(v,i){ var u; if(a===b) u=i>=left; else { var ix=rem.indexOf(v); u=ix<0; if(!u) rem.splice(ix,1); } h+='<b class="dv d'+v+(u?' u':'')+'"></b>'; });
++  vals.forEach(function(v,i){ var u; if(a===b) u=left===0; else { var ix=rem.indexOf(v); u=ix<0; if(!u) rem.splice(ix,1); } h+='<b class="dv d'+v+(u?' u':'')+'"></b>'; });
++  if(a===b) h+='<span class="cift">4 hamle'+(t.phase==='move'&&left>0&&left<4?' · kalan '+left:'')+'</span>'; // çift: 2 zar + 4 hamle yazısı
+   el.innerHTML=h; el.classList.remove('hidden'); }
