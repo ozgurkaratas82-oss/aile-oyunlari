@@ -142,13 +142,11 @@ function orderRun(m, okey) {
   const byN = {}; real.forEach((c) => { byN[parseInt(R101.norm(c, okey).slice(1), 10)] = c; });
   const out = []; for (let v = info.start; v < info.start + info.len; v++) out.push(byN[v] || wild.pop()); m.tiles = out;
 }
-function open101(t, s, force, kind) {
+function open101(t, s, force) {
   const o = t.o; if (o.opened[s]) return 'Elini zaten açtın.';
   const hand = t.hands[s], b = R101.bestMelds(hand, t.okey), pr = R101.bestPairs(hand, t.okey);
   const take = (codes) => codes.forEach((c) => hand.splice(hand.indexOf(c), 1));
-  if (kind === 'seri' && !(b.value >= thr101(t) && b.rest.length >= 1)) return 'Seri açmak için en az ' + thr101(t) + ' gerekli — elindeki seriler ' + b.value;
-  if (kind === 'cift' && !(pr.count >= pthr101(t) && pr.rest.length >= 1)) return 'Çift açmak için en az ' + pthr101(t) + ' çift gerekli — sende ' + pr.count + ' çift var';
-  if (kind !== 'cift' && b.value >= thr101(t) && b.rest.length >= 1) {
+  if (b.value >= thr101(t) && b.rest.length >= 1) {
     o.opened[s] = true; o.openVal[s] = b.value; o.openTurn[s] = o.turnNo; o.maxOpen = Math.max(o.maxOpen, b.value);
     const ms = b.melds.map((g) => { const m = { owner: s, type: 'meld', tiles: g.slice() }; orderRun(m, t.okey); return m; }); ms.forEach((m) => { take(m.tiles); o.melds.push(m); });
     log(t, { t: 'open', s, val: b.value, pair: false, melds: ms }); return null;
@@ -317,7 +315,7 @@ function api(act, b, res, json) {
   let err = null;
   if (act === 'draw') { if (t.tphase !== 'draw') err = 'Önce taş atmalısın.'; else err = doDraw(t, s, b.from === 'left' ? 'left' : 'deck'); }
   else if (act === 'discard') { if (t.tphase !== 'discard') err = 'Önce taş çekmelisin.'; else err = doDiscard(t, s, String(b.code)); }
-  else if (act === 'open') { if (!is101(t)) err = 'Bu masada el açma yok.'; else if (t.tphase !== 'discard') err = 'Önce taş çekmelisin.'; else err = open101(t, s, false, b.kind === 'seri' || b.kind === 'cift' ? b.kind : null); }
+  else if (act === 'open') { if (!is101(t)) err = 'Bu masada el açma yok.'; else if (t.tphase !== 'discard') err = 'Önce taş çekmelisin.'; else err = open101(t, s); }
   else if (act === 'isle') { if (!is101(t)) err = 'Bu masada işleme yok.'; else if (t.tphase !== 'discard') err = 'Önce taş çekmelisin.'; else err = isle101(t, s, String(b.code), parseInt(b.meld, 10)); }
   else if (act === 'finish') { if (t.tphase !== 'discard') err = 'Önce taş çekmelisin.'; else err = doFinish(t, s, String(b.code)); }
   else err = 'Bilinmeyen işlem.';

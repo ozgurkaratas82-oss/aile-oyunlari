@@ -79,12 +79,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .gost{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 12px;font-weight:800;color:#7b4421}
 .gimg{height:54px}
 .abtn[disabled]{filter:grayscale(.8) opacity(.55)}
-.abtn.hidden{display:none}
-.abtn .cnt{display:inline-block;min-width:22px;margin-left:4px;padding:1px 6px;border-radius:9px;background:rgba(0,0,0,.35);color:#ffd0d0;font-size:.95em}
-.abtn .cnt.ok{background:#1f6fd1;color:#fff;box-shadow:0 0 8px rgba(80,160,255,.8)}
-.abtn.go{animation:roPulse 1.4s ease-in-out infinite}
-@media (orientation:portrait){ html.r2 .actions{gap:4px!important} html.r2 .abtn{padding:6px 8px;font-size:11px;letter-spacing:-.2px} html.r2 .abtn .cnt{min-width:14px;padding:1px 4px;margin-left:2px} }
-#isleBtn{color:#fff;background:linear-gradient(180deg,#4aa3ff,#1f6fd1);box-shadow:0 4px 0 #134a8f,0 8px 14px rgba(0,0,0,.45)}
 @media (orientation:landscape) and (max-height:500px){ .msg{font-size:11px;padding:5px 10px;max-width:56vw} }
 .seatrow{padding:10px 12px;margin-top:6px;border-radius:12px;background:#f6ecd6;color:#3b2a1d;font-weight:800}
 .seatrow.me{background:#d9f5e3;border:2px solid #3fae6a}
@@ -141,8 +135,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
   <button class="abtn" id="autoSeri">🔀 Seri Diz</button>
   <button class="abtn alt" id="autoCift">👯 Çift Diz</button>
   <button class="abtn red" id="finishBtn">✋ Bitir</button>
-  <button class="abtn red hidden" id="ciftBtn">👯 Çift Aç</button>
-  <button class="abtn hidden" id="isleBtn">➕ Taşları İşle</button>
 </div>
 <div class="plabel" id="lb1"><span class="av">A</span><span><b>Annem</b><small id="c1">0 taş</small></span></div>
 <div class="plabel turn" id="lb2"><span class="av">A</span><span><b>Ayşe</b><small id="c2">0 taş</small></span></div>
