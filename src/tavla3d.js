@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-const TV = { ok: false };
+const TV = { ok: false, tema: (() => { try { return localStorage.getItem('tv_tema') || 'ahsap'; } catch (e) { return 'ahsap'; } })() };
+const AH = TV.tema !== 'sedef'; // ahşap tema (varsayılan); 'sedef' eski abanoz-sedef görünüm
 window.TV3D = TV;
 
 let renderer, scene, camera, host, canvas, LOW = false;
@@ -14,7 +15,11 @@ const Y = new THREE.Vector3(0, 1, 0);
 const BASE = 0.012, RAIL = 0.018, TOP = BASE, RT = BASE + RAIL;
 const R = 0.0272, PH = 0.0145; // pul
 const LEAN = THREE.MathUtils.degToRad(62), TRAYF = 0.004; // haznedeki pulların yatış açısı
-function S(x, y) { return new THREE.Vector3((x - 500) / 1000, TOP, (y - 350) / 1000); }
+// dikeyde tahta boyuna uzar (ZS): pullar kenardan aynı aralıkla dizilir, tahta ortası açılır
+let ZS = 1;
+function zOf(y) { const d = y - 350, a = Math.abs(d), s = Math.sign(d); return (d + s * 350 * (ZS - 1) * Math.min(1, a / 40)) / 1000; }
+function yOf(z) { let lo = -300, hi = 1000; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (zOf(m) < z) lo = m; else hi = m; } return (lo + hi) / 2; }
+function S(x, y) { return new THREE.Vector3((x - 500) / 1000, TOP, zOf(y)); }
 function tex(url, srgb = true) { const t = loader.load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 
 // ---------- tahta ----------
@@ -33,20 +38,45 @@ function plane(x0, x1, z0, z1, y, mat, parent) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry((x1 - x0) / 1000, (z1 - z0) / 1000), mat);
   m.rotation.x = -Math.PI / 2; m.position.set((x0 + x1) / 2000 - 0.5, y, (z0 + z1) / 2000 - 0.35); m.receiveShadow = true; parent.add(m); return m;
 }
+let _kz = null;
+function grain(x, x0, y0, w, h, c, n, amp) { // ahşap damarı
+  for (let i = 0; i < n; i++) { x.strokeStyle = c.replace('A', (0.05 + Math.random() * 0.09).toFixed(3)); x.lineWidth = 0.8 + Math.random() * 2.4; x.beginPath(); const xx = x0 + Math.random() * w, ph = Math.random() * 6; x.moveTo(xx, y0); for (let k = 0; k <= h; k += 24) x.lineTo(xx + Math.sin(k / (60 + i % 5 * 20) + ph) * amp, y0 + k); x.stroke(); }
+}
+function ahsapZemin() { // ahşap tavla zemini: açık ahşap, koyu ceviz / açık akçaağaç haneler (damarlı)
+  if (_kz) return _kz;
+  const W = 760, H = 1312, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#8f5a2e'); gr.addColorStop(0.5, '#a06838'); gr.addColorStop(1, '#8a552a'); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  grain(x, 0, 0, W, H, 'rgba(90,45,15,A)', 120, 10);
+  const pw = W / 6, ph = H * 0.43;
+  for (let i = 0; i < 6; i++) for (const top of [true, false]) {
+    const dark = (i + (top ? 0 : 1)) % 2 === 0, x0 = i * pw + 3, x1 = (i + 1) * pw - 3, y0 = top ? 0 : H, y1 = top ? ph : H - ph;
+    x.save(); x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y0); x.lineTo((x0 + x1) / 2, y1); x.closePath(); x.clip();
+    const g2 = x.createLinearGradient(x0, 0, x1, 0);
+    if (dark) { g2.addColorStop(0, '#24130a'); g2.addColorStop(0.5, '#3e2414'); g2.addColorStop(1, '#24130a'); } else { g2.addColorStop(0, '#c08a52'); g2.addColorStop(0.5, '#d6a46b'); g2.addColorStop(1, '#bb844c'); }
+    x.fillStyle = g2; x.fillRect(x0, Math.min(y0, y1), pw, ph);
+    grain(x, x0, Math.min(y0, y1), pw, ph, dark ? 'rgba(15,6,2,A)' : 'rgba(120,70,25,A)', 26, 4);
+    x.restore();
+  }
+  // ortada silik yıldız işleme
+  x.save(); x.translate(W / 2, H / 2); x.strokeStyle = 'rgba(80,40,12,.32)'; x.fillStyle = 'rgba(90,45,15,.13)'; x.lineWidth = 3;
+  for (let k = 0; k < 8; k++) { x.rotate(Math.PI / 4); x.beginPath(); x.moveTo(0, 0); x.lineTo(22, -40); x.lineTo(0, -105); x.lineTo(-22, -40); x.closePath(); x.fill(); x.stroke(); }
+  x.restore();
+  _kz = new THREE.CanvasTexture(c); _kz.colorSpace = THREE.SRGBColorSpace; _kz.anisotropy = 8; return _kz;
+}
 function buildHalf(g, side) { // side: -1 sol, +1 sağ
   const X = (a) => (side < 0 ? a : 1000 - a); // sol yarı koordinatını aynala
   const xr = (a, b) => (side < 0 ? [a, b] : [1000 - b, 1000 - a]);
   // gövde (alt tabla): alt yüzü kapak deseni, yanları sedef bant
   const lidT = tex('/img/tv_lid.jpg');
-  const lidM = new THREE.MeshPhysicalMaterial({ map: lidT, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 });
+  const lidM = AH ? ebonyM : new THREE.MeshPhysicalMaterial({ map: lidT, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 });
   box(...xr(80, 500), 0, BASE, 0, 700, [ebonyM, ebonyM, ebonyM, lidM, ebonyM, ebonyM], g, 0);
   box(...xr(0, 80), 0, TRAYF, 0, 700, [ebonyM, ebonyM, ebonyM, lidM, ebonyM, ebonyM], g, 0);
   // oyun zemini (fotoğraftan)
-  const floorM = new THREE.MeshPhysicalMaterial({ map: tex(side < 0 ? '/img/tv_L.jpg' : '/img/tv_R.jpg'), color: 0xe0dcd6, roughness: 0.6, envMapIntensity: 0.15, clearcoat: 0.3, clearcoatRoughness: 0.25 });
+    const floorM = new THREE.MeshPhysicalMaterial({ map: AH ? ahsapZemin() : tex(side < 0 ? '/img/tv_L.jpg' : '/img/tv_R.jpg'), color: AH ? 0xffffff : 0xe0dcd6, roughness: 0.6, envMapIntensity: 0.15, clearcoat: 0.3, clearcoatRoughness: 0.25 });
   plane(...xr(90, 470), 22, 678, TOP + 0.0004, floorM, g);
   // pul haznesi zemini
   const trT = tex('/img/tv_tray.jpg'); trT.wrapS = trT.wrapT = THREE.RepeatWrapping; trT.repeat.set(1, 3);
-  plane(...xr(22, 80), 22, 678, TRAYF + 0.0003, new THREE.MeshStandardMaterial({ map: trT, color: 0xa08878, roughness: 0.6 }), g);
+  plane(...xr(22, 80), 22, 678, TRAYF + 0.0003, new THREE.MeshStandardMaterial({ map: trT, color: AH ? 0x6a4428 : 0xa08878, roughness: 0.6 }), g);
   // çerçeve ve ara çıtalar (abanoz) — dış kenarlarda sedef bant
   box(...xr(0, 22), 0, RT, 0, 700, ebonyM, g, 0.0025);
   box(...xr(22, 500), 0, RT, 0, 22, ebonyM, g, 0.0025);
@@ -56,12 +86,12 @@ function buildHalf(g, side) { // side: -1 sol, +1 sağ
   // hazne ortasındaki ayraç + sedef madalyon
   box(...xr(22, 80), 0, RT, 322, 378, ebonyM, g, 0.002);
   const md = new THREE.Mesh(new THREE.CircleGeometry(0.023, 48), new THREE.MeshPhysicalMaterial({ map: tex('/img/tv_medal.png'), transparent: true, roughness: 0.2, clearcoat: 1, iridescence: 0.5, iridescenceIOR: 1.6 }));
-  md.rotation.x = -Math.PI / 2; md.position.set((X(51)) / 1000 - 0.5, RT + 0.0005, 0); g.add(md);
+  md.rotation.x = -Math.PI / 2; md.position.set((X(51)) / 1000 - 0.5, RT + 0.0005, 0); if (!AH) g.add(md);
   // dış yanlara ince sedef bant (kutunun kenarı)
-  const band = new THREE.Mesh(new THREE.PlaneGeometry(0.7, RT), side2M);
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(0.7, RT), AH ? ebonyM : side2M);
   band.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2; band.position.set(side < 0 ? -0.5005 : 0.5005, RT / 2, 0); g.add(band);
   for (const zz of [-0.3505, 0.3505]) {
-    const b2 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, RT), sideM);
+    const b2 = new THREE.Mesh(new THREE.PlaneGeometry(0.5, RT), AH ? ebonyM : sideM);
     b2.rotation.y = zz > 0 ? 0 : Math.PI; b2.position.set(side * 0.25, RT / 2, zz); g.add(b2);
   }
 }
@@ -71,9 +101,10 @@ function build() {
   const table = new THREE.Mesh(new RoundedBoxGeometry(2.8, 0.06, 2.0, 4, 0.03), new THREE.MeshStandardMaterial({ map: wood, roughness: 0.42, color: 0xd8c4b4 }));
   table.position.y = -0.03; table.receiveShadow = true; scene.add(table);
   const felt = tex('/img/felt.jpg'); felt.wrapS = felt.wrapT = THREE.RepeatWrapping; felt.repeat.set(5, 4);
-  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.15), new THREE.MeshStandardMaterial({ map: felt, color: 0x4a6b50, roughness: 0.95 }));
-  cloth.rotation.x = -Math.PI / 2; cloth.position.y = 0.001; cloth.receiveShadow = true; scene.add(cloth);
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.15), new THREE.MeshStandardMaterial({ map: felt, color: AH ? 0x1d5557 : 0x4a6b50, roughness: 0.95 }));
+  cloth.rotation.x = -Math.PI / 2; cloth.position.y = 0.001; cloth.receiveShadow = true; scene.add(cloth); TV._cloth = cloth;
   const eb = tex('/img/tv_ebony.jpg'); eb.wrapS = eb.wrapT = THREE.RepeatWrapping;
+  if (AH) { const wt = tex('/img/walnut.jpg'); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; ebonyM = new THREE.MeshPhysicalMaterial({ map: wt, color: 0xf0b080, envMapIntensity: 0.3, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.2 }); } else
   ebonyM = new THREE.MeshPhysicalMaterial({ map: eb, color: 0xb0b0b0, envMapIntensity: 0.25, roughness: 0.55, clearcoat: 0.45, clearcoatRoughness: 0.25 });
   const sd = tex('/img/tv_side.jpg'); sd.wrapS = THREE.RepeatWrapping; sd.repeat.set(1, 1);
   sideM = new THREE.MeshPhysicalMaterial({ map: sd, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.2 });
@@ -109,6 +140,7 @@ function makeGeos() {
 const mats = {};
 function pieceMat(c) {
   if (mats[c]) return mats[c];
+  if (AH) { mats[c] = new THREE.MeshPhysicalMaterial({ color: c === 'w' ? 0xf4efe4 : 0x1c1816, roughness: c === 'w' ? 0.34 : 0.4, clearcoat: c === 'w' ? 0.6 : 0.35, clearcoatRoughness: 0.3, envMapIntensity: c === 'w' ? 0.6 : 0.15, vertexColors: true }); return mats[c]; }
   const t = tex(c === 'w' ? '/img/tv_pw.jpg' : '/img/tv_pd.jpg');
   const bm = tex(c === 'w' ? '/img/tv_pbump.png' : '/img/tv_pbump2.png', false);
   mats[c] = new THREE.MeshPhysicalMaterial({ map: t, color: c === 'w' ? 0xd2b292 : 0xf0e0d0, bumpMap: bm, bumpScale: 2.2, roughness: 0.62, envMapIntensity: 0.5, clearcoat: 0.18, clearcoatRoughness: 0.4, vertexColors: true });
@@ -200,6 +232,7 @@ function targetOf(p) {
   return { to, q };
 }
 TV.setState = function (st) {
+  TV._last = st;
   // st: { pieces: [{c,x,y,tray?:±1}], hl, dice }
   const want = { w: [], b: [] };
   st.pieces.forEach((p) => want[p.c].push(p));
@@ -233,7 +266,7 @@ TV.setState = function (st) {
   root.remove(hlGroup); hlGroup.clear();
   (st.hl.srcs || []).forEach((s) => { const r = new THREE.Mesh(ringGeo, ringMat); r.rotation.x = -Math.PI / 2; const p = S(s.x, s.y); r.position.set(p.x, TOP + PH + 0.0025, p.z); r.scale.setScalar(s.sel ? 1.15 : 1); hlGroup.add(r); });
   (st.hl.dots || []).forEach((s) => { const d = new THREE.Mesh(dotGeo, dotMat); d.rotation.x = -Math.PI / 2; const p = S(s.x, s.y); d.position.set(p.x, TOP + 0.0015, p.z); hlGroup.add(d); });
-  if (st.hl.off) { const o = st.hl.off; const pl = new THREE.Mesh(new THREE.PlaneGeometry(o.w / 1000, o.h / 1000), dotMat); pl.rotation.x = -Math.PI / 2; const p = S(o.x + o.w / 2, o.y + o.h / 2); pl.position.set(p.x, TOP + 0.0015, p.z); hlGroup.add(pl); }
+  if (st.hl.off) { const o = st.hl.off; const z0 = zOf(o.y), z1 = zOf(o.y + o.h); const pl = new THREE.Mesh(new THREE.PlaneGeometry(o.w / 1000, Math.abs(z1 - z0)), dotMat); pl.rotation.x = -Math.PI / 2; const p = S(o.x + o.w / 2, o.y); pl.position.set(p.x, TOP + 0.0015, (z0 + z1) / 2); hlGroup.add(pl); }
   root.add(hlGroup);
   // zarlar
   if (st.dice && st.dice.key !== lastKey) {
@@ -290,7 +323,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane0 = new THREE
 TV.toBoard = function (clientX, clientY) {
   const r = canvas.getBoundingClientRect(); ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera); if (!ray.ray.intersectPlane(plane0, hit)) return null;
-  return { x: hit.x * 1000 + 500, y: hit.z * 1000 + 350 };
+  return { x: hit.x * 1000 + 500, y: yOf(hit.z) };
 };
 // ---------- sürükle-bırak: pulu tutup çek, yerine koy ----------
 let drag = null;
@@ -303,7 +336,7 @@ TV.grab = function (bx, by) {
 };
 TV.dragTo = function (bx, by) {
   if (!drag) return; const p = S(bx, by); const m = drag.m;
-  m.position.set(Math.max(-0.49, Math.min(0.49, p.x)), RT + PH + 0.012, Math.max(-0.34, Math.min(0.34, p.z)));
+  m.position.set(Math.max(-0.49, Math.min(0.49, p.x)), RT + PH + 0.012, Math.max(-0.34 - 0.35 * (ZS - 1), Math.min(0.34 + 0.35 * (ZS - 1), p.z)));
   m.quaternion.setFromEuler(_e.set(0, 0, 0)); m.scale.setScalar(1.12);
 };
 TV.release = function (ok) {
@@ -318,13 +351,16 @@ TV.supported = function () { try { const c = document.createElement('canvas'); r
 function resize() {
   if (window.__freeze) return;
   const w = host.clientWidth || 300, h = host.clientHeight || 300; renderer.setSize(w, h, false); camera.aspect = w / h;
-  const portrait = h > w * 1.05; TV.portrait = portrait;
+  const portrait = window.innerHeight > window.innerWidth && h > w * 0.8; TV.portrait = portrait;
   // tepeden, düz ve net görünüm: dar açılı kamera neredeyse dik bakar, tahta ekranı doldurur
   camera.fov = 24;
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const hw = 0.5 * (portrait ? 0.985 : 1.012), hh = 0.35 * (portrait ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
-  const dist = Math.max(hw / (tf * camera.aspect), hh / tf);
-  camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * 0.1); camera.lookAt(0, 0, 0.004);
+  // dikeyde tahta boyuna uzar: kare gibi olur, ekranın genişliğini doldurur (pullar aynı boyda kalır)
+  const zs = portrait ? Math.max(1, Math.min(1.42, (h / w) * (hw / 0.35) * 0.985)) : 1;
+  if (Math.abs(zs - ZS) > 0.001) { ZS = zs; leftH.scale.z = rightH.scale.z = ZS; if (TV._cloth) TV._cloth.scale.y = ZS; if (TV._last) { const L = TV._last; TV._last = null; ['w', 'b'].forEach((c) => pieces[c].forEach((m) => { m.visible = false; })); lastKey = '__'; TV.setState(Object.assign({}, L, { dice: L.dice ? Object.assign({}, L.dice, { animate: false }) : L.dice })); } }
+  const hz = 0.35 * ZS * (portrait ? 1.0 : 1.03);
+  const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * 0.1); camera.lookAt(0, 0, 0.004);
   camera.updateProjectionMatrix();
 }
 const BW2 = 1.0;
