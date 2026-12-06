@@ -208,7 +208,14 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
 #temaPick .kapat{display:block;margin:10px auto 0;background:none;border:0;color:#f1d48a;font:inherit;font-weight:800;cursor:pointer}
 @media (orientation:portrait){ .temaBtn{padding-left:12px;padding-right:12px} .th-ahsap .top h1{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:58px} body:has(#cvBar) .game,body:has(#cvJoin) .game{padding-bottom:96px} }
 @media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important;width:58px!important;aspect-ratio:1/1!important} } /* dikeyde kendi kameran sağ alt köşede, kare ve küçük: düğmelere binmez */
-@media (orientation:portrait){ body:has(#cvBar) .game{padding-top:86px} html.tv3d-on body:has(#cvBar) .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 386px))!important} } /* aramada: üstte rakibin görüntüsüne yer aç, tahta biraz küçülür */
+@media (orientation:portrait){ body:has(#cvBar) .game{padding-top:86px} html.tv3d-on body:has(#cvBar) .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 400px))!important} } /* aramada: üstte rakibin görüntüsüne yer aç, tahta biraz küçülür */
+
+/* Zar At: sırası gelenin tahtasının ortasında, yarı şeffaf, kalın yazı */
+#rollOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:rgba(31,157,85,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
+#rollOv:active{transform:translate(-50%,-50%) scale(.96)}
+@keyframes roPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(95,224,143,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 12px rgba(95,224,143,0)}}
+html:not(.tv3d-on) #rollOv{display:none!important}
+html.tv3d-on #rollBtn{display:none!important}
 </style>
 <script src="/fs.js"></script>
 </head>
@@ -266,6 +273,7 @@ function pcSrc(c){ if(!document.body.classList.contains('th-ahsap')) return c===
     </svg>
     <div class="dice" id="dice"></div>
     <div id="diceRead" class="hidden"></div>
+    <button id="rollOv" class="hidden" type="button">🎲 Zar At</button>
   </div></div>
   <div class="pl" id="meBox"><img class="pc" id="mePc" src="/img/chkL.png" alt=""><span class="n" id="meName"></span><span class="pip" id="mePip"></span><span class="s" id="meScore">0</span></div>
   <div class="ctlbox" style="width:100%">
@@ -625,7 +633,7 @@ function renderGame(){
   lastMoveCount=ln;
   var animate = t.rollId!==lastRoll && lastRoll!==-1; lastRoll=t.rollId; renderDice(animate);
   var myTurn = me && t.turn===me;
-  $('rollBtn').classList.toggle('hidden', !(myTurn && t.phase==='roll'));
+  $('rollBtn').classList.toggle('hidden', !(myTurn && t.phase==='roll')); $('rollOv').classList.toggle('hidden', !(myTurn && t.phase==='roll'));
   $('undoBtn').classList.toggle('hidden', !(myTurn && t.canUndo));
   $('rematchBtn').classList.toggle('hidden', !(me && t.phase==='matchover'));
   $('leaveBtn').textContent = me ? '🚪 Masadan kalk' : '← Masalara dön';
@@ -806,6 +814,13 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
       if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Oynayabileceğin pullar işaretli; pulu tutup sürükle'); } return; }
       var b=TV3D.toBoard(e.clientX,e.clientY), to=b&&ptFromBoard(b.x,b.y);
       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
+      if(!mv && !cancel && b && to!==d.pt){ // tam hanenin üstüne bırakılmadıysa: en yakın geçerli hedefe (bir hane payı) oynat
+        var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*1.25;
+        myLegal().filter(function(m){ return String(m.from)===String(d.pt); }).forEach(function(m){
+          var tx, ok; if(m.to==='off'){ tx=FX.R+30; ok=true; } else { tx=ptX(+m.to); ok=((+m.to>=13)===(yy<350)); }
+          var dd=Math.abs(b.x-tx); if(ok && dd<bd){ bd=dd; best=m; } });
+        mv=best;
+      }
       if(!mv){ TV3D.release(false); if(to===d.pt||!to){ renderHL(); } else { sel=null; renderHL(); } return; }
       TV3D.release(true); sel=null; sndClack();
       post('/api/tavla/move',{id:cur.id,from:mv.from,to:mv.to}).then(function(r){ if(r&&r.error){ showErr(r); renderGame(); } });
@@ -830,6 +845,8 @@ setInterval(function(){
   if (show){ w.textContent='⏰ Sıra sende! '+(cur.phase==='roll'?'Zarını at':'Hamleni yap')+' — '+Math.max(0,Math.ceil((60000-el)/1000))+' sn sonra sistem oynayacak'; if(!warned){ warned=true; [880,660].forEach(function(f,i){ try{ if(!AC||MUTED) return; var o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=f; var tt=AC.currentTime+i*.18; g.gain.setValueAtTime(.0001,tt); g.gain.exponentialRampToValueAtTime(.2,tt+.02); g.gain.exponentialRampToValueAtTime(.0001,tt+.25); o.connect(g); g.connect(AC.destination); o.start(tt); o.stop(tt+.3);}catch(e){} }); } }
 },500);
 $('rollBtn').onclick=function(){ unlock(); post('/api/tavla/roll',{id:cur.id}).then(showErr); };
+$('rollOv').addEventListener('pointerdown',function(e){ e.stopPropagation(); });
+$('rollOv').onclick=function(e){ e.stopPropagation(); $('rollOv').classList.add('hidden'); $('rollBtn').onclick(); };
 $('undoBtn').onclick=function(){ sel=null; post('/api/tavla/undo',{id:cur.id}).then(showErr); };
 $('resignBtn').onclick=function(){ if(!confirm('Pes etmek istiyor musun? Maçı rakibin kazanır.')) return; post('/api/tavla/resign',{id:cur.id}).then(showErr); };
 $('rematchBtn').onclick=function(){ post('/api/tavla/rematch',{id:cur.id}).then(showErr); };

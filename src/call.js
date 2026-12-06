@@ -224,5 +224,30 @@
     ['cvBar', 'cvSelf'].forEach(function (id) { var e = $(id); if (e) e.remove(); });
     if ($('cvJoin')) $('cvJoin').style.display = 'flex';
   };
+  // uygulamadan çıkıp dönünce (ekran görüntüsü, başka uygulama) telefon mikrofonu/kamerayı kapatır: geri aç
+  function revive() {
+    if (!inCall || !local) return;
+    Object.keys(peers).forEach(function (k) { var v = peers[k].video; if (v && v.paused && v.play) v.play().catch(function () {}); });
+    try { if (AC && AC.state !== 'running') AC.resume(); } catch (e) {}
+    var dead = local.getTracks().some(function (t) { return t.readyState === 'ended' || t.muted; });
+    if (!dead) return;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 20 } } : false })
+      .catch(function () { return navigator.mediaDevices.getUserMedia({ audio: true, video: false }); })
+      .then(function (s) {
+        if (!inCall) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+        var old = local; local = s;
+        s.getAudioTracks().forEach(function (t) { t.enabled = mic; }); s.getVideoTracks().forEach(function (t) { t.enabled = cam; });
+        Object.keys(peers).forEach(function (k) {
+          var pc = peers[k].pc; if (!pc || !pc.getSenders) return;
+          pc.getSenders().forEach(function (sd) { var kind = sd.track && sd.track.kind; if (!kind) return; var nt = s.getTracks().filter(function (t) { return t.kind === kind; })[0]; if (nt) sd.replaceTrack(nt).catch(function () {}); });
+        });
+        var sv = $('cvSelf'), vv = sv && sv.querySelector('video'); if (vv) { vv.srcObject = s; vv.play && vv.play().catch(function () {}); }
+        try { selfMeter = s.getAudioTracks().length ? meterOf(s) : null; } catch (e) { selfMeter = null; }
+        if (old) old.getTracks().forEach(function (t) { t.stop(); });
+      }).catch(function () {});
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { setTimeout(revive, 400); setTimeout(revive, 2000); } });
+  window.addEventListener('pageshow', function () { setTimeout(revive, 400); });
+  window.addEventListener('focus', function () { setTimeout(revive, 400); });
   C.active = function () { return inCall; };
 })();
