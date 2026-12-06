@@ -322,7 +322,7 @@ function resize() {
   // tepeden, düz ve net görünüm: dar açılı kamera neredeyse dik bakar, tahta ekranı doldurur
   camera.fov = 24;
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const hw = 0.5 * 1.012, hh = 0.35 * 1.03;
+  const hw = 0.5 * (portrait ? 0.985 : 1.012), hh = 0.35 * (portrait ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
   const dist = Math.max(hw / (tf * camera.aspect), hh / tf);
   camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * 0.1); camera.lookAt(0, 0, 0.004);
   camera.updateProjectionMatrix();
