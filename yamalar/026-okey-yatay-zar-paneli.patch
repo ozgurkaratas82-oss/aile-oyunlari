@@ -1,0 +1,14 @@
+diff --git a/src/okey.html b/src/okey.html
+index e2175f5..49afa43 100644
+--- a/src/okey.html
++++ b/src/okey.html
+@@ -94,2 +94,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
+ @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.04)}}
++@media (orientation:landscape) and (max-height:520px){ /* yatay telefonda: zar paneli küçük, Zar At panelin altında (üst üste binmesin) */
++  #dicePanel{top:46px;padding:6px 14px;min-width:220px;border-radius:14px}
++  #diceTitle{font-size:14px;margin-bottom:2px}
++  #diceRes .drow{padding:1px 6px;font-size:12.5px;align-items:center}
++  #diceRes .drow img{height:20px!important;width:20px!important}
++  #diceBtn{top:69%;font-size:22px;padding:11px 30px}
++}
+ </style>
