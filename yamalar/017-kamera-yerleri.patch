@@ -1,0 +1,32 @@
+diff --git a/src/okey3d.js b/src/okey3d.js
+index b34dbf4..0fd1b30 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -1654,3 +1654,3 @@ function onTable(msg) {
+       // görüntü, o kişinin oturduğu ıstakanın yanında (kim hangi taraftaysa orada)
+-      const at = (v) => { const r = $('lb' + v).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 4, w: window.innerHeight < 500 ? 104 : 150 }; };
++      const at = (v) => { const r = $('lb' + v).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 4, w: window.innerHeight < 500 ? 104 : (innerHeight > innerWidth ? 104 : 150) /* dikeyde küçük: masayı örtmesin */ }; };
+       const seats = (NET.snap && NET.snap.seats) || [];
+@@ -1882,3 +1882,3 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = ()
+ .mseg button small{font-size:11.5px;font-weight:600;opacity:.85}
+-#startMenu .sheet{position:relative} #smSub{display:none} #startMenu h2{margin-bottom:10px}
++#startMenu .sheet{position:relative} #startMenu:has(#smRoom:not(.hidden)) #mstep1{display:none} #smSub{display:none} #startMenu h2{margin-bottom:10px}
+ .mhome{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#efe2c8;color:#6b4a2a;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 2px 0 #c9ab78}
+@@ -1920,3 +1920,3 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = ()
+   const mk = (n, t) => { const d = document.createElement('div'); d.className = 'mstep'; d.innerHTML = '<span>' + n + '</span>' + t; return d; };
+-  $('smMain').parentNode.insertBefore(mk(1, 'Kiminle oynayacaksın?'), $('smMain'));
++  { const m1 = mk(1, 'Kiminle oynayacaksın?'); m1.id = 'mstep1'; $('smMain').parentNode.insertBefore(m1, $('smMain')); }
+   $('smMain').parentNode.insertBefore(seg, $('smMain'));
+diff --git a/src/tavla.html b/src/tavla.html
+index 9c44c0a..68e0c33 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -209,2 +209,3 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
+ @media (orientation:portrait){ .temaBtn{padding-left:12px;padding-right:12px} .th-ahsap .top h1{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:58px} body:has(#cvBar) .game,body:has(#cvJoin) .game{padding-bottom:96px} }
++@media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important} } /* dikeyde kendi kameran sağ alt köşede */
+ </style>
+@@ -542,3 +543,3 @@ function onTavla(st){
+     if (!window.__callRoom || window.__callRoom!==room){ window.__callRoom=room;
+-      CALL.setup({ room: room, name: myName||'Oyuncu', pid: uid, place: function(m){ var r=$('bwrap').getBoundingClientRect(), o=$('oppBox').getBoundingClientRect(); if (o.left>r.right-10){ var w=Math.min(o.width*0.62,128); return { x: o.left+o.width/2, y: o.top-8, w: w }; } var side=r.left; if (side>200) return { x: side/2, y: r.top+Math.min(220,r.height*0.45), w: Math.min(220, side-20) }; return { x: r.right-66, y: r.top+96, w: 112 }; } });
++      CALL.setup({ room: room, name: myName||'Oyuncu', pid: uid, place: function(m){ var r=$('bwrap').getBoundingClientRect(), o=$('oppBox').getBoundingClientRect(); if (innerHeight>innerWidth){ var sb=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b'))||0; return { x: 10+48, y: innerHeight-12-sb, w: 96 }; } /* dikeyde: sol alt köşe, tahtanın ve isimlerin üstüne binmez */ if (o.left>r.right-10){ var w=Math.min(o.width*0.62,128); return { x: o.left+o.width/2, y: o.top-8, w: w }; } var side=r.left; if (side>200) return { x: side/2, y: r.top+Math.min(220,r.height*0.45), w: Math.min(220, side-20) }; return { x: r.right-66, y: r.top+96, w: 112 }; } });
+       CALL.setRoom(room);
