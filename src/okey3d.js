@@ -126,11 +126,28 @@ const faceCache = {};
 const imgCache = {};
 function loadImg(src) { if (!imgCache[src]) { imgCache[src] = new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); } return imgCache[src]; }
 function texL(url, srgb) { const t = loader.load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
+// sarı taşlar: resimdeki turuncuya kaçan sarı, kırmızıyla karışmasın diye net altın sarısına çevrilir (masada da ıstakada da)
+const YEL = {}; // code -> { url, canvas }
+function yellowFix(code) {
+  if (YEL[code] || !/^y\d+$/.test(code)) return; YEL[code] = { url: null, canvas: null };
+  const img = new Image(); img.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height), p = d.data, T = [232, 180, 0];
+      for (let i = 0; i < p.length; i += 4) { const r = p[i], g = p[i + 1], b = p[i + 2]; if (g >= r - 15) continue; const a = Math.min(1, Math.max(0, (r - b) / 235)); if (a < 0.02) continue; p[i] = 255 * (1 - a) + T[0] * a; p[i + 1] = 255 * (1 - a) + T[1] * a; p[i + 2] = 255 * (1 - a) + T[2] * a; }
+      x.putImageData(d, 0, 0); YEL[code].canvas = c; YEL[code].url = c.toDataURL('image/jpeg', 0.92);
+      const fm = faceCache[code]; if (fm && fm.map) { fm.map.image = c; fm.map.needsUpdate = true; }
+      if (typeof R2 !== 'undefined' && R2.divs) R2.divs.forEach((dv) => { if (dv._m && dv._m.userData.code === code) dv.style.backgroundImage = 'url(' + YEL[code].url + ')'; });
+    } catch (e) {}
+  };
+  img.src = '/img/tiles/f' + code + '.jpg';
+}
+['y1', 'y2', 'y3', 'y4', 'y5', 'y6', 'y7', 'y8', 'y9', 'y10', 'y11', 'y12', 'y13'].forEach(yellowFix);
 function faceMat(code) {
   if (faceCache[code]) return faceCache[code];
   // taş yüzü ışıktan ve ton eşlemeden etkilenmesin: kırmızı, sarı, mavi, siyah masada da eldeki gibi net ayırt edilsin
   const m = code === 'back' ? plasticMat({ map: texL('/img/tiles/f' + code + '.jpg', true), normalMap: texL('/img/tiles/n' + code + '.png', false), normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.16, color: 0xffffff, envMapIntensity: 0.42 })
-    : new THREE.MeshBasicMaterial({ map: texL('/img/tiles/f' + code + '.jpg', true), color: 0xf6f3ec, toneMapped: false });
+    : new THREE.MeshBasicMaterial({ map: (YEL[code] && YEL[code].canvas) ? Object.assign(new THREE.CanvasTexture(YEL[code].canvas), { colorSpace: THREE.SRGBColorSpace, anisotropy: renderer.capabilities.getMaxAnisotropy() }) : texL('/img/tiles/f' + code + '.jpg', true), color: 0xf6f3ec, toneMapped: false });
   faceCache[code] = m; return m;
 }
 function makeTile(code) {
@@ -295,7 +312,7 @@ const deck = [];
 // göstergenin hemen yanında 10'lu tek kule çekilecek taş. Bunlar bitince sistem
 // oyuncuların önündeki dizilerden alıp göstergenin yanına ekler.
 const DECK_X0 = -0.05, HUB_Y = 0.012, ACT_N = 10;
-const IND_S = 1.6; // gösterge büyük dursun
+const IND_S = 1.15; // gösterge gerçek taş boyuna yakın
 const IND_POS = new THREE.Vector3(DECK_X0 - TW * IND_S / 2 - 0.03, HUB_Y + TD * IND_S / 2 + 0.002, 0.0);
 const FIN_POS = new THREE.Vector3(IND_POS.x + 0.008, IND_POS.y + TD * IND_S + 0.002, IND_POS.z + 0.01); // bitiren taş göstergenin üstüne
 const act = [], res = []; // çekilecek (gösterge yanı), yedek (oyuncuların önü)
@@ -453,7 +470,7 @@ function usefulness(code, hand) {
 function botChooseDiscard(hand) { let bi = 0, bu = 1e9; hand.forEach((c, i) => { const u = usefulness(c, hand.filter((_, j) => j !== i)) + Math.random() * .3; if (u < bu) { bu = u; bi = i; } }); return bi; }
 
 // ---------- Görsel konumlar ----------
-const DISC_SCALE = 1.55;
+const DISC_SCALE = 1.15; // atılan taşlar gerçek boya yakın
 function discPos(s, k) {
   // her oyuncunun sağında, ıstakaların iç tarafında çuhanın köşesi: herkes görebilsin
   const v = new THREE.Vector3(0.42, TD * DISC_SCALE / 2 + k * 0.003, 0.34).applyAxisAngle(Y, SEAT_ANGLES[s]);
@@ -1144,7 +1161,7 @@ html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
   const ph = document.createElement('div'); ph.className = 'ph'; el.appendChild(ph); R2.ph = ph;
   const hint = document.createElement('div'); hint.id = 'dropHint'; document.body.appendChild(hint); R2.hint = hint;
 })();
-const faceUrl = (code) => '/img/tiles/f' + code + '.jpg';
+const faceUrl = (code) => (YEL[code] && YEL[code].url) || '/img/tiles/f' + code + '.jpg';
 function rackLayout() {
   const W = window.innerWidth, H = window.innerHeight, port = H > W;
   R2.cols = port ? 8 : 15; R2.rows = port ? 4 : 2; // dikeyde 8 sütun × 4 sıra: taşlar daha iri
