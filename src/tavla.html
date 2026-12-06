@@ -128,11 +128,12 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
 .tv3d-on .bwrap svg{visibility:hidden}
 .tv3d-on #dice{display:none}
 .tv3d-on .bwrap::before{content:"";display:block}
-#diceRead{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.92;z-index:6;background:rgba(20,12,8,.78);color:#fff;border:1px solid rgba(255,220,150,.45);
+#diceRead{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.92;transition:opacity .6s ease;z-index:6;background:rgba(20,12,8,.78);color:#fff;border:1px solid rgba(255,220,150,.45);
   border-radius:14px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);pointer-events:none;animation:drIn .35s ease}
 #diceRead .dv{display:inline-block;width:34px;height:34px;vertical-align:middle;border-radius:7px;margin:0 3px;background:#fbf6ea center/100% 100% no-repeat;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.15);font-size:0;color:transparent}
 #diceRead .dv.d1{background-image:url(/img/tiles/d1.jpg)}#diceRead .dv.d2{background-image:url(/img/tiles/d2.jpg)}#diceRead .dv.d3{background-image:url(/img/tiles/d3.jpg)}
 #diceRead .dv.d4{background-image:url(/img/tiles/d4.jpg)}#diceRead .dv.d5{background-image:url(/img/tiles/d5.jpg)}#diceRead .dv.d6{background-image:url(/img/tiles/d6.jpg)}
+#diceRead.fade{opacity:0}
 #diceRead .sep{opacity:.6;margin:0 2px}#diceRead .nm{opacity:.9;font-size:13px}#diceRead .cift{color:#ffd27a}
 @keyframes drIn{from{opacity:0;transform:translate(-50%,-60%) scale(.9)}to{opacity:.92;transform:translate(-50%,-50%)}}
 .cele .sc{display:flex;gap:26px;justify-content:center;margin-top:18px;font-weight:800}
@@ -349,12 +350,13 @@ function render(){
 }
 var diceKey='';
 function showRead(k){ var el=$('diceRead'); if(!k||!cur){ el.classList.add('hidden'); el.dataset.k=''; return; }
+  if (el.dataset.k===k && !el.classList.contains('hidden')) return;
   var t=cur, h='';
   if (t.phase==='opening' && t.opening){ var me=myColor()||'w', op=me==='w'?'b':'w';
     h='<span class="nm">'+esc(nameOf(me))+'</span> <b class="dv d'+t.opening[me]+'">'+t.opening[me]+'</b><span class="sep">–</span><b class="dv d'+t.opening[op]+'">'+t.opening[op]+'</b> <span class="nm">'+esc(nameOf(op))+'</span>'; }
   else if (t.rolled && t.rolled.length){ var a=t.rolled[0], b=t.rolled[1];
     h='<span class="nm">'+esc(nameOf(t.turn))+'</span> <b class="dv d'+a+'">'+a+'</b><span class="sep"> </span><b class="dv d'+b+'">'+b+'</b>'+(a===b?' <span class="cift">'+['','Hep yek','Dubara','Dü se','Dört cihar','Pencü','Düşeş'][a]+'!</span>':''); }
-  el.innerHTML=h; el.dataset.k=k; el.classList.remove('hidden'); }
+  el.innerHTML=h; el.dataset.k=k; el.classList.remove('hidden'); el.classList.remove('fade'); clearTimeout(showRead._t); showRead._t=setTimeout(function(){ el.classList.add('fade'); },1800); }
 function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function render3D(){
   var t=cur, p=t.pos, ps=[];

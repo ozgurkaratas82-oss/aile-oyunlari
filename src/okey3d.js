@@ -128,7 +128,9 @@ function loadImg(src) { if (!imgCache[src]) { imgCache[src] = new Promise((res) 
 function texL(url, srgb) { const t = loader.load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
 function faceMat(code) {
   if (faceCache[code]) return faceCache[code];
-  const m = plasticMat({ map: texL('/img/tiles/f' + code + '.jpg', true), normalMap: texL('/img/tiles/n' + code + '.png', false), normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.16, color: 0xffffff, envMapIntensity: 0.42 });
+  // taş yüzü ışıktan ve ton eşlemeden etkilenmesin: kırmızı, sarı, mavi, siyah masada da eldeki gibi net ayırt edilsin
+  const m = code === 'back' ? plasticMat({ map: texL('/img/tiles/f' + code + '.jpg', true), normalMap: texL('/img/tiles/n' + code + '.png', false), normalScale: new THREE.Vector2(1.25, 1.25), roughness: 0.16, color: 0xffffff, envMapIntensity: 0.42 })
+    : new THREE.MeshBasicMaterial({ map: texL('/img/tiles/f' + code + '.jpg', true), color: 0xf6f3ec, toneMapped: false });
   faceCache[code] = m; return m;
 }
 function makeTile(code) {
@@ -1424,7 +1426,7 @@ html.watch .plabel::after{content:"👁";margin-left:2px}`; document.head.append
 const faceMatte = {};
 function mattify(m) { // masadaki kendi ıstakam: renkler canlı ve net (parlama yansıması renkleri soldurmasın)
   if (m.userData.matte) return; m.userData.matte = 1; const c = m.userData.code;
-  if (!faceMatte[c]) { const f = faceMat(c); faceMatte[c] = new THREE.MeshStandardMaterial({ map: f.map, normalMap: f.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.5, metalness: 0, envMap: tileEnv, envMapIntensity: 0.12 }); }
+  if (!faceMatte[c]) faceMatte[c] = faceMat(c);
   const mats = m.material.slice(); mats[4] = faceMatte[c]; m.material = mats;
 }
 // ---- beceri puanı / unvan ve pes etme ----
@@ -1857,6 +1859,16 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 .mseg{display:flex;gap:6px;background:#efe2c8;border-radius:14px;padding:4px;margin:6px 0 12px}
 .mseg button{flex:1;border:0;border-radius:10px;padding:10px 6px;font:800 14px inherit;background:transparent;color:#6b4a2a;cursor:pointer}
 .mseg button.on{background:linear-gradient(#ffe08a,#f0b93b);color:#5a3a05;box-shadow:0 2px 0 #b07a16}
+.mseg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px 9px;line-height:1.15}
+.mseg button .si{font-size:24px;line-height:1}
+.mseg button b{font-size:15px;font-weight:900}
+.mseg button small{font-size:11.5px;font-weight:600;opacity:.85}
+#startMenu .sheet{position:relative} #smSub{display:none} #startMenu h2{margin-bottom:10px}
+.mhome{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:999px;background:#efe2c8;color:#6b4a2a;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 2px 0 #c9ab78}
+.mhome:active{transform:translateY(2px);box-shadow:none}
+.mstep{font-weight:900;font-size:13px;color:#8a5a2a;margin:2px 2px 4px;letter-spacing:.2px}
+@media (orientation:landscape) and (max-height:520px){ .mseg{margin:2px 0 8px} .mseg button{flex-direction:row;justify-content:center;gap:8px;padding:8px} .mseg button .si{font-size:20px} .mstep{margin:0 2px 2px} }
+.mstep span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#c98a2c;color:#fff;font-size:12px;margin-right:6px}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .mgrid .ib{border:0;padding:0;background:none;cursor:pointer;border-radius:16px;overflow:hidden;box-shadow:0 5px 0 #8a5a1c,0 9px 16px rgba(0,0,0,.35);transition:transform .1s}
 .mgrid .ib:active{transform:translateY(3px);box-shadow:0 2px 0 #8a5a1c}
@@ -1887,8 +1899,13 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
   const gn = grid((mode) => { netPost('create', { mode }).then((r) => { if (r && r.ok) { NET.id = r.id; LSs('okey_table', r.id); netConnect(r.id); } }); });
   const nb = $('smNetBack'); nb.parentNode.insertBefore(gn, nb); nb.style.display = 'none';
   // üst seçim
-  const seg = document.createElement('div'); seg.className = 'mseg'; seg.innerHTML = '<button data-s="l" class="on">🤖 Bilgisayara karşı</button><button data-s="n">👥 Davetlilerle</button>';
+  const seg = document.createElement('div'); seg.className = 'mseg'; seg.innerHTML = '<button data-s="l" class="on"><span class="si">🤖</span><b>Bilgisayara Karşı</b><small>Tek başına oyna</small></button><button data-s="n"><span class="si">👥</span><b>Davetlilerle</b><small>Ailenle, arkadaşlarınla</small></button>';
+  const mk = (n, t) => { const d = document.createElement('div'); d.className = 'mstep'; d.innerHTML = '<span>' + n + '</span>' + t; return d; };
+  $('smMain').parentNode.insertBefore(mk(1, 'Kiminle oynayacaksın?'), $('smMain'));
   $('smMain').parentNode.insertBefore(seg, $('smMain'));
+  $('smMain').insertBefore(mk(2, 'Oyun türünü seç'), gl);
+  gn.parentNode.insertBefore(mk(2, 'Yeni masa aç — oyun türünü seç'), gn);
+  const hm = document.createElement('a'); hm.className = 'mhome'; hm.href = '/'; hm.textContent = '‹ Ana Menü'; $('startMenu').querySelector('.sheet').prepend(hm);
   const setSeg = (w) => { seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.s === w)); $('smMain').classList.toggle('hidden', w !== 'l'); $('smNet').classList.toggle('hidden', w !== 'n'); $('smModes').classList.add('hidden'); if ($('smSub')) $('smSub').textContent = w === 'l' ? 'Bilgisayara karşı tek kişilik' : 'Evdekiler ya da internetten gelenlerle'; gl._reset(); gn._reset(); if (w === 'n') netConnect(null); };
   seg.querySelectorAll('button').forEach((x) => x.onclick = () => { unlock(); setSeg(x.dataset.s); });
   window.__menuSeg = setSeg; window.__menuEl = seg;
