@@ -3372,9 +3372,10 @@ function render(){
 var diceKey='';
 function diceBarUpd(t){ var el=$('diceBar'); if(!el) return;
   if(!t||!t.rolled||!t.rolled.length||t.phase==='opening'){ el.classList.add('hidden'); return; }
-  var a=t.rolled[0], b=t.rolled[1], rem=t.phase==='roll'?[]:(t.dice?t.dice.slice():[]), who, vals=a===b?[a,a,a,a]:[a,b], who=t.phase==='roll'?(t.turn==='w'?'b':'w'):t.turn, h='<span>'+(who===myColor()?'Att\u0131\u011F\u0131n':esc(nameOf(who))+' att\u0131')+':</span>';
+  var a=t.rolled[0], b=t.rolled[1], rem=t.phase==='roll'?[]:(t.dice?t.dice.slice():[]), who, vals=[a,b], who=t.phase==='roll'?(t.turn==='w'?'b':'w'):t.turn, h='<span>'+(who===myColor()?'Att\u0131\u011F\u0131n':esc(nameOf(who))+' att\u0131')+':</span>';
   var left=a===b?rem.length:-1;
-  vals.forEach(function(v,i){ var u; if(a===b) u=i>=left; else { var ix=rem.indexOf(v); u=ix<0; if(!u) rem.splice(ix,1); } h+='<b class="dv d'+v+(u?' u':'')+'"></b>'; });
+  vals.forEach(function(v,i){ var u; if(a===b) u=left===0; else { var ix=rem.indexOf(v); u=ix<0; if(!u) rem.splice(ix,1); } h+='<b class="dv d'+v+(u?' u':'')+'"></b>'; });
+  if(a===b) h+='<span class="cift">4 hamle'+(t.phase==='move'&&left>0&&left<4?' \xB7 kalan '+left:'')+'</span>'; // \xE7ift: 2 zar + 4 hamle yaz\u0131s\u0131
   el.innerHTML=h; el.classList.remove('hidden'); }
 function showRead(k){ var el=$('diceRead'); if(!k||!cur){ el.classList.add('hidden'); el.dataset.k=''; return; }
   if (el.dataset.k===k && !el.classList.contains('hidden')) return;
