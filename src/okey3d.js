@@ -50,6 +50,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x120c08, 5, 12);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.05, 50);
+{ const upm = camera.updateProjectionMatrix.bind(camera); camera.updateProjectionMatrix = () => { upm(); const sy = camera.userData.sy || 1; const ty = camera.userData.ty || 0; if (sy !== 1 || ty) { camera.projectionMatrix.elements[5] *= sy; camera.projectionMatrix.elements[9] = camera.projectionMatrix.elements[9] * sy - ty; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }; } /* dikeyde boyuna orantılı uzatma */
 
 const loader = new THREE.TextureLoader();
 function tex(url, rep) {
@@ -490,7 +491,7 @@ function usefulness(code, hand) {
 function botChooseDiscard(hand) { let bi = 0, bu = 1e9; hand.forEach((c, i) => { const u = usefulness(c, hand.filter((_, j) => j !== i)) + Math.random() * .3; if (u < bu) { bu = u; bi = i; } }); return bi; }
 
 // ---------- Görsel konumlar ----------
-const DISC_SCALE = 1.15; // atılan taşlar gerçek boya yakın
+const DISC_SCALE = 1.5; // atılan taşlar gösterge boyunda, düz
 function discPos(s, k) {
   // her oyuncunun sağında, ıstakaların iç tarafında çuhanın köşesi: herkes görebilsin
   const c = typeof is101 === 'function' && is101(); // 101'de köşeye: açılan perlerle çakışmasın
@@ -1169,11 +1170,12 @@ function resize() {
     const hx = portrait ? 0.85 : 0.92, cz = (zMin + zMax) / 2, hz = (zMax - zMin) / 2; // dikeyde dış ahşap kenar biraz kırpılır, masa büyür
     let d = Math.max(hz / tf, hx / (tf * asp)) * 1.02;
     camera.position.set(0, d, cz + d * 0.17); camera.lookAt(0, 0, cz);
-    if (!portrait) camera.clearViewOffset();
-    seats.forEach((st) => { if (st.lid) st.lid.visible = portrait; });
-    if (!portrait && R2.el && R2.el.offsetWidth) { // yatay: masanın ön kenarı alttaki ıstaka genişliğinde, karşı ıstaka üst çubuğun altında
+    camera.userData.sy = 1; camera.userData.ty = 0; camera.updateProjectionMatrix();
+    camera.clearViewOffset();
+    seats.forEach((st) => { if (st.lid) st.lid.visible = false; }); /* dikeyde de yataydaki görünüm */
+    if (R2.el && R2.el.offsetWidth) { // yatay: masanın ön kenarı alttaki ıstaka genişliğinde, karşı ıstaka üst çubuğun altında
       camera.updateProjectionMatrix();
-      const RW = R2.el.offsetWidth * 0.97, visH = h - ov, top = 46;
+      const RW = portrait ? w * 0.99 : R2.el.offsetWidth * 0.97, visH = h - ov, top = portrait ? 70 : 46;
       const near = new THREE.Vector3(1.0, 0, 0.66), nearC = new THREE.Vector3(0, 0, 0.66), far = new THREE.Vector3(0, 0.14, -0.86), v = new THREE.Vector3();
       const put = (k, dd) => { camera.position.set(0, dd, dd * k); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); };
       const sx = (p) => (v.copy(p).project(camera).x + 1) / 2 * w, sy = (p) => (1 - v.copy(p).project(camera).y) / 2 * h;
@@ -1185,9 +1187,6 @@ function resize() {
       }
       if (best) { put(best.k, best.d); d = best.d; camera.setViewOffset(w, h, 0, Math.round(best.dy), w, h); }
     }
-    // dikeyde masa genişliğe göre sığdığı için üstte boşluk kalıyordu: masayı üst çubuğun hemen altına al, boşluk alta (mesaj/düğmeler) geçsin
-    if (portrait) camera.clearViewOffset();
-    if (portrait) { const ex = h * (1 - hz / (d * tf)); const sh = Math.round(Math.max(0, ex / 2 - 54)); if (sh > 0) camera.setViewOffset(w, h, 0, sh, w, h); }
   } else if (portrait) { camera.clearViewOffset(); camera.fov = 58; const d = 0.66 / Math.tan(Math.atan(Math.tan(THREE.MathUtils.degToRad(29)) * asp)); camera.position.set(0, d * 0.78 + 0.25, d * 0.62 + 0.62); camera.lookAt(0, 0, 0.2); }
   else { camera.clearViewOffset(); camera.fov = narrow ? 50 : 46; const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * asp; const d = 0.92 / hh; camera.position.set(0, 0.45 + d * 1.0, 0.78 + d * 0.5); camera.lookAt(0, -0.02, 0.3); }
   camera.updateProjectionMatrix();
@@ -1226,7 +1225,7 @@ function loop(now) {
   }
   if (indicator && indicator.userData.code && indicator.userData.code !== 'back' && !indicator.userData.matte) mattify(indicator); // gösterge net ve canlı renkli
   if (indicator) { const hot = R2.indHot || 0; indGlow.visible = hot > 0 && G.turn === 0 && G.phase === 'discard'; if (indGlow.visible) { indGlow.position.set(indicator.position.x, indicator.position.y + TD * 0.7 + 0.003, indicator.position.z); indGlow.scale.setScalar((hot === 2 ? 1.65 : 1.35) * IND_S / 1.3); indGlow.material.opacity = hot === 2 ? 1 : 0.45 + Math.sin(tt * 6) * 0.3; } }
-  const landR2 = window.innerWidth > window.innerHeight && R2.on;
+  const landR2 = R2.on; /* dikeyde de yataydaki ıstaka/taş görünümü */
   [1, 3].forEach((k) => { const th = seats[k].thin; if (th) { const full = landR2; if (Math.abs(th.scale.z - (full ? SIDE_SQ : 0.42)) > 1e-4) th.scale.set(1, full ? 1 : 0.9, full ? SIDE_SQ : 0.42); } }); /* yatay: yan ıstakalar tam derinlikte, kanalları görünür (benim ıstakam gibi) */
   tidyOpp(landR2); // çizimden hemen önce: rakip taşları yerinde
   myTiles.forEach((t) => { if (!t) return; const want = t.userData.flip ? faceMat('back') : faceMat(t.userData.code); if (t.material[4] !== want) { const mm = t.material.slice(); mm[4] = want; t.material = mm; } }); /* ters çevrilen okey masadaki ıstakada da ters */
@@ -1303,7 +1302,7 @@ html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 const faceUrl = (code) => (YEL[code] && YEL[code].url) || '/img/tiles/f' + code + '.jpg';
 function rackLayout() {
   const W = window.innerWidth, H = window.innerHeight, port = H > W;
-  R2.cols = port ? 10 : 15; R2.rows = port ? 3 : 2;
+  R2.cols = 15; R2.rows = 2; /* dikeyde de standart okey ıstakası: 2 sıra x 15 */
   const gap = R2.gap = Math.max(2, Math.round(W * 0.004)); R2.rg = port ? 12 : 11;
   let tw = Math.floor((W - 16 - (R2.cols - 1) * gap) / R2.cols);
   let th = Math.round(tw * 1.385);
