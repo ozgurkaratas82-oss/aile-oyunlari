@@ -15,7 +15,7 @@ THREE.DefaultLoadingManager.onLoad = () => { dirty = 8; }; THREE.DefaultLoadingM
 const Y = new THREE.Vector3(0, 1, 0);
 // Ölçüler: svg 1000x700 birim = 1.0 x 0.7 m
 const BASE = 0.012, RAIL = 0.018, TOP = BASE, RT = BASE + RAIL;
-const R = 0.0272, PH = 0.0145; // pul
+const R = 0.0298, PH = 0.0152; // pul (büyütüldü)
 const LEAN = THREE.MathUtils.degToRad(62), TRAYF = 0.004; // haznedeki pulların yatış açısı
 // dikeyde tahta boyuna uzar (ZS): pullar kenardan aynı aralıkla dizilir, tahta ortası açılır
 let ZS = 1;
