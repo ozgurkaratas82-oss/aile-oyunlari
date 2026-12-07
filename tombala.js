@@ -3799,13 +3799,13 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
       var b=TV3D.toBoard(e.clientX,e.clientY); if(b) b.y-=d.off; var to=b&&ptFromBoard(b.x,b.y);
       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
       if(!mv && !cancel && b && to!==d.pt){ // tam hanenin \xFCst\xFCne b\u0131rak\u0131lmad\u0131ysa: en yak\u0131n ge\xE7erli hedefe (bir hane pay\u0131) oynat
-        var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*1.25;
+        var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*0.6; /* yaln\u0131zca iki hanenin s\u0131n\u0131r\u0131na b\u0131rak\u0131ld\u0131ysa: kom\u015Fu haneye kayd\u0131rma yok (kap\u0131 san\u0131lan yer tek pul kal\u0131yordu) */
         myLegal().filter(function(m){ return String(m.from)===String(d.pt); }).forEach(function(m){
           var tx, ok; if(m.to==='off'){ tx=FX.R+30; ok=true; } else { tx=ptX(+m.to); ok=((+m.to>=13)===(yy<350)); }
           var dd=Math.abs(b.x-tx); if(ok && dd<bd){ bd=dd; best=m; } });
         mv=best;
       }
-      if(!mv){ TV3D.release(false); if(to===d.pt||!to){ renderHL(); } else { sel=null; renderHL(); } return; }
+      if(!mv){ TV3D.release(false); if(to===d.pt||!to){ renderHL(); } else { sel=null; renderHL(); toast('Bu pul oraya oynanamaz'); } return; }
       TV3D.release(true); sel=null; sndClack();
       post('/api/tavla/move',{id:cur.id,from:mv.from,to:mv.to}).then(function(r){ if(r&&r.error){ showErr(r); renderGame(); } });
     }
@@ -4265,6 +4265,38 @@ var require_tavla2 = __commonJS({
       }
       return [...m.values()];
     }
+    function legalAll(p, c, dice) {
+      const base = legalMoves(p, c, dice);
+      if (dice.length < 2) return base;
+      const max = sequences(p, c, dice).max;
+      if (max < 2) return base;
+      const have = new Set(base.map((m) => m.from + ">" + m.to)), out = base.slice();
+      function ch(pos, from, rest, steps) {
+        const tried = /* @__PURE__ */ new Set();
+        for (let k = 0; k < rest.length; k++) {
+          const d = rest[k];
+          if (tried.has(d)) continue;
+          tried.add(d);
+          const t = target(pos, c, from, d);
+          if (t === null) continue;
+          const r = apply(pos, c, from, t);
+          const nr = rest.slice();
+          nr.splice(k, 1);
+          const ns = steps.concat([{ from, to: t, die: d }]);
+          if (sequences(r.pos, c, nr).max !== max - ns.length) continue;
+          if (ns.length >= 2) {
+            const key = ns[0].from + ">" + t;
+            if (!have.has(key)) {
+              have.add(key);
+              out.push({ from: ns[0].from, to: t, die: ns.reduce((a, x) => a + x.die, 0), steps: ns });
+            }
+          }
+          if (t !== "off") ch(r.pos, t, nr, ns);
+        }
+      }
+      for (const f of sources(p, c)) ch(p, f, dice.slice(), []);
+      return out;
+    }
     function pip(p, c) {
       let s = p.bar[c] * 25;
       for (let i = 1; i <= 24; i++) {
@@ -4314,7 +4346,7 @@ var require_tavla2 = __commonJS({
     function rollDie() {
       return crypto2.randomInt(1, 7);
     }
-    module2.exports = { initialPos, clone, target, apply, legalMoves, sequences, pip, botPlay, rollDie };
+    module2.exports = { initialPos, clone, target, apply, legalMoves, legalAll, sequences, pip, botPlay, rollDie };
   }
 });
 
@@ -6080,7 +6112,7 @@ function tavlaState() {
     opening: t.opening,
     msg: t.msg,
     last: t.last,
-    legal: t.phase === "move" ? T.legalMoves(t.pos, t.turn, t.dice) : [],
+    legal: t.phase === "move" ? T.legalAll(t.pos, t.turn, t.dice) : [],
     canUndo: !!(t.turnStart && t.phase === "move" && t.moved),
     winner: t.winner,
     created: t.created
@@ -6573,15 +6605,17 @@ function tNext(t) {
   tBot(t);
 }
 function tMove(t, from, to) {
-  const legal = T.legalMoves(t.pos, t.turn, t.dice);
-  const m = legal.filter((x) => String(x.from) === String(from) && String(x.to) === String(to)).sort((a, b) => a.die - b.die)[0];
+  const legal = T.legalAll(t.pos, t.turn, t.dice);
+  const m = legal.filter((x) => String(x.from) === String(from) && String(x.to) === String(to)).sort((a, b) => (a.steps ? a.steps.length : 1) - (b.steps ? b.steps.length : 1) || a.die - b.die)[0];
   if (!m) return false;
-  const r = T.apply(t.pos, t.turn, m.from, m.to);
-  t.pos = r.pos;
-  t.dice.splice(t.dice.indexOf(m.die), 1);
-  t.moved = true;
-  t.last.push({ from: m.from, to: m.to, hit: r.hit, c: t.turn });
-  if (r.hit) t.msg = `${t.players[t.turn].name} k\u0131rd\u0131! \u{1F4A5}`;
+  for (const st of m.steps || [m]) {
+    const r = T.apply(t.pos, t.turn, st.from, st.to);
+    t.pos = r.pos;
+    t.dice.splice(t.dice.indexOf(st.die), 1);
+    t.moved = true;
+    t.last.push({ from: st.from, to: st.to, hit: r.hit, c: t.turn });
+    if (r.hit) t.msg = `${t.players[t.turn].name} k\u0131rd\u0131! \u{1F4A5}`;
+  }
   if (t.pos.off[t.turn] === 15) {
     tWin(t);
     return true;

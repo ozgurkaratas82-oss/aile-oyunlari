@@ -824,13 +824,13 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
       var b=TV3D.toBoard(e.clientX,e.clientY); if(b) b.y-=d.off; var to=b&&ptFromBoard(b.x,b.y);
       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
       if(!mv && !cancel && b && to!==d.pt){ // tam hanenin üstüne bırakılmadıysa: en yakın geçerli hedefe (bir hane payı) oynat
-        var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*1.25;
+        var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*0.6; /* yalnızca iki hanenin sınırına bırakıldıysa: komşu haneye kaydırma yok (kapı sanılan yer tek pul kalıyordu) */
         myLegal().filter(function(m){ return String(m.from)===String(d.pt); }).forEach(function(m){
           var tx, ok; if(m.to==='off'){ tx=FX.R+30; ok=true; } else { tx=ptX(+m.to); ok=((+m.to>=13)===(yy<350)); }
           var dd=Math.abs(b.x-tx); if(ok && dd<bd){ bd=dd; best=m; } });
         mv=best;
       }
-      if(!mv){ TV3D.release(false); if(to===d.pt||!to){ renderHL(); } else { sel=null; renderHL(); } return; }
+      if(!mv){ TV3D.release(false); if(to===d.pt||!to){ renderHL(); } else { sel=null; renderHL(); toast('Bu pul oraya oynanamaz'); } return; }
       TV3D.release(true); sel=null; sndClack();
       post('/api/tavla/move',{id:cur.id,from:mv.from,to:mv.to}).then(function(r){ if(r&&r.error){ showErr(r); renderGame(); } });
     }

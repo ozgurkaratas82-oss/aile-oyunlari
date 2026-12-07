@@ -100,6 +100,28 @@ function legalMoves(p, c, dice) {
   for (const r of list) { const s = r.seq[0]; const k = s.from + '>' + s.to + ':' + s.die; if (!m.has(k)) m.set(k, { from: s.from, to: s.to, die: s.die }); }
   return [...m.values()];
 }
+// Aynı pulla zarları birleştirerek oynama (2+3 = 5): ara haneler de geçerli olmalı
+function legalAll(p, c, dice) {
+  const base = legalMoves(p, c, dice);
+  if (dice.length < 2) return base;
+  const max = sequences(p, c, dice).max;
+  if (max < 2) return base;
+  const have = new Set(base.map(m => m.from + '>' + m.to)), out = base.slice();
+  function ch(pos, from, rest, steps) {
+    const tried = new Set();
+    for (let k = 0; k < rest.length; k++) {
+      const d = rest[k]; if (tried.has(d)) continue; tried.add(d);
+      const t = target(pos, c, from, d); if (t === null) continue;
+      const r = apply(pos, c, from, t); const nr = rest.slice(); nr.splice(k, 1);
+      const ns = steps.concat([{ from, to: t, die: d }]);
+      if (sequences(r.pos, c, nr).max !== max - ns.length) continue; // bu yol en çok zarı kullanmaya engel olmamalı
+      if (ns.length >= 2) { const key = ns[0].from + '>' + t; if (!have.has(key)) { have.add(key); out.push({ from: ns[0].from, to: t, die: ns.reduce((a, x) => a + x.die, 0), steps: ns }); } }
+      if (t !== 'off') ch(r.pos, t, nr, ns);
+    }
+  }
+  for (const f of sources(p, c)) ch(p, f, dice.slice(), []);
+  return out;
+}
 function pip(p, c) {
   let s = p.bar[c] * 25;
   for (let i = 1; i <= 24; i++) { const n = own(p, c, i); if (n) s += n * (c === 'w' ? i : 25 - i); }
@@ -144,4 +166,4 @@ function botPlay(p, c, dice) {
 }
 function rollDie() { return crypto.randomInt(1, 7); }
 
-module.exports = { initialPos, clone, target, apply, legalMoves, sequences, pip, botPlay, rollDie };
+module.exports = { initialPos, clone, target, apply, legalMoves, legalAll, sequences, pip, botPlay, rollDie };

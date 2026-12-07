@@ -201,7 +201,7 @@ function tavlaState() {
   return { tables: Object.values(S.tavla || {}).map(t => ({
     id: t.id, name: t.name, target: t.target, score: t.score, players: tPlayersB(t.players), pos: t.pos, turn: t.turn,
     phase: t.phase, dice: t.dice, rolled: t.rolled, rollId: t.rollId, opening: t.opening, msg: t.msg,
-    last: t.last, legal: t.phase === 'move' ? T.legalMoves(t.pos, t.turn, t.dice) : [], canUndo: !!(t.turnStart && t.phase === 'move' && t.moved),
+    last: t.last, legal: t.phase === 'move' ? T.legalAll(t.pos, t.turn, t.dice) : [], canUndo: !!(t.turnStart && t.phase === 'move' && t.moved),
     winner: t.winner, created: t.created,
   })) };
 }
@@ -551,13 +551,15 @@ function tNext(t) {
   broadcastTavla(); tBot(t);
 }
 function tMove(t, from, to) {
-  const legal = T.legalMoves(t.pos, t.turn, t.dice);
-  const m = legal.filter(x => String(x.from) === String(from) && String(x.to) === String(to)).sort((a, b) => a.die - b.die)[0];
+  const legal = T.legalAll(t.pos, t.turn, t.dice);
+  const m = legal.filter(x => String(x.from) === String(from) && String(x.to) === String(to)).sort((a, b) => ((a.steps ? a.steps.length : 1) - (b.steps ? b.steps.length : 1)) || (a.die - b.die))[0];
   if (!m) return false;
-  const r = T.apply(t.pos, t.turn, m.from, m.to);
-  t.pos = r.pos; t.dice.splice(t.dice.indexOf(m.die), 1); t.moved = true;
-  t.last.push({ from: m.from, to: m.to, hit: r.hit, c: t.turn });
-  if (r.hit) t.msg = `${t.players[t.turn].name} kırdı! 💥`;
+  for (const st of (m.steps || [m])) { /* birleşik hamle: zarlar sırayla oynanır */
+    const r = T.apply(t.pos, t.turn, st.from, st.to);
+    t.pos = r.pos; t.dice.splice(t.dice.indexOf(st.die), 1); t.moved = true;
+    t.last.push({ from: st.from, to: st.to, hit: r.hit, c: t.turn });
+    if (r.hit) t.msg = `${t.players[t.turn].name} kırdı! 💥`;
+  }
   if (t.pos.off[t.turn] === 15) { tWin(t); return true; }
   if (!t.dice.length || !T.legalMoves(t.pos, t.turn, t.dice).length) {
     t.phase = 'done'; broadcastTavla(); tLater(t, 900, () => tNext(t));
