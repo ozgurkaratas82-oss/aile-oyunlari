@@ -319,7 +319,10 @@ const act = [], res = []; // çekilecek (gösterge yanı), yedek (oyuncuların �
 const backQ = (ang) => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, ang, 0, 'YXZ'));
 function actPos(i) { return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD / 2 + i * TD, 0); } // ortada tek 10'lu kule
 // oyuncunun önünde 5'li kuleler: yan yana, bitişik, düz sıra
-function resPos(s, k, nst) { const st = Math.floor(k / 5), l = k % 5; const x = (st - (nst - 1) / 2) * (TW + 0.003); return new THREE.Vector3(x, TD / 2 + l * TD, 0.43).applyAxisAngle(Y, SEAT_ANGLES[s]); }
+const resQ = (s) => backQ(is101() ? 0 : SEAT_ANGLES[s]);
+function resPos(s, k, nst) {
+  if (is101()) { const g = k * 4 + s; return new THREE.Vector3(actPos(0).x + (Math.floor(g / 5) + 1) * (TW + 0.006), HUB_Y + TD / 2 + (g % 5) * TD, 0); } /* 101: çıkış deliğinin yanında 5'li kuleler */
+  const st = Math.floor(k / 5), l = k % 5; const x = (st - (nst - 1) / 2) * (TW + 0.003); return new THREE.Vector3(x, TD / 2 + l * TD, 0.43).applyAxisAngle(Y, SEAT_ANGLES[s]); }
 function buildDeck(total = 48) {
   act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
   const nAct = Math.min(ACT_N, total), nRes = total - nAct;
@@ -327,7 +330,7 @@ function buildDeck(total = 48) {
   const per = [0, 0, 0, 0]; for (let i = 0; i < nRes; i++) per[i % 4]++;
   let n = 0;
   for (let s = 0; s < 4; s++) for (let k = 0; k < per[s]; k++) {
-    const t = makeTile('back'); const target = resPos(s, k, Math.ceil(per[s] / 5)); const q = backQ(SEAT_ANGLES[s]);
+    const t = makeTile('back'); const target = resPos(s, k, Math.ceil(per[s] / 5)); const q = resQ(s);
     t.quaternion.copy(q); t.position.set(target.x, -0.14, target.z); t.visible = false; scene.add(t);
     animate(t, target, q, 600, 300 + n * 14, 0.0); res.push(t); n++;
   }
@@ -473,7 +476,8 @@ function botChooseDiscard(hand) { let bi = 0, bu = 1e9; hand.forEach((c, i) => {
 const DISC_SCALE = 1.15; // atılan taşlar gerçek boya yakın
 function discPos(s, k) {
   // her oyuncunun sağında, ıstakaların iç tarafında çuhanın köşesi: herkes görebilsin
-  const v = new THREE.Vector3(0.42, TD * DISC_SCALE / 2 + k * 0.003, 0.34).applyAxisAngle(Y, SEAT_ANGLES[s]);
+  const c = typeof is101 === 'function' && is101(); // 101'de köşeye: açılan perlerle çakışmasın
+  const v = new THREE.Vector3(c ? 0.53 : 0.42, TD * DISC_SCALE / 2 + k * 0.003, c ? 0.53 : 0.34).applyAxisAngle(Y, SEAT_ANGLES[s]);
   v.x += (Math.random() - .5) * .012; v.z += (Math.random() - .5) * .012; return v;
 }
 const faceUpQ = (s) => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, SEAT_ANGLES[s] * 0, (Math.random() - .5) * .25, 'YXZ'));
@@ -563,8 +567,8 @@ function firstFreeIn() { return firstFree(); }
 // Açtıktan sonra masadaki perlere taş işlenir. Eli bitiren -101; açamayan 202; açanların elinde kalan toplanır (çift açan ×2)
 const O = { opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0 };
 function reset101() {
-  O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t)));
-  Object.assign(O, { opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0 });
+  O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t))); (O.chips || []).forEach((c) => scene.remove(c)); O.chips = [];
+  Object.assign(O, { opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0, last: -1 });
 }
 const thr101 = () => G.mode === '101k' ? Math.max(101, O.maxOpen + 1) : 101;
 const pthr101 = () => G.mode === '101k' ? Math.max(5, O.maxPair + 1) : 5;
@@ -578,15 +582,45 @@ function orderMeld(m) {
   meshes.forEach((t) => delete t.userData._u); m.tiles = out; m.meshes = meshes;
 }
 const MS = 0.82;
+// 101 Plus gibi: herkesin açtığı perler masanın ortasında aynı yerde, hepsi düz (okunur) durur
+// seriler: göstergenin üstündeki ve altındaki geniş alan; çiftler: göstergenin sağı ve solu
+const chipTex = {};
+function chipMesh(txt, me) {
+  const key = txt + (me ? '1' : '0');
+  if (!chipTex[key]) { const c = document.createElement('canvas'); c.width = 400; c.height = 96; const g = c.getContext('2d');
+    g.fillStyle = me ? 'rgba(20,110,60,.92)' : 'rgba(30,20,10,.85)'; if (g.roundRect) { g.beginPath(); g.roundRect(2, 2, 396, 92, 22); g.fill(); } else g.fillRect(0, 0, 400, 96);
+    g.fillStyle = me ? '#c9ffd9' : '#ffe7a8'; g.font = '900 46px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let t = txt; while (g.measureText(t).width > 380 && t.length > 3) t = t.slice(0, -2) + '…'; g.fillText(t, 200, 50);
+    const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; chipTex[key] = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }); }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.24), chipTex[key]); m.rotation.x = -Math.PI / 2; m.renderOrder = 2; return m;
+}
 function layout101() {
-  const step = TW * MS + 0.003, rowH = TH * MS + 0.012, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
-  for (let v = 0; v < 4; v++) {
-    const ms = O.melds.filter((m) => m.owner === v); let row = 0, x = 0; const rows = [[]];
-    ms.forEach((m) => { const w = m.tiles.length * step; if (x + w > 0.98 && x > 0) { row++; x = 0; rows[row] = []; } rows[row].push({ m, x }); x += w + 0.03; });
-    rows.forEach((r, ri) => { if (!r.length) return; const last = r[r.length - 1], tw = last.x + last.m.tiles.length * step; const z = 0.47 - ri * rowH;
-      r.forEach(({ m, x: x0 }) => { m.meshes.forEach((t, k) => { const lx = -tw / 2 + x0 + k * step + step / 2; const p = new THREE.Vector3(lx, 0.004 + TD * MS / 2, z).applyAxisAngle(Y, SEAT_ANGLES[v]);
-        t.userData.ts = MS; animate(t, p, q, 380, 0, 0.08); m.pos = m.pos || []; }); m.center = new THREE.Vector3(-tw / 2 + x0 + m.tiles.length * step / 2, 0.01, z).applyAxisAngle(Y, SEAT_ANGLES[v]); }); });
-  }
+  (O.chips || []).forEach((c) => scene.remove(c)); O.chips = [];
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+  const order = [0, 1, 2, 3].filter((v) => O.opened[v] || O.melds.some((m) => m.owner === v)).sort((a, b) => (O.openTurn[a] - O.openTurn[b]) || (a - b));
+  const nm = (v) => (v === 0 ? 'Sen' : NAMES[v]) + (O.opened[v] ? ' · ' + (O.pair[v] ? O.openVal[v] + ' çift' : O.openVal[v]) : '');
+  const place = (type, areas) => { // areas: [{x0,x1,z0,z1}] sırayla doldurulur
+    const bands = order.map((v) => ({ v, gs: O.melds.filter((m) => m.owner === v && (m.type === 'pair') === (type === 'pair')) })).filter((b) => b.gs.length);
+    if (!bands.length) return;
+    for (let S = 0.8; S > 0.3; S *= 0.9) {
+      const step = TW * S + 0.002, rowH = TH * S + 0.012, chipW = 0.3 * S, out = []; let ai = 0, z = null, x = 0, ok = true;
+      const nextRow = () => { for (;;) { const a = areas[ai]; if (!a) return false; if (z === null) z = a.z0 + rowH / 2; else z += rowH; if (z + rowH / 2 <= a.z1 + 1e-6) { x = a.x0; return true; } ai++; z = null; } };
+      for (const b of bands) {
+        if (!nextRow()) { ok = false; break; }
+        out.push({ chip: b.v, x: x + chipW / 2, z, w: chipW - 0.012, h: rowH * 0.8 }); x += chipW;
+        for (const m of b.gs) { const gw = m.tiles.length * step; if (x + gw > areas[ai].x1) { if (!nextRow()) { ok = false; break; } x = areas[ai].x0 + chipW; } out.push({ m, x, z }); x += gw + 0.018; }
+        if (!ok) break;
+      }
+      if (!ok && S * 0.9 > 0.3) continue;
+      for (const it of out) {
+        if (it.m) { it.m.meshes.forEach((t, k) => { const p = new THREE.Vector3(it.x + k * step + step / 2, 0.004 + TD * S / 2, it.z); t.userData.ts = S; animate(t, p, q, 380, 0, 0.08); }); it.m.center = new THREE.Vector3(it.x + it.m.tiles.length * step / 2, 0.01, it.z); }
+        else { const c = chipMesh(nm(it.chip), it.chip === 0); c.scale.set(it.w, Math.min(it.w, it.h / 0.24), 1); c.position.set(it.x, 0.006, it.z); scene.add(c); O.chips.push(c); }
+      }
+      return;
+    }
+  };
+  place('meld', [{ x0: -0.45, x1: 0.45, z0: 0.215, z1: 0.53 }, { x0: -0.45, x1: 0.45, z0: -0.53, z1: -0.215 }]); // önce bize yakın (büyük görünen) alan
+  place('pair', [{ x0: -0.49, x1: -0.215, z0: -0.2, z1: 0.2 }, { x0: 0.215, x1: 0.49, z0: -0.2, z1: 0.2 }]);
 }
 function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
   const r = canvas.getBoundingClientRect(); let best = -1, bd = 1e9;
@@ -594,6 +628,7 @@ function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
   return bd < 42 ? best : -1;
 }
 function layMelds(s, groups, type, fromMeshes) { // fromMeshes(code) -> mesh (elden çıkarılan)
+  O.last = s; // en son açan
   groups.forEach((g) => { const m = { owner: s, type, tiles: g.slice(), meshes: g.map((c) => fromMeshes(c)) }; orderMeld(m); O.melds.push(m); });
   layout101(); setTimeout(clack, 300);
 }
@@ -724,14 +759,14 @@ function deal(given) {
     hands[starter].push(pool.pop());
     G.deck = pool; G.bot = hands.map((h, i) => i === 0 ? [] : h);
   }
-  G.ind = ind; G.okey = nextOf(ind);
+  G.ind = ind; G.okey = nextOf(ind); G.indOpen = false; // gösterge açılana kadar okey belli olmasın
   shuffleSnd(); whir();
   // 1) Gerçek okey: 106 taşın hepsi yüzü kapalı 5'li kuleler halinde oyuncuların önünde
   const PER = [27, 27, 26, 26]; const order = []; let n = 0;
   for (let s = 0; s < 4; s++) {
     const nst = Math.ceil(PER[s] / 5); const st = [];
     for (let k = 0; k < PER[s]; k++) {
-      const t = makeTile('back'); const target = resPos(s, k, nst); const q = backQ(SEAT_ANGLES[s]);
+      const t = makeTile('back'); const target = resPos(s, k, nst); const q = resQ(s);
       t.quaternion.copy(q); t.position.set((Math.random() - .5) * 0.06, -0.06, (Math.random() - .5) * 0.06); t.visible = false; scene.add(t);
       animate(t, target, q, 650, 900 + n * 16, 0.16); n++;
       (st[Math.floor(k / 5)] = st[Math.floor(k / 5)] || []).push(t);
@@ -760,14 +795,14 @@ function deal(given) {
   const qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
   setTimeout(() => {
     indicator = swap(bInd, ind); indicator.userData.ts = IND_S;
-    animate(indicator, IND_POS.clone(), qUp, 800, 0, 0.15, () => { clack(); showIndicator(); });
+    animate(indicator, IND_POS.clone(), qUp, 800, 0, 0.15, () => { clack(); G.indOpen = true; R2.sig = ''; showIndicator(); });
   }, T1);
   // 4) kalan 48 taş: 10'u ortaya 10'lu kule, gerisi oyuncuların önüne düzgün 5'li kuleler
   const rest = order.slice(oi);
   setTimeout(() => {
     const nRes = rest.length - ACT_N; const per = [0, 0, 0, 0]; for (let i = 0; i < nRes; i++) per[i % 4]++;
     let j = 0;
-    for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5)), backQ(SEAT_ANGLES[s]), 520, j * 12, 0.06); }
+    for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5)), resQ(s), 520, j * 12, 0.06); }
     for (let i = 0; i < ACT_N; i++) { const t = rest[j++]; act.push(t); animate(t, actPos(i), backQ(0), 560, 300 + i * 70, 0.14, i % 3 === 0 ? clack : null); }
     syncDeck();
     setTimeout(() => {
@@ -811,7 +846,22 @@ function turnUI() {
     else setMsg('Bir taş at: taşı masaya sürükle (bitirmek için gösterge taşının üstüne bırak)');
   } else setMsg(NAMES[G.turn] + ' oynuyor…');
   $('finishBtn').disabled = !(G.turn === 0 && G.phase === 'discard') || (is101() && O.opened[0]);
-  $('finishBtn').textContent = is101() ? (O.opened[0] ? '✅ Açtın' : '🃏 El Aç') : '✋ Bitir';
+  if (is101() && !O.opened[0]) { // elimdeki açılabilecek sayı ve çift: düğmenin üstünde
+    const hc = myCodes(), k = hc.slice().sort().join(','); if (O._vk !== k) { O._vk = k; O._sv = R101.bestMelds(hc, G.okey).value; O._pc = R101.bestPairs(hc, G.okey).count; }
+    const ok = O._sv >= thr101() || O._pc >= pthr101();
+    $('finishBtn').innerHTML = '🃏 El Aç <b class="cnt' + (O._sv >= thr101() ? ' ok' : '') + '">' + O._sv + '</b>' + (O._pc >= 3 ? '<b class="cnt' + (O._pc >= pthr101() ? ' ok' : '') + '">' + O._pc + ' çift</b>' : '');
+    $('finishBtn').classList.toggle('go', ok && G.turn === 0 && G.phase === 'discard');
+  } else { $('finishBtn').textContent = is101() ? '✅ Açtın' : '✋ Bitir'; $('finishBtn').classList.remove('go'); }
+  { // en son kaç sayıyla açıldı, benim kaçla açmam gerekiyor
+    let oi = $('openInfo'); if (!oi) { oi = document.createElement('div'); oi.id = 'openInfo'; oi.className = 'hud'; document.body.appendChild(oi); }
+    if (!is101() || G.phase === 'idle') oi.style.display = 'none';
+    else {
+      const L = O.last >= 0 && O.opened[O.last] ? O.last : -1;
+      const son = L >= 0 ? '<b>Son açılış:</b> ' + (L === 0 ? 'Sen' : NAMES[L]) + ' · ' + (O.pair[L] ? O.openVal[L] + ' çift' : O.openVal[L]) : '<b>Son açılış:</b> henüz açan yok';
+      const ger = O.opened[0] ? '<b>Sen açtın:</b> ' + (O.pair[0] ? O.openVal[0] + ' çift' : O.openVal[0]) : '<b>Gereken:</b> ' + thr101() + ' ya da ' + pthr101() + ' çift';
+      oi.innerHTML = son + '<br>' + ger; oi.style.display = '';
+    }
+  }
   $('deckTxt').textContent = 'Ortada ' + G.deck.length + ' taş';
 }
 function drawFromDeck(s) {
@@ -1019,14 +1069,30 @@ function updateLabels() {
   [1, 2, 3].forEach((s) => { const real = (s + NET.my) % 4, wn = ws.filter((w) => w.peek === real).map((w) => w.name); $('c' + s).textContent = seats[s].tiles.length + ' taş · ' + G.scores[s] + (is101() ? ' ceza' + (O.opened[s] ? ' · açtı ' + (O.pair[s] ? O.openVal[s] + ' çift' : O.openVal[s]) : '') : ' puan') + (wn.length ? ' · 👁 ' + wn.join(', ') : ''); });
 }
 const tmpV = new THREE.Vector3();
+function tidyOpp(land) { // yatay: rakip taşları ıstakada boşluksuz, ortalı ve alçak dursun (sadece üst kenarı görünsün)
+  for (let s = 1; s < 4; s++) {
+    const ts = seats[s].tiles.filter((t) => !anims.some((a) => a.obj === t)); const n = ts.length; if (!n) continue;
+    if (!land) { ts.forEach((t, r) => { if (!t.userData.sq) return; t.userData.sq = 0; t.visible = true; t.scale.setScalar(1); t.position.copy(slotWorld(s, r < 11 ? 1 : 0, r < 11 ? r : r - 11)); t.quaternion.copy(slotQuat(s)); }); continue; }
+    const up = Math.ceil(n / 2), q = slotQuat(s); /* oyundaki gibi ıstakada yatık */
+    ts.forEach((t, r) => { const tier = r < up ? 1 : 0, cnt = tier ? up : n - up, j = tier ? r : r - up, i = Math.floor((15 - cnt) / 2) + j;
+      const p = slotWorld(s, tier, Math.max(0, Math.min(14, i)));
+      if (!t.userData.sq || t.position.distanceToSquared(p) > 1e-7) { t.userData.sq = 1; t.position.copy(p); t.quaternion.copy(q); t.scale.setScalar(1); } });
+  }
+}
 function placeLabels() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   [1, 2, 3].forEach((s, i) => {
     const el = labels[i]; const side = R2.on && s !== 2; let lw = (el.offsetWidth || 150) / 2, lh = (el.offsetHeight || 40) / 2; if (side) { const t = lw; lw = lh; lh = t; }
     // isim, oyuncunun ıstakasının hemen önünde (masa tarafında), küçük ve yatay
-    tmpV.set(0, R2.on ? 0.03 : 0.3, R2.on ? (s === 2 ? 0.6 : 0.64) : 0.74).applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera);
+    tmpV.set(0, R2.on ? (s === 2 ? 0.01 : 0.14) : 0.3, R2.on ? (s === 2 ? 0.6 : 0.745) : 0.74).applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera);
     const x = (tmpV.x + 1) / 2 * w, y = (1 - tmpV.y) / 2 * h;
     el.style.left = Math.max(lw + 4, Math.min(w - lw - 4, x)) + 'px'; el.style.top = Math.max(lh + 4, Math.min(h - lh - 4, y)) + 'px';
+    if (side && w > h) { // yatay: isim ıstakanın önünde, ıstakaya paralel
+      const a = tmpV.set(-0.4, 0.02, 0.6).applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera), ax = (a.x + 1) / 2 * w, ay = (1 - a.y) / 2 * h;
+      const b = tmpV.set(0.4, 0.02, 0.6).applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera), bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
+      let ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      el.style.left = ((ax + bx) / 2) + 'px'; el.style.top = ((ay + by) / 2) + 'px'; el.style.transform = 'translate(-50%,-50%) rotate(' + ang.toFixed(1) + 'deg)';
+    } else if (el.style.transform) el.style.transform = '';
   });
 }
 
@@ -1048,10 +1114,26 @@ function resize() {
     // yatayda masa ekranı doldursun: kendi masa ıstakam zaten alttaki büyük ıstakada görünüyor, onun ön kısmı kırpılır
     const fv = (h - ov) / h; const zMin = portrait ? -0.93 : -0.64, zVis = portrait ? 0.93 : 0.76, zMax = zMin + (zVis - zMin) / fv;
     const hx = portrait ? 0.85 : 0.92, cz = (zMin + zMax) / 2, hz = (zMax - zMin) / 2; // dikeyde dış ahşap kenar biraz kırpılır, masa büyür
-    const d = Math.max(hz / tf, hx / (tf * asp)) * 1.02;
+    let d = Math.max(hz / tf, hx / (tf * asp)) * 1.02;
     camera.position.set(0, d, cz + d * 0.17); camera.lookAt(0, 0, cz);
+    if (!portrait) camera.clearViewOffset();
+    seats.forEach((st) => { if (st.lid) st.lid.visible = portrait; });
+    if (!portrait && R2.el && R2.el.offsetWidth) { // yatay: masanın ön kenarı alttaki ıstaka genişliğinde, karşı ıstaka üst çubuğun altında
+      camera.updateProjectionMatrix();
+      const RW = R2.el.offsetWidth * 0.97, visH = h - ov, top = 46;
+      const near = new THREE.Vector3(1.0, 0, 0.66), nearC = new THREE.Vector3(0, 0, 0.66), far = new THREE.Vector3(0, 0.14, -0.86), v = new THREE.Vector3();
+      const put = (k, dd) => { camera.position.set(0, dd, dd * k); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); };
+      const sx = (p) => (v.copy(p).project(camera).x + 1) / 2 * w, sy = (p) => (1 - v.copy(p).project(camera).y) / 2 * h;
+      let best = null;
+      for (let k = 0.15; k <= 1.6; k += 0.05) {
+        let lo = 0.3, hi = 12; for (let it = 0; it < 30; it++) { const m = (lo + hi) / 2; put(k, m); if (sx(near) - w / 2 > RW / 2) lo = m; else hi = m; }
+        put(k, hi); const span = sy(nearC) - sy(far);
+        if (span <= visH - top) { best = { k, d: hi, dy: sy(nearC) - visH }; break; }
+      }
+      if (best) { put(best.k, best.d); d = best.d; camera.setViewOffset(w, h, 0, Math.round(best.dy), w, h); }
+    }
     // dikeyde masa genişliğe göre sığdığı için üstte boşluk kalıyordu: masayı üst çubuğun hemen altına al, boşluk alta (mesaj/düğmeler) geçsin
-    camera.clearViewOffset();
+    if (portrait) camera.clearViewOffset();
     if (portrait) { const ex = h * (1 - hz / (d * tf)); const sh = Math.round(Math.max(0, ex / 2 - 54)); if (sh > 0) camera.setViewOffset(w, h, 0, sh, w, h); }
   } else if (portrait) { camera.clearViewOffset(); camera.fov = 58; const d = 0.66 / Math.tan(Math.atan(Math.tan(THREE.MathUtils.degToRad(29)) * asp)); camera.position.set(0, d * 0.78 + 0.25, d * 0.62 + 0.62); camera.lookAt(0, 0, 0.2); }
   else { camera.clearViewOffset(); camera.fov = narrow ? 50 : 46; const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * asp; const d = 0.92 / hh; camera.position.set(0, 0.45 + d * 1.0, 0.78 + d * 0.5); camera.lookAt(0, -0.02, 0.3); }
@@ -1091,6 +1173,7 @@ function loop(now) {
   }
   if (indicator && indicator.userData.code && indicator.userData.code !== 'back' && !indicator.userData.matte) mattify(indicator); // gösterge net ve canlı renkli
   if (indicator) { const hot = R2.indHot || 0; indGlow.visible = hot > 0 && G.turn === 0 && G.phase === 'discard'; if (indGlow.visible) { indGlow.position.set(indicator.position.x, indicator.position.y + TD * 0.7 + 0.003, indicator.position.z); indGlow.scale.setScalar((hot === 2 ? 1.65 : 1.35) * IND_S / 1.3); indGlow.material.opacity = hot === 2 ? 1 : 0.45 + Math.sin(tt * 6) * 0.3; } }
+  tidyOpp(window.innerWidth > window.innerHeight && R2.on); // çizimden hemen önce: rakip taşları yerinde
   renderer.render(scene, camera);
   placeLabels();
   updateLabels();
@@ -1135,7 +1218,7 @@ html.r2 .rot{display:none!important}
 html.r2 .plabel{transform:translate(-50%,-50%);padding:2px 9px;gap:0;border-width:1.5px;border-radius:14px}
 html.r2 .plabel .av{display:none}
 html.r2 .plabel>span:last-child{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-html.r2 .plabel b{font-size:12px}html.r2 .plabel small{font-size:10px}
+html.r2 .plabel b{font-size:12px}html.r2 .plabel small{display:none}html.r2 .plabel .lvb{display:none}
 html.r2 .plabel .lvb{font-size:9px;padding:0 4px}
 html.r2 #lb3{transform:translate(-50%,-50%) rotate(-90deg)}
 html.r2 #lb1{transform:translate(-50%,-50%) rotate(90deg)}
@@ -1244,7 +1327,7 @@ function r2dFrame() {
     d.style.width = R2.tw + 'px'; d.style.height = R2.th + 'px';
     if (!(R2.drag && R2.drag.d === d && R2.drag.moved)) { const p = slotXY(i); d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; }
     d.classList.toggle('sel', !!m.userData.sel);
-    d.classList.toggle('ok', m.userData.code === G.okey);
+    d.classList.toggle('ok', m.userData.code === G.okey && G.indOpen !== false);
   }
   R2.divs.forEach((d, id) => { if (!seen.has(id)) { d.remove(); R2.divs.delete(id); } });
   handSync();
@@ -1283,7 +1366,7 @@ R2.el.addEventListener('pointerdown', (e) => {
   unlock(); const d = e.target.closest && e.target.closest('.t2'); if (!d || R2.drag || R2.show || NET.watch) return;
   const rt = d.getBoundingClientRect();
   R2.drag = { d, m: d._m, id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: e.clientX - rt.left, oy: e.clientY - rt.top, moved: false };
-  R2.drag.lp = setTimeout(() => { const g2 = R2.drag; if (g2 && g2.d === d && !g2.moved) { g2.flipped = true; d._m.userData.flip = !d._m.userData.flip; try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} clack(); R2.sig = ''; handSync(); } }, 480); // basılı tut: taşı ters çevir / geri çevir
+  R2.drag.lp = setTimeout(() => { const g2 = R2.drag; if (g2 && g2.d === d && !g2.moved && d._m.userData.code === G.okey && G.indOpen !== false) { g2.flipped = true; d._m.userData.flip = !d._m.userData.flip; try { navigator.vibrate && navigator.vibrate(18); } catch (x) {} clack(); R2.sig = ''; handSync(); } }, 480); // basılı tut: taşı ters çevir / geri çevir
   try { R2.el.setPointerCapture(e.pointerId); } catch (x) {}
 });
 R2.el.addEventListener('pointermove', (e) => {
@@ -1417,7 +1500,7 @@ function handSync() {
     if (h.userData.x == null) { h.userData.x = h.userData.tx; h.userData.y = h.userData.ty + 26; }
     h.rotation.set(-0.16, 0, 0);
     h.visible = !(R2.drag && R2.drag.moved && R2.drag.m === m);
-    h.userData.okey = c === G.okey;
+    h.userData.okey = c === G.okey && G.indOpen !== false;
   }
   H3.meshes.forEach((h, k) => { if (!seen.has(k)) { H3.group.remove(h); H3.meshes.delete(k); } });
 }
@@ -1735,6 +1818,7 @@ function netRebuild(sn) {
   applyOrder(sortSeri(myCodes()));
   for (let s = 0; s < 4; s++) { const v = vis(s); if (v === 0) continue; for (let r = 0; r < sn.counts[s]; r++) { const t = makeTile('back'); t.position.copy(slotWorld(v, r < 11 ? 1 : 0, r < 11 ? r : r - 11)); t.quaternion.copy(slotQuat(v)); scene.add(t); seats[v].tiles.push(t); } }
   sn.disc.forEach((d, s) => d.forEach((c, k) => { const v = vis(s); const t = makeTile(c); t.position.copy(discPos(v, k + 1)); t.quaternion.copy(faceUpQ(v)); t.scale.setScalar(DISC_SCALE); t.userData.ts = DISC_SCALE; scene.add(t); G.disc[v].push(t); }));
+  G.indOpen = true;
   if (sn.ind) { indicator = makeTile(sn.ind); indicator.scale.setScalar(IND_S); indicator.userData.ts = IND_S; indicator.position.copy(IND_POS); indicator.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); scene.add(indicator); showIndicator(); }
   if (sn.o) { reset101(); const mp = (a) => [0, 1, 2, 3].map((v) => a[(v + NET.my) % 4]);
     Object.assign(O, { opened: mp(sn.o.opened), pair: mp(sn.o.pair), openVal: mp(sn.o.openVal), openTurn: mp(sn.o.openTurn), maxOpen: sn.o.maxOpen, maxPair: sn.o.maxPair, turnNo: sn.o.turnNo });
@@ -1804,7 +1888,7 @@ function netApply(e) {
   }
   if (e.t === 'open') {
     const v = vis(e.s);
-    O.opened[v] = true; O.pair[v] = !!e.pair; O.openVal[v] = e.val; if (e.pair) O.maxPair = Math.max(O.maxPair, e.val); else O.maxOpen = Math.max(O.maxOpen, e.val);
+    O.opened[v] = true; O.last = v; O.pair[v] = !!e.pair; O.openVal[v] = e.val; if (e.pair) O.maxPair = Math.max(O.maxPair, e.val); else O.maxOpen = Math.max(O.maxOpen, e.val);
     const from = v === 0 ? myMeshFor : (code) => { const old = seats[v].tiles.pop(); const t = makeTile(code); if (old) { t.position.copy(old.position); scene.remove(old); } scene.add(t); return t; };
     e.melds.forEach((g) => { const m = { owner: v, type: g.type, tiles: g.tiles.slice(), meshes: g.tiles.map((c) => from(c)) }; O.melds.push(m); });
     layout101(); clack(); { const X = e.pair ? e.val + ' çiftle' : e.val + ' ile'; toast('🃏 ' + (v === 0 ? 'Elini ' + X + ' açtın!' : NAMES[v] + ' elini ' + X + ' açtı')); } turnUI();
@@ -1883,7 +1967,7 @@ function restore(st) {
   st.mine.forEach((c, i) => { if (!c) return; const t = makeTile(c); const [tier, idx] = slotOf(i); t.position.copy(slotWorld(0, tier, idx)); t.quaternion.copy(slotQuat(0)); t.userData.slot = i; t.userData.sel = false; scene.add(t); myTiles[i] = t; });
   for (let s = 1; s < 4; s++) G.bot[s].forEach((c, r) => { const t = makeTile('back'); t.position.copy(slotWorld(s, r < 11 ? 1 : 0, r < 11 ? r : r - 11)); t.quaternion.copy(slotQuat(s)); scene.add(t); seats[s].tiles.push(t); });
   st.disc.forEach((d, s) => d.forEach((c, k) => { const t = makeTile(c); t.position.copy(discPos(s, k + 1)); t.quaternion.copy(faceUpQ(s)); t.scale.setScalar(DISC_SCALE); t.userData.ts = DISC_SCALE; scene.add(t); G.disc[s].push(t); }));
-  indicator = makeTile(G.ind); indicator.scale.setScalar(IND_S); indicator.userData.ts = IND_S; indicator.position.copy(IND_POS); indicator.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); scene.add(indicator);
+  G.indOpen = true; indicator = makeTile(G.ind); indicator.scale.setScalar(IND_S); indicator.userData.ts = IND_S; indicator.position.copy(IND_POS); indicator.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); scene.add(indicator);
   showIndicator(); G.turn = st.turn; G.phase = st.phase; G.busy = false; turnUI();
   if (G.turn !== 0) setTimeout(botTurn, 1000);
 }
