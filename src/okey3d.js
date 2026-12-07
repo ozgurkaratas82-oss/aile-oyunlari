@@ -317,11 +317,12 @@ const IND_POS = new THREE.Vector3(DECK_X0 - TW * IND_S / 2 - 0.03, HUB_Y + TD * 
 const FIN_POS = new THREE.Vector3(IND_POS.x + 0.008, IND_POS.y + TD * IND_S + 0.002, IND_POS.z + 0.01); // bitiren taş göstergenin üstüne
 const act = [], res = []; // çekilecek (gösterge yanı), yedek (oyuncuların önü)
 const backQ = (ang) => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, ang, 0, 'YXZ'));
-function actPos(i) { return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD / 2 + i * TD, 0); } // ortada tek 10'lu kule
+function actPos(i) { if (is101()) return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02 + Math.floor(i / 5) * (TW + 0.004), HUB_Y + TD / 2 + (i % 5) * TD, 0); /* 101: ortada 5'li iki kule */
+  return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD / 2 + i * TD, 0); } // ortada tek 10'lu kule
 // oyuncunun önünde 5'li kuleler: yan yana, bitişik, düz sıra
-const resQ = (s) => backQ(is101() ? 0 : SEAT_ANGLES[s]);
+const resQ = (s) => backQ(SEAT_ANGLES[s]);
 function resPos(s, k, nst) {
-  if (is101()) { const g = k * 4 + s; return new THREE.Vector3(actPos(0).x + (Math.floor(g / 5) + 1) * (TW + 0.006), HUB_Y + TD / 2 + (g % 5) * TD, 0); } /* 101: çıkış deliğinin yanında 5'li kuleler */
+  if (is101()) { const x = (k - 1) * (TW + 0.004); return new THREE.Vector3(x, TD / 2, 0.285).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* 101: göstergenin dört yanında, her oyuncunun önünde sıra */
   const st = Math.floor(k / 5), l = k % 5; const x = (st - (nst - 1) / 2) * (TW + 0.003); return new THREE.Vector3(x, TD / 2 + l * TD, 0.43).applyAxisAngle(Y, SEAT_ANGLES[s]); }
 function buildDeck(total = 48) {
   act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
@@ -619,8 +620,8 @@ function layout101() {
       return;
     }
   };
-  place('meld', [{ x0: -0.45, x1: 0.45, z0: 0.215, z1: 0.53 }, { x0: -0.45, x1: 0.45, z0: -0.53, z1: -0.215 }]); // önce bize yakın (büyük görünen) alan
-  place('pair', [{ x0: -0.49, x1: -0.215, z0: -0.2, z1: 0.2 }, { x0: 0.215, x1: 0.49, z0: -0.2, z1: 0.2 }]);
+  place('meld', [{ x0: -0.45, x1: 0.45, z0: 0.35, z1: 0.56 }, { x0: -0.45, x1: 0.45, z0: -0.56, z1: -0.35 }]); // önce bize yakın (büyük görünen) alan
+  place('pair', [{ x0: -0.5, x1: -0.35, z0: -0.25, z1: 0.25 }, { x0: 0.35, x1: 0.5, z0: -0.25, z1: 0.25 }]);
 }
 function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
   const r = canvas.getBoundingClientRect(); let best = -1, bd = 1e9;
@@ -628,13 +629,22 @@ function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
   return bd < 42 ? best : -1;
 }
 function layMelds(s, groups, type, fromMeshes) { // fromMeshes(code) -> mesh (elden çıkarılan)
-  O.last = s; // en son açan
+  if (!O._extra) O.last = s; // en son açan (sonradan açılan perler sayılmaz)
   groups.forEach((g) => { const m = { owner: s, type, tiles: g.slice(), meshes: g.map((c) => fromMeshes(c)) }; orderMeld(m); O.melds.push(m); });
   layout101(); setTimeout(clack, 300);
 }
 function myMeshFor(code) { const i = myTiles.findIndex((t) => t && t.userData.code === code); const t = myTiles[i]; myTiles[i] = null; t.userData.r2d = false; t.visible = true; return t; }
+function extraMelds(s, hand) { // elini açmış oyuncunun sonradan açabileceği yeni perler (alt sınır yok, elde en az 1 taş kalır)
+  if (O.pair[s]) { const pr = R101.bestPairs(hand, G.okey); return pr.pairs.length && pr.rest.length >= 1 ? { type: 'pair', groups: pr.pairs } : null; }
+  const b = R101.bestMelds(hand, G.okey); return b.melds.length && b.rest.length >= 1 ? { type: 'meld', groups: b.melds } : null;
+}
 function open101Me() {
-  if (G.turn !== 0 || G.phase !== 'discard' || G.busy || O.opened[0]) return;
+  if (G.turn !== 0 || G.phase !== 'discard' || G.busy) return;
+  if (O.opened[0]) { // sonradan yeni per aç
+    if (NET.on) { netPost('open', {}); return; }
+    const x = extraMelds(0, myCodes()); if (!x) { toast('Açılacak yeni per yok'); return; }
+    O._extra = true; layMelds(0, x.groups, x.type, myMeshFor); O._extra = false; toast('🃏 ' + x.groups.length + ' yeni ' + (x.type === 'pair' ? 'çift' : 'per') + ' açtın'); turnUI(); return;
+  }
   if (NET.on) { netPost('open', {}); return; }
   const hand = myCodes(), thr = thr101(), pthr = pthr101();
   const b = R101.bestMelds(hand, G.okey), pr = R101.bestPairs(hand, G.okey);
@@ -689,6 +699,7 @@ function bot101() {
     }
     if (O.opened[s]) { for (const c of hand.slice()) { const mi = O.melds.findIndex((m) => R101.swapIndex(m, c, G.okey) >= 0); if (mi >= 0) { const m = O.melds[mi], si = R101.swapIndex(m, c, G.okey); const t = fromBot(c); const ok = m.meshes[si]; m.tiles[si] = c; m.meshes[si] = t; orderMeld(m); scene.remove(ok); hand.push(G.okey); const bk = makeTile('back'); bk.position.copy(ok.position); scene.add(bk); seats[s].tiles.push(bk); toast('🔄 ' + NAMES[s] + ' perdeki okeyi aldı'); } } }
     if (O.opened[s]) { let added = true; while (added && hand.length > 1) { added = false; for (const c of hand.slice()) { if (hand.length <= 1) break; const mi = O.melds.findIndex((m) => R101.canAdd(m, c, G.okey)); if (mi >= 0) { const t = fromBot(c); O.melds[mi].tiles.push(c); O.melds[mi].meshes.push(t); orderMeld(O.melds[mi]); added = true; } } } layout101(); }
+    if (O.opened[s]) { const x = extraMelds(s, hand); if (x) { O._extra = true; layMelds(s, x.groups, x.type, fromBot); O._extra = false; toast('🃏 ' + NAMES[s] + ' yeni ' + (x.type === 'pair' ? 'çift' : 'per') + ' açtı'); } } // açtıktan sonra yeni perler
     // at: işlek olmayan, en az işe yarayan taş
     let di = -1, bu = 1e9; hand.forEach((c, i) => { if (c === G.okey && hand.length > 1) return; const isl = O.melds.some((m) => R101.canAdd(m, c, G.okey)) ? 50 : 0; const u = usefulness(c, hand.filter((_, j) => j !== i)) + isl + Math.random() * .3; if (u < bu) { bu = u; di = i; } });
     if (di < 0) di = 0;
@@ -838,7 +849,7 @@ function turnUI() {
     const thr = thr101(), pthr = pthr101();
     if (G.phase === 'draw') setMsg('Sıra sende: desteden' + (O.opened[0] && G.disc[3].length ? ' ya da ' + gen(NAMES[3]) + ' attığından' : '') + ' tut, ıstakana sürükle');
     else if (!O.opened[0]) { const b = R101.bestMelds(myCodes(), G.okey), pc = R101.bestPairs(myCodes(), G.okey).count; setMsg('Elin: ' + b.value + ' / ' + thr + ' · çift: ' + pc + ' / ' + pthr + ' — açabiliyorsan "El Aç", yoksa taş at'); }
-    else setMsg('Taş işle (masadaki perlere sürükle) ya da bir taş at');
+    else setMsg(O.swOn ? '🔄 Okeyi alabilirsin: yeşil parlayan taşını okeyin olduğu perin üstüne bırak' : 'Per aç, taş işle (perlere sürükle) ya da bir taş at');
   }
   else if (NET.watch) setMsg('👁 ' + NAMES[0] + (G.turn === 0 ? ' oynuyor…' : ' bekliyor · sıra: ' + NAMES[G.turn]));
   else if (G.turn === 0) {
@@ -851,7 +862,12 @@ function turnUI() {
     const ok = O._sv >= thr101() || O._pc >= pthr101();
     $('finishBtn').innerHTML = '🃏 El Aç <b class="cnt' + (O._sv >= thr101() ? ' ok' : '') + '">' + O._sv + '</b>' + (O._pc >= 3 ? '<b class="cnt' + (O._pc >= pthr101() ? ' ok' : '') + '">' + O._pc + ' çift</b>' : '');
     $('finishBtn').classList.toggle('go', ok && G.turn === 0 && G.phase === 'discard');
-  } else { $('finishBtn').textContent = is101() ? '✅ Açtın' : '✋ Bitir'; $('finishBtn').classList.remove('go'); }
+  } else if (is101()) { // açtıktan sonra: yeni per aç
+    const hc = myCodes(), k = 'x' + hc.slice().sort().join(','); if (O._vk !== k) { O._vk = k; O._x = !!extraMelds(0, hc); O._sw = new Set(hc.filter((c) => O.melds.some((m) => R101.swapIndex(m, c, G.okey) >= 0))); }
+    $('finishBtn').innerHTML = '🃏 Per Aç'; $('finishBtn').disabled = !(G.turn === 0 && G.phase === 'discard');
+    $('finishBtn').classList.toggle('go', O._x && G.turn === 0 && G.phase === 'discard');
+  } else { $('finishBtn').textContent = '✋ Bitir'; $('finishBtn').classList.remove('go'); }
+  O.swOn = is101() && O.opened[0] && G.turn === 0 && G.phase === 'discard' && O._sw && O._sw.size > 0;
   { // en son kaç sayıyla açıldı, benim kaçla açmam gerekiyor
     let oi = $('openInfo'); if (!oi) { oi = document.createElement('div'); oi.id = 'openInfo'; oi.className = 'hud'; document.body.appendChild(oi); }
     if (!is101() || G.phase === 'idle') oi.style.display = 'none';
@@ -1500,7 +1516,7 @@ function handSync() {
     if (h.userData.x == null) { h.userData.x = h.userData.tx; h.userData.y = h.userData.ty + 26; }
     h.rotation.set(-0.16, 0, 0);
     h.visible = !(R2.drag && R2.drag.moved && R2.drag.m === m);
-    h.userData.okey = c === G.okey && G.indOpen !== false;
+    h.userData.okey = c === G.okey && G.indOpen !== false; h.userData.c = c;
   }
   H3.meshes.forEach((h, k) => { if (!seen.has(k)) { H3.group.remove(h); H3.meshes.delete(k); } });
 }
@@ -1581,7 +1597,11 @@ function handRender() {
     h.position.set(h.userData.x, h.userData.y, 20);
     if (h.userData.okey && h.visible) {
       let gm = h3Glow[gi]; if (!gm) { gm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.85 })); H3.group.add(gm); h3Glow[gi] = gm; }
-      gm.visible = true; gm.scale.set(R2.tw * 0.72, 7, 1); gm.position.set(h.userData.x, h.userData.y - R2.th * 0.47, 32); gi++;
+      gm.visible = true; gm.material.color.setHex(0xffc83d); gm.material.opacity = 0.85; gm.scale.set(R2.tw * 0.72, 7, 1); gm.position.set(h.userData.x, h.userData.y - R2.th * 0.47, 32); gi++;
+    }
+    if (O.swOn && h.visible && O._sw.has(h.userData.c)) { // okeyle değiştirilebilecek taş: yeşil parlar
+      let gm = h3Glow[gi]; if (!gm) { gm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x3dff7a, transparent: true, opacity: 0.85 })); H3.group.add(gm); h3Glow[gi] = gm; }
+      gm.visible = true; gm.material.color.setHex(0x3dff7a); gm.material.opacity = 0.45 + 0.35 * Math.sin(now / 160); gm.scale.set(R2.tw * 1.12, R2.th * 1.1, 1); gm.position.set(h.userData.x, h.userData.y, 10); gi++;
     }
   });
   for (let k = gi; k < h3Glow.length; k++) h3Glow[k].visible = false;
@@ -1885,6 +1905,13 @@ function netApply(e) {
     if (e.opened) O.opened = [0, 1, 2, 3].map((v) => e.opened[(v + NET.my) % 4]);
     if (w >= 0) celebrate(w === 0 ? 'BİTİRDİN!' : NAMES[w] + ' BİTİRDİ!', (e.okeyDiscard ? 'Okey atarak · ' : '') + (e.elden ? 'Elden · ' : '') + '−' + (e.okeyDiscard ? 202 : 101), w === 0); else setMsg('Ortada taş kalmadı — el bitti');
     setTimeout(() => showScores101(w), w >= 0 ? 3400 : 1500); return 3500;
+  }
+  if (e.t === 'more') { // sonradan açılan yeni perler
+    const v = vis(e.s);
+    const from = v === 0 ? myMeshFor : (code) => { const old = seats[v].tiles.pop(); const t = makeTile(code); if (old) { t.position.copy(old.position); scene.remove(old); } scene.add(t); return t; };
+    e.melds.forEach((g) => { const m = { owner: v, type: g.type, tiles: g.tiles.slice(), meshes: g.tiles.map((c) => from(c)) }; O.melds.push(m); });
+    layout101(); clack(); toast('🃏 ' + (v === 0 ? 'Yeni per açtın' : NAMES[v] + ' yeni per açtı')); turnUI();
+    return 600;
   }
   if (e.t === 'open') {
     const v = vis(e.s);

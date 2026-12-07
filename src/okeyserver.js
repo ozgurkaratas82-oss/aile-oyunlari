@@ -143,9 +143,16 @@ function orderRun(m, okey) {
   const out = []; for (let v = info.start; v < info.start + info.len; v++) out.push(byN[v] || wild.pop()); m.tiles = out;
 }
 function open101(t, s, force) {
-  const o = t.o; if (o.opened[s]) return 'Elini zaten açtın.';
+  const o = t.o;
   const hand = t.hands[s], b = R101.bestMelds(hand, t.okey), pr = R101.bestPairs(hand, t.okey);
   const take = (codes) => codes.forEach((c) => hand.splice(hand.indexOf(c), 1));
+  if (o.opened[s]) { // elini açan oyuncu sonradan yeni per açar (alt sınır yok, elde en az 1 taş kalır)
+    let ms = null;
+    if (o.pair[s]) { if (pr.pairs.length && pr.rest.length >= 1) ms = pr.pairs.map((g) => ({ owner: s, type: 'pair', tiles: g.slice() })); }
+    else if (b.melds.length && b.rest.length >= 1) ms = b.melds.map((g) => { const m = { owner: s, type: 'meld', tiles: g.slice() }; orderRun(m, t.okey); return m; });
+    if (!ms) return 'Açılacak yeni per yok.';
+    ms.forEach((m) => { take(m.tiles); o.melds.push(m); }); log(t, { t: 'more', s, melds: ms }); return null;
+  }
   if (b.value >= thr101(t) && b.rest.length >= 1) {
     o.opened[s] = true; o.openVal[s] = b.value; o.openTurn[s] = o.turnNo; o.maxOpen = Math.max(o.maxOpen, b.value);
     const ms = b.melds.map((g) => { const m = { owner: s, type: 'meld', tiles: g.slice() }; orderRun(m, t.okey); return m; }); ms.forEach((m) => { take(m.tiles); o.melds.push(m); });
@@ -200,6 +207,7 @@ function bot101(t, s) {
   if (o.opened[s]) {
     for (const c of hand.slice()) { const mi = o.melds.findIndex((m) => R101.swapIndex(m, c, t.okey) >= 0); if (mi >= 0) isle101(t, s, c, mi); }
     let added = true; while (added && hand.length > 1) { added = false; for (const c of hand.slice()) { if (hand.length <= 1) break; const mi = o.melds.findIndex((m) => R101.canAdd(m, c, t.okey)); if (mi >= 0 && !isle101(t, s, c, mi)) added = true; } }
+    open101(t, s, true); // açtıktan sonra yeni perler
   }
   R.K.okey = t.okey;
   let di = -1, bu = 1e9; hand.forEach((c, i) => { if (c === t.okey && hand.length > 1) return; const isl = o.melds.some((m) => R101.canAdd(m, c, t.okey)) ? 50 : 0; const u = R.usefulness(c, hand.filter((_, j) => j !== i)) + isl + Math.random() * .3; if (u < bu) { bu = u; di = i; } });
