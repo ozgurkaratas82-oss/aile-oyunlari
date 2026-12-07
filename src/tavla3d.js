@@ -19,7 +19,7 @@ const R = 0.0298, PH = 0.0152; // pul (büyütüldü)
 const LEAN = THREE.MathUtils.degToRad(62), TRAYF = 0.004; // haznedeki pulların yatış açısı
 // dikeyde tahta boyuna uzar (ZS): pullar kenardan aynı aralıkla dizilir, tahta ortası açılır
 let ZS = 1;
-function zOf(y) { const d = y - 350, a = Math.abs(d), s = Math.sign(d); return (d + s * 350 * (ZS - 1) * Math.min(1, a / 40)) / 1000; }
+function zOf(y) { const d = y - 350, a = Math.abs(d), s = Math.sign(d); return (d + s * 350 * (ZS - 1) * Math.min(1, a / 10)) / 1000; } /* yığındaki pullar eşit aralıklı kalsın (5. pul ayrık durmasın) */
 function yOf(z) { let lo = -300, hi = 1000; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (zOf(m) < z) lo = m; else hi = m; } return (lo + hi) / 2; }
 function S(x, y) { return new THREE.Vector3((x - 500) / 1000, TOP, zOf(y)); }
 function tex(url, srgb = true) { const t = loader.load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
@@ -337,6 +337,15 @@ function stepDice(dt) {
       if (k >= 1) { d.finished = true; d.p.y = floor; }
     }
   }
+  for (let i = 0; i < dice.length; i++) for (let j = i + 1; j < dice.length; j++) { /* zarlar üst üste binmesin: birbirini iter */
+    const a = dice[i], b = dice[j]; if (a.finished && b.finished) continue;
+    const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, dist = Math.hypot(dx, dz), MIN = DIE * 1.25;
+    if (dist < MIN && Math.abs(b.p.y - a.p.y) < DIE * 1.2) { const nx = dist > 1e-5 ? dx / dist : 1, nz = dist > 1e-5 ? dz / dist : 0, push = MIN - dist;
+      const wa = a.finished ? 0 : (b.finished ? 1 : 0.5), wb = 1 - wa;
+      a.p.x -= nx * push * wa; a.p.z -= nz * push * wa; b.p.x += nx * push * wb; b.p.z += nz * push * wb;
+      if (!a.finished && !a.settle) { a.v.x -= nx * 0.15; a.v.z -= nz * 0.15; } if (!b.finished && !b.settle) { b.v.x += nx * 0.15; b.v.z += nz * 0.15; }
+      a.p.x = Math.max(-0.392, Math.min(0.392, a.p.x)); b.p.x = Math.max(-0.392, Math.min(0.392, b.p.x)); }
+  }
   if (dice.length && diceDone && dice.every((d) => d.finished)) { const f = diceDone; diceDone = null; f(dice.map((d) => d.val)); }
 }
 // ---------- vurgular ----------
@@ -481,12 +490,12 @@ function resize() {
   // tepeden, düz ve net görünüm: dar açılı kamera neredeyse dik bakar, tahta ekranı doldurur
   camera.fov = 24;
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const hw = 0.5 * (portrait ? 0.985 : 1.012), hh = 0.35 * (portrait ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
+  const hw = 0.5 * (portrait ? 1.03 : 1.012), hh = 0.35 * (portrait ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
   // dikeyde tahta boyuna uzar: kare gibi olur, ekranın genişliğini doldurur (pullar aynı boyda kalır)
-  const zs = portrait ? Math.max(1, Math.min(1.42, (h / w) * (hw / 0.35) * 0.985)) : 1;
+  const zs = portrait ? Math.max(1, Math.min(1.9, (h / w) * (hw / 0.35) * 0.985)) : 1;
   if (Math.abs(zs - ZS) > 0.001) { ZS = zs; leftH.scale.z = rightH.scale.z = ZS; motifler.forEach((m) => { m.scale.y = 1 / ZS; }); if (TV._cloth) TV._cloth.scale.y = ZS; if (TV._last) { const L = TV._last; TV._last = null; ['w', 'b'].forEach((c) => pieces[c].forEach((m) => { m.visible = false; })); lastKey = '__'; TV.setState(Object.assign({}, L, { dice: L.dice ? Object.assign({}, L.dice, { animate: false }) : L.dice })); } }
   const hz = 0.35 * ZS * (portrait ? 1.0 : 1.03);
-  const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * 0.1); camera.lookAt(0, 0, 0.004);
+  const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * (portrait ? 0.02 : 0.1)); camera.lookAt(0, 0, 0.004);
   camera.updateProjectionMatrix();
 }
 const BW2 = 1.0;

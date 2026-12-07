@@ -163,7 +163,7 @@ html body #cvSelf{top:calc(62px + var(--safe-t));bottom:auto!important;left:auto
   /* isim satırları ince: tahta büyüsün */
   .game .pl{padding:4px 12px;min-height:0;border-radius:12px;gap:8px}.game .pl .pc{width:24px;height:24px}.game .pl .n{font-size:15px}.game .pl .s{font-size:17px}.game .pl .pip{font-size:11px}
   /* tahta kenardan kenara */
-  .tv3d-on .bwrap{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw);border-radius:0!important;height:min(calc(100vw * 1.0), calc(100dvh - 290px))!important}
+  .tv3d-on .bwrap{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw);border-radius:0!important;height:min(calc(100vw * 1.06), calc(100dvh - 335px))!important} /* dikeyde tahta boyuna büyür, boş alan kalmaz */
   /* Zar At belirgin: tek başına, yeşil, büyük */
   .game .controls{flex-wrap:wrap}
   #rollBtn{order:-1;flex:1 0 100%;font-size:21px;padding:15px 10px;background:linear-gradient(180deg,#5fe08f,#1f9d55);color:#fff;border-color:#178046;box-shadow:0 5px 0 #146c3b,0 8px 18px rgba(31,157,85,.35)}
@@ -374,7 +374,7 @@ function flip(){ return myColor()==='b'; }
 function Y(y){ return flip()? 700-y : y; }
 function pieceAt(cx,cy,c){ return '<ellipse cx="'+(cx+3)+'" cy="'+(cy+5)+'" rx="29" ry="28" fill="#1a0a03" opacity=".45"/><image href="/img/'+(c==='w'?'chkL':'chkD')+'.png" x="'+(cx-30)+'" y="'+(cy-30)+'" width="60" height="60"/>'; }
 function stackPos(i,k,n){
-  var top=i>=13, sp = n<=5 ? 61 : (275-61)/(n-1);
+  var top=i>=13, sp = n<=5 ? 61 : (245-61)/(n-1); /* uzun yığın ortaya taşmasın */
   var y = top ? FX.T+32+k*sp : FX.B-32-k*sp;
   return {x:ptX(i), y:Y(y)};
 }
