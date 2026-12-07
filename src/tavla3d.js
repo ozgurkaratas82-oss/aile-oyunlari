@@ -234,7 +234,12 @@ function pulDoku(c) { // pulun üst yüzü: beyaz = sedef + kakma halka; siyah =
   if (c === 'w') {
     const g = x.createRadialGradient(C * 0.8, C * 0.7, 10, C, C, R0); g.addColorStop(0, '#fffdf7'); g.addColorStop(1, '#e9e2d4'); x.fillStyle = g; x.fillRect(0, 0, N, N);
     x.save(); x.globalAlpha = 0.55; x.beginPath(); x.arc(C, C, R0, 0, Math.PI * 2); x.clip(); const mm = mermer(false); x.drawImage(mm, 0, 0, mm.width, mm.width, 0, 0, N, N); x.restore();
-    ring(R0 * 0.76, R0 * 0.9, '#0a0a0a'); { const sp = seritDesen(x); x.save(); x.translate(C, C); x.scale(3, 3); x.translate(-C, -C); ring(R0 * 0.79, R0 * 0.87, sp); x.restore(); } ring(R0 * 0.9, R0 * 0.95, '#b8924e');
+    ring(R0 * 0.7, R0 * 0.8, '#0a0a0a'); { const sp = seritDesen(x); x.save(); x.translate(C, C); x.scale(3, 3); x.translate(-C, -C); ring(R0 * 0.72, R0 * 0.78, sp); x.restore(); }
+    { // dış kenar: yakma (yanık) görünüm, içten dışa kahverengiden kömür siyahına, düzensiz
+      const g2 = x.createRadialGradient(C, C, R0 * 0.8, C, C, N * 0.5); g2.addColorStop(0, 'rgba(150,95,45,0)'); g2.addColorStop(0.08, 'rgba(140,85,40,0.8)'); g2.addColorStop(0.24, '#3a1d0b'); g2.addColorStop(0.5, '#150a05'); g2.addColorStop(1, '#070302');
+      x.fillStyle = g2; x.beginPath(); x.arc(C, C, N * 0.5, 0, Math.PI * 2); x.arc(C, C, R0 * 0.8, 0, Math.PI * 2, true); x.fill('evenodd');
+      for (let k = 0; k < 260; k++) { const a = Math.random() * Math.PI * 2, rr = R0 * (0.8 + Math.random() * 0.22); x.fillStyle = `rgba(${20 + Math.random() * 40 | 0},${10 + Math.random() * 20 | 0},4,${0.15 + Math.random() * 0.35})`; x.beginPath(); x.arc(C + Math.cos(a) * rr, C + Math.sin(a) * rr, 1 + Math.random() * 3.5, 0, Math.PI * 2); x.fill(); } // is lekeleri
+    }
   } else {
     const g = x.createRadialGradient(C * 0.8, C * 0.7, 10, C, C, R0); g.addColorStop(0, '#3a2a22'); g.addColorStop(1, '#0d0907'); x.fillStyle = g; x.fillRect(0, 0, N, N);
     ring(R0 * 0.8, R0 * 0.89, '#f4efe2'); for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; if (k % 2) continue; x.fillStyle = '#e0141d'; x.beginPath(); x.arc(C + Math.cos(a) * R0 * 0.845, C + Math.sin(a) * R0 * 0.845, R0 * 0.03, 0, Math.PI * 2); x.fill(); }
@@ -259,8 +264,13 @@ function pieceMat(c) {
 }
 const pearlM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, roughness: 0.15, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [200, 600] });
 const pieces = { w: [], b: [] };
+let sideGeoW = null, sideMatW = null;
 function makePiece(c) {
   const m = new THREE.Mesh(pieceGeo, pieceMat(c)); m.castShadow = true; m.receiveShadow = true; m.userData.c = c;
+  if (c === 'w' && TV.tema === 'turk') { /* beyaz pul: yan kenar fildişi */
+    if (!sideGeoW) { sideGeoW = new THREE.CylinderGeometry(R + 0.00006, R + 0.00006, PH - 0.0012, LOW ? 40 : 72, 1, true); sideMatW = new THREE.MeshPhysicalMaterial({ color: 0xf3ead6, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.18, iridescence: 0.25, iridescenceIOR: 1.4, envMapIntensity: 0.45 }); }
+    const sd = new THREE.Mesh(sideGeoW, sideMatW); sd.receiveShadow = true; m.add(sd);
+  }
   root.add(m); return m;
 }
 // ---------- animasyon ----------
