@@ -5816,6 +5816,24 @@ var require_fs = __commonJS({
     });
   }
 })();
+
+// iPhone sessiz d\xFC\u011Fmesi a\xE7\u0131kken de oyun sesleri (zar, ta\u015F, alk\u0131\u015F, kahkaha) duyulsun
+(function () {
+  var D = document, done = false, el = null;
+  var SIL = 'data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  function setSession(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
+  function inCall() { return !!(D.getElementById('cvBar')); }
+  function kick() {
+    if (!inCall()) setSession('playback'); /* iOS 17+: sessiz d\xFC\u011Fmeyi dinlemeyen ses kanal\u0131 */
+    if (done) return; done = true;
+    try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyas\u0131 \xE7alarken web sesleri de sessiz d\xFC\u011Fmeye tak\u0131lmaz */
+  }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { D.addEventListener(ev, kick, true); });
+  D.addEventListener('visibilitychange', function () { if (!D.hidden && el) { try { el.play().catch(function () {}); } catch (e) {} } });
+  try { /* g\xF6r\xFCnt\xFCl\xFC/sesli aramada mikrofon \xE7al\u0131\u015Fs\u0131n */
+    var md = navigator.mediaDevices; if (md && md.getUserMedia) { var g = md.getUserMedia.bind(md); md.getUserMedia = function (c) { setSession('play-and-record'); return g(c); }; }
+  } catch (e) {}
+})();
 `;
   }
 });
