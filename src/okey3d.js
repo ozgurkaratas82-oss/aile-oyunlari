@@ -311,14 +311,14 @@ const deck = [];
 // Gerçek okeydeki gibi: taşların çoğu her oyuncunun önünde yüzü kapalı dizi (yedek),
 // göstergenin hemen yanında 10'lu tek kule çekilecek taş. Bunlar bitince sistem
 // oyuncuların önündeki dizilerden alıp göstergenin yanına ekler.
-const DECK_X0 = -0.05, HUB_Y = 0.012, ACT_N = 10;
-const IND_S = 1.15; // gösterge gerçek taş boyuna yakın
-const IND_POS = new THREE.Vector3(DECK_X0 - TW * IND_S / 2 - 0.03, HUB_Y + TD * IND_S / 2 + 0.002, 0.0);
+const DECK_X0 = 0.025, HUB_Y = 0.012, ACT_N = 10; // gösterge + kule dairenin tam ortasında
+const IND_S = 1.38, ACT_S = 1.38, MID_GAP = 0.014; // gösterge ve çekim kulesi büyük
+const IND_POS = new THREE.Vector3(-MID_GAP - TW * IND_S / 2, HUB_Y + TD * IND_S / 2 + 0.002, 0.035);
 const FIN_POS = new THREE.Vector3(IND_POS.x + 0.008, IND_POS.y + TD * IND_S + 0.002, IND_POS.z + 0.01); // bitiren taş göstergenin üstüne
 const act = [], res = []; // çekilecek (gösterge yanı), yedek (oyuncuların önü)
 const backQ = (ang) => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, ang, 0, 'YXZ'));
-function actPos(i) { if (is101()) return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02 + Math.floor(i / 5) * (TW + 0.004), HUB_Y + TD / 2 + (i % 5) * TD, 0); /* 101: ortada 5'li iki kule */
-  return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD / 2 + i * TD, 0); } // ortada tek 10'lu kule
+function actPos(i) {
+  return new THREE.Vector3(MID_GAP + TW * ACT_S / 2, HUB_Y + TD * ACT_S / 2 + i * TD * ACT_S, 0.035); } // ortada tek 10'lu kule
 // oyuncunun önünde 5'li kuleler: yan yana, bitişik, düz sıra
 const resQ = (s) => backQ(SEAT_ANGLES[s]);
 function resPos(s, k, nst) {
@@ -336,7 +336,7 @@ function buildDeck(total = 48) {
     animate(t, target, q, 600, 300 + n * 14, 0.0); res.push(t); n++;
   }
   for (let i = 0; i < nAct; i++) {
-    const t = makeTile('back'); const target = actPos(i); const q = backQ(0);
+    const t = makeTile('back'); const target = actPos(i); const q = backQ(0); t.userData.ts = ACT_S;
     t.quaternion.copy(q); t.position.set(target.x, -0.14, target.z); t.visible = false; scene.add(t);
     animate(t, target, q, 600, 300 + n * 14, 0.0); act.push(t); n++;
   }
@@ -347,13 +347,13 @@ function refillAct() {
   // son taş çekildi: oyuncuların önündeki dizilerden alıp göstergenin yanına diz
   const n = Math.min(ACT_N, res.length); if (!n) return;
   for (let i = 0; i < n; i++) {
-    const t = res.pop(); act.push(t);
+    const t = res.pop(); act.push(t); t.userData.ts = ACT_S;
     animate(t, actPos(i), backQ(0), 520, 250 + i * 110, 0.12, i % 3 === 0 ? clack : null);
   }
   syncDeck(); setTimeout(() => toast('Çekilecek taşlar yenilendi'), 300);
 }
 function takeFromDeck() {
-  const m = act.length ? act.pop() : res.pop();
+  const m = act.length ? act.pop() : res.pop(); if (m) m.userData.ts = 1;
   if (!act.length && res.length) setTimeout(refillAct, 650);
   syncDeck(); return m;
 }
@@ -814,7 +814,7 @@ function deal(given) {
     const nRes = rest.length - ACT_N; const per = [0, 0, 0, 0]; for (let i = 0; i < nRes; i++) per[i % 4]++;
     let j = 0;
     for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5)), resQ(s), 520, j * 12, 0.06); }
-    for (let i = 0; i < ACT_N; i++) { const t = rest[j++]; act.push(t); animate(t, actPos(i), backQ(0), 560, 300 + i * 70, 0.14, i % 3 === 0 ? clack : null); }
+    for (let i = 0; i < ACT_N; i++) { const t = rest[j++]; act.push(t); t.userData.ts = ACT_S; animate(t, actPos(i), backQ(0), 560, 300 + i * 70, 0.14, i % 3 === 0 ? clack : null); }
     syncDeck();
     setTimeout(() => {
       applyOrder(sortSeri(myCodes())); G.busy = false; G.turn = starter; G.phase = 'discard'; turnUI();
@@ -1036,7 +1036,7 @@ canvas.addEventListener('pointerdown', (e) => {
     // telefonda küçük hedef: ekranda yakın dokunuş da sayılsın (deste ya da soldakinin taşı, hangisi yakınsa)
     { const r = canvas.getBoundingClientRect(), tx = e.clientX - r.left, ty = e.clientY - r.top, tol = Math.max(56, Math.min(r.width, r.height) * 0.14);
       const dd = (v) => { const s = screenOf(v); return Math.hypot(s.x - tx, s.y - ty); };
-      const dDeck = dd(new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD * 5, 0)), dLeft = top ? dd(top.position) : 1e9;
+      const dDeck = dd(actPos(5)), dLeft = top ? dd(top.position) : 1e9;
       if (Math.min(dDeck, dLeft) < tol) { r2DrawStart(e, dLeft < dDeck); return; } }
     toast('Ortadaki desteden ya da ' + gen(NAMES[3]) + ' attığı taştan tutup ıstakana sürükle');
   }
