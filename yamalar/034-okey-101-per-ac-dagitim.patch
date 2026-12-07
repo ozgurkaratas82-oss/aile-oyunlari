@@ -1,0 +1,108 @@
+diff --git a/src/okey3d.js b/src/okey3d.js
+index cf317b8..55d094e 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -319,7 +319,8 @@ const act = [], res = []; // çekilecek (gösterge yanı), yedek (oyuncuların 
+ const backQ = (ang) => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, ang, 0, 'YXZ'));
+-function actPos(i) { return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD / 2 + i * TD, 0); } // ortada tek 10'lu kule
++function actPos(i) { if (is101()) return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02 + Math.floor(i / 5) * (TW + 0.004), HUB_Y + TD / 2 + (i % 5) * TD, 0); /* 101: ortada 5'li iki kule */
++  return new THREE.Vector3(DECK_X0 + TW / 2 + 0.02, HUB_Y + TD / 2 + i * TD, 0); } // ortada tek 10'lu kule
+ // oyuncunun önünde 5'li kuleler: yan yana, bitişik, düz sıra
+-const resQ = (s) => backQ(is101() ? 0 : SEAT_ANGLES[s]);
++const resQ = (s) => backQ(SEAT_ANGLES[s]);
+ function resPos(s, k, nst) {
+-  if (is101()) { const g = k * 4 + s; return new THREE.Vector3(actPos(0).x + (Math.floor(g / 5) + 1) * (TW + 0.006), HUB_Y + TD / 2 + (g % 5) * TD, 0); } /* 101: çıkış deliğinin yanında 5'li kuleler */
++  if (is101()) { const x = (k - 1) * (TW + 0.004); return new THREE.Vector3(x, TD / 2, 0.285).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* 101: göstergenin dört yanında, her oyuncunun önünde sıra */
+   const st = Math.floor(k / 5), l = k % 5; const x = (st - (nst - 1) / 2) * (TW + 0.003); return new THREE.Vector3(x, TD / 2 + l * TD, 0.43).applyAxisAngle(Y, SEAT_ANGLES[s]); }
+@@ -621,4 +622,4 @@ function layout101() {
+   };
+-  place('meld', [{ x0: -0.45, x1: 0.45, z0: 0.215, z1: 0.53 }, { x0: -0.45, x1: 0.45, z0: -0.53, z1: -0.215 }]); // önce bize yakın (büyük görünen) alan
+-  place('pair', [{ x0: -0.49, x1: -0.215, z0: -0.2, z1: 0.2 }, { x0: 0.215, x1: 0.49, z0: -0.2, z1: 0.2 }]);
++  place('meld', [{ x0: -0.45, x1: 0.45, z0: 0.35, z1: 0.56 }, { x0: -0.45, x1: 0.45, z0: -0.56, z1: -0.35 }]); // önce bize yakın (büyük görünen) alan
++  place('pair', [{ x0: -0.5, x1: -0.35, z0: -0.25, z1: 0.25 }, { x0: 0.35, x1: 0.5, z0: -0.25, z1: 0.25 }]);
+ }
+@@ -630,3 +631,3 @@ function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
+ function layMelds(s, groups, type, fromMeshes) { // fromMeshes(code) -> mesh (elden çıkarılan)
+-  O.last = s; // en son açan
++  if (!O._extra) O.last = s; // en son açan (sonradan açılan perler sayılmaz)
+   groups.forEach((g) => { const m = { owner: s, type, tiles: g.slice(), meshes: g.map((c) => fromMeshes(c)) }; orderMeld(m); O.melds.push(m); });
+@@ -635,4 +636,13 @@ function layMelds(s, groups, type, fromMeshes) { // fromMeshes(code) -> mesh (el
+ function myMeshFor(code) { const i = myTiles.findIndex((t) => t && t.userData.code === code); const t = myTiles[i]; myTiles[i] = null; t.userData.r2d = false; t.visible = true; return t; }
++function extraMelds(s, hand) { // elini açmış oyuncunun sonradan açabileceği yeni perler (alt sınır yok, elde en az 1 taş kalır)
++  if (O.pair[s]) { const pr = R101.bestPairs(hand, G.okey); return pr.pairs.length && pr.rest.length >= 1 ? { type: 'pair', groups: pr.pairs } : null; }
++  const b = R101.bestMelds(hand, G.okey); return b.melds.length && b.rest.length >= 1 ? { type: 'meld', groups: b.melds } : null;
++}
+ function open101Me() {
+-  if (G.turn !== 0 || G.phase !== 'discard' || G.busy || O.opened[0]) return;
++  if (G.turn !== 0 || G.phase !== 'discard' || G.busy) return;
++  if (O.opened[0]) { // sonradan yeni per aç
++    if (NET.on) { netPost('open', {}); return; }
++    const x = extraMelds(0, myCodes()); if (!x) { toast('Açılacak yeni per yok'); return; }
++    O._extra = true; layMelds(0, x.groups, x.type, myMeshFor); O._extra = false; toast('🃏 ' + x.groups.length + ' yeni ' + (x.type === 'pair' ? 'çift' : 'per') + ' açtın'); turnUI(); return;
++  }
+   if (NET.on) { netPost('open', {}); return; }
+@@ -691,2 +701,3 @@ function bot101() {
+     if (O.opened[s]) { let added = true; while (added && hand.length > 1) { added = false; for (const c of hand.slice()) { if (hand.length <= 1) break; const mi = O.melds.findIndex((m) => R101.canAdd(m, c, G.okey)); if (mi >= 0) { const t = fromBot(c); O.melds[mi].tiles.push(c); O.melds[mi].meshes.push(t); orderMeld(O.melds[mi]); added = true; } } } layout101(); }
++    if (O.opened[s]) { const x = extraMelds(s, hand); if (x) { O._extra = true; layMelds(s, x.groups, x.type, fromBot); O._extra = false; toast('🃏 ' + NAMES[s] + ' yeni ' + (x.type === 'pair' ? 'çift' : 'per') + ' açtı'); } } // açtıktan sonra yeni perler
+     // at: işlek olmayan, en az işe yarayan taş
+@@ -840,3 +851,3 @@ function turnUI() {
+     else if (!O.opened[0]) { const b = R101.bestMelds(myCodes(), G.okey), pc = R101.bestPairs(myCodes(), G.okey).count; setMsg('Elin: ' + b.value + ' / ' + thr + ' · çift: ' + pc + ' / ' + pthr + ' — açabiliyorsan "El Aç", yoksa taş at'); }
+-    else setMsg('Taş işle (masadaki perlere sürükle) ya da bir taş at');
++    else setMsg(O.swOn ? '🔄 Okeyi alabilirsin: yeşil parlayan taşını okeyin olduğu perin üstüne bırak' : 'Per aç, taş işle (perlere sürükle) ya da bir taş at');
+   }
+@@ -853,3 +864,8 @@ function turnUI() {
+     $('finishBtn').classList.toggle('go', ok && G.turn === 0 && G.phase === 'discard');
+-  } else { $('finishBtn').textContent = is101() ? '✅ Açtın' : '✋ Bitir'; $('finishBtn').classList.remove('go'); }
++  } else if (is101()) { // açtıktan sonra: yeni per aç
++    const hc = myCodes(), k = 'x' + hc.slice().sort().join(','); if (O._vk !== k) { O._vk = k; O._x = !!extraMelds(0, hc); O._sw = new Set(hc.filter((c) => O.melds.some((m) => R101.swapIndex(m, c, G.okey) >= 0))); }
++    $('finishBtn').innerHTML = '🃏 Per Aç'; $('finishBtn').disabled = !(G.turn === 0 && G.phase === 'discard');
++    $('finishBtn').classList.toggle('go', O._x && G.turn === 0 && G.phase === 'discard');
++  } else { $('finishBtn').textContent = '✋ Bitir'; $('finishBtn').classList.remove('go'); }
++  O.swOn = is101() && O.opened[0] && G.turn === 0 && G.phase === 'discard' && O._sw && O._sw.size > 0;
+   { // en son kaç sayıyla açıldı, benim kaçla açmam gerekiyor
+@@ -1502,3 +1518,3 @@ function handSync() {
+     h.visible = !(R2.drag && R2.drag.moved && R2.drag.m === m);
+-    h.userData.okey = c === G.okey && G.indOpen !== false;
++    h.userData.okey = c === G.okey && G.indOpen !== false; h.userData.c = c;
+   }
+@@ -1583,3 +1599,7 @@ function handRender() {
+       let gm = h3Glow[gi]; if (!gm) { gm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.85 })); H3.group.add(gm); h3Glow[gi] = gm; }
+-      gm.visible = true; gm.scale.set(R2.tw * 0.72, 7, 1); gm.position.set(h.userData.x, h.userData.y - R2.th * 0.47, 32); gi++;
++      gm.visible = true; gm.material.color.setHex(0xffc83d); gm.material.opacity = 0.85; gm.scale.set(R2.tw * 0.72, 7, 1); gm.position.set(h.userData.x, h.userData.y - R2.th * 0.47, 32); gi++;
++    }
++    if (O.swOn && h.visible && O._sw.has(h.userData.c)) { // okeyle değiştirilebilecek taş: yeşil parlar
++      let gm = h3Glow[gi]; if (!gm) { gm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x3dff7a, transparent: true, opacity: 0.85 })); H3.group.add(gm); h3Glow[gi] = gm; }
++      gm.visible = true; gm.material.color.setHex(0x3dff7a); gm.material.opacity = 0.45 + 0.35 * Math.sin(now / 160); gm.scale.set(R2.tw * 1.12, R2.th * 1.1, 1); gm.position.set(h.userData.x, h.userData.y, 10); gi++;
+     }
+@@ -1888,2 +1908,9 @@ function netApply(e) {
+   }
++  if (e.t === 'more') { // sonradan açılan yeni perler
++    const v = vis(e.s);
++    const from = v === 0 ? myMeshFor : (code) => { const old = seats[v].tiles.pop(); const t = makeTile(code); if (old) { t.position.copy(old.position); scene.remove(old); } scene.add(t); return t; };
++    e.melds.forEach((g) => { const m = { owner: v, type: g.type, tiles: g.tiles.slice(), meshes: g.tiles.map((c) => from(c)) }; O.melds.push(m); });
++    layout101(); clack(); toast('🃏 ' + (v === 0 ? 'Yeni per açtın' : NAMES[v] + ' yeni per açtı')); turnUI();
++    return 600;
++  }
+   if (e.t === 'open') {
+diff --git a/src/okeyserver.js b/src/okeyserver.js
+index 565221c..d421939 100644
+--- a/src/okeyserver.js
++++ b/src/okeyserver.js
+@@ -145,5 +145,12 @@ function orderRun(m, okey) {
+ function open101(t, s, force) {
+-  const o = t.o; if (o.opened[s]) return 'Elini zaten açtın.';
++  const o = t.o;
+   const hand = t.hands[s], b = R101.bestMelds(hand, t.okey), pr = R101.bestPairs(hand, t.okey);
+   const take = (codes) => codes.forEach((c) => hand.splice(hand.indexOf(c), 1));
++  if (o.opened[s]) { // elini açan oyuncu sonradan yeni per açar (alt sınır yok, elde en az 1 taş kalır)
++    let ms = null;
++    if (o.pair[s]) { if (pr.pairs.length && pr.rest.length >= 1) ms = pr.pairs.map((g) => ({ owner: s, type: 'pair', tiles: g.slice() })); }
++    else if (b.melds.length && b.rest.length >= 1) ms = b.melds.map((g) => { const m = { owner: s, type: 'meld', tiles: g.slice() }; orderRun(m, t.okey); return m; });
++    if (!ms) return 'Açılacak yeni per yok.';
++    ms.forEach((m) => { take(m.tiles); o.melds.push(m); }); log(t, { t: 'more', s, melds: ms }); return null;
++  }
+   if (b.value >= thr101(t) && b.rest.length >= 1) {
+@@ -202,2 +209,3 @@ function bot101(t, s) {
+     let added = true; while (added && hand.length > 1) { added = false; for (const c of hand.slice()) { if (hand.length <= 1) break; const mi = o.melds.findIndex((m) => R101.canAdd(m, c, t.okey)); if (mi >= 0 && !isle101(t, s, c, mi)) added = true; } }
++    open101(t, s, true); // açtıktan sonra yeni perler
+   }
