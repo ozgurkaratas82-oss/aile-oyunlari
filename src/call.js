@@ -6,6 +6,7 @@
   var ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function rotNow() { return document.documentElement.classList.contains('frot'); } /* telefon dikey kilitli, oyun yan dönmüş: kamera görüntüsü yan gelir */
   function post(act, body) { return fetch('/api/call/' + act, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {}); }
   function toast(t) { var e = $('callToast'); if (!e) return; e.textContent = t; e.style.opacity = '1'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.opacity = '0'; }, 3200); }
 
@@ -13,6 +14,7 @@
   var css = '' +
     '.cv-tile{position:fixed;z-index:60;width:150px;aspect-ratio:4/3;border-radius:14px;overflow:hidden;border:3px solid #e2a93b;background:#1b140e;box-shadow:0 10px 24px rgba(0,0,0,.55);touch-action:none;transition:border-color .2s,box-shadow .2s;box-sizing:border-box}' +
     '.cv-tile video{width:100%;height:100%;object-fit:cover;display:block;background:#1b140e}' +
+    '.cv-tile.rotv video{position:absolute;left:50%;top:50%;width:75%;height:133.34%;transform:translate(-50%,-50%) rotate(-90deg)}html.frot #cvSelf video{position:absolute;left:50%;top:50%;width:133.34%;height:75%;transform:translate(-50%,-50%) scaleX(-1) rotate(-90deg)}' +
     '.cv-tile .nm{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font:800 12px -apple-system,Segoe UI,Arial;padding:3px 8px;border-radius:8px;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.cv-tile .mi{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-size:13px}' +
     '.cv-tile .ini{position:absolute;top:0;right:0;bottom:0;left:0;display:none;align-items:center;justify-content:center;font:900 40px -apple-system,Arial;color:#f1dcb4;background:radial-gradient(#4a3524,#1b140e)}' +
@@ -49,8 +51,8 @@
     var b = el('div'); b.id = 'cvBar';
     b.innerHTML = '<button id="cvMic"><span>🎤</span>Ses</button>' + (video ? '<button id="cvCam"><span>📷</span>Kamera</button>' : '') + '<button id="cvEnd" class="end"><span>📞</span>Kapat</button>';
     document.body.appendChild(b);
-    $('cvMic').onclick = function () { mic = !mic; local && local.getAudioTracks().forEach(function (t) { t.enabled = mic; }); $('cvMic').classList.toggle('off', !mic); $('cvMic').firstChild.textContent = mic ? '🎤' : '🔇'; post('state', { room: cfg.room, from: me, cam: cam, mic: mic }); };
-    if ($('cvCam')) $('cvCam').onclick = function () { cam = !cam; local && local.getVideoTracks().forEach(function (t) { t.enabled = cam; }); $('cvCam').classList.toggle('off', !cam); $('cvSelf').style.opacity = cam ? '1' : '.35'; post('state', { room: cfg.room, from: me, cam: cam, mic: mic }); };
+    $('cvMic').onclick = function () { mic = !mic; local && local.getAudioTracks().forEach(function (t) { t.enabled = mic; }); $('cvMic').classList.toggle('off', !mic); $('cvMic').firstChild.textContent = mic ? '🎤' : '🔇'; post('state', { room: cfg.room, from: me, cam: cam, mic: mic, rot: rotNow() }); };
+    if ($('cvCam')) $('cvCam').onclick = function () { cam = !cam; local && local.getVideoTracks().forEach(function (t) { t.enabled = cam; }); $('cvCam').classList.toggle('off', !cam); $('cvSelf').style.opacity = cam ? '1' : '.35'; post('state', { room: cfg.room, from: me, cam: cam, mic: mic, rot: rotNow() }); };
     $('cvEnd').onclick = function () { C.leave(); };
     if (!video) return;
     var s = el('div'); s.id = 'cvSelf'; var v = el('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.setAttribute('playsinline', ''); v.srcObject = local; s.appendChild(v); document.body.appendChild(s);
@@ -103,7 +105,7 @@
     ms.forEach(function (x) {
       if (x.peer === me) return;
       var p = peers[x.peer];
-      if (p && p.tile) { p.tile.classList.toggle('nocam', !x.cam); p.tile.querySelector('.mi').textContent = x.mic ? '🎤' : '🔇'; p.name = x.name; p.tile.querySelector('.nm').textContent = x.name; p.member = x; }
+      if (p && p.tile) { p.tile.classList.toggle('rotv', !!x.rot); p.tile.classList.toggle('nocam', !x.cam); p.tile.querySelector('.mi').textContent = x.mic ? '🎤' : '🔇'; p.name = x.name; p.tile.querySelector('.nm').textContent = x.name; p.member = x; }
       // yeni gelen herkese, eskiler değil yeni gelen arar: ben yeniysem ben ararım
       if (prev.indexOf(x.peer) < 0 && C._fresh) { call(x.peer, x.name); }
       peers[x.peer] = peers[x.peer] || {}; peers[x.peer].member = x;
@@ -144,6 +146,7 @@
         var w = Math.min(pos.w || 150, maxW); if (aud) w = Math.min(w, 84); var h = aud ? w : w * 3 / 4;
         t.style.width = w + 'px'; t.style.display = ''; keepIn(t, pos.x - w / 2, pos.y - h); } }
     });
+    if (inCall && me && rotNow() !== C._rot) { C._rot = rotNow(); post('state', { room: cfg.room, from: me, cam: cam, mic: mic, rot: C._rot }); } /* yan dönme değişince karşı tarafa bildir */
     var sv = $('cvSelf'); if (sv && selfMeter) { selfTalk = mic && selfMeter() > 18; sv.classList.toggle('talk', selfTalk); }
     if (sv) { sv.style.width = Math.min(96, innerHeight * 0.16, innerWidth * 0.2) + 'px'; if (sv._free) keepIn(sv, sv._fx, sv._fy); }
     requestAnimationFrame(frame);

@@ -4,7 +4,7 @@ function send(res, ev, data) { try { res.write(`event: ${ev}\ndata: ${JSON.strin
 const crypto = require('crypto');
 const ph = (pid) => crypto.createHash('sha1').update(String(pid)).digest('hex').slice(0, 10);
 // kimlik açık gönderilmez, yalnızca özeti (oturduğu yeri bulmak için)
-function members(room) { const r = rooms[room]; return r ? [...r.entries()].map(([peer, m]) => ({ peer, name: m.name, ph: ph(m.pid), cam: m.cam !== false, mic: m.mic !== false })) : []; }
+function members(room) { const r = rooms[room]; return r ? [...r.entries()].map(([peer, m]) => ({ peer, name: m.name, ph: ph(m.pid), cam: m.cam !== false, mic: m.mic !== false, rot: !!m.rot })) : []; }
 const watchers = {}; // room -> Set(res): masada olup aramaya henüz katılmamış olanlar (zil için)
 function announce(room) { const list = members(room); const r = rooms[room]; if (r) for (const m of r.values()) send(m.res, 'members', list); const w = watchers[room]; if (w) for (const res of w) send(res, 'members', list); }
 function watch(req, res, url) {
@@ -30,7 +30,7 @@ function events(req, res, url) {
 function api(act, b, res, json) {
   const r = rooms[b.room]; if (!r) return json(res, 404, { error: 'Arama odası yok.' });
   if (act === 'signal') { const to = r.get(b.to); if (to) send(to.res, 'signal', { from: b.from, data: b.data }); return json(res, 200, { ok: true }); }
-  if (act === 'state') { const me = r.get(b.from); if (me) { me.cam = !!b.cam; me.mic = !!b.mic; announce(b.room); } return json(res, 200, { ok: true }); }
+  if (act === 'state') { const me = r.get(b.from); if (me) { me.cam = !!b.cam; me.mic = !!b.mic; me.rot = !!b.rot; announce(b.room); } return json(res, 200, { ok: true }); }
   return json(res, 400, { error: 'Bilinmeyen işlem.' });
 }
 module.exports = { events, api, watch };

@@ -1011,7 +1011,9 @@ function laugh() { /* kahkaha: kısa "ha-ha-ha" */
 }
 function okeyDropped(s, code) { /* yere okey atıldı: kahkaha + kısa uyarı */
   if (!code || code !== G.okey) return;
-  laugh(); toast('😂 ' + (s === 0 ? 'Yere okey attın!' : NAMES[s] + ' yere okey attı!'));
+  laugh(); const msg = '😂 ' + (s === 0 ? 'Yere okey attın!' : NAMES[s] + ' yere okey attı!');
+  let b = document.getElementById('okBanner'); if (!b) { b = document.createElement('div'); b.id = 'okBanner'; b.style.cssText = 'position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);z-index:90;background:linear-gradient(#ff5ad8,#a311b8);color:#fff;font:900 22px -apple-system,Segoe UI,Arial;padding:14px 26px;border-radius:18px;border:3px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.6);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap'; document.body.appendChild(b); }
+  b.textContent = msg; b.style.opacity = '1'; b.style.transform = 'translate(-50%,-50%) scale(1)'; clearTimeout(b._t); b._t = setTimeout(() => { b.style.opacity = '0'; b.style.transform = 'translate(-50%,-50%) scale(.6)'; }, 2600); /* görüntülü aramanın da üstünde, belirgin */
 }
 function celebrate(title, sub, mine) {
   const okeyFin = /Okey atarak/.test(sub || ''); /* okeyle bitti: herkes için alkış */
@@ -1280,10 +1282,10 @@ html.r2 #lb1{transform:translate(-50%,-50%) rotate(90deg)}
 html.r2 .plabel.talk,.plabel.talk{outline:3px solid #3fe08a;outline-offset:2px;box-shadow:0 0 18px rgba(63,224,138,.9)!important}
 html.r2 .plabel.turn{background:linear-gradient(180deg,#2fbf62,#1b8a43)!important;border-color:#b6ffcf!important;box-shadow:0 0 0 2px #7dffa8,0 0 18px rgba(80,255,140,.85)!important}
 html.r2 .plabel.turn small{color:#eafff0}
-html.r2 #cvJoin{top:calc(8px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)}
-html.r2 #cvBar{top:calc(8px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)}
+html.r2 #cvJoin{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column} /* arama düğmeleri sol altta: üstteki Pes et / Davet et kapanmasın */
+html.r2 #cvBar{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column}
 html.r2 #cvSelf{top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
-@media (orientation:portrait){ html.r2 #cvBar{top:calc(58px + env(safe-area-inset-top,0px))!important} html.r2 #cvSelf{top:calc(112px + env(safe-area-inset-top,0px))} }
+@media (orientation:portrait){ html.r2 #cvSelf{top:calc(112px + env(safe-area-inset-top,0px))} }
 html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 @media (orientation:portrait){
   html.r2 .actions{left:0!important;right:0!important;flex-direction:row!important;justify-content:center}
@@ -1301,7 +1303,7 @@ html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 })();
 const faceUrl = (code) => (YEL[code] && YEL[code].url) || '/img/tiles/f' + code + '.jpg';
 function rackLayout() {
-  const W = window.innerWidth, H = window.innerHeight, port = H > W;
+  const W = Math.max(320, window.innerWidth), H = Math.max(240, window.innerHeight), port = H > W; /* arka plandan dönerken 0 boy gelirse ıstaka sıfırlanmasın */
   R2.cols = 15; R2.rows = 2; /* dikeyde de standart okey ıstakası: 2 sıra x 15 */
   const gap = R2.gap = Math.max(2, Math.round(W * 0.004)); R2.rg = port ? 12 : 11;
   let tw = Math.floor((W - 16 - (R2.cols - 1) * gap) / R2.cols);
@@ -1417,6 +1419,9 @@ function moveInRack(m, to) {
     else { const o = myTiles[to]; myTiles[from] = o; placeMine(from, o, 120, 0, 0); } }
   myTiles[to] = m; placeMine(to, m, 120, 0, 0);
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { /* WhatsApp vb.den dönünce ıstaka yeniden kurulsun (kaybolmasın) */
+  try { if (window.__rotApply) window.__rotApply(); } catch (e) {} r2LayoutKey = ''; R2.sig = ''; resize(); }, 350); });
+window.addEventListener('pageshow', () => { r2LayoutKey = ''; R2.sig = ''; try { if (window.__rotApply) window.__rotApply(); } catch (e) {} resize(); });
 function r2CancelAll() { /* bildirim, arama, uygulama değişimi: yarım kalan sürükleme takılı kalmasın */
   if (R2.drag) r2End({ pointerId: R2.drag.id, clientX: 0, clientY: 0 }, true);
   if (R2.ghost) { try { R2.ghost.g.remove(); } catch (x) {} R2.ghost = null; R2.ph.style.display = 'none'; }
