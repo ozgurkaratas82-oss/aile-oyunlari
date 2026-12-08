@@ -151,12 +151,14 @@
       var maxW = Math.min(innerWidth * 0.3, innerHeight * (aud ? 0.22 : 0.28) * (aud ? 1 : 4 / 3), aud ? 96 : 220);
       if (t._free) { var tw = Math.min(t.offsetWidth || 150, maxW); t.style.width = tw + 'px'; keepIn(t, t._fx, t._fy); }
       else if (cfg.place) { var pos = cfg.place(p.member || { name: p.name }); if (pos) {
-        var w = pos.c ? pos.w : Math.min(pos.w || 150, maxW); if (aud) w = Math.min(w, pos.c ? pos.w * 0.75 : 84); var h = aud ? w : w * 3 / 4;
-        t.style.width = w + 'px'; t.style.display = ''; keepIn(t, pos.x - w / 2, pos.c ? pos.y - h / 2 : pos.y - h); } }
+        var w = pos.c ? pos.w : Math.min(pos.w || 150, maxW); if (cfg.equal && C._eqW) w = Math.min(w, C._eqW); if (aud) w = Math.min(w, pos.c ? pos.w * 0.75 : 84); var h = aud ? w : w * 3 / 4;
+        t.style.width = w + 'px'; t.style.display = ''; if (!aud) { C._tw = w; C._tile = t; } keepIn(t, pos.x - w / 2, pos.c ? pos.y - h / 2 : pos.y - h); } }
     });
     if (inCall && me && rotNow() !== C._rot) { C._rot = rotNow(); post('state', { room: cfg.room, from: me, cam: cam, mic: mic, rot: C._rot }); } /* yan dönme değişince karşı tarafa bildir */
     var sv = $('cvSelf'); if (sv && selfMeter) { selfTalk = mic && selfMeter() > 18; sv.classList.toggle('talk', selfTalk); }
-    if (sv) { sv.style.width = (cfg.size ? cfg.size() : Math.min(96, innerHeight * 0.16, innerWidth * 0.2)) + 'px'; /* oyun isterse herkesle aynı boy */ if (sv._free) keepIn(sv, sv._fx, sv._fy); }
+    if (sv && cfg.equal && C._tw && cfg.selfPlace && !sv._free && C._tile && C._tile.isConnected) { /* kendi görüntüm rakibin yanında, aynı boyda, üst üste binmeden */
+      var q = cfg.selfPlace(C._tile.getBoundingClientRect(), C._tw); if (q) { var S = function (k, v) { sv.style.setProperty(k, v, 'important'); }; S('aspect-ratio', '4/3'); S('width', q.w + 'px'); S('left', q.x + 'px'); S('top', q.y + 'px'); S('right', 'auto'); S('bottom', 'auto'); } }
+    else if (sv) { if (cfg.equal && C._tw) sv.style.aspectRatio = '4/3'; sv.style.width = (cfg.size ? cfg.size() : (cfg.equal && C._tw ? C._tw : Math.min(96, innerHeight * 0.16, innerWidth * 0.2))) + 'px'; /* tavla: kendi görüntüm rakibinkiyle aynı boyda */ /* oyun isterse herkesle aynı boy */ if (sv._free) keepIn(sv, sv._fx, sv._fy); }
     requestAnimationFrame(frame);
   }
   window.addEventListener('resize', function () { setTimeout(function () { if (inCall) Object.keys(peers).forEach(function (k) { var t = peers[k].tile; if (t && t._free) keepIn(t, t._fx, t._fy); }); }, 80); });
