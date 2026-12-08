@@ -113,7 +113,9 @@ function deal(t) {
   if (is101(t)) t.o = { opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0 };
   t.hands = hands; t.deck = pool; t.disc = [[], [], [], []];
   t.turn = t.starter; t.tphase = 'discard'; t.phase = 'play'; t.lastEnd = null; t.acks = {};
-  log(t, { t: 'deal', hand: t.hand, ind: t.ind, starter: t.starter });
+  let gs = -1, gm = 1; /* gösterge taşı kimdeyse otomatik: diğerlerinin puanı düşer */
+  if (!is101(t)) { gs = hands.findIndex((h) => h.includes(ind)); if (gs >= 0) { gm = t.mode === 'renkli' ? (RENK_KAT[ind[0]] || 1) : 1; for (let s = 0; s < 4; s++) if (s !== gs) t.scores[s] = Math.max(0, t.scores[s] - gm); } }
+  log(t, { t: 'deal', hand: t.hand, ind: t.ind, starter: t.starter, gs, gm, scores: t.scores.slice() });
   push(t);
   t.busyUntil = Date.now() + 9000; t.turnAt = t.busyUntil; // istemciler dağıtım animasyonunu oynatsın
   schedule(t);
