@@ -80,9 +80,14 @@
     local.getTracks().forEach(function (t) { pc.addTrack(t, local); });
     pc.onicecandidate = function (e) { if (e.candidate) post('signal', { room: cfg.room, from: me, to: peer, data: { ice: e.candidate } }); };
     pc.ontrack = function (e) { tileFor(peer, name); var v = peers[peer].video; if (v.srcObject !== e.streams[0]) { v.srcObject = e.streams[0]; v.play && v.play().catch(function () {}); talkMeter(peer, e.streams[0]); } };
-    pc.onconnectionstatechange = function () { if (pc.connectionState === 'failed') { toast((name || 'Bir kişi') + ' ile bağlantı kurulamadı (ağ engelliyor olabilir)'); } };
+    pc.onconnectionstatechange = function () {
+      var st = pc.connectionState;
+      if (st === 'disconnected' || st === 'failed') { clearTimeout(pc._rt); pc._rt = setTimeout(function () { if (pc.connectionState !== 'connected' && inCall && me < peer) restart(peer); }, st === 'failed' ? 300 : 2500); } /* kopan görüntüyü kendiliğinden yeniden bağla */
+    };
     return pc;
   }
+  function restart(peer) { var p = peers[peer]; if (!p || !p.pc || p.pc.signalingState === 'closed') return; var pc = p.pc;
+    pc.createOffer({ iceRestart: true }).then(function (o) { return pc.setLocalDescription(o); }).then(function () { post('signal', { room: cfg.room, from: me, to: peer, data: { sdp: pc.localDescription } }); }).catch(function () {}); }
   function call(peer, name) {
     var pc = pcFor(peer, name);
     pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { post('signal', { room: cfg.room, from: me, to: peer, data: { sdp: pc.localDescription } }); });
@@ -92,7 +97,8 @@
     var pc = pcFor(m.from, who ? who.name : '');
     var d = m.data;
     if (d.sdp) {
-      pc.setRemoteDescription(d.sdp).then(function () {
+      if (d.sdp.type === 'offer' && pc.signalingState === 'have-local-offer') { if (me < m.from) return; /* ikisi aynı anda aradı: küçük olan kazanır */ }
+      (d.sdp.type === 'offer' && pc.signalingState === 'have-local-offer' ? pc.setLocalDescription({ type: 'rollback' }) : Promise.resolve()).then(function () { return pc.setRemoteDescription(d.sdp); }).then(function () {
         (peers[m.from].qi || []).forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); }); peers[m.from].qi = [];
         if (d.sdp.type === 'offer') return pc.createAnswer().then(function (a) { return pc.setLocalDescription(a); }).then(function () { post('signal', { room: cfg.room, from: me, to: m.from, data: { sdp: pc.localDescription } }); });
       }).catch(function (e) { console.warn(e); });
@@ -108,11 +114,13 @@
       if (p && p.tile) { p.tile.classList.toggle('rotv', !!x.rot); p.tile.classList.toggle('nocam', !x.cam); p.tile.querySelector('.mi').textContent = x.mic ? '🎤' : '🔇'; p.name = x.name; p.tile.querySelector('.nm').textContent = x.name; p.member = x; }
       // yeni gelen herkese, eskiler değil yeni gelen arar: ben yeniysem ben ararım
       if (prev.indexOf(x.peer) < 0 && C._fresh) { call(x.peer, x.name); }
+      else if (prev.indexOf(x.peer) < 0 && prev.length) { toast((x.name || 'Biri') + ' görüşmeye katıldı'); chime(); } /* görüşmedekilere haber ver */
       peers[x.peer] = peers[x.peer] || {}; peers[x.peer].member = x;
     });
     C._fresh = false;
     Object.keys(peers).forEach(function (k) { if (!ms.some(function (x) { return x.peer === k; })) drop(k); });
   }
+  function chime() { try { var A3 = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.15].forEach(function (d, i) { var o = A3.createOscillator(), g = A3.createGain(); o.frequency.value = i ? 990 : 660; g.gain.setValueAtTime(0.0001, A3.currentTime + d); g.gain.exponentialRampToValueAtTime(0.2, A3.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A3.currentTime + d + 0.25); o.connect(g); g.connect(A3.destination); o.start(A3.currentTime + d); o.stop(A3.currentTime + d + 0.3); }); setTimeout(function () { try { A3.close(); } catch (e) {} }, 900); } catch (e) {} try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
   function drop(k) { var p = peers[k]; if (!p) return; try { p.pc && p.pc.close(); } catch (e) {} if (p.tile) p.tile.remove(); delete peers[k]; }
   // konuşanı yeşil çerçeveyle göster
   var AC = null, selfMeter = null, selfTalk = false;
@@ -138,17 +146,17 @@
     Object.keys(peers).forEach(function (k) {
       var p = peers[k]; if (!p.tile) return;
       if (p.meter) { var on = p.meter() > 18; p.tile.classList.toggle('talk', on); p.talk = on; }
-      var t = p.tile, aud = p.member && p.member.cam === false; t.classList.toggle('audio', !!aud);
+      var t = p.tile, aud = p.member && p.member.cam === false; t.classList.toggle('audio', !!aud); t.classList.toggle('rotv', !!(p.member && p.member.rot)); /* yan oynayanın görüntüsü düz */
       // ekran boyuna göre en büyük boy (yan çevirince küçülür, taşmaz)
       var maxW = Math.min(innerWidth * 0.3, innerHeight * (aud ? 0.22 : 0.28) * (aud ? 1 : 4 / 3), aud ? 96 : 220);
       if (t._free) { var tw = Math.min(t.offsetWidth || 150, maxW); t.style.width = tw + 'px'; keepIn(t, t._fx, t._fy); }
       else if (cfg.place) { var pos = cfg.place(p.member || { name: p.name }); if (pos) {
-        var w = Math.min(pos.w || 150, maxW); if (aud) w = Math.min(w, 84); var h = aud ? w : w * 3 / 4;
-        t.style.width = w + 'px'; t.style.display = ''; keepIn(t, pos.x - w / 2, pos.y - h); } }
+        var w = pos.c ? pos.w : Math.min(pos.w || 150, maxW); if (aud) w = Math.min(w, pos.c ? pos.w * 0.75 : 84); var h = aud ? w : w * 3 / 4;
+        t.style.width = w + 'px'; t.style.display = ''; keepIn(t, pos.x - w / 2, pos.c ? pos.y - h / 2 : pos.y - h); } }
     });
     if (inCall && me && rotNow() !== C._rot) { C._rot = rotNow(); post('state', { room: cfg.room, from: me, cam: cam, mic: mic, rot: C._rot }); } /* yan dönme değişince karşı tarafa bildir */
     var sv = $('cvSelf'); if (sv && selfMeter) { selfTalk = mic && selfMeter() > 18; sv.classList.toggle('talk', selfTalk); }
-    if (sv) { sv.style.width = Math.min(96, innerHeight * 0.16, innerWidth * 0.2) + 'px'; if (sv._free) keepIn(sv, sv._fx, sv._fy); }
+    if (sv) { sv.style.width = (cfg.size ? cfg.size() : Math.min(96, innerHeight * 0.16, innerWidth * 0.2)) + 'px'; /* oyun isterse herkesle aynı boy */ if (sv._free) keepIn(sv, sv._fx, sv._fy); }
     requestAnimationFrame(frame);
   }
   window.addEventListener('resize', function () { setTimeout(function () { if (inCall) Object.keys(peers).forEach(function (k) { var t = peers[k].tile; if (t && t._free) keepIn(t, t._fx, t._fy); }); }, 80); });
@@ -221,6 +229,7 @@
       }).catch(function () { toast('Kamera/mikrofon izni verilmedi. Telefon ayarlarından tarayıcıya izin ver.'); });
   };
   C.leave = function () {
+    if (inCall && me && cfg) post('leave', { room: cfg.room, from: me }); /* bilerek kapattı: hemen düşür */
     inCall = false; if (es) try { es.close(); } catch (e) {} es = null;
     Object.keys(peers).forEach(drop);
     if (local) local.getTracks().forEach(function (t) { t.stop(); }); local = null; selfMeter = null; selfTalk = false;
@@ -230,6 +239,7 @@
   // uygulamadan çıkıp dönünce (ekran görüntüsü, başka uygulama) telefon mikrofonu/kamerayı kapatır: geri aç
   function revive() {
     if (!inCall || !local) return;
+    Object.keys(peers).forEach(function (k) { var pc = peers[k].pc; if (pc && pc.connectionState !== 'connected' && pc.connectionState !== 'connecting') restart(k); }); /* dönünce görüntüyü hemen geri getir */
     Object.keys(peers).forEach(function (k) { var v = peers[k].video; if (v && v.paused && v.play) v.play().catch(function () {}); });
     try { if (AC && AC.state !== 'running') AC.resume(); } catch (e) {}
     var dead = local.getTracks().some(function (t) { return t.readyState === 'ended' || t.muted; });

@@ -124,7 +124,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 #diceBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:rgba(31,157,85,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
 #diceBtn:active{transform:translate(-50%,-50%) scale(.96)}
 @keyframes roPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(95,224,143,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 12px rgba(95,224,143,0)}}
-#turnTimer{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:41;background:#e5383b;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:pulse .8s ease-in-out infinite alternate;max-width:92vw;text-align:center}
+#turnTimer{pointer-events:none;position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:41;background:#e5383b;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:pulse .8s ease-in-out infinite alternate;max-width:92vw;text-align:center}
 @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.04)}}
 @media (orientation:landscape) and (max-height:520px){ /* yatay telefonda: zar paneli küçük, Zar At panelin altında (üst üste binmesin) */
   #dicePanel{top:46px;padding:6px 14px;min-width:220px;border-radius:14px}

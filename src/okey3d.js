@@ -40,17 +40,18 @@ $('muteBtn').onclick = () => { MUTED = !MUTED; LSs('ao_mute', MUTED ? '1' : '0')
 // ---------- Sahne ----------
 const canvas = $('c3d');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const PHONE = /iPhone|iPod|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 500; /* telefonda ısınmayı azalt */
 const LOW = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3 || Math.min(screen.width, screen.height) < 380;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 2 : 2.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x120c08, 5, 12);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.05, 50);
-{ const upm = camera.updateProjectionMatrix.bind(camera); camera.updateProjectionMatrix = () => { upm(); const sy = camera.userData.sy || 1; const ty = camera.userData.ty || 0; if (sy !== 1 || ty) { camera.projectionMatrix.elements[5] *= sy; camera.projectionMatrix.elements[9] = camera.projectionMatrix.elements[9] * sy - ty; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }; } /* dikeyde boyuna orantılı uzatma */
+{ const upm = camera.updateProjectionMatrix.bind(camera); camera.updateProjectionMatrix = () => { upm(); const sy = camera.userData.sy || 1; const ty = camera.userData.ty || 0; const sxx = camera.userData.sx || 1; if (sy !== 1 || ty || sxx !== 1) { camera.projectionMatrix.elements[0] *= sxx; camera.projectionMatrix.elements[5] *= sy; camera.projectionMatrix.elements[9] = camera.projectionMatrix.elements[9] * sy - ty; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }; } /* dikeyde boyuna orantılı uzatma */
 
 const loader = new THREE.TextureLoader();
 function tex(url, rep) {
@@ -1152,6 +1153,23 @@ function placeLabels() {
   });
 }
 
+/* görüntülü konuşma: rakibin kamerası kendi ıstakasının arka (oyuncu) tarafında, ıstakayı örtmeden; herkes eşit boyda */
+function camSize() { return Math.max(72, Math.min(96, innerHeight * 0.22)); }
+function camSpot(v) {
+  const r = canvas.getBoundingClientRect(), w = camSize(), h = w * 3 / 4, pts = [];
+  for (const a of [-0.5, 0.5]) for (const b of [0, 0.13]) for (const c of [0.68, 0.84]) { tmpV.set(a, b, c).applyAxisAngle(Y, SEAT_ANGLES[v]).project(camera); pts.push([r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]); }
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), gap = 4, top = 4;
+  if (v === 2) { /* karşı: ıstakanın arkası (üstü); üstteki düğmelerin arasına sığdır */
+    const cy = Math.max(top + h / 2, y0 - gap - h / 2); let cx = (x0 + x1) / 2, L = 0, Rr = innerWidth;
+    document.querySelectorAll('button, .topbar a').forEach((b) => { if (!b.offsetParent || b.closest('.cv-tile,#cvBar')) return; const q = b.getBoundingClientRect(); if (q.top > cy + h / 2 || q.bottom < cy - h / 2 || q.width > innerWidth * 0.5) return; if (q.right <= cx) L = Math.max(L, q.right); else if (q.left >= cx) Rr = Math.min(Rr, q.left); else if (q.left + q.width / 2 < cx) L = Math.max(L, q.right); else Rr = Math.min(Rr, q.left); });
+    cx = Math.max(L + 6 + w / 2, Math.min(Rr - 6 - w / 2, cx));
+    return { x: cx, y: cy, w, c: 1 };
+  }
+  /* yanlar: ıstakanın arka (dış) tarafı, ıstakanın uzak ucu hizasında; sağdaki düğmelere ve isimlere binmez */
+  const cy = Math.max(top + 40 + h / 2, y0 + h / 2), near = pts.filter((p) => p[1] <= cy + h / 2 + 10);
+  const left = (x0 + x1) / 2 < r.left + r.width / 2, nx = near.length ? near.map((p) => p[0]) : xs;
+  return { x: left ? Math.min(...nx) - gap - w / 2 : Math.max(...nx) + gap + w / 2, y: cy, w, c: 1 };
+}
 // ---------- Kamera ----------
 // alttaki büyük 2D ıstaka açıkken: masa ıstakanın üstünde kalan alana, tepeden ve net sığdırılır
 const R2 = { on: false, h: 0, cols: 15, rows: 2, tw: 40, th: 56, gap: 3, rg: 8, x0: 0, top: 0, divs: new Map(), drag: null, ghost: null, want: null, sig: '' };
@@ -1172,7 +1190,7 @@ function resize() {
     const hx = portrait ? 0.85 : 0.92, cz = (zMin + zMax) / 2, hz = (zMax - zMin) / 2; // dikeyde dış ahşap kenar biraz kırpılır, masa büyür
     let d = Math.max(hz / tf, hx / (tf * asp)) * 1.02;
     camera.position.set(0, d, cz + d * 0.17); camera.lookAt(0, 0, cz);
-    camera.userData.sy = 1; camera.userData.ty = 0; camera.updateProjectionMatrix();
+    camera.userData.sy = 1; camera.userData.ty = 0; camera.userData.sx = 1; camera.updateProjectionMatrix();
     camera.clearViewOffset();
     seats.forEach((st) => { if (st.lid) st.lid.visible = false; }); /* dikeyde de yataydaki görünüm */
     if (R2.el && R2.el.offsetWidth) { // yatay: masanın ön kenarı alttaki ıstaka genişliğinde, karşı ıstaka üst çubuğun altında
@@ -1188,6 +1206,11 @@ function resize() {
         if (span <= visH - top) { best = { k, d: hi, dy: sy(nearC) - visH }; break; }
       }
       if (best) { put(best.k, best.d); d = best.d; camera.setViewOffset(w, h, 0, Math.round(best.dy), w, h); }
+      if (!portrait) { /* masa enine uzasın; sağ-sol ıstakalar ekranda tam kalsın */
+        camera.updateProjectionMatrix(); camera.updateMatrixWorld(); let mx = 0;
+        for (const z of [-0.9, -0.5, 0, 0.4, 0.62]) for (const y of [0.02, 0.22]) { v.set(1.0, y, z).project(camera); mx = Math.max(mx, Math.abs(v.x)); }
+        camera.userData.sx = Math.max(1, Math.min(1.3, 0.97 / Math.max(0.1, mx)));
+      } else camera.userData.sx = 1;
     }
   } else if (portrait) { camera.clearViewOffset(); camera.fov = 58; const d = 0.66 / Math.tan(Math.atan(Math.tan(THREE.MathUtils.degToRad(29)) * asp)); camera.position.set(0, d * 0.78 + 0.25, d * 0.62 + 0.62); camera.lookAt(0, 0, 0.2); }
   else { camera.clearViewOffset(); camera.fov = narrow ? 50 : 46; const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * asp; const d = 0.92 / hh; camera.position.set(0, 0.45 + d * 1.0, 0.78 + d * 0.5); camera.lookAt(0, -0.02, 0.3); }
@@ -1208,11 +1231,18 @@ const pickGlow = (() => {
   m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m;
 })();
 const indGlow = (() => { const m = pickGlow.clone(); m.material = pickGlow.material.clone(); m.scale.setScalar(1); m.visible = false; scene.add(m); return m; })();
+let lastDraw = 0, lastAct = 0; ['pointerdown', 'pointermove', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { lastAct = performance.now(); }, { passive: true }));
 function loop(now) {
+  /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
+  const busy = anims.length || drag || now - lastAct < 1500 || G.busy;
+  const gap = busy ? 31 : 80;
+  if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
+  lastDraw = now;
+  if (busy || now - (NET._sh || 0) > 1000) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
   if (!fpsStart) fpsStart = now;
-  if (!degraded && ++frames === 90) {
-    const avg = (now - fpsStart) / 90;
-    if (avg > 38) { degraded = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => m.needsUpdate = true); } }); resize(); }
+  if (!degraded && frames >= 60) {
+    const avg = (NET._rc || 0) / frames; frames = -1e9; /* yalnızca çizim süresi ölçülür */
+    if (avg > 20) { degraded = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => m.needsUpdate = true); } }); resize(); }
   }
   stepAnims(now); r2dFrame(); stepLid(); stepDice(Math.min(0.033, (now - (NET._lt || now)) / 1000)); NET._lt = now;
   scene.children.forEach((m) => { const ts = m.userData && m.userData.ts; if (ts && Math.abs(m.scale.x - ts) > 0.002) m.scale.setScalar(m.scale.x + (ts - m.scale.x) * 0.18); });
@@ -1231,7 +1261,7 @@ function loop(now) {
   [1, 3].forEach((k) => { const th = seats[k].thin; if (th) { const full = landR2; if (Math.abs(th.scale.z - (full ? SIDE_SQ : 0.42)) > 1e-4) th.scale.set(1, full ? 1 : 0.9, full ? SIDE_SQ : 0.42); } }); /* yatay: yan ıstakalar tam derinlikte, kanalları görünür (benim ıstakam gibi) */
   tidyOpp(landR2); // çizimden hemen önce: rakip taşları yerinde
   myTiles.forEach((t) => { if (!t) return; const want = t.userData.flip ? faceMat('back') : faceMat(t.userData.code); if (t.material[4] !== want) { const mm = t.material.slice(); mm[4] = want; t.material = mm; } }); /* ters çevrilen okey masadaki ıstakada da ters */
-  renderer.render(scene, camera);
+  { const r0 = performance.now(); renderer.render(scene, camera); if (frames >= 0) { NET._rc = (NET._rc || 0) + performance.now() - r0; frames++; } }
   placeLabels();
   updateLabels();
   requestAnimationFrame(loop);
@@ -1270,7 +1300,7 @@ html.winshow .actions{display:none!important}
 #dropHint{position:fixed;z-index:59;pointer-events:none;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;background:rgba(0,0,0,.65);border:1px solid rgba(255,220,150,.6);display:none}
 html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
 html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
-html.r2 #turnTimer{bottom:calc(var(--rk) + 10px)!important}
+html.r2 #turnTimer{bottom:auto!important;top:calc(64px + env(safe-area-inset-top,0px));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
 html.r2 .rot{display:none!important}
 html.r2 .plabel{transform:translate(-50%,-50%);padding:2px 9px;gap:0;border-width:1.5px;border-radius:14px}
 html.r2 .plabel .av{display:none}
@@ -1284,13 +1314,14 @@ html.r2 .plabel.turn{background:linear-gradient(180deg,#2fbf62,#1b8a43)!importan
 html.r2 .plabel.turn small{color:#eafff0}
 html.r2 #cvJoin{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column} /* arama düğmeleri sol altta: üstteki Pes et / Davet et kapanmasın */
 html.r2 #cvBar{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column}
-html.r2 #cvSelf{top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
+html.r2 #cvSelf{aspect-ratio:4/3;top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
 @media (orientation:portrait){ html.r2 #cvSelf{top:calc(112px + env(safe-area-inset-top,0px))} }
+html.frot.r2 #cvSelf video{width:75%!important;height:133.34%!important}
 html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 @media (orientation:portrait){
   html.r2 .actions{left:0!important;right:0!important;flex-direction:row!important;justify-content:center}
   html.r2 .msg{top:calc(env(safe-area-inset-top,0px) + 58px)!important;bottom:auto!important;max-width:94vw!important;left:50%!important;transform:translateX(-50%)!important}
-  html.r2 #turnTimer{bottom:calc(var(--rk) + 96px)!important}
+  html.r2 #turnTimer{bottom:auto!important}
 }
 }`;
   document.head.appendChild(css);
@@ -1420,7 +1451,7 @@ function moveInRack(m, to) {
   myTiles[to] = m; placeMine(to, m, 120, 0, 0);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { /* WhatsApp vb.den dönünce ıstaka yeniden kurulsun (kaybolmasın) */
-  try { if (window.__rotApply) window.__rotApply(); } catch (e) {} r2LayoutKey = ''; R2.sig = ''; resize(); }, 350); });
+  try { if (window.__rotApply) window.__rotApply(); } catch (e) {} r2LayoutKey = ''; R2.sig = ''; resize(); if (NET.on && NET.id) netConnect(NET.id); /* bağlantıyı tazele, kaçan hamleler gelsin */ }, 150); });
 window.addEventListener('pageshow', () => { r2LayoutKey = ''; R2.sig = ''; try { if (window.__rotApply) window.__rotApply(); } catch (e) {} resize(); });
 function r2CancelAll() { /* bildirim, arama, uygulama değişimi: yarım kalan sürükleme takılı kalmasın */
   if (R2.drag) r2End({ pointerId: R2.drag.id, clientX: 0, clientY: 0 }, true);
@@ -1502,7 +1533,7 @@ const H3 = { r: null, scene: null, cam: null, group: null, rack: null, meshes: n
   try {
     const cv = document.createElement('canvas'); cv.className = 'hand'; R2.el.insertBefore(cv, R2.el.firstChild);
     const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 2 : 2.5));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
     r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
     const sc = new THREE.Scene();
     try { const pm = new THREE.PMREMGenerator(r); H3.env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch (e) {}
@@ -1790,6 +1821,7 @@ function autoJoinFromLink() {
 function myPid() { let p = LSg('ao_pid'); if (!p) { p = Math.random().toString(36).slice(2, 12); LSs('ao_pid', p); } return p; }
 function vis(s) { return (s - NET.my + 4) % 4; }
 function netPost(a, body) {
+  if (['draw', 'discard', 'finish', 'isle', 'open'].includes(a)) { const s0 = NET.lastSeq; setTimeout(() => { if (NET.on && NET.id && NET.lastSeq === s0) netConnect(NET.id); }, 5000); } /* 5 sn cevap gelmezse bağlantıyı tazele (taş havada donmasın) */
   return fetch('/api/okey/' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pid: myPid(), name: LSg('tb_name') || 'Oyuncu', id: NET.id }, body)) })
     .then((r) => r.json()).then((r) => { if (r && r.error) { toast(r.error); if (a === 'discard' || a === 'finish') netRebuild(NET.snap); } return r; }).catch(() => { toast('Bağlantı hatası'); });
 }
@@ -1849,9 +1881,9 @@ function onTable(msg) {
   G.mode = sn.mode; G.hand = sn.hand;
   if (window.CALL && NET.callRoom !== 'okey:' + sn.id) {
     NET.callRoom = 'okey:' + sn.id;
-    CALL.setup({ room: NET.callRoom, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), place: (m) => {
+    CALL.setup({ room: NET.callRoom, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), size: camSize, place: (m) => {
       // görüntü, o kişinin oturduğu ıstakanın yanında (kim hangi taraftaysa orada)
-      const at = (v) => { const r = $('lb' + v).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 4, w: window.innerHeight < 500 ? 104 : (innerHeight > innerWidth ? 104 : 150) /* dikeyde küçük: masayı örtmesin */ }; };
+      const at = (v) => camSpot(v); /* ıstakanın arka tarafı, herkes eşit boy */
       const seats = (NET.snap && NET.snap.seats) || [];
       for (let v = 1; v < 4; v++) { const s = (NET.my + v) % 4, x = seats[s]; if (x && x.ph && m.ph && x.ph === m.ph) return at(v); }
       for (let v = 1; v < 4; v++) if (NAMES[v] === m.name) return at(v);
@@ -1868,7 +1900,10 @@ function onTable(msg) {
       return port ? { x: 12 + w / 2 + k * (w + 8), y: Math.max(150, (canvas.getBoundingClientRect().top + screenOf(slotWorld(2, 1, 7)).y) - 40), w } : { x: 12 + w / 2 + k * (w + 8), y: innerHeight - R2.h - 8, w }; } });
     CALL.setRoom(NET.callRoom);
   }
-  if (!NET.on) { NET.on = true; NET.seq = sn.seq; netRebuild(sn); return; }
+  if (!NET.on) { NET.on = true; NET.seq = sn.seq; NET.lastSeq = sn.seq; netRebuild(sn); return; }
+  if (!msg.events.length && NET.lastSeq != null && sn.seq !== NET.lastSeq && sn.phase !== 'lobby') { /* bağlantı koptu-geldi, aradaki hamleler kaçtı: masayı sunucudan baştan kur (donma olmasın) */
+    NET.lastSeq = sn.seq; NET.q.length = 0; NET.busy = false; NET.dealing = false; netRebuild(sn); return; }
+  NET.lastSeq = sn.seq;
   msg.events.forEach((e) => NET.q.push(e));
   netFlush();
 }
@@ -2136,4 +2171,5 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 })();
 setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
 // test kancası
-window.__okey = { turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
+
+window.__okey = { camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };

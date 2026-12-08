@@ -289,7 +289,7 @@ function api(act, b, res, json) {
     let s = seatOf(t, pid);
     if (s < 0) {
       if (t.phase !== 'lobby') { // oyun sürerken bilgisayarın yerine geçilebilir; yer yoksa misafir olarak izler
-        s = b.watch ? -1 : t.seats.findIndex((x) => x && x.bot);
+        s = b.watch ? -1 : (t.seats.findIndex((x) => x && x.bot && x.back === pid) >= 0 ? t.seats.findIndex((x) => x && x.bot && x.back === pid) : t.seats.findIndex((x) => x && x.bot));
       } else { s = b.watch ? -1 : Number.isInteger(b.seat) && !t.seats[b.seat] ? b.seat : t.seats.findIndex((x) => !x); }
       if (s < 0) { t.watchers = t.watchers || {}; t.watchers[pid] = Object.assign(t.watchers[pid] || {}, { name }); push(t); pushLobby(); return json(res, 200, { ok: true, watch: true }); }
       const was = t.seats[s]; if (t.watchers) delete t.watchers[pid];
@@ -331,7 +331,7 @@ function api(act, b, res, json) {
   push(t); schedule(t);
   return json(res, 200, { ok: true });
 }
-function leave(t, pid, resign) {
+function leave(t, pid, resign, auto) {
   const s = seatOf(t, pid);
   if (s < 0) { if (watcherOf(t, pid)) { delete t.watchers[pid]; for (const c of okClients) if (c.pid === pid && c.table === t.id) c.table = null; push(t); } return; }
   if (t.phase === 'lobby') {
@@ -339,7 +339,7 @@ function leave(t, pid, resign) {
     if (t.host === pid) { const h = t.seats.find((x) => x && !x.bot); if (h) t.host = h.pid; else { delete tables[t.id]; for (const c of okClients) if (c.table === t.id) c.table = null; pushLobby(); return; } }
   } else {
     const gone = t.seats[s].name;
-    t.seats[s] = { pid: 'bot' + s, name: 'Robot (' + gone + ')', bot: true };
+    t.seats[s] = { pid: 'bot' + s, name: 'Robot (' + gone + ')', bot: true, back: auto ? pid : undefined, backName: gone }; /* bağlantısı koptuysa dönünce yerini geri alır */
     log(t, { t: resign ? 'resign' : 'left', s, name: gone });
     if (!t.seats.some((x) => x && !x.bot)) { clearTimeout(t.botTimer); clearTimeout(t.nextTimer); delete tables[t.id]; pushLobby(); return; }
     schedule(t);
@@ -351,6 +351,7 @@ function events(req, res, url) {
   const pid = url.searchParams.get('pid') || ''; const id = url.searchParams.get('table') || '';
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.write('retry: 2000\n\n');
+  { const t0 = tables[id]; if (t0 && pid && t0.phase !== 'lobby' && seatOf(t0, pid) < 0) { const k = t0.seats.findIndex((x) => x && x.bot && x.back === pid); if (k >= 0) { t0.seats[k] = { pid, name: t0.seats[k].backName || 'Oyuncu' }; log(t0, { t: 'sit', s: k, name: t0.seats[k].name, was: 'Robot' }); } } } /* geri dönen oyuncu robottan yerini alır */
   const c = { res, pid, table: tables[id] && (seatOf(tables[id], pid) >= 0 || watcherOf(tables[id], pid)) ? id : null, seq: 0 };
   okClients.add(c);
   if (c.table) { const t = tables[c.table]; c.seq = t.seq; send(c, 'table', { snap: snap(t, pid), events: [] }); push(t); }
@@ -370,4 +371,18 @@ setInterval(() => {
   }
   if (gone) pushLobby();
 }, 60000);
+// bağlantısı kopan oyuncu (şarjı bitti, internet gitti) 60 sn içinde dönmezse yerine robot otursun; diğerleri oyuna devam etsin
+setInterval(() => {
+  const now = Date.now();
+  for (const t of Object.values(tables)) {
+    if (t.phase === 'lobby') continue; t.gone = t.gone || {};
+    t.seats.forEach((x) => {
+      if (!x || x.bot) return;
+      const on = [...okClients].some((c) => c.table === t.id && c.pid === x.pid);
+      if (on) { delete t.gone[x.pid]; return; }
+      if (!t.gone[x.pid]) { t.gone[x.pid] = now; return; }
+      if (now - t.gone[x.pid] > 120e3 && t.seats.some((y) => y && !y.bot && y.pid !== x.pid && [...okClients].some((c) => c.table === t.id && c.pid === y.pid))) { delete t.gone[x.pid]; leave(t, x.pid, false, true); }
+    });
+  }
+}, 10000);
 module.exports = { api, events, tables };

@@ -14,6 +14,7 @@ function watch(req, res, url) {
   const ka = setInterval(() => { try { res.write(': k\n\n'); } catch (e) {} }, 20000);
   req.on('close', () => { clearInterval(ka); const w = watchers[room]; if (w) { w.delete(res); if (!w.size) delete watchers[room]; } });
 }
+function cur0(r, peer, res) { const c = r.get(peer); return !!(c && c.res === res && !c.left); }
 function events(req, res, url) {
   const room = String(url.searchParams.get('room') || '').slice(0, 60), peer = String(url.searchParams.get('peer') || '').slice(0, 40);
   const name = String(url.searchParams.get('name') || 'Oyuncu').slice(0, 20), pid = String(url.searchParams.get('pid') || '').slice(0, 40);
@@ -22,14 +23,16 @@ function events(req, res, url) {
   res.write('retry: 3000\n\n');
   const r = rooms[room] || (rooms[room] = new Map());
   const old = r.get(peer); if (old) try { old.res.end(); } catch (e) {}
+  if (pid) for (const [k, v] of r) if (k !== peer && v.pid === pid) { v.left = true; r.delete(k); try { v.res.end(); } catch (e) {} } /* sayfası yenilenen kişinin eski hayaleti kalmasın */
   r.set(peer, { res, name, pid, cam: url.searchParams.get('cam') !== '0' });
   announce(room);
   const ka = setInterval(() => { try { res.write(': k\n\n'); } catch (e) {} }, 20000);
-  req.on('close', () => { clearInterval(ka); const cur = r.get(peer); if (cur && cur.res === res) { r.delete(peer); if (!r.size) delete rooms[room]; else announce(room); } });
+  req.on('close', () => { clearInterval(ka); /* uygulamadan çıkıp dönen kişi görüşmeden düşmesin: 60 sn bekle */ setTimeout(() => { const cur = r.get(peer); if (cur && cur.res === res) { r.delete(peer); if (!r.size) { if (rooms[room] === r) delete rooms[room]; } else announce(room); } }, cur0(r, peer, res) ? 60e3 : 0); });
 }
 function api(act, b, res, json) {
   const r = rooms[b.room]; if (!r) return json(res, 404, { error: 'Arama odası yok.' });
   if (act === 'signal') { const to = r.get(b.to); if (to) send(to.res, 'signal', { from: b.from, data: b.data }); return json(res, 200, { ok: true }); }
+  if (act === 'leave') { const me = r.get(b.from); if (me) { me.left = true; r.delete(b.from); try { me.res.end(); } catch (e) {} if (!r.size) delete rooms[b.room]; else announce(b.room); } return json(res, 200, { ok: true }); }
   if (act === 'state') { const me = r.get(b.from); if (me) { me.cam = !!b.cam; me.mic = !!b.mic; me.rot = !!b.rot; announce(b.room); } return json(res, 200, { ok: true }); }
   return json(res, 400, { error: 'Bilinmeyen işlem.' });
 }
