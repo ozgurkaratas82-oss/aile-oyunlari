@@ -1335,6 +1335,7 @@ const pickGlow = (() => {
 const indGlow = (() => { const m = pickGlow.clone(); m.material = pickGlow.material.clone(); m.scale.setScalar(1); m.visible = false; scene.add(m); return m; })();
 let lastDraw = 0, lastAct = 0; ['pointerdown', 'pointermove', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { lastAct = performance.now(); }, { passive: true }));
 function loop(now) {
+  if (window.__quit) return; /* oyundan çıkıldı: çizim tamamen durur */
   /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
   const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving;
   const deep = !busy && now - lastAct > 4000 && now - (NET._bz || 0) > 4000; if (busy) NET._bz = now; /* uzun süre dokunulmazsa 5 kare/sn: şarj ve ısınma */
@@ -2333,3 +2334,22 @@ setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table');
 // test kancası
 
 window.__okey = { celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
+
+/* Oyundan Çık: masadan kalk, görüşmeyi kapat, bağlantıları kes, uygulamayı kapatmayı dene */
+(function () { const b = document.getElementById('quitBtn'); if (!b) return;
+  b.onclick = () => {
+    try { if (!NET.on) saveGame(); } catch (e) {}
+    const done = () => {
+      window.__quit = 1;
+      try { window.CALL && CALL.leave && CALL.leave(); } catch (e) {}
+      try { if (NET.es) NET.es.close(); NET.es = null; } catch (e) {}
+      try { document.querySelectorAll('video,audio').forEach((v) => { try { v.pause(); (v.srcObject && v.srcObject.getTracks ? v.srcObject.getTracks() : []).forEach((t) => t.stop()); } catch (x) {} }); } catch (e) {}
+      try { renderer.setAnimationLoop(null); renderer.dispose(); } catch (e) {}
+      try { window.close(); } catch (e) {}
+      setTimeout(() => { /* tarayıcı kapatmaya izin vermezse: her şey durmuş boş ekran */
+        document.body.innerHTML = '<div style="position:fixed;inset:0;background:#000;color:#9a8a7a;display:flex;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;text-align:center;padding:20px">Oyundan çıkıldı.<br>Uygulamayı kaydırarak kapatabilirsin.</div>';
+      }, 250);
+    };
+    if (NET.on && NET.id) { try { LSs('okey_table', ''); } catch (e) {} Promise.race([netPost('leave', {}), new Promise((r) => setTimeout(r, 1500))]).then(done, done); } else done();
+  };
+})();
