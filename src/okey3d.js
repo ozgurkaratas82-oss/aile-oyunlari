@@ -192,8 +192,9 @@ function rackGeo(tall) {
   const g = new THREE.ExtrudeGeometry(p, { depth: RL, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, steps: 48 });
   // şekil XY'de çizildi: x=z, y=y; uzunluk z yönünde -> x eksenine çevir
   g.rotateY(-Math.PI / 2); g.translate(RL / 2, 0, 0); // kesit x -> +z (oyuncu tarafı), uzunluk x ekseninde
-  if (tall) g.rotateX(-myTilt());
-  bendGeo(g, 0);
+  if (tall) { g.rotateX(-myTilt()); /* benim ıstakam: taş rafları düz, kavis yalnızca ön dudakta */
+    const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const z = pa.getZ(i), w = Math.min(1, Math.max(0, (z - 0.064) / 0.036)); pa.setZ(i, z + w * bendZ(pa.getX(i))); } pa.needsUpdate = true; }
+  else bendGeo(g, 0);
   g.computeVertexNormals();
   return g;
 }
@@ -238,7 +239,7 @@ for (let s = 0; s < 4; s++) {
   const ang = Math.atan2(sT, sDz);
   const pm = new THREE.Matrix4().compose(new THREE.Vector3(0, sT / 2 + nY * 0.011, 0.74 + (sZb + sZf) / 2 + nZ * 0.011),
     new THREE.Quaternion().setFromEuler(new THREE.Euler(-(Math.PI / 2 - ang), Math.PI, 0, 'YXZ')), new THREE.Vector3(1, 1, 1));
-  pg.applyMatrix4(pm); if (s === 0) { pg.translate(0, 0, -0.74); pg.rotateX(-myTilt()); pg.translate(0, 0, 0.74); } bendGeo(pg, 0); pg.computeVertexNormals();
+  pg.applyMatrix4(pm); if (s === 0) { pg.translate(0, 0, -0.74); pg.rotateX(-myTilt()); pg.translate(0, 0, 0.74); } else bendGeo(pg, 0); pg.computeVertexNormals();
   const panel = new THREE.Mesh(pg, namePanel(NAMES[s])); panel.receiveShadow = true;
   g.add(panel);
   // rakip ıstakalarında taşların üstünü örten oymalı siper: taşlar tepeden görünmez
@@ -288,7 +289,7 @@ for (let s = 0; s < 4; s++) {
     const hm = new THREE.MeshBasicMaterial({ color: 0x4dff8f, transparent: true, opacity: 0.26, depthWrite: false, toneMapped: false });
     { /* tek parça neon: sol alttan arka kenar boyunca yukarı, üst kenar boyunca (kavisli) sağa, sağ arka kenardan aşağı; köşeler yuvarlak */
       const xe = RL / 2 + 0.008, yT = s === 0 ? T + 0.007 : T + 0.009, zT = s === 0 ? zb + 0.004 : zb - 0.002 - (s === 2 ? (window.__nf != null ? window.__nf : 0.053) : 0), pts = []; /* rakipler: neon ıstaka boyunda, üst kenarda */ /* rakip: çizgi taş sırasının üstünden, ıstaka boyunca düz ve görünür */
-      const P = (x, y, z) => { const v = new THREE.Vector3(x, y, Z0 + z); if (s === 0) tiltMine(v); v.z += bendZ(Math.max(-RL / 2, Math.min(RL / 2, x))); return v; };
+      const P = (x, y, z) => { const v = new THREE.Vector3(x, y, Z0 + z); if (s === 0) tiltMine(v); else v.z += bendZ(Math.max(-RL / 2, Math.min(RL / 2, x))); return v; };
       for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push(P(-xe, t * (yT - 0.012), zf + (zT - zf) * t * (yT - 0.012) / yT)); }
       pts.push(P(-xe + 0.004, yT - 0.003, zT)); pts.push(P(-xe + 0.012, yT, zT));
       for (let k = 1; k < 40; k++) { const x = -xe + 0.012 + (2 * xe - 0.024) * k / 40; pts.push(P(x, yT, zT)); }
@@ -328,7 +329,7 @@ function slotLocal(tier, i) {
 }
 function slotWorld(seat, tier, i) {
   const v = slotLocal(tier, i);
-  if (seat === 0) { const b = bendZ(v.x); v.z -= b; tiltMine(v); v.z += b; } /* kavis eğimden sonra: taşlar tek hizada */
+  if (seat === 0) { v.z -= bendZ(v.x); tiltMine(v); } /* benim ıstakam: taş sıraları dümdüz */
   v.applyAxisAngle(new THREE.Vector3(0, 1, 0), SEAT_ANGLES[seat]);
   return v;
 }
@@ -590,22 +591,51 @@ function orderRunCodes(tiles) {
   tiles.filter((c) => !R101.isWild(c, G.okey)).forEach((c) => { byN[parseInt(R101.norm(c, G.okey).slice(1), 10)] = c; });
   const o = []; for (let v = info.start; v < info.start + info.len; v++) o.push(byN[v] || wild.pop()); return o;
 }
-function sortSeri(h) {
+const rmOnce = (arr, take) => { const o = arr.slice(); take.forEach((c) => { const i = o.indexOf(c); if (i >= 0) o.splice(i, 1); }); return o; }; /* aynı taştan iki tane varsa yalnızca birini çıkar */
+function sortSeri(h) { /* hiçbir taş kaybolmasın: eksik kalan olursa boş yuvalara koy */
+  const out = sortSeri0(h), have = out.filter(Boolean), miss = rmOnce(h, have);
+  miss.forEach((c) => { const i = out.indexOf(null); if (i >= 0) out[i] = c; else out.push(c); });
+  /* ıskarta (hiçbir seriye/pere girmeyen tek taşlar) ıstakanın sağ tarafında dursun */
+  const cols = R2.on ? R2.cols : 15, n = out.length, rowOf = (i) => Math.floor(i / cols);
+  const lone = (i) => out[i] && out[i] !== G.okey && (i % cols === 0 || !out[i - 1]) && ((i + 1) % cols === 0 || i + 1 >= n || !out[i + 1]);
+  const junk = []; for (let i = 0; i < n; i++) if (lone(i)) junk.push(i);
+  if (!junk.length) return out;
+  const key = (c) => COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
+  const codes = junk.map((i) => out[i]).sort((a, b) => key(b) - key(a)); junk.forEach((i) => { out[i] = null; });
+  const free = (i) => i >= 0 && i < n && !out[i];
+  const put = (gap) => { for (let r = rowOf(n - 1); r >= 0 && codes.length; r--) { for (let i = Math.min(n - 1, r * cols + cols - 1); i >= r * cols && codes.length; i--) {
+    if (!free(i)) continue; const lE = i % cols === 0, rE = (i + 1) % cols === 0;
+    if (gap && ((!lE && !free(i - 1)) || (!rE && !free(i + 1)))) continue;
+    out[i] = codes.shift(); } } };
+  put(true); put(false);
+  return out;
+}
+function sortSeri0(h) {
   let res; try { res = R101.bestMelds(h, G.okey); } catch (e) { res = { melds: [], rest: h.slice() }; }
   const groups = res.melds.map(orderRunCodes);
   const key = (c) => c === G.okey ? 999 : COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
   const rest = (res.rest || []).slice().sort((a, b) => key(a) - key(b));
+  if (!is101()) { /* klasik okeyde 12-13-1 seridir: 1'i 13'ün arkasına bağla */
+    const nn = (c) => parseInt(R101.norm(c, G.okey).slice(1), 10), cl = (c) => R101.norm(c, G.okey)[0];
+    for (const col of COLORS) {
+      const i1 = rest.findIndex((c) => c !== G.okey && cl(c) === col && nn(c) === 1); if (i1 < 0) continue;
+      const g = groups.find((g) => { const last = g[g.length - 1]; return g.length >= 3 && last !== G.okey && cl(last) === col && nn(last) === 13 && g.every((c) => c === G.okey || cl(c) === col); });
+      if (g) { g.push(rest.splice(i1, 1)[0]); continue; }
+      const i12 = rest.findIndex((c) => c !== G.okey && cl(c) === col && nn(c) === 12), i13 = rest.findIndex((c) => c !== G.okey && cl(c) === col && nn(c) === 13);
+      if (i12 >= 0 && i13 >= 0) { const t = [rest[i12], rest[i13], rest[i1]]; t.forEach((c) => rest.splice(rest.indexOf(c), 1)); groups.push(t); }
+    }
+  }
   // kalanlar (pere girmeyenler): renk renk; aynı rengin ardışık olmayanları (4-5 | 8-9) yer yettikçe ayrı gruplara bölünür — seri sanılmasın
   const byC = {}; rest.forEach((c) => { const g = c === G.okey ? 'J' : R101.norm(c, G.okey)[0]; (byC[g] = byC[g] || []).push(c); });
   const num = (c) => parseInt(R101.norm(c, G.okey).slice(1), 10);
   /* aday gruplar: aynı renk ardışık (4-5), aynı sayı farklı renk (3 siyah + 3 sarı), aynı renk bir boşluklu (4-6); geri kalanlar renk renk */
   let pool = rest.filter((c) => c !== G.okey); const cands = [];
   const chains = (maxD) => { COLORS.forEach((col) => { const t = pool.filter((c) => R101.norm(c, G.okey)[0] === col).sort((a, b) => num(a) - num(b)); let cur = [];
-    const flush = () => { if (cur.length >= 2) { cands.push(cur); pool = pool.filter((c) => !cur.includes(c)); } cur = []; };
+    const flush = () => { if (cur.length >= 2) { cands.push(cur); pool = rmOnce(pool, cur); } cur = []; };
     t.forEach((c) => { if (cur.length) { const d = num(c) - num(cur[cur.length - 1]); if (d === 0) return; if (d > maxD) flush(); } cur.push(c); }); flush(); }); };
   chains(1);
   { const byN = {}; pool.forEach((c) => { (byN[num(c)] = byN[num(c)] || []).push(c); });
-    Object.keys(byN).sort((a, b) => a - b).forEach((n) => { const seen = {}, g = []; byN[n].forEach((c) => { const col = R101.norm(c, G.okey)[0]; if (!seen[col]) { seen[col] = 1; g.push(c); } }); if (g.length >= 2) { g.sort((a, b) => COLORS.indexOf(R101.norm(a, G.okey)[0]) - COLORS.indexOf(R101.norm(b, G.okey)[0])); cands.push(g); pool = pool.filter((c) => !g.includes(c)); } }); }
+    Object.keys(byN).sort((a, b) => a - b).forEach((n) => { const seen = {}, g = []; byN[n].forEach((c) => { const col = R101.norm(c, G.okey)[0]; if (!seen[col]) { seen[col] = 1; g.push(c); } }); if (g.length >= 2) { g.sort((a, b) => COLORS.indexOf(R101.norm(a, G.okey)[0]) - COLORS.indexOf(R101.norm(b, G.okey)[0])); cands.push(g); pool = rmOnce(pool, g); } }); }
   chains(2);
   const byC2 = {}; pool.sort((a, b) => key(a) - key(b)).forEach((c) => { const g = R101.norm(c, G.okey)[0]; (byC2[g] = byC2[g] || []).push(c); });
   let lefts = cands.concat(COLORS.filter((g) => byC2[g]).map((g) => byC2[g])); if (byC.J) lefts.push(byC.J);
@@ -1337,7 +1367,7 @@ let lastDraw = 0, lastAct = 0; ['pointerdown', 'pointermove', 'touchstart'].forE
 function loop(now) {
   if (window.__quit) return; /* oyundan çıkıldı: çizim tamamen durur */
   /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
-  const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving;
+  const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving || dice.some((d) => !d.finished); /* zar dönerken tam hız (yoksa zarlar ağır çekim gibi yavaşlar) */
   const deep = !busy && now - lastAct > 4000 && now - (NET._bz || 0) > 4000; if (busy) NET._bz = now; /* uzun süre dokunulmazsa 5 kare/sn: şarj ve ısınma */
   const gap = busy ? 31 : (deep ? 200 : 80);
   if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
@@ -2333,7 +2363,7 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
 // test kancası
 
-window.__okey = { celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
+window.__okey = { seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
 /* Oyundan Çık: masadan kalk, görüşmeyi kapat, bağlantıları kes, uygulamayı kapatmayı dene */
 (function () { const b = document.getElementById('quitBtn'); if (!b) return;
