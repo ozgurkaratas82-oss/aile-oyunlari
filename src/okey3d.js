@@ -1375,12 +1375,10 @@ const pickGlow = (() => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(TW * 1.5, TH * 1.4), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m;
 })();
-/* okey taşı işareti (masadaki ıstakada da): mor çerçeve + altta OKEY yazısı */
-const okeyTag = (() => { const cv = document.createElement('canvas'); cv.width = 140; cv.height = 198; const g = cv.getContext('2d');
-  g.strokeStyle = '#c21fd6'; g.lineWidth = 9; g.beginPath(); g.roundRect ? g.roundRect(6, 6, 128, 186, 14) : g.rect(6, 6, 128, 186); g.stroke();
-  const gr = g.createLinearGradient(0, 160, 0, 196); gr.addColorStop(0, '#f15cff'); gr.addColorStop(1, '#b30fc4'); g.fillStyle = gr;
-  g.beginPath(); g.roundRect ? g.roundRect(28, 160, 84, 34, [8, 8, 0, 0]) : g.rect(28, 160, 84, 34); g.fill();
-  g.fillStyle = '#fff'; g.font = '900 24px system-ui,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OKEY', 70, 179);
+/* okey taşı işareti (masadaki ıstakada da): altta kalın mor çizgi */
+const okeyTag = (() => { const cv = document.createElement('canvas'); cv.width = 140; cv.height = 198; const g = cv.getContext('2d'); /* okey: yalnızca altta kalın mor çizgi */
+  const gr = g.createLinearGradient(0, 172, 0, 188); gr.addColorStop(0, '#d63be8'); gr.addColorStop(1, '#9e12b3'); g.fillStyle = gr;
+  g.beginPath(); g.roundRect ? g.roundRect(26, 172, 88, 16, 8) : g.rect(26, 172, 88, 16); g.fill();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
   return { geo: new THREE.PlaneGeometry(TW * 0.99, TH * 0.99), mat: new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }) }; })();
 function okeyMark(t) { const on = !!t && t.userData.code === G.okey && G.indOpen !== false && !t.userData.flip;
