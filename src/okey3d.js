@@ -1630,27 +1630,34 @@ R2.el.addEventListener('pointercancel', (e) => r2End(e, true));
 // ortadan / soldakinden çekme: taşı tutup ıstakaya sürükle (dokunmak da yeter)
 function r2DrawStart(e, fromLeft) {
   if (NET.watch) return;
-  if (!R2.on) { meDraw(fromLeft); return; }
   const ld = G.disc[3], top = ld.length ? ld[ld.length - 1] : null;
   if (fromLeft && !top) return;
   if (R2.ghost) r2CancelAll();
-  const g = document.createElement('div'); g.className = 't2ghost'; g.style.width = R2.tw + 'px'; g.style.height = R2.th + 'px';
+  const z3 = !R2.on; /* masadaki 3D ıstaka: dokununca değil, sürükleyip ıstakaya bırakınca çekilsin */
+  if (z3) { const a0 = screenOf(slotWorld(0, 0, 6)), a1 = screenOf(slotWorld(0, 0, 7)); const w = Math.max(26, Math.abs(a1.x - a0.x) * 0.92); R2.zw = w; R2.zh = w * 1.42; }
+  const gw = z3 ? R2.zw : R2.tw, gh = z3 ? R2.zh : R2.th;
+  const g = document.createElement('div'); g.className = 't2ghost'; g.style.width = gw + 'px'; g.style.height = gh + 'px';
   g.style.backgroundImage = 'url(' + faceUrl(fromLeft ? top.userData.code : 'back') + ')'; g.style.display = 'none';
   document.body.appendChild(g);
-  R2.ghost = { g, fromLeft, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
+  R2.ghost = { g, fromLeft, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, z3, gw, gh };
   try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
 }
 function r2DrawMove(e) {
   const g = R2.ghost; if (e.pointerId !== g.id) return;
   if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 8) return;
-  g.moved = true; g.g.style.display = 'block'; g.g.style.left = (e.clientX - R2.tw / 2) + 'px'; g.g.style.top = (e.clientY - R2.th * 0.6) + 'px';
+  g.moved = true; g.g.style.display = 'block'; g.g.style.left = (e.clientX - g.gw / 2) + 'px'; g.g.style.top = (e.clientY - g.gh * 0.6) + 'px';
+  if (g.z3) return;
   const rt = R2.el.getBoundingClientRect();
   if (e.clientY > rt.top) { const s = slotAt(e.clientX, e.clientY), p = slotXY(s); Object.assign(R2.ph.style, { display: myTiles[s] ? 'none' : 'block', left: p.x - 2 + 'px', top: p.y - 2 + 'px', width: R2.tw + 'px', height: R2.th + 'px' }); }
   else R2.ph.style.display = 'none';
 }
 function r2DrawEnd(e) {
   const g = R2.ghost; if (e.pointerId !== g.id) return; R2.ghost = null; g.g.remove(); R2.ph.style.display = 'none';
-  if (!g.moved) { toast('Taşı tutup ıstakana sürükle, istediğin yere bırak'); return; }
+  if (!g.moved) return; /* dokunma: sessizce hiçbir şey yapma */
+  if (g.z3) { /* 3D ıstaka: yalnızca ıstakanın üstüne bırakılırsa çek, en yakın boş yuvaya */
+    const topRow = screenOf(slotWorld(0, 1, 7)); if (e.clientY < topRow.y - g.gh * 0.9) return; // ıstakaya gelmedi: vazgeçti
+    let best = -1, bd = 1e9; for (let i = 0; i < 30; i++) { if (myTiles[i]) continue; const [tr, ix] = slotOf(i); const q = screenOf(slotWorld(0, tr, ix)); const dd = Math.hypot(q.x - e.clientX, q.y - e.clientY); if (dd < bd) { bd = dd; best = i; } }
+    R2.want = best; meDraw(g.fromLeft); if (!(G.turn === 0 && G.phase === 'discard') && !NET.on) R2.want = null; return; }
   const rt = R2.el.getBoundingClientRect();
   if (e.clientY < rt.top - 4) return; // ıstakaya bırakılmadı: vazgeçti
   R2.want = slotAt(e.clientX, e.clientY); meDraw(g.fromLeft);
