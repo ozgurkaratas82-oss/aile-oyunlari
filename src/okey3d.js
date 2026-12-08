@@ -568,6 +568,14 @@ function flipOkey(m) { /* okey taşını ters çevir / geri çevir (rakipler gö
   if (m.userData.slot != null) { const [tier, idx] = slotOf(m.userData.slot); animate(m, slotWorld(0, tier, idx), slotQuat(0), 160, 0, 0.02); }
   R2.sig = ''; return true;
 }
+function makeRoom(t) { /* t yuvası doluysa aynı sıradaki taşları en yakın boşluğa doğru kaydır (önce sağa, olmazsa sola) */
+  if (!myTiles[t]) return true; const cols = R2.on ? R2.cols : 15, b = Math.floor(t / cols) * cols, e = Math.min(30, b + cols) - 1;
+  let j = -1; for (let k = t + 1; k <= e; k++) if (!myTiles[k]) { j = k; break; }
+  if (j >= 0) { for (let k = j; k > t; k--) { myTiles[k] = myTiles[k - 1]; placeMine(k, myTiles[k], 200, 0, 0.01); } myTiles[t] = null; return true; }
+  for (let k = t - 1; k >= b; k--) if (!myTiles[k]) { j = k; break; }
+  if (j >= 0) { for (let k = j; k < t; k++) { myTiles[k] = myTiles[k + 1]; placeMine(k, myTiles[k], 200, 0, 0.01); } myTiles[t] = null; return true; }
+  return false;
+}
 function placeMine(i, mesh, dur = 300, delay = 0, arc = 0.05) {
   const [tier, idx] = slotOf(i); const p = slotWorld(0, tier, idx);
   mesh.userData.slot = i; mesh.userData.sel = false;
@@ -1239,11 +1247,11 @@ canvas.addEventListener('pointerup', (e) => {
   for (let i = 0; i < 30; i++) { const [tier, idx] = slotOf(i); const s = screenOf(slotWorld(0, tier, idx)); const dd = Math.hypot(s.x - e.clientX, s.y - e.clientY); if (dd < bd) { bd = dd; best = i; } }
   const from = m.userData.slot;
   if (best >= 0 && best !== from) {
-    const other = myTiles[best];
-    myTiles[from] = other || null; myTiles[best] = m;
-    if (other) placeMine(from, other, 220, 0, 0.02);
+    myTiles[from] = null; /* araya koy: diğer taşlar kayarak yer açar */
+    if (makeRoom(best)) { myTiles[best] = m; placeMine(best, m, 200, 0, 0.01); clack(); return; }
+    const other = myTiles[best]; myTiles[from] = other || null; myTiles[best] = m; if (other) placeMine(from, other, 220, 0, 0.02);
   }
-  placeMine(m.userData.slot === from && myTiles[best] === m ? best : from, m, 200, 0, 0.01);
+  placeMine(myTiles[best] === m ? best : from, m, 200, 0, 0.01);
   clack();
 });
 // ---------- İsim etiketleri (2D) ----------
@@ -1618,9 +1626,13 @@ function r2dFrame() {
 }
 // ekrandaki noktayı masa düzlemine indir (atılan taş bıraktığın yerden masaya gitsin)
 function tableAt(clientX, clientY) { const r = canvas.getBoundingClientRect(); ptr.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); const p = new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(Y, -0.04), p) ? p : null; }
-function nearHub(clientX, clientY) { // bitirmek için: taşı gösterge taşının üstüne bırak
+function nearHub(clientX, clientY) { // bitirmek için: taşı ortadaki siyah daireye (gösterge ya da çekme taşlarının üstü dahil) bırak
   const r = canvas.getBoundingClientRect(); const c = screenOf(IND_POS), e = screenOf(IND_POS.clone().add(new THREE.Vector3(TW * IND_S, 0, 0)));
-  const rad = Math.max(38, Math.abs(e.x - c.x) * 1.25); return Math.hypot(clientX - r.left - c.x, clientY - r.top - c.y) < rad; }
+  const rad = Math.max(38, Math.abs(e.x - c.x) * 1.25); if (Math.hypot(clientX - r.left - c.x, clientY - r.top - c.y) < rad) return true;
+  const ac = screenOf(actPos(5)); if (Math.hypot(clientX - r.left - ac.x, clientY - r.top - ac.y) < rad) return true; /* çekme taşlarının üstü */
+  const nd = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(nd, camera);
+  const pt = new THREE.Vector3(); if (!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(HUB_Y + 0.006)), pt)) return false;
+  return Math.hypot(pt.x - hub.position.x, pt.z - hub.position.z) < 0.205; /* siyah daire */ }
 function r2Discard(m, x, y) {
   if (G.turn !== 0 || G.busy) { toast('Sıra sende değil'); return false; }
   if (G.phase !== 'discard') { toast('Önce ortadan ya da soldakinden taş çek'); return false; }
@@ -1722,7 +1734,9 @@ function r2DrawEnd(e) {
   if (!g.moved) return; /* dokunma: sessizce hiçbir şey yapma */
   if (g.z3) { /* 3D ıstaka: yalnızca ıstakanın üstüne bırakılırsa çek, en yakın boş yuvaya */
     const topRow = screenOf(slotWorld(0, 1, 7)); if (e.clientY < topRow.y - g.gh * 0.9) return; // ıstakaya gelmedi: vazgeçti
-    let best = -1, bd = 1e9; for (let i = 0; i < 30; i++) { if (myTiles[i]) continue; const [tr, ix] = slotOf(i); const q = screenOf(slotWorld(0, tr, ix)); const dd = Math.hypot(q.x - e.clientX, q.y - e.clientY); if (dd < bd) { bd = dd; best = i; } }
+    let best = -1, bd = 1e9; for (let i = 0; i < 30; i++) { const [tr, ix] = slotOf(i); const q = screenOf(slotWorld(0, tr, ix)); const dd = Math.hypot(q.x - e.clientX, q.y - e.clientY); if (dd < bd) { bd = dd; best = i; } }
+    if (best >= 0 && myTiles[best] && !NET.on && !makeRoom(best)) { /* sıra doluysa en yakın boş yuva */ let b2 = -1, d2 = 1e9; for (let i = 0; i < 30; i++) { if (myTiles[i]) continue; const [tr, ix] = slotOf(i); const q = screenOf(slotWorld(0, tr, ix)); const dd = Math.hypot(q.x - e.clientX, q.y - e.clientY); if (dd < d2) { d2 = dd; b2 = i; } } best = b2; }
+    if (best >= 0 && myTiles[best] && NET.on) makeRoom(best);
     R2.want = best; meDraw(g.fromLeft); if (!(G.turn === 0 && G.phase === 'discard') && !NET.on) R2.want = null; return; }
   const rt = R2.el.getBoundingClientRect();
   if (e.clientY < rt.top - 4) return; // ıstakaya bırakılmadı: vazgeçti
