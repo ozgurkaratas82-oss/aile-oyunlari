@@ -55,6 +55,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .abtn.alt{color:#fff;background:linear-gradient(180deg,#3a8f5d,#1f6a3f);box-shadow:0 4px 0 #0f3d22,0 8px 14px rgba(0,0,0,.45)}
 .abtn.red{color:#fff;background:linear-gradient(180deg,#ff5a6f,#c8102e);box-shadow:0 4px 0 #6d0616,0 8px 14px rgba(0,0,0,.45)}
 .abtn:active{transform:translateY(3px)}
+.abtn .ic{margin-right:4px}html.r2 .actions .abtn .ic{margin-right:0}
 .plabel{position:fixed;z-index:4;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:30px;pointer-events:none;
   background:linear-gradient(180deg,rgba(28,18,10,.9),rgba(12,8,4,.9));border:2px solid rgba(226,169,59,.85);box-shadow:0 6px 16px rgba(0,0,0,.5);transform:translate(-50%,-50%);white-space:nowrap}
 .plabel .av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#5a3a05;background:radial-gradient(circle at 35% 30%,#fff6d0,#f2c55a 55%,#b98222)}
@@ -166,9 +167,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 <div class="cele hidden" id="cele"><div class="ct" id="celeT"></div><div class="cs" id="celeS"></div></div>
 <div class="hud mode"><button class="chipbtn hidden" id="invBtn">💬 Davet et</button><button class="chipbtn" id="dealBtn">🆕 Yeni oyun</button><button class="chipbtn" id="scoreBtn">📋 Puan tablosu</button></div>
 <div class="hud actions">
-  <button class="abtn" id="autoSeri">🔀 Seri Diz</button>
-  <button class="abtn alt" id="autoCift">👯 Çift Diz</button>
-  <button class="abtn red" id="finishBtn">✋ Bitir</button>
+  <button class="abtn" id="autoSeri"><span class="ic">🔀</span>Seri Diz</button>
+  <button class="abtn alt" id="autoCift"><span class="ic">👯</span>Çift Diz</button>
+  <button class="abtn red" id="finishBtn"><span class="ic">✋</span>Bitir</button>
 </div>
 <div class="plabel" id="lb1"><span class="av">A</span><span><b>Annem</b><small id="c1">0 taş</small></span></div>
 <div class="plabel turn" id="lb2"><span class="av">A</span><span><b>Ayşe</b><small id="c2">0 taş</small></span></div>

@@ -544,7 +544,17 @@ function sortSeri(h) {
   // kalanlar (pere girmeyenler): renk renk; aynı rengin ardışık olmayanları (4-5 | 8-9) yer yettikçe ayrı gruplara bölünür — seri sanılmasın
   const byC = {}; rest.forEach((c) => { const g = c === G.okey ? 'J' : R101.norm(c, G.okey)[0]; (byC[g] = byC[g] || []).push(c); });
   const num = (c) => parseInt(R101.norm(c, G.okey).slice(1), 10);
-  let lefts = COLORS.filter((g) => byC[g]).map((g) => byC[g].slice()); if (byC.J) lefts.push(byC.J);
+  /* aday gruplar: aynı renk ardışık (4-5), aynı sayı farklı renk (3 siyah + 3 sarı), aynı renk bir boşluklu (4-6); geri kalanlar renk renk */
+  let pool = rest.filter((c) => c !== G.okey); const cands = [];
+  const chains = (maxD) => { COLORS.forEach((col) => { const t = pool.filter((c) => R101.norm(c, G.okey)[0] === col).sort((a, b) => num(a) - num(b)); let cur = [];
+    const flush = () => { if (cur.length >= 2) { cands.push(cur); pool = pool.filter((c) => !cur.includes(c)); } cur = []; };
+    t.forEach((c) => { if (cur.length) { const d = num(c) - num(cur[cur.length - 1]); if (d === 0) return; if (d > maxD) flush(); } cur.push(c); }); flush(); }); };
+  chains(1);
+  { const byN = {}; pool.forEach((c) => { (byN[num(c)] = byN[num(c)] || []).push(c); });
+    Object.keys(byN).sort((a, b) => a - b).forEach((n) => { const seen = {}, g = []; byN[n].forEach((c) => { const col = R101.norm(c, G.okey)[0]; if (!seen[col]) { seen[col] = 1; g.push(c); } }); if (g.length >= 2) { g.sort((a, b) => COLORS.indexOf(R101.norm(a, G.okey)[0]) - COLORS.indexOf(R101.norm(b, G.okey)[0])); cands.push(g); pool = pool.filter((c) => !g.includes(c)); } }); }
+  chains(2);
+  const byC2 = {}; pool.sort((a, b) => key(a) - key(b)).forEach((c) => { const g = R101.norm(c, G.okey)[0]; (byC2[g] = byC2[g] || []).push(c); });
+  let lefts = cands.concat(COLORS.filter((g) => byC2[g]).map((g) => byC2[g])); if (byC.J) lefts.push(byC.J);
   const cols = R2.on ? R2.cols : 15, rows = Math.ceil(30 / cols), cap = (r) => Math.min(cols, 30 - r * cols);
   const fit = (gs) => { // ilk boş yere yerleştir (sırayı koruyarak, satırdaki boşlukları doldurarak)
     const used = new Array(rows).fill(0), slot = []; for (let r = 0; r < rows; r++) slot.push([]);
@@ -878,13 +888,13 @@ function turnUI() {
   if (is101() && !O.opened[0]) { // elimdeki açılabilecek sayı ve çift: düğmenin üstünde
     const hc = myCodes(), k = hc.slice().sort().join(','); if (O._vk !== k) { O._vk = k; O._sv = R101.bestMelds(hc, G.okey).value; O._pc = R101.bestPairs(hc, G.okey).count; }
     const ok = O._sv >= thr101() || O._pc >= pthr101();
-    $('finishBtn').innerHTML = '🃏 El Aç <b class="cnt' + (O._sv >= thr101() ? ' ok' : '') + '">' + O._sv + '</b>' + (O._pc >= 3 ? '<b class="cnt' + (O._pc >= pthr101() ? ' ok' : '') + '">' + O._pc + ' çift</b>' : '');
+    $('finishBtn').innerHTML = '<span class="ic">🃏</span>El Aç <b class="cnt' + (O._sv >= thr101() ? ' ok' : '') + '">' + O._sv + '</b>' + (O._pc >= 3 ? '<b class="cnt' + (O._pc >= pthr101() ? ' ok' : '') + '">' + O._pc + ' çift</b>' : '');
     $('finishBtn').classList.toggle('go', ok && G.turn === 0 && G.phase === 'discard');
   } else if (is101()) { // açtıktan sonra: yeni per aç
     const hc = myCodes(), k = 'x' + hc.slice().sort().join(','); if (O._vk !== k) { O._vk = k; O._x = !!extraMelds(0, hc); O._sw = new Set(hc.filter((c) => O.melds.some((m) => R101.swapIndex(m, c, G.okey) >= 0))); }
-    $('finishBtn').innerHTML = '🃏 Per Aç'; $('finishBtn').disabled = !(G.turn === 0 && G.phase === 'discard');
+    $('finishBtn').innerHTML = '<span class="ic">🃏</span>Per Aç'; $('finishBtn').disabled = !(G.turn === 0 && G.phase === 'discard');
     $('finishBtn').classList.toggle('go', O._x && G.turn === 0 && G.phase === 'discard');
-  } else { $('finishBtn').textContent = '✋ Bitir'; $('finishBtn').classList.remove('go'); }
+  } else { $('finishBtn').innerHTML = '<span class="ic">✋</span>Bitir'; $('finishBtn').classList.remove('go'); }
   O.swOn = is101() && O.opened[0] && G.turn === 0 && G.phase === 'discard' && O._sw && O._sw.size > 0;
   { // en son kaç sayıyla açıldı, benim kaçla açmam gerekiyor
     let oi = $('openInfo'); if (!oi) { oi = document.createElement('div'); oi.id = 'openInfo'; oi.className = 'hud'; document.body.appendChild(oi); }
@@ -1119,13 +1129,19 @@ function updateLabels() {
 }
 const tmpV = new THREE.Vector3();
 const SIDE_SQ = 0.45; /* yan ıstakalar ince (yatay) */
+const X1 = new THREE.Vector3(1, 0, 0);
+function sideTilt(s) { return (s === 1 || s === 3) && CAMT.mode ? (window.__tilt != null ? window.__tilt : -0.2) : 0; }
 function tidyOpp(land) { // yatay: rakip taşları ıstakada boşluksuz, ortalı ve alçak dursun (sadece üst kenarı görünsün)
   for (let s = 1; s < 4; s++) {
     const ts = seats[s].tiles.filter((t) => !anims.some((a) => a.obj === t)); const n = ts.length; if (!n) continue;
     if (!land) { ts.forEach((t, r) => { if (!t.userData.sq) return; t.userData.sq = 0; t.visible = true; t.scale.setScalar(1); t.position.copy(slotWorld(s, r < 11 ? 1 : 0, r < 11 ? r : r - 11)); t.quaternion.copy(slotQuat(s)); }); continue; }
     const up = Math.ceil(n / 2), q = slotQuat(s); /* oyundaki gibi ıstakada yatık */
-    ts.forEach((t, r) => { const tier = r < up ? 1 : 0, cnt = tier ? up : n - up, j = tier ? r : r - up, i = Math.floor((15 - cnt) / 2) + j;
+    const one = s !== 2 && CAMT.mode && n <= 15; /* yakın görünüm: yan ıstakalarda taşlar tek sıra, ıstakanın boyunca kanala oturur */
+    ts.forEach((t, r) => { const tier = one ? 1 : (r < up ? 1 : 0), cnt = one ? n : (tier ? up : n - up), j = one ? r : (tier ? r : r - up), i = Math.floor((15 - cnt) / 2) + j;
       let p = slotWorld(s, tier, Math.max(0, Math.min(14, i))), qq = q;
+      if (one) { /* yakın görünüm: taşlar boşluksuz, sıkı bir sıra (gerçek ıstakadaki gibi) */
+        const xc = -RL / 2 + 0.03 + 7 * (TW + 0.004) + TW / 2, x = xc + (j - (n - 1) / 2) * TW * 1.01;
+        p = new THREE.Vector3(x, 0.1134 + 0.004, 0.74 - 0.043 + bendZ(x)).applyAxisAngle(Y, SEAT_ANGLES[s]); }
       if (s !== 2 && SIDE_SQ !== 1) { /* yan ıstaka inceltildi: taşın tabanı kanalda kalsın, yatıklığı ıstakayla birlikte daralsın */
         const a = SEAT_ANGLES[s], lp = p.clone().applyAxisAngle(Y, -a), u = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(LEAN, 0, 0));
         const b = lp.clone().addScaledVector(u, -TH / 2); b.z = 0.74 + (b.z - 0.74) * SIDE_SQ;
@@ -1133,15 +1149,20 @@ function tidyOpp(land) { // yatay: rakip taşları ıstakada boşluksuz, ortalı
         lp.copy(b).addScaledVector(u2, TH / 2); p = lp.applyAxisAngle(Y, a);
         qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.atan2(u2.z, u2.y), a, 0, 'YXZ'));
       }
+      if (one) p = p.clone().add(new THREE.Vector3(0, -(window.__oppSink != null ? window.__oppSink : 0.022), 0)); /* kanala gömülsün: sadece ince üst kenar görünsün */
+      const tl = sideTilt(s); if (tl) { /* yakın görünüm: yan ıstaka dışa doğru yatık (eğimli), taşlar da onunla birlikte */
+        const a = SEAT_ANGLES[s], lp = p.clone().applyAxisAngle(Y, -a); lp.z -= 0.74; lp.applyAxisAngle(X1, tl); lp.z += 0.74; p = lp.applyAxisAngle(Y, a);
+        qq = new THREE.Quaternion().setFromAxisAngle(Y, a).multiply(new THREE.Quaternion().setFromAxisAngle(X1, tl)).multiply(new THREE.Quaternion().setFromAxisAngle(Y, -a)).multiply(qq); }
       if (!t.userData.sq || t.position.distanceToSquared(p) > 1e-7) { t.userData.sq = 1; t.position.copy(p); t.quaternion.copy(qq); t.scale.setScalar(1); } });
   }
 }
 function placeLabels() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   [1, 2, 3].forEach((s, i) => {
-    const el = labels[i]; const side = R2.on && s !== 2; let lw = (el.offsetWidth || 150) / 2, lh = (el.offsetHeight || 40) / 2; if (side) { const t = lw; lw = lh; lh = t; }
+    const near = R2.on || !!CAMT.mode; /* ekranda ıstaka ya da yakın görünüm: isimler ıstakanın önünde, küçük */
+    const el = labels[i]; const side = near && s !== 2; let lw = (el.offsetWidth || 150) / 2, lh = (el.offsetHeight || 40) / 2; if (side) { const t = lw; lw = lh; lh = t; }
     // isim, oyuncunun ıstakasının hemen önünde (masa tarafında), küçük ve yatay
-    tmpV.set(0, R2.on ? (s === 2 ? 0.01 : 0.14) : 0.3, R2.on ? (s === 2 ? 0.6 : 0.745) : 0.74).applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera);
+    tmpV.set(0, near ? (s === 2 ? 0.05 : 0.14) : 0.3, near ? (s === 2 ? 0.71 : 0.745) : 0.74) /* karşının ismi ıstakasının önünde: attığı taşların üstüne binmesin */.applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera);
     const x = (tmpV.x + 1) / 2 * w, y = (1 - tmpV.y) / 2 * h;
     el.style.left = Math.max(lw + 4, Math.min(w - lw - 4, x)) + 'px'; el.style.top = Math.max(lh + 4, Math.min(h - lh - 4, y)) + 'px';
     if (side && w > h) { // yatay: isim ıstakanın önünde, ıstakaya paralel
@@ -1173,6 +1194,8 @@ function camSpot(v) {
 // ---------- Kamera ----------
 // alttaki büyük 2D ıstaka açıkken: masa ıstakanın üstünde kalan alana, tepeden ve net sığdırılır
 const R2 = { on: false, h: 0, cols: 15, rows: 2, tw: 40, th: 56, gap: 3, rg: 8, x0: 0, top: 0, divs: new Map(), drag: null, ghost: null, want: null, sig: '' };
+const CAMT = { p: null, l: null, cl: null, mode: null, moving: false };
+function playZoom() { return !R2.on && G.phase !== 'deal' && G.phase !== 'dice' && myTiles.some(Boolean) && window.innerWidth > window.innerHeight; }
 function resize() {
   // yatayda masa büyük ıstakanın arkasına kadar uzansın (kendi masa ıstakam zaten alttaki ıstakada); masa büyük görünür
   const land = R2.on && window.innerWidth > window.innerHeight, ov = land ? Math.round(R2.h * 0.5) : 0;
@@ -1195,7 +1218,7 @@ function resize() {
     seats.forEach((st) => { if (st.lid) st.lid.visible = false; }); /* dikeyde de yataydaki görünüm */
     if (R2.el && R2.el.offsetWidth) { // yatay: masanın ön kenarı alttaki ıstaka genişliğinde, karşı ıstaka üst çubuğun altında
       camera.updateProjectionMatrix();
-      const RW = portrait ? w * 0.99 : R2.el.offsetWidth * 0.97, visH = h - ov, top = portrait ? 70 : 46;
+      const RW = portrait ? w * 0.99 : R2.el.offsetWidth * (window.__tiltRW || 0.80) /* masa biraz daha dik */, visH = h - ov, top = portrait ? 70 : 46;
       const near = new THREE.Vector3(1.0, 0, 0.66), nearC = new THREE.Vector3(0, 0, 0.66), far = new THREE.Vector3(0, 0.14, -0.86), v = new THREE.Vector3();
       const put = (k, dd) => { camera.position.set(0, dd, dd * k); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(); };
       const sx = (p) => (v.copy(p).project(camera).x + 1) / 2 * w, sy = (p) => (1 - v.copy(p).project(camera).y) / 2 * h;
@@ -1213,7 +1236,13 @@ function resize() {
       } else camera.userData.sx = 1;
     }
   } else if (portrait) { camera.clearViewOffset(); camera.fov = 58; const d = 0.66 / Math.tan(Math.atan(Math.tan(THREE.MathUtils.degToRad(29)) * asp)); camera.position.set(0, d * 0.78 + 0.25, d * 0.62 + 0.62); camera.lookAt(0, 0, 0.2); }
-  else { camera.clearViewOffset(); camera.fov = narrow ? 50 : 46; const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * asp; const d = 0.92 / hh; camera.position.set(0, 0.45 + d * 1.0, 0.78 + d * 0.5); camera.lookAt(0, -0.02, 0.3); }
+  else { camera.clearViewOffset(); camera.userData.sx = 1; camera.userData.sy = 1; camera.userData.ty = 0;
+    const zoom = playZoom(); camera.fov = zoom ? 52 : (narrow ? 50 : 46); const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * asp; const d = 0.92 / hh;
+    let P, L;
+    if (zoom) { const f = Math.max(1, (874 / 402) / asp); L = new THREE.Vector3(0, 0, window.__lz || 0.24); P = new THREE.Vector3(0, 0.70 * f, 0.15 + 1.15 * f); } /* oyun: kendi kavisli ıstakama yakın */
+    else { P = new THREE.Vector3(0, 0.45 + d * 1.0, 0.78 + d * 0.5); L = new THREE.Vector3(0, -0.02, 0.3); }
+    CAMT.p = P; CAMT.l = L; CAMT.mode = zoom; if (zoom) seats.forEach((st) => { if (st.lid) st.lid.visible = false; }); /* yakın görünüm: rakip ıstakalarının üstünde kapak olmasın */
+    if (!CAMT.cl) { CAMT.cl = L.clone(); camera.position.copy(P); camera.lookAt(L); } }
   camera.updateProjectionMatrix();
   document.documentElement.style.setProperty('--rk', R2.h + 'px');
 }
@@ -1234,7 +1263,7 @@ const indGlow = (() => { const m = pickGlow.clone(); m.material = pickGlow.mater
 let lastDraw = 0, lastAct = 0; ['pointerdown', 'pointermove', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { lastAct = performance.now(); }, { passive: true }));
 function loop(now) {
   /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
-  const busy = anims.length || drag || now - lastAct < 1500 || G.busy;
+  const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving;
   const gap = busy ? 31 : 80;
   if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
   lastDraw = now;
@@ -1247,7 +1276,8 @@ function loop(now) {
   stepAnims(now); r2dFrame(); stepLid(); stepDice(Math.min(0.033, (now - (NET._lt || now)) / 1000)); NET._lt = now;
   scene.children.forEach((m) => { const ts = m.userData && m.userData.ts; if (ts && Math.abs(m.scale.x - ts) > 0.002) m.scale.setScalar(m.scale.x + (ts - m.scale.x) * 0.18); });
   const tt = (now - t0) / 1000;
-  if (!R2.on) camera.position.x = Math.sin(tt * 0.25) * 0.015;
+  if (!R2.on) { if (CAMT.mode !== playZoom()) { resize(); document.documentElement.classList.toggle('zoom', !!CAMT.mode); } /* dağıtım bitti: kamera ıstakaya yaklaşsın */
+    if (CAMT.p) { const k = 0.075; CAMT.moving = camera.position.distanceTo(CAMT.p) > 0.002; camera.position.lerp(CAMT.p, k); CAMT.cl.lerp(CAMT.l, k); camera.lookAt(CAMT.cl); } }
   if (hub.userData.led) hub.userData.led.material.emissiveIntensity = 1.6 + Math.sin(tt * 3) * 0.7;
   {
     const ld = G.disc[3], top = ld.length ? ld[ld.length - 1] : null;
@@ -1257,9 +1287,10 @@ function loop(now) {
   }
   if (indicator && indicator.userData.code && indicator.userData.code !== 'back' && !indicator.userData.matte) mattify(indicator); // gösterge net ve canlı renkli
   if (indicator) { const hot = R2.indHot || 0; indGlow.visible = hot > 0 && G.turn === 0 && G.phase === 'discard'; if (indGlow.visible) { indGlow.position.set(indicator.position.x, indicator.position.y + TD * 0.7 + 0.003, indicator.position.z); indGlow.scale.setScalar((hot === 2 ? 1.65 : 1.35) * IND_S / 1.3); indGlow.material.opacity = hot === 2 ? 1 : 0.45 + Math.sin(tt * 6) * 0.3; } }
-  const landR2 = R2.on; /* dikeyde de yataydaki ıstaka/taş görünümü */
-  [1, 3].forEach((k) => { const th = seats[k].thin; if (th) { const full = landR2; if (Math.abs(th.scale.z - (full ? SIDE_SQ : 0.42)) > 1e-4) th.scale.set(1, full ? 1 : 0.9, full ? SIDE_SQ : 0.42); } }); /* yatay: yan ıstakalar tam derinlikte, kanalları görünür (benim ıstakam gibi) */
+  const landR2 = window.__oppLand != null ? window.__oppLand : (R2.on || !!CAMT.mode); /* yan ıstakalarda taşlar kanala oturur */
+  [1, 3].forEach((k) => { const th = seats[k].thin; if (th) { th.rotation.x = sideTilt(k); const full = landR2; if (Math.abs(th.scale.z - (full ? SIDE_SQ : 0.42)) > 1e-4) th.scale.set(1, full ? 1 : 0.9, full ? SIDE_SQ : 0.42); } }); /* yatay: yan ıstakalar tam derinlikte, kanalları görünür (benim ıstakam gibi) */
   tidyOpp(landR2); // çizimden hemen önce: rakip taşları yerinde
+  { const hideOwn = R2.on && innerWidth > innerHeight; myTiles.forEach((t) => { if (t) t.visible = !hideOwn || anims.some((a) => a.obj === t); }); } /* yatay: masadaki kendi ıstakamın taşları gizli, alttaki büyük ıstaka yeterli */
   myTiles.forEach((t) => { if (!t) return; const want = t.userData.flip ? faceMat('back') : faceMat(t.userData.code); if (t.material[4] !== want) { const mm = t.material.slice(); mm[4] = want; t.material = mm; } }); /* ters çevrilen okey masadaki ıstakada da ters */
   { const r0 = performance.now(); renderer.render(scene, camera); if (frames >= 0) { NET._rc = (NET._rc || 0) + performance.now() - r0; frames++; } }
   placeLabels();
@@ -1281,6 +1312,9 @@ requestAnimationFrame(loop);
 #rack2d .ledge,#rack2d .carve{display:none}
 #rack2d .carve{position:absolute;left:0;right:0;bottom:0;background:url(/img/rback_photo.jpg) center/100% 100%;box-shadow:inset 0 3px 4px rgba(0,0,0,.45)}
 #rack2d.on{display:block}
+html.zoom .msg{top:calc(env(safe-area-inset-top,0px) + 50px)!important;bottom:auto!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;max-width:min(30vw,230px)!important;font-size:11px;padding:4px 10px;line-height:1.25}
+#rack2d.rise{animation:rackRise 1s cubic-bezier(.2,.8,.25,1) both;transform-origin:50% 0}
+@keyframes rackRise{0%{transform:perspective(700px) translateY(-34%) rotateX(68deg) scale(.62);opacity:.0;filter:brightness(.7)}35%{opacity:1}100%{transform:none;opacity:1;filter:none}}
 #rack2d.myturn{border-top-color:#3ddc7a;box-shadow:0 -3px 0 #3ddc7a,0 -12px 26px rgba(61,220,122,.65),inset 0 2px 0 rgba(255,220,170,.35)}
 html.winshow .actions{display:none!important}
 #winBanner{position:absolute;left:50%;top:-38px;transform:translateX(-50%);z-index:5;display:none;padding:6px 16px;border-radius:14px;font:900 15px system-ui,sans-serif;color:#5a3a05;background:linear-gradient(#fff2c4,#f2bf4a);box-shadow:0 6px 16px rgba(0,0,0,.45);white-space:nowrap}
@@ -1299,24 +1333,29 @@ html.winshow .actions{display:none!important}
 #rack2d .ph{z-index:3;position:absolute;border-radius:6px;border:2px dashed rgba(255,215,130,.85);background:rgba(255,215,130,.12);pointer-events:none;display:none}
 #dropHint{position:fixed;z-index:59;pointer-events:none;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;background:rgba(0,0,0,.65);border:1px solid rgba(255,220,150,.6);display:none}
 html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
+@media (orientation:landscape){ html.r2 .actions,html.zoom .actions{bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;right:max(6px,calc((var(--rsp,80px) - 62px) / 2))!important;gap:8px!important;align-items:center}
+  html.r2 .actions .abtn,html.zoom .actions .abtn{width:62px;height:62px;border-radius:31px;padding:0 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px!important;line-height:1.1;border:3px solid rgba(255,255,255,.85);white-space:nowrap!important}
+  html.r2 .actions .abtn .ic,html.zoom .actions .abtn .ic{font-size:22px;line-height:24px}
+  html.r2 .actions .abtn:has(.cnt),html.zoom .actions .abtn:has(.cnt){width:auto;min-width:62px;flex-direction:row;gap:3px;font-size:10px!important}
+  html.r2 .actions .abtn:has(.cnt) .ic,html.zoom .actions .abtn:has(.cnt) .ic{font-size:16px} }
 html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
-html.r2 #turnTimer{bottom:auto!important;top:calc(64px + env(safe-area-inset-top,0px));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
+html.r2 #turnTimer,html.zoom #turnTimer{bottom:auto!important;top:calc(64px + env(safe-area-inset-top,0px));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
 html.r2 .rot{display:none!important}
-html.r2 .plabel{transform:translate(-50%,-50%);padding:2px 9px;gap:0;border-width:1.5px;border-radius:14px}
-html.r2 .plabel .av{display:none}
-html.r2 .plabel>span:last-child{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
-html.r2 .plabel b{font-size:12px}html.r2 .plabel small{display:none}html.r2 .plabel .lvb{display:none}
-html.r2 .plabel .lvb{font-size:9px;padding:0 4px}
-html.r2 #lb3{transform:translate(-50%,-50%) rotate(-90deg)}
-html.r2 #lb1{transform:translate(-50%,-50%) rotate(90deg)}
-html.r2 .plabel.talk,.plabel.talk{outline:3px solid #3fe08a;outline-offset:2px;box-shadow:0 0 18px rgba(63,224,138,.9)!important}
-html.r2 .plabel.turn{background:linear-gradient(180deg,#2fbf62,#1b8a43)!important;border-color:#b6ffcf!important;box-shadow:0 0 0 2px #7dffa8,0 0 18px rgba(80,255,140,.85)!important}
-html.r2 .plabel.turn small{color:#eafff0}
-html.r2 #cvJoin{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column} /* arama düğmeleri sol altta: üstteki Pes et / Davet et kapanmasın */
-html.r2 #cvBar{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column}
-html.r2 #cvSelf{aspect-ratio:4/3;top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
+html.r2 .plabel,html.zoom .plabel{transform:translate(-50%,-50%);padding:2px 9px;gap:0;border-width:1.5px;border-radius:14px}
+html.r2 .plabel .av,html.zoom .plabel .av{display:none}
+html.r2 .plabel>span:last-child,html.zoom .plabel>span:last-child{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+html.r2 .plabel b,html.zoom .plabel b{font-size:12px}html.r2 .plabel small,html.zoom .plabel small{display:none}html.r2 .plabel .lvb,html.zoom .plabel .lvb{display:none}
+html.r2 .plabel .lvb,html.zoom .plabel .lvb{font-size:9px;padding:0 4px}
+html.r2 #lb3,html.zoom #lb3{transform:translate(-50%,-50%) rotate(-90deg)}
+html.r2 #lb1,html.zoom #lb1{transform:translate(-50%,-50%) rotate(90deg)}
+html.r2 .plabel.talk,html.zoom .plabel.talk,.plabel.talk{outline:3px solid #3fe08a;outline-offset:2px;box-shadow:0 0 18px rgba(63,224,138,.9)!important}
+html.r2 .plabel.turn,html.zoom .plabel.turn{background:linear-gradient(180deg,#2fbf62,#1b8a43)!important;border-color:#b6ffcf!important;box-shadow:0 0 0 2px #7dffa8,0 0 18px rgba(80,255,140,.85)!important}
+html.r2 .plabel.turn small,html.zoom .plabel.turn small{color:#eafff0}
+html.r2 #cvJoin,html.zoom #cvJoin{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column} /* arama düğmeleri sol altta: üstteki Pes et / Davet et kapanmasın */
+html.r2 #cvBar,html.zoom #cvBar{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column}
+html.r2 #cvSelf,html.zoom #cvSelf{aspect-ratio:4/3;top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
 @media (orientation:portrait){ html.r2 #cvSelf{top:calc(112px + env(safe-area-inset-top,0px))} }
-html.frot.r2 #cvSelf video{width:75%!important;height:133.34%!important}
+html.frot.r2 #cvSelf video,html.frot.zoom #cvSelf video{width:75%!important;height:133.34%!important}
 html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 @media (orientation:portrait){
   html.r2 .actions{left:0!important;right:0!important;flex-direction:row!important;justify-content:center}
@@ -1339,14 +1378,16 @@ function rackLayout() {
   const gap = R2.gap = Math.max(2, Math.round(W * 0.004)); R2.rg = port ? 12 : 11;
   let tw = Math.floor((W - 16 - (R2.cols - 1) * gap) / R2.cols);
   let th = Math.round(tw * 1.385);
-  const maxH = (port ? 0.25 : 0.30) * H - 20 - (R2.rows - 1) * R2.rg;
+  const maxH = (port ? 0.25 : (window.__rkF || 0.31)) * H - 20 - (R2.rows - 1) * R2.rg; /* yatayda ıstaka büyük (masadaki kendi ıstakam gizli) */
   if (th * R2.rows > maxH) { th = Math.floor(maxH / R2.rows); tw = Math.floor(th / 1.385); }
+  if (!port) { const room = W - 2 * 76; /* yatayda iki yanda düğmelere yer kalsın */ while (tw > 20 && R2.cols * tw + (R2.cols - 1) * gap + Math.max(24, Math.round(tw * 1.2)) * 2 > room) tw--; th = Math.min(th, Math.round(tw * 1.385)); tw = Math.min(tw, Math.floor(th / 1.385) + 1); }
   R2.tw = tw; R2.th = th; R2.top = 10;
   // ıstaka genişliği taşlara göre: yan çevirince ekran boyu uzamasın, standart boyda ortada dursun
   const cw = R2.cols * tw + (R2.cols - 1) * gap; R2.W = port ? W : Math.min(W, cw + Math.max(24, Math.round(tw * 1.2)) * 2);
   R2.el.style.width = R2.W + 'px'; R2.el.style.left = Math.round((W - R2.W) / 2) + 'px'; R2.el.style.right = 'auto';
   R2.x0 = Math.round((R2.W - cw) / 2);
-  R2.cb = Math.round(Math.max(14, Math.min(26, th * 0.32)));
+  R2.cb = port ? Math.round(Math.max(14, Math.min(26, th * 0.32))) : Math.round(Math.max(30, Math.min(64, R2.W / 13))); /* yatay: önde senin ıstaka fotoğrafındaki oymalı pano, oyması net görünsün */
+  document.documentElement.style.setProperty('--rsp', Math.round((W - R2.W) / 2) + 'px'); /* ıstakanın yanındaki boşluk: düğmeler oraya */
   return R2.top + R2.rows * th + (R2.rows - 1) * R2.rg + 12 + R2.cb;
 }
 function slotXY(i) { const r = Math.floor(i / R2.cols), c = i % R2.cols; return { x: R2.x0 + c * (R2.tw + R2.gap), y: R2.top + r * (R2.th + R2.rg) }; }
@@ -1362,6 +1403,7 @@ function landSlot() { const w = R2.want; R2.want = null; return (w != null && w 
 function setRackOn(on) {
   if (on === R2.on) return;
   R2.on = on; R2.el.classList.toggle('on', on); document.documentElement.classList.toggle('r2', on);
+  if (on) { R2.el.classList.remove('rise'); void R2.el.offsetWidth; R2.el.classList.add('rise'); setTimeout(() => R2.el.classList.remove('rise'), 1100); }
   R2.h = on ? rackLayout() : 0; R2.el.style.height = R2.h + 'px'; R2.sig = ''; resize();
 }
 let r2LayoutKey = '';
@@ -1379,7 +1421,7 @@ function oppPlace(v, i, n, t) {
 }
 function r2dFrame() {
   const any = myTiles.some(Boolean);
-  setRackOn(any);
+  setRackOn(any && G.phase !== 'deal' && !!window.__useR2); /* ekranda ayrı düz ıstaka yok: masadaki kavisli ıstakaya yaklaşılır */ /* dağıtım bitene kadar sadece masadaki ıstaka; sonra ıstaka masadan kalkıp ekrana gelir */
   if (!R2.on) return;
   const lk = window.innerWidth + 'x' + window.innerHeight;
   if (lk !== r2LayoutKey) { r2LayoutKey = lk; R2.h = rackLayout(); R2.el.style.height = R2.h + 'px'; resize(); R2.sig = ''; handBuild();
@@ -2172,4 +2214,4 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
 // test kancası
 
-window.__okey = { camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
+window.__okey = { sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
