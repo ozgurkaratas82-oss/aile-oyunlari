@@ -5920,7 +5920,12 @@ var require_fs = __commonJS({
     try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyas\u0131 \xE7alarken web sesleri de sessiz d\xFC\u011Fmeye tak\u0131lmaz */
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { D.addEventListener(ev, kick, true); });
-  D.addEventListener('visibilitychange', function () { if (!D.hidden && el) { try { el.play().catch(function () {}); } catch (e) {} } });
+  D.addEventListener('visibilitychange', function () {
+    if (D.hidden) { /* uygulamadan \xE7\u0131k\u0131nca sessiz ses dursun: oyun arkada \xE7al\u0131\u015Fmaya devam etmesin (pil/\u0131s\u0131nma) */
+      if (el && !inCall()) { try { el.pause(); } catch (e) {} setSession('auto'); }
+      return; }
+    if (el) { try { el.play().catch(function () {}); } catch (e) {} } });
+  window.addEventListener('pagehide', function () { if (el) { try { el.pause(); } catch (e) {} } });
   try { /* g\xF6r\xFCnt\xFCl\xFC/sesli aramada mikrofon \xE7al\u0131\u015Fs\u0131n */
     var md = navigator.mediaDevices; if (md && md.getUserMedia) { var g = md.getUserMedia.bind(md); md.getUserMedia = function (c) { setSession('play-and-record'); return g(c); }; }
   } catch (e) {}

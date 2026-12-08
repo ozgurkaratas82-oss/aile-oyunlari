@@ -51,7 +51,12 @@
     try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyası çalarken web sesleri de sessiz düğmeye takılmaz */
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { D.addEventListener(ev, kick, true); });
-  D.addEventListener('visibilitychange', function () { if (!D.hidden && el) { try { el.play().catch(function () {}); } catch (e) {} } });
+  D.addEventListener('visibilitychange', function () {
+    if (D.hidden) { /* uygulamadan çıkınca sessiz ses dursun: oyun arkada çalışmaya devam etmesin (pil/ısınma) */
+      if (el && !inCall()) { try { el.pause(); } catch (e) {} setSession('auto'); }
+      return; }
+    if (el) { try { el.play().catch(function () {}); } catch (e) {} } });
+  window.addEventListener('pagehide', function () { if (el) { try { el.pause(); } catch (e) {} } });
   try { /* görüntülü/sesli aramada mikrofon çalışsın */
     var md = navigator.mediaDevices; if (md && md.getUserMedia) { var g = md.getUserMedia.bind(md); md.getUserMedia = function (c) { setSession('play-and-record'); return g(c); }; }
   } catch (e) {}
