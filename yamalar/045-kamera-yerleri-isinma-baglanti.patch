@@ -1,0 +1,261 @@
+diff --git a/src/call.js b/src/call.js
+index baa214c..f1da24a 100644
+--- a/src/call.js
++++ b/src/call.js
+@@ -82,5 +82,10 @@
+     pc.ontrack = function (e) { tileFor(peer, name); var v = peers[peer].video; if (v.srcObject !== e.streams[0]) { v.srcObject = e.streams[0]; v.play && v.play().catch(function () {}); talkMeter(peer, e.streams[0]); } };
+-    pc.onconnectionstatechange = function () { if (pc.connectionState === 'failed') { toast((name || 'Bir kişi') + ' ile bağlantı kurulamadı (ağ engelliyor olabilir)'); } };
++    pc.onconnectionstatechange = function () {
++      var st = pc.connectionState;
++      if (st === 'disconnected' || st === 'failed') { clearTimeout(pc._rt); pc._rt = setTimeout(function () { if (pc.connectionState !== 'connected' && inCall && me < peer) restart(peer); }, st === 'failed' ? 300 : 2500); } /* kopan görüntüyü kendiliğinden yeniden bağla */
++    };
+     return pc;
+   }
++  function restart(peer) { var p = peers[peer]; if (!p || !p.pc || p.pc.signalingState === 'closed') return; var pc = p.pc;
++    pc.createOffer({ iceRestart: true }).then(function (o) { return pc.setLocalDescription(o); }).then(function () { post('signal', { room: cfg.room, from: me, to: peer, data: { sdp: pc.localDescription } }); }).catch(function () {}); }
+   function call(peer, name) {
+@@ -94,3 +99,4 @@
+     if (d.sdp) {
+-      pc.setRemoteDescription(d.sdp).then(function () {
++      if (d.sdp.type === 'offer' && pc.signalingState === 'have-local-offer') { if (me < m.from) return; /* ikisi aynı anda aradı: küçük olan kazanır */ }
++      (d.sdp.type === 'offer' && pc.signalingState === 'have-local-offer' ? pc.setLocalDescription({ type: 'rollback' }) : Promise.resolve()).then(function () { return pc.setRemoteDescription(d.sdp); }).then(function () {
+         (peers[m.from].qi || []).forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); }); peers[m.from].qi = [];
+@@ -110,2 +116,3 @@
+       if (prev.indexOf(x.peer) < 0 && C._fresh) { call(x.peer, x.name); }
++      else if (prev.indexOf(x.peer) < 0 && prev.length) { toast((x.name || 'Biri') + ' görüşmeye katıldı'); chime(); } /* görüşmedekilere haber ver */
+       peers[x.peer] = peers[x.peer] || {}; peers[x.peer].member = x;
+@@ -115,2 +122,3 @@
+   }
++  function chime() { try { var A3 = new (window.AudioContext || window.webkitAudioContext)(); [0, 0.15].forEach(function (d, i) { var o = A3.createOscillator(), g = A3.createGain(); o.frequency.value = i ? 990 : 660; g.gain.setValueAtTime(0.0001, A3.currentTime + d); g.gain.exponentialRampToValueAtTime(0.2, A3.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, A3.currentTime + d + 0.25); o.connect(g); g.connect(A3.destination); o.start(A3.currentTime + d); o.stop(A3.currentTime + d + 0.3); }); setTimeout(function () { try { A3.close(); } catch (e) {} }, 900); } catch (e) {} try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+   function drop(k) { var p = peers[k]; if (!p) return; try { p.pc && p.pc.close(); } catch (e) {} if (p.tile) p.tile.remove(); delete peers[k]; }
+@@ -140,3 +148,3 @@
+       if (p.meter) { var on = p.meter() > 18; p.tile.classList.toggle('talk', on); p.talk = on; }
+-      var t = p.tile, aud = p.member && p.member.cam === false; t.classList.toggle('audio', !!aud);
++      var t = p.tile, aud = p.member && p.member.cam === false; t.classList.toggle('audio', !!aud); t.classList.toggle('rotv', !!(p.member && p.member.rot)); /* yan oynayanın görüntüsü düz */
+       // ekran boyuna göre en büyük boy (yan çevirince küçülür, taşmaz)
+@@ -145,4 +153,4 @@
+       else if (cfg.place) { var pos = cfg.place(p.member || { name: p.name }); if (pos) {
+-        var w = Math.min(pos.w || 150, maxW); if (aud) w = Math.min(w, 84); var h = aud ? w : w * 3 / 4;
+-        t.style.width = w + 'px'; t.style.display = ''; keepIn(t, pos.x - w / 2, pos.y - h); } }
++        var w = pos.c ? pos.w : Math.min(pos.w || 150, maxW); if (aud) w = Math.min(w, pos.c ? pos.w * 0.75 : 84); var h = aud ? w : w * 3 / 4;
++        t.style.width = w + 'px'; t.style.display = ''; keepIn(t, pos.x - w / 2, pos.c ? pos.y - h / 2 : pos.y - h); } }
+     });
+@@ -150,3 +158,3 @@
+     var sv = $('cvSelf'); if (sv && selfMeter) { selfTalk = mic && selfMeter() > 18; sv.classList.toggle('talk', selfTalk); }
+-    if (sv) { sv.style.width = Math.min(96, innerHeight * 0.16, innerWidth * 0.2) + 'px'; if (sv._free) keepIn(sv, sv._fx, sv._fy); }
++    if (sv) { sv.style.width = (cfg.size ? cfg.size() : Math.min(96, innerHeight * 0.16, innerWidth * 0.2)) + 'px'; /* oyun isterse herkesle aynı boy */ if (sv._free) keepIn(sv, sv._fx, sv._fy); }
+     requestAnimationFrame(frame);
+@@ -223,2 +231,3 @@
+   C.leave = function () {
++    if (inCall && me && cfg) post('leave', { room: cfg.room, from: me }); /* bilerek kapattı: hemen düşür */
+     inCall = false; if (es) try { es.close(); } catch (e) {} es = null;
+@@ -232,2 +241,3 @@
+     if (!inCall || !local) return;
++    Object.keys(peers).forEach(function (k) { var pc = peers[k].pc; if (pc && pc.connectionState !== 'connected' && pc.connectionState !== 'connecting') restart(k); }); /* dönünce görüntüyü hemen geri getir */
+     Object.keys(peers).forEach(function (k) { var v = peers[k].video; if (v && v.paused && v.play) v.play().catch(function () {}); });
+diff --git a/src/callserver.js b/src/callserver.js
+index f5aa00b..815c0b5 100644
+--- a/src/callserver.js
++++ b/src/callserver.js
+@@ -16,2 +16,3 @@ function watch(req, res, url) {
+ }
++function cur0(r, peer, res) { const c = r.get(peer); return !!(c && c.res === res && !c.left); }
+ function events(req, res, url) {
+@@ -24,2 +25,3 @@ function events(req, res, url) {
+   const old = r.get(peer); if (old) try { old.res.end(); } catch (e) {}
++  if (pid) for (const [k, v] of r) if (k !== peer && v.pid === pid) { v.left = true; r.delete(k); try { v.res.end(); } catch (e) {} } /* sayfası yenilenen kişinin eski hayaleti kalmasın */
+   r.set(peer, { res, name, pid, cam: url.searchParams.get('cam') !== '0' });
+@@ -27,3 +29,3 @@ function events(req, res, url) {
+   const ka = setInterval(() => { try { res.write(': k\n\n'); } catch (e) {} }, 20000);
+-  req.on('close', () => { clearInterval(ka); const cur = r.get(peer); if (cur && cur.res === res) { r.delete(peer); if (!r.size) delete rooms[room]; else announce(room); } });
++  req.on('close', () => { clearInterval(ka); /* uygulamadan çıkıp dönen kişi görüşmeden düşmesin: 60 sn bekle */ setTimeout(() => { const cur = r.get(peer); if (cur && cur.res === res) { r.delete(peer); if (!r.size) { if (rooms[room] === r) delete rooms[room]; } else announce(room); } }, cur0(r, peer, res) ? 60e3 : 0); });
+ }
+@@ -32,2 +34,3 @@ function api(act, b, res, json) {
+   if (act === 'signal') { const to = r.get(b.to); if (to) send(to.res, 'signal', { from: b.from, data: b.data }); return json(res, 200, { ok: true }); }
++  if (act === 'leave') { const me = r.get(b.from); if (me) { me.left = true; r.delete(b.from); try { me.res.end(); } catch (e) {} if (!r.size) delete rooms[b.room]; else announce(b.room); } return json(res, 200, { ok: true }); }
+   if (act === 'state') { const me = r.get(b.from); if (me) { me.cam = !!b.cam; me.mic = !!b.mic; me.rot = !!b.rot; announce(b.room); } return json(res, 200, { ok: true }); }
+diff --git a/src/okey.html b/src/okey.html
+index 42ff9d9..b84003f 100644
+--- a/src/okey.html
++++ b/src/okey.html
+@@ -126,3 +126,3 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
+ @keyframes roPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(95,224,143,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 12px rgba(95,224,143,0)}}
+-#turnTimer{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:41;background:#e5383b;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:pulse .8s ease-in-out infinite alternate;max-width:92vw;text-align:center}
++#turnTimer{pointer-events:none;position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:41;background:#e5383b;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:pulse .8s ease-in-out infinite alternate;max-width:92vw;text-align:center}
+ @keyframes pulse{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.04)}}
+diff --git a/src/okey3d.js b/src/okey3d.js
+index 5197652..0402d94 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -42,6 +42,7 @@ const canvas = $('c3d');
+ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
++const PHONE = /iPhone|iPod|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 500; /* telefonda ısınmayı azalt */
+ const LOW = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3 || Math.min(screen.width, screen.height) < 380;
+-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 2 : 2.5));
++renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
+ renderer.shadowMap.enabled = true;
+-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
++renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+ renderer.toneMapping = THREE.ACESFilmicToneMapping;
+@@ -52,3 +53,3 @@ scene.fog = new THREE.Fog(0x120c08, 5, 12);
+ const camera = new THREE.PerspectiveCamera(48, 1, 0.05, 50);
+-{ const upm = camera.updateProjectionMatrix.bind(camera); camera.updateProjectionMatrix = () => { upm(); const sy = camera.userData.sy || 1; const ty = camera.userData.ty || 0; if (sy !== 1 || ty) { camera.projectionMatrix.elements[5] *= sy; camera.projectionMatrix.elements[9] = camera.projectionMatrix.elements[9] * sy - ty; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }; } /* dikeyde boyuna orantılı uzatma */
++{ const upm = camera.updateProjectionMatrix.bind(camera); camera.updateProjectionMatrix = () => { upm(); const sy = camera.userData.sy || 1; const ty = camera.userData.ty || 0; const sxx = camera.userData.sx || 1; if (sy !== 1 || ty || sxx !== 1) { camera.projectionMatrix.elements[0] *= sxx; camera.projectionMatrix.elements[5] *= sy; camera.projectionMatrix.elements[9] = camera.projectionMatrix.elements[9] * sy - ty; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); } }; } /* dikeyde boyuna orantılı uzatma */
+ 
+@@ -1154,2 +1155,19 @@ function placeLabels() {
+ 
++/* görüntülü konuşma: rakibin kamerası kendi ıstakasının arka (oyuncu) tarafında, ıstakayı örtmeden; herkes eşit boyda */
++function camSize() { return Math.max(72, Math.min(96, innerHeight * 0.22)); }
++function camSpot(v) {
++  const r = canvas.getBoundingClientRect(), w = camSize(), h = w * 3 / 4, pts = [];
++  for (const a of [-0.5, 0.5]) for (const b of [0, 0.13]) for (const c of [0.68, 0.84]) { tmpV.set(a, b, c).applyAxisAngle(Y, SEAT_ANGLES[v]).project(camera); pts.push([r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]); }
++  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), gap = 4, top = 4;
++  if (v === 2) { /* karşı: ıstakanın arkası (üstü); üstteki düğmelerin arasına sığdır */
++    const cy = Math.max(top + h / 2, y0 - gap - h / 2); let cx = (x0 + x1) / 2, L = 0, Rr = innerWidth;
++    document.querySelectorAll('button, .topbar a').forEach((b) => { if (!b.offsetParent || b.closest('.cv-tile,#cvBar')) return; const q = b.getBoundingClientRect(); if (q.top > cy + h / 2 || q.bottom < cy - h / 2 || q.width > innerWidth * 0.5) return; if (q.right <= cx) L = Math.max(L, q.right); else if (q.left >= cx) Rr = Math.min(Rr, q.left); else if (q.left + q.width / 2 < cx) L = Math.max(L, q.right); else Rr = Math.min(Rr, q.left); });
++    cx = Math.max(L + 6 + w / 2, Math.min(Rr - 6 - w / 2, cx));
++    return { x: cx, y: cy, w, c: 1 };
++  }
++  /* yanlar: ıstakanın arka (dış) tarafı, ıstakanın uzak ucu hizasında; sağdaki düğmelere ve isimlere binmez */
++  const cy = Math.max(top + 40 + h / 2, y0 + h / 2), near = pts.filter((p) => p[1] <= cy + h / 2 + 10);
++  const left = (x0 + x1) / 2 < r.left + r.width / 2, nx = near.length ? near.map((p) => p[0]) : xs;
++  return { x: left ? Math.min(...nx) - gap - w / 2 : Math.max(...nx) + gap + w / 2, y: cy, w, c: 1 };
++}
+ // ---------- Kamera ----------
+@@ -1174,3 +1192,3 @@ function resize() {
+     camera.position.set(0, d, cz + d * 0.17); camera.lookAt(0, 0, cz);
+-    camera.userData.sy = 1; camera.userData.ty = 0; camera.updateProjectionMatrix();
++    camera.userData.sy = 1; camera.userData.ty = 0; camera.userData.sx = 1; camera.updateProjectionMatrix();
+     camera.clearViewOffset();
+@@ -1190,2 +1208,7 @@ function resize() {
+       if (best) { put(best.k, best.d); d = best.d; camera.setViewOffset(w, h, 0, Math.round(best.dy), w, h); }
++      if (!portrait) { /* masa enine uzasın; sağ-sol ıstakalar ekranda tam kalsın */
++        camera.updateProjectionMatrix(); camera.updateMatrixWorld(); let mx = 0;
++        for (const z of [-0.9, -0.5, 0, 0.4, 0.62]) for (const y of [0.02, 0.22]) { v.set(1.0, y, z).project(camera); mx = Math.max(mx, Math.abs(v.x)); }
++        camera.userData.sx = Math.max(1, Math.min(1.3, 0.97 / Math.max(0.1, mx)));
++      } else camera.userData.sx = 1;
+     }
+@@ -1210,7 +1233,14 @@ const pickGlow = (() => {
+ const indGlow = (() => { const m = pickGlow.clone(); m.material = pickGlow.material.clone(); m.scale.setScalar(1); m.visible = false; scene.add(m); return m; })();
++let lastDraw = 0, lastAct = 0; ['pointerdown', 'pointermove', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { lastAct = performance.now(); }, { passive: true }));
+ function loop(now) {
++  /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
++  const busy = anims.length || drag || now - lastAct < 1500 || G.busy;
++  const gap = busy ? 31 : 80;
++  if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
++  lastDraw = now;
++  if (busy || now - (NET._sh || 0) > 1000) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
+   if (!fpsStart) fpsStart = now;
+-  if (!degraded && ++frames === 90) {
+-    const avg = (now - fpsStart) / 90;
+-    if (avg > 38) { degraded = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => m.needsUpdate = true); } }); resize(); }
++  if (!degraded && frames >= 60) {
++    const avg = (NET._rc || 0) / frames; frames = -1e9; /* yalnızca çizim süresi ölçülür */
++    if (avg > 20) { degraded = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => m.needsUpdate = true); } }); resize(); }
+   }
+@@ -1233,3 +1263,3 @@ function loop(now) {
+   myTiles.forEach((t) => { if (!t) return; const want = t.userData.flip ? faceMat('back') : faceMat(t.userData.code); if (t.material[4] !== want) { const mm = t.material.slice(); mm[4] = want; t.material = mm; } }); /* ters çevrilen okey masadaki ıstakada da ters */
+-  renderer.render(scene, camera);
++  { const r0 = performance.now(); renderer.render(scene, camera); if (frames >= 0) { NET._rc = (NET._rc || 0) + performance.now() - r0; frames++; } }
+   placeLabels();
+@@ -1272,3 +1302,3 @@ html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
+ html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
+-html.r2 #turnTimer{bottom:calc(var(--rk) + 10px)!important}
++html.r2 #turnTimer{bottom:auto!important;top:calc(64px + env(safe-area-inset-top,0px));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
+ html.r2 .rot{display:none!important}
+@@ -1286,4 +1316,5 @@ html.r2 #cvJoin{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom
+ html.r2 #cvBar{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column}
+-html.r2 #cvSelf{top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
++html.r2 #cvSelf{aspect-ratio:4/3;top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
+ @media (orientation:portrait){ html.r2 #cvSelf{top:calc(112px + env(safe-area-inset-top,0px))} }
++html.frot.r2 #cvSelf video{width:75%!important;height:133.34%!important}
+ html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
+@@ -1292,3 +1323,3 @@ html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
+   html.r2 .msg{top:calc(env(safe-area-inset-top,0px) + 58px)!important;bottom:auto!important;max-width:94vw!important;left:50%!important;transform:translateX(-50%)!important}
+-  html.r2 #turnTimer{bottom:calc(var(--rk) + 96px)!important}
++  html.r2 #turnTimer{bottom:auto!important}
+ }
+@@ -1422,3 +1453,3 @@ function moveInRack(m, to) {
+ document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { /* WhatsApp vb.den dönünce ıstaka yeniden kurulsun (kaybolmasın) */
+-  try { if (window.__rotApply) window.__rotApply(); } catch (e) {} r2LayoutKey = ''; R2.sig = ''; resize(); }, 350); });
++  try { if (window.__rotApply) window.__rotApply(); } catch (e) {} r2LayoutKey = ''; R2.sig = ''; resize(); if (NET.on && NET.id) netConnect(NET.id); /* bağlantıyı tazele, kaçan hamleler gelsin */ }, 150); });
+ window.addEventListener('pageshow', () => { r2LayoutKey = ''; R2.sig = ''; try { if (window.__rotApply) window.__rotApply(); } catch (e) {} resize(); });
+@@ -1504,3 +1535,3 @@ const H3 = { r: null, scene: null, cam: null, group: null, rack: null, meshes: n
+     const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 2 : 2.5));
++    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
+     r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+@@ -1792,2 +1823,3 @@ function vis(s) { return (s - NET.my + 4) % 4; }
+ function netPost(a, body) {
++  if (['draw', 'discard', 'finish', 'isle', 'open'].includes(a)) { const s0 = NET.lastSeq; setTimeout(() => { if (NET.on && NET.id && NET.lastSeq === s0) netConnect(NET.id); }, 5000); } /* 5 sn cevap gelmezse bağlantıyı tazele (taş havada donmasın) */
+   return fetch('/api/okey/' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pid: myPid(), name: LSg('tb_name') || 'Oyuncu', id: NET.id }, body)) })
+@@ -1851,5 +1883,5 @@ function onTable(msg) {
+     NET.callRoom = 'okey:' + sn.id;
+-    CALL.setup({ room: NET.callRoom, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), place: (m) => {
++    CALL.setup({ room: NET.callRoom, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), size: camSize, place: (m) => {
+       // görüntü, o kişinin oturduğu ıstakanın yanında (kim hangi taraftaysa orada)
+-      const at = (v) => { const r = $('lb' + v).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - 4, w: window.innerHeight < 500 ? 104 : (innerHeight > innerWidth ? 104 : 150) /* dikeyde küçük: masayı örtmesin */ }; };
++      const at = (v) => camSpot(v); /* ıstakanın arka tarafı, herkes eşit boy */
+       const seats = (NET.snap && NET.snap.seats) || [];
+@@ -1870,3 +1902,6 @@ function onTable(msg) {
+   }
+-  if (!NET.on) { NET.on = true; NET.seq = sn.seq; netRebuild(sn); return; }
++  if (!NET.on) { NET.on = true; NET.seq = sn.seq; NET.lastSeq = sn.seq; netRebuild(sn); return; }
++  if (!msg.events.length && NET.lastSeq != null && sn.seq !== NET.lastSeq && sn.phase !== 'lobby') { /* bağlantı koptu-geldi, aradaki hamleler kaçtı: masayı sunucudan baştan kur (donma olmasın) */
++    NET.lastSeq = sn.seq; NET.q.length = 0; NET.busy = false; NET.dealing = false; netRebuild(sn); return; }
++  NET.lastSeq = sn.seq;
+   msg.events.forEach((e) => NET.q.push(e));
+@@ -2138,2 +2173,3 @@ setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table');
+ // test kancası
+-window.__okey = { turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
++
++window.__okey = { camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
+diff --git a/src/okeyserver.js b/src/okeyserver.js
+index d421939..fc389b7 100644
+--- a/src/okeyserver.js
++++ b/src/okeyserver.js
+@@ -291,3 +291,3 @@ function api(act, b, res, json) {
+       if (t.phase !== 'lobby') { // oyun sürerken bilgisayarın yerine geçilebilir; yer yoksa misafir olarak izler
+-        s = b.watch ? -1 : t.seats.findIndex((x) => x && x.bot);
++        s = b.watch ? -1 : (t.seats.findIndex((x) => x && x.bot && x.back === pid) >= 0 ? t.seats.findIndex((x) => x && x.bot && x.back === pid) : t.seats.findIndex((x) => x && x.bot));
+       } else { s = b.watch ? -1 : Number.isInteger(b.seat) && !t.seats[b.seat] ? b.seat : t.seats.findIndex((x) => !x); }
+@@ -333,3 +333,3 @@ function api(act, b, res, json) {
+ }
+-function leave(t, pid, resign) {
++function leave(t, pid, resign, auto) {
+   const s = seatOf(t, pid);
+@@ -341,3 +341,3 @@ function leave(t, pid, resign) {
+     const gone = t.seats[s].name;
+-    t.seats[s] = { pid: 'bot' + s, name: 'Robot (' + gone + ')', bot: true };
++    t.seats[s] = { pid: 'bot' + s, name: 'Robot (' + gone + ')', bot: true, back: auto ? pid : undefined, backName: gone }; /* bağlantısı koptuysa dönünce yerini geri alır */
+     log(t, { t: resign ? 'resign' : 'left', s, name: gone });
+@@ -353,2 +353,3 @@ function events(req, res, url) {
+   res.write('retry: 2000\n\n');
++  { const t0 = tables[id]; if (t0 && pid && t0.phase !== 'lobby' && seatOf(t0, pid) < 0) { const k = t0.seats.findIndex((x) => x && x.bot && x.back === pid); if (k >= 0) { t0.seats[k] = { pid, name: t0.seats[k].backName || 'Oyuncu' }; log(t0, { t: 'sit', s: k, name: t0.seats[k].name, was: 'Robot' }); } } } /* geri dönen oyuncu robottan yerini alır */
+   const c = { res, pid, table: tables[id] && (seatOf(tables[id], pid) >= 0 || watcherOf(tables[id], pid)) ? id : null, seq: 0 };
+@@ -372,2 +373,16 @@ setInterval(() => {
+ }, 60000);
++// bağlantısı kopan oyuncu (şarjı bitti, internet gitti) 60 sn içinde dönmezse yerine robot otursun; diğerleri oyuna devam etsin
++setInterval(() => {
++  const now = Date.now();
++  for (const t of Object.values(tables)) {
++    if (t.phase === 'lobby') continue; t.gone = t.gone || {};
++    t.seats.forEach((x) => {
++      if (!x || x.bot) return;
++      const on = [...okClients].some((c) => c.table === t.id && c.pid === x.pid);
++      if (on) { delete t.gone[x.pid]; return; }
++      if (!t.gone[x.pid]) { t.gone[x.pid] = now; return; }
++      if (now - t.gone[x.pid] > 120e3 && t.seats.some((y) => y && !y.bot && y.pid !== x.pid && [...okClients].some((c) => c.table === t.id && c.pid === y.pid))) { delete t.gone[x.pid]; leave(t, x.pid, false, true); }
++    });
++  }
++}, 10000);
+ module.exports = { api, events, tables };
+diff --git a/src/tavla3d.js b/src/tavla3d.js
+index 939cb68..2e4147e 100644
+--- a/src/tavla3d.js
++++ b/src/tavla3d.js
+@@ -515,3 +515,3 @@ TV.init = function (el) {
+   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2));
++  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (LOW || /iPhone|iPod|Android/i.test(navigator.userAgent)) ? 1.5 : 2));
+   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
