@@ -301,6 +301,10 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   var _so=showName; showName=function(){ _so(); loadRank(); };
   showName(); if(!SSg('ao_named')) openModal();
 })();
+  /* Okey ayrı sekmede açılsın: oyundaki Çık tuşu o sekmeyi tamamen kapatabilsin (tarayıcı yalnızca kendi açtığı sekmeyi kapatır) */
+  document.querySelectorAll('a[href="/okey"]').forEach(function(a){ a.addEventListener('click', function(e){
+    var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone; if (sa) return;
+    var w = null; try { w = window.open('/okey', '_blank'); } catch (x) {} if (w) e.preventDefault(); }); });
 </script>
 </body>
 </html>

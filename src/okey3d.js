@@ -2347,8 +2347,9 @@ window.__okey = { celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => 
       try { renderer.setAnimationLoop(null); renderer.dispose(); } catch (e) {}
       try { window.close(); } catch (e) {}
       setTimeout(() => { /* tarayıcı kapatmaya izin vermezse: her şey durmuş boş ekran */
-        document.body.innerHTML = '<div style="position:fixed;inset:0;background:#000;color:#9a8a7a;display:flex;align-items:center;justify-content:center;font:600 15px system-ui,sans-serif;text-align:center;padding:20px">Oyundan çıkıldı.<br>Uygulamayı kaydırarak kapatabilirsin.</div>';
-      }, 250);
+        document.body.innerHTML = '<div style="position:fixed;inset:0;background:#000"></div>';
+        try { location.replace('about:blank'); } catch (e) {} /* internet sayfasından tamamen çık: oyun sayfası kapanır */
+      }, 200);
     };
     if (NET.on && NET.id) { try { LSs('okey_table', ''); } catch (e) {} Promise.race([netPost('leave', {}), new Promise((r) => setTimeout(r, 1500))]).then(done, done); } else done();
   };
