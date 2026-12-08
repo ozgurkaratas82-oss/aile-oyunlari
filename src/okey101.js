@@ -60,13 +60,18 @@ function candidates(hand, okey) {
   }
   return { out: out.sort((x, y) => y.value - x.value), W, cnt };
 }
-function bestMelds(hand, okey) {
+function bestMelds(hand, okey, opts) {
   const { out, W, cnt } = candidates(hand, okey);
-  let best = { value: 0, melds: [] }, steps = 0;
+  const kl = !!(opts && opts.klasik); /* klasik okey: puan değil, perlere/serilere en çok taşı sokan; eşitse kalanlarda seriye/pere en yakın olan */
+  let best = { value: 0, score: -1, melds: [] }, steps = 0;
   const useC = Object.assign({}, cnt);
+  const pot = () => { let p = 0; for (const k in useC) { const n = useC[k]; if (n <= 0) continue; const c = k[0], v = parseInt(k.slice(1), 10);
+    if (useC[c + (v + 1)] > 0 || useC[c + (v - 1)] > 0) p += 2; else if (useC[c + (v + 2)] > 0 || useC[c + (v - 2)] > 0) p += 1;
+    if (COLORS.some((o) => o !== c && useC[o + v] > 0)) p += 2; } return p; };
   const go = (i, w, val, chosen) => {
     if (++steps > 30000) return;
-    if (val > best.value) best = { value: val, melds: chosen.slice() };
+    const sc = kl ? chosen.reduce((a, m) => a + m.real.length + m.wild, 0) * 1000 + pot() * 10 + val / 100 : val;
+    if (sc > best.score) best = { value: val, score: sc, melds: chosen.slice() };
     for (let j = i; j < out.length; j++) {
       const m = out[j]; if (m.wild > w) continue;
       if (!m.real.every((c) => useC[c] > 0)) continue;

@@ -379,6 +379,7 @@ const IND_S = 1.55, ACT_S = 1.38, MID_GAP = 0.014; // gösterge ve çekim kulesi
 const IND_T = 0.75; /* gösterge yatık değil: oyuncuya doğru kalkık durur, net okunur */
 const IND_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-IND_T, 0, 0));
 const IND_POS = new THREE.Vector3(-MID_GAP - TW * IND_S / 2, HUB_Y + IND_S * (TH / 2 * Math.cos(IND_T) + TD / 2 * Math.sin(IND_T)) + 0.002, 0.03);
+const finTiles = []; /* bitiren taşlar: yeni elde masadan kaldırılır */
 const FIN_POS = new THREE.Vector3(IND_POS.x + 0.008, HUB_Y + TD * IND_S * 1.5 + 0.004, IND_POS.z + 0.045); // bitiren taş göstergenin önüne
 const act = [], res = []; // çekilecek (gösterge yanı), yedek (oyuncuların önü)
 const backQ = (ang) => new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, ang, 0, 'YXZ'));
@@ -561,6 +562,12 @@ function slotOf(i) {
   if (typeof R2 !== 'undefined' && R2.on && R2.cols < 15) { const n = R2.cols, r = Math.floor(i / n), c = i % n; if (r === 0) return [1, c]; if (r === 1) return [0, c]; const rem = i - 2 * n, half = 15 - n; return rem < half ? [1, n + rem] : [0, n + rem - half]; }
   return i < 15 ? [1, i] : [0, i - 15];
 }
+function flipOkey(m) { /* okey taşını ters çevir / geri çevir (rakipler görmesin diye) */
+  if (!m || m.userData.code !== G.okey || G.indOpen === false || NET.watch) return false;
+  m.userData.flip = !m.userData.flip; m.userData.sel = false; clack(); try { navigator.vibrate && navigator.vibrate(18); } catch (x) {}
+  if (m.userData.slot != null) { const [tier, idx] = slotOf(m.userData.slot); animate(m, slotWorld(0, tier, idx), slotQuat(0), 160, 0, 0.02); }
+  R2.sig = ''; return true;
+}
 function placeMine(i, mesh, dur = 300, delay = 0, arc = 0.05) {
   const [tier, idx] = slotOf(i); const p = slotWorld(0, tier, idx);
   mesh.userData.slot = i; mesh.userData.sel = false;
@@ -611,7 +618,7 @@ function sortSeri(h) { /* hiçbir taş kaybolmasın: eksik kalan olursa boş yuv
   return out;
 }
 function sortSeri0(h) {
-  let res; try { res = R101.bestMelds(h, G.okey); } catch (e) { res = { melds: [], rest: h.slice() }; }
+  let res; try { res = R101.bestMelds(h, G.okey, { klasik: !is101() }); } catch (e) { res = { melds: [], rest: h.slice() }; }
   const groups = res.melds.map(orderRunCodes);
   const key = (c) => c === G.okey ? 999 : COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
   const rest = (res.rest || []).slice().sort((a, b) => key(a) - key(b));
@@ -867,6 +874,7 @@ function clearTable() {
   seats.forEach((s) => { s.tiles.forEach((t) => scene.remove(t)); s.tiles = []; });
   G.disc.forEach((d) => d.forEach((m) => scene.remove(m))); G.disc = [[], [], [], []];
   if (indicator) scene.remove(indicator);
+  finTiles.forEach((t) => scene.remove(t)); finTiles.length = 0;
 }
 function deal(given) {
   clearTable(); act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
@@ -1053,7 +1061,7 @@ function meFinish(mesh) {
   else { const f = findFinish(codes.map((m) => m.userData.code)); res = f ? { type: f.type, okeyDiscard: f.okeyDiscard, mesh: codes[f.idx] } : null; }
   if (!res) { if (mesh) snapBack(mesh); toast('Henüz bitmiyor — eldeki taşlar per ya da seri oluşturmuyor'); return; }
   const m = res.mesh; myTiles[m.userData.slot] = null;
-  animate(m, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack);
+  finTiles.push(m); animate(m, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack);
   endHand(0, res.type, res.okeyDiscard);
 }
 function botTurn() {
@@ -1081,7 +1089,7 @@ function botDiscard(s, hand) {
     if (fin) {
       const code = hand[fin.idx]; hand.splice(fin.idx, 1);
       const m = seats[s].tiles.pop(); scene.remove(m); const show = makeTile(code); show.position.copy(m.position); scene.add(show);
-      animate(show, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack);
+      finTiles.push(show); animate(show, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack);
       endHand(s, fin.type, fin.okeyDiscard); return;
     }
     const di = botChooseDiscard(hand, s); const code = hand.splice(di, 1)[0];
@@ -1179,11 +1187,13 @@ function setPtr(e) { const r = canvas.getBoundingClientRect(); ptr.set(((e.clien
 function screenOf(v) { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; }
 canvas.addEventListener('pointerdown', (e) => {
   unlock(); setPtr(e);
+  if (drag) { const old = drag; drag = null; clearTimeout(old.lp); if (old.m && old.m.userData.slot != null) placeMine(old.m.userData.slot, old.m, 160, 0, 0.01); } /* yarım kalmış (iptal edilen) sürükleme takılı kalmasın */
   const mine = R2.on ? [] : myTiles.filter(Boolean);
   const hit = ray.intersectObjects(mine, false)[0];
   if (hit) {
     const m = hit.object; const camDir = new THREE.Vector3(); camera.getWorldDirection(camDir);
-    drag = { m, sx: e.clientX, sy: e.clientY, moved: false, plane: new THREE.Plane().setFromNormalAndCoplanarPoint(camDir.negate(), m.position.clone()) };
+    drag = { id: e.pointerId, t0: performance.now(), m, sx: e.clientX, sy: e.clientY, moved: false, plane: new THREE.Plane().setFromNormalAndCoplanarPoint(camDir.negate(), m.position.clone()) };
+    const d0 = drag; d0.lp = setTimeout(() => { if (drag === d0 && !d0.moved && flipOkey(m)) d0.flipped = true; }, 480); /* okeye basılı tut: ters çevir */
     canvas.setPointerCapture(e.pointerId); return;
   }
   // desteye ya da soldakinin taşına dokunma
@@ -1210,17 +1220,19 @@ canvas.addEventListener('pointermove', (e) => {
 });
 canvas.addEventListener('pointerup', (e) => {
   if (R2.ghost) { r2DrawEnd(e); return; }
-  if (!drag) return; const d = drag; drag = null;
+  if (!drag || (drag.id != null && e.pointerId !== drag.id)) return; const d = drag; drag = null; clearTimeout(d.lp);
   const m = d.m;
+  if (d.flipped) return;
+  if (!d.moved && performance.now() - d.t0 >= 480 && flipOkey(m)) return; /* basılı tutma (zamanlayıcı gecikse bile) */
+  if (!d.moved && m.userData.code === G.okey) { const now = performance.now(); if (NET._lastTap && NET._lastTap.m === m && now - NET._lastTap.t < 380) { NET._lastTap = null; flipOkey(m); return; } NET._lastTap = { m, t: now }; } /* okeye çift dokun: ters çevir */
   if (!d.moved) { // dokunma: seç/kaldır
     m.userData.sel = !m.userData.sel; clack();
     const [tier, idx] = slotOf(m.userData.slot); const p = slotWorld(0, tier, idx); if (m.userData.sel) p.y += 0.035;
     animate(m, p, slotQuat(0), 160, 0, 0); return;
   }
   // bırakma yeri
-  const hubS = screenOf(new THREE.Vector3(0, 0.02, 0)), hubR = Math.abs(screenOf(new THREE.Vector3(0.2, 0.02, 0)).x - hubS.x);
   const topRow = screenOf(slotWorld(0, 1, 7));
-  if (Math.hypot(e.clientX - hubS.x, e.clientY - hubS.y) < hubR * 1.1) { meFinish(m); return; }
+  if (nearHub(e.clientX, e.clientY)) { meFinish(m); return; } /* bitirmek: yalnızca gösterge taşının tam üstüne bırakınca (ortaya atınca bitmesin) */
   if (e.clientY < topRow.y - 70) { meDiscard(m); return; }
   // en yakın yuva
   let best = -1, bd = 1e9;
@@ -1642,7 +1654,7 @@ function r2CancelAll() { /* bildirim, arama, uygulama değişimi: yarım kalan s
   if (R2.ghost) { try { R2.ghost.g.remove(); } catch (x) {} R2.ghost = null; R2.ph.style.display = 'none'; }
 }
 ['blur', 'pagehide'].forEach((ev) => window.addEventListener(ev, r2CancelAll));
-canvas.addEventListener('pointercancel', () => { if (R2.ghost) r2CancelAll(); });
+canvas.addEventListener('pointercancel', () => { if (R2.ghost) r2CancelAll(); if (drag) { const old = drag; drag = null; clearTimeout(old.lp); if (old.m && old.m.userData.slot != null) placeMine(old.m.userData.slot, old.m, 160, 0, 0.01); } }); /* telefon dokunuşu iptal ederse taş yerine dönsün, sonra yanlışlıkla atılmasın/bitirmesin */
 document.addEventListener('visibilitychange', () => { if (document.hidden) r2CancelAll(); });
 R2.el.addEventListener('lostpointercapture', (e) => { if (R2.drag && e.pointerId === R2.drag.id) r2End(e, true); });
 R2.el.addEventListener('pointerdown', (e) => {
@@ -2235,7 +2247,7 @@ function netApply(e) {
     // kazananın elini aç
     if (w > 0) { seats[w].tiles.forEach((m, i) => { const c = e.reveal[i]; if (!c) return; const t = makeTile(c); t.position.copy(m.position); t.quaternion.copy(m.quaternion); scene.remove(m); scene.add(t); seats[w].tiles[i] = t; }); }
     // bitiren taş göstergenin üstüne gelir
-    if (w > 0 && e.code) { const ft = makeTile(e.code); ft.position.copy(slotWorld(w, 1, 7)); scene.add(ft); animate(ft, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack); }
+    if (w > 0 && e.code) { const ft = makeTile(e.code); ft.position.copy(slotWorld(w, 1, 7)); scene.add(ft); finTiles.push(ft); animate(ft, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack); }
     const how = (e.type === 'cift' ? 'Çiftten ' : '') + (e.okeyDiscard ? 'Okey atarak ' : '') + 'bitirdi' + (e.mult > 1 ? ' · ×' + e.mult : '');
     celebrate(w === 0 ? 'KAZANDIN!' : NAMES[w] + ' KAZANDI!', how, w === 0);
     if (w > 0 && e.reveal && e.reveal.length) showWinHand(w, e.reveal.slice());
