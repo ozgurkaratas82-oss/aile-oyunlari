@@ -179,6 +179,9 @@ const RL = 1.2; // ıstaka uzunluğu (köşeler atılan taşlara boş kalsın)
 const BEND = 0.04;
 const bendZ = (x) => BEND * Math.pow(x / (RL / 2), 2);
 function bendGeo(g, x0) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + bendZ(p.getX(i) + x0)); p.needsUpdate = true; }
+function myTilt() { return window.__myTilt != null ? window.__myTilt : 0.1; }
+const _XA = new THREE.Vector3(1, 0, 0);
+function tiltMine(v) { v.z -= 0.74; v.applyAxisAngle(_XA, -myTilt()); v.z += 0.74; return v; } /* benim ıstakam: kavisi bozmadan karşıya yatık (bükmeden önce döndürülür) */
 function rackGeo(tall) {
   // kesit (z oyuncuya doğru +, y yukarı): iki katlı, arkası eğimli
   const p = new THREE.Shape();
@@ -189,6 +192,7 @@ function rackGeo(tall) {
   const g = new THREE.ExtrudeGeometry(p, { depth: RL, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 3, steps: 48 });
   // şekil XY'de çizildi: x=z, y=y; uzunluk z yönünde -> x eksenine çevir
   g.rotateY(-Math.PI / 2); g.translate(RL / 2, 0, 0); // kesit x -> +z (oyuncu tarafı), uzunluk x ekseninde
+  if (tall) g.rotateX(-myTilt());
   bendGeo(g, 0);
   g.computeVertexNormals();
   return g;
@@ -234,7 +238,7 @@ for (let s = 0; s < 4; s++) {
   const ang = Math.atan2(sT, sDz);
   const pm = new THREE.Matrix4().compose(new THREE.Vector3(0, sT / 2 + nY * 0.011, 0.74 + (sZb + sZf) / 2 + nZ * 0.011),
     new THREE.Quaternion().setFromEuler(new THREE.Euler(-(Math.PI / 2 - ang), Math.PI, 0, 'YXZ')), new THREE.Vector3(1, 1, 1));
-  pg.applyMatrix4(pm); bendGeo(pg, 0); pg.computeVertexNormals();
+  pg.applyMatrix4(pm); if (s === 0) { pg.translate(0, 0, -0.74); pg.rotateX(-myTilt()); pg.translate(0, 0, 0.74); } bendGeo(pg, 0); pg.computeVertexNormals();
   const panel = new THREE.Mesh(pg, namePanel(NAMES[s])); panel.receiveShadow = true;
   g.add(panel);
   // rakip ıstakalarında taşların üstünü örten oymalı siper: taşlar tepeden görünmez
@@ -245,7 +249,7 @@ for (let s = 0; s < 4; s++) {
     // kapak sadece taş basamaklarını örter; arka eğimli oymalı yüz hafifçe görünür kalır
     const lg = new THREE.BoxGeometry(RL + 0.006, 0.008, 0.19, 48, 1, 1);
     lg.translate(0, 0.127, 0.748); bendGeo(lg, 0); lg.computeVertexNormals();
-    lid = new THREE.Mesh(lg, lidMat); lid.castShadow = true; lid.receiveShadow = true; g.add(lid);
+    lid = new THREE.Mesh(lg, lidMat); lid.castShadow = true; lid.receiveShadow = true; g.add(lid); lid.visible = false; /* kapak hiçbir aşamada görünmesin (zar atışı dahil) */
     // rakip ıstakaları ince görünsün: derinliği ıstakanın ortasına göre daralt
     thin = new THREE.Group(); thin.position.z = 0.74; thin.scale.set(1, 0.9, 0.42); g.add(thin);
     [rack, panel, lid].forEach((o) => { o.position.z -= 0.74; thin.add(o); });
@@ -284,7 +288,7 @@ for (let s = 0; s < 4; s++) {
     const hm = new THREE.MeshBasicMaterial({ color: 0x4dff8f, transparent: true, opacity: 0.26, depthWrite: false, toneMapped: false });
     { /* tek parça neon: sol alttan arka kenar boyunca yukarı, üst kenar boyunca (kavisli) sağa, sağ arka kenardan aşağı; köşeler yuvarlak */
       const xe = RL / 2 + 0.008, yT = s === 0 ? T + 0.007 : T + 0.009, zT = s === 0 ? zb + 0.004 : zb - 0.002 - (s === 2 ? (window.__nf != null ? window.__nf : 0.053) : 0), pts = []; /* rakipler: neon ıstaka boyunda, üst kenarda */ /* rakip: çizgi taş sırasının üstünden, ıstaka boyunca düz ve görünür */
-      const P = (x, y, z) => new THREE.Vector3(x, y, Z0 + z + bendZ(Math.max(-RL / 2, Math.min(RL / 2, x))));
+      const P = (x, y, z) => { const v = new THREE.Vector3(x, y, Z0 + z); if (s === 0) tiltMine(v); v.z += bendZ(Math.max(-RL / 2, Math.min(RL / 2, x))); return v; };
       for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push(P(-xe, t * (yT - 0.012), zf + (zT - zf) * t * (yT - 0.012) / yT)); }
       pts.push(P(-xe + 0.004, yT - 0.003, zT)); pts.push(P(-xe + 0.012, yT, zT));
       for (let k = 1; k < 40; k++) { const x = -xe + 0.012 + (2 * xe - 0.024) * k / 40; pts.push(P(x, yT, zT)); }
@@ -313,9 +317,6 @@ for (let s = 0; s < 4; s++) {
         const sg = new THREE.PlaneGeometry(0.13, 0.22); if (sd < 0) { const uv = sg.attributes.uv; for (let q = 0; q < uv.count; q++) uv.setX(q, 1 - uv.getX(q)); }
         const sp = new THREE.Mesh(sg, sm); const xx = sd * (RL / 2 + 0.058); sp.position.set(xx, 0.04, Z0 - 0.02 + bendZ(sd * RL / 2)); /* ıstakanın içine taşmasın: ıstaka önünü örter */ sp.rotation.x = -0.85; sp.renderOrder = 4; zl.add(sp); }); }
   }
-  if (s === 0) { /* benim ıstakam karşıya doğru hafif yatık: taşlar ve ıstaka birlikte */
-    const pv = new THREE.Group(); pv.position.z = 0.74; pv.rotation.x = -myTilt(); g.add(pv);
-    [rack, panel, zl].forEach((o) => { if (!o) return; g.remove(o); o.position.z -= 0.74; pv.add(o); }); }
   seats.push({ group: g, rack, tiles: [], name: NAMES[s], panel, hood, lid, glow, lidOn, thin, zl });
 }
 
@@ -325,11 +326,9 @@ function slotLocal(tier, i) {
   const x = -RL / 2 + 0.03 + i * (TW + 0.004) + TW / 2, bz = bendZ(x);
   return tier === 0 ? new THREE.Vector3(x, 0.0604 + 0.004, 0.74 + 0.034 + bz) : new THREE.Vector3(x, 0.1134 + 0.004, 0.74 - 0.043 + bz);
 }
-function myTilt() { return window.__myTilt != null ? window.__myTilt : 0.1; }
-const _XA = new THREE.Vector3(1, 0, 0);
 function slotWorld(seat, tier, i) {
   const v = slotLocal(tier, i);
-  if (seat === 0) { v.z -= 0.74; v.applyAxisAngle(_XA, -myTilt()); v.z += 0.74; }
+  if (seat === 0) { const b = bendZ(v.x); v.z -= b; tiltMine(v); v.z += b; } /* kavis eğimden sonra: taşlar tek hizada */
   v.applyAxisAngle(new THREE.Vector3(0, 1, 0), SEAT_ANGLES[seat]);
   return v;
 }
@@ -610,6 +609,10 @@ function sortSeri(h) {
   chains(2);
   const byC2 = {}; pool.sort((a, b) => key(a) - key(b)).forEach((c) => { const g = R101.norm(c, G.okey)[0]; (byC2[g] = byC2[g] || []).push(c); });
   let lefts = cands.concat(COLORS.filter((g) => byC2[g]).map((g) => byC2[g])); if (byC.J) lefts.push(byC.J);
+  { /* seri adayı olmayan tek taşlar ayrı dursun (seri sanılmasın); sığmazsa renk renk */
+    const singles = cands.concat([].concat(...COLORS.filter((g) => byC2[g]).map((g) => byC2[g].map((c) => [c])))); if (byC.J) singles.push(byC.J);
+    const cols0 = R2.on ? R2.cols : 15, need = groups.concat(singles).reduce((a, g) => a + g.length + 1, 0);
+    if (need <= 30 + Math.ceil(30 / cols0)) lefts = singles; }
   const cols = R2.on ? R2.cols : 15, rows = Math.ceil(30 / cols), cap = (r) => Math.min(cols, 30 - r * cols);
   const fit = (gs) => { // ilk boş yere yerleştir (sırayı koruyarak, satırdaki boşlukları doldurarak)
     const used = new Array(rows).fill(0), slot = []; for (let r = 0; r < rows; r++) slot.push([]);
@@ -1112,10 +1115,17 @@ function showScores(w, how, okeyDiscard) {
   $('scCol').textContent = 'Kalan puan'; $('scNote').textContent = 'Herkes 20 puanla başlar. Bitiren dışındakiler 2 düşer; okey atarak ya da çiftten bitirince düşüş ikiye katlanır.';
   $('scoreModal').classList.remove('hidden'); fitScore();
 }
-function fitScore() { /* puan tablosu ekrana tam sığsın: Tamam tuşu hep görünür */
-  const m = $('scoreModal'), sh = m.querySelector('.sheet'); sh.style.transform = ''; sh.style.maxHeight = 'none'; sh.style.overflow = 'visible';
-  requestAnimationFrame(() => { const ah = m.clientHeight - 12, aw = m.clientWidth - 12, k = Math.min(1, ah / sh.offsetHeight, aw / sh.offsetWidth); sh.style.transform = k < 1 ? 'scale(' + k.toFixed(3) + ')' : ''; });
+function fitModal(m) { /* pencere (menü, puan tablosu, zorluk) ekrana tam sığsın: gerekirse küçülür */
+  if (!m || m.classList.contains('hidden')) return; const sh = m.querySelector('.sheet'); if (!sh) return;
+  sh.style.maxHeight = 'none'; sh.style.overflow = 'visible'; sh.style.transformOrigin = '50% 50%';
+  const ah = m.clientHeight - 12, aw = m.clientWidth - 12, k = Math.min(1, ah / sh.offsetHeight, aw / sh.offsetWidth);
+  const tf = k < 0.999 ? 'scale(' + k.toFixed(3) + ')' : ''; if (sh.style.transform !== tf) sh.style.transform = tf;
 }
+function fitScore() { requestAnimationFrame(() => fitModal($('scoreModal'))); }
+(function () { const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver((es) => es.forEach((e) => fitModal(e.target.closest('.modal')))) : null;
+  const hook = () => document.querySelectorAll('.modal').forEach((m) => { if (m._fit) return; m._fit = 1; const sh = m.querySelector('.sheet'); if (ro && sh) ro.observe(sh);
+    new MutationObserver(() => requestAnimationFrame(() => fitModal(m))).observe(m, { attributes: true, attributeFilter: ['class'] }); });
+  hook(); setInterval(hook, 1500); window.addEventListener('resize', () => document.querySelectorAll('.modal').forEach((m) => fitModal(m))); })();
 window.addEventListener('resize', () => { const m = $('scoreModal'); if (m && !m.classList.contains('hidden')) fitScore(); });
 let toastT; function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = '1'; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = '0', 1800); }
 
@@ -1302,7 +1312,7 @@ function resize() {
   else { camera.clearViewOffset(); camera.userData.sx = 1; camera.userData.sy = 1; camera.userData.ty = 0;
     const zoom = playZoom(); camera.fov = zoom ? 52 : (narrow ? 50 : 46); const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * asp; const d = 0.92 / hh;
     let P, L;
-    if (zoom) { const f = Math.max(1, (874 / 402) / asp); L = new THREE.Vector3(0, 0, window.__lz || 0.235); const el = window.__camEl != null ? window.__camEl : 0.983, dd = (window.__camD || 1.46) * f; P = new THREE.Vector3(0, dd * Math.sin(el), L.z + dd * Math.cos(el)); } /* masa %35 daha dik (33° → 45°) */ /* oyun: kendi kavisli ıstakama yakın */
+    if (zoom) { const f = Math.max(1, (874 / 402) / asp); L = new THREE.Vector3(0, 0, window.__lz || 0.33); const el = window.__camEl != null ? window.__camEl : 0.787, dd = (window.__camD || 1.27) * f; P = new THREE.Vector3(0, dd * Math.sin(el), L.z + dd * Math.cos(el)); } /* masa %35 daha dik (33° → 45°) */ /* oyun: kendi kavisli ıstakama yakın */
     else { P = new THREE.Vector3(0, 0.45 + d * 1.0, 0.78 + d * 0.5); L = new THREE.Vector3(0, -0.02, 0.3); }
     CAMT.p = P; CAMT.l = L; CAMT.mode = zoom; if (zoom) seats.forEach((st) => { if (st.lid) st.lid.visible = false; }); /* yakın görünüm: rakip ıstakalarının üstünde kapak olmasın */
     if (!CAMT.cl) { CAMT.cl = L.clone(); camera.position.copy(P); camera.lookAt(L); } }
@@ -1327,10 +1337,11 @@ let lastDraw = 0, lastAct = 0; ['pointerdown', 'pointermove', 'touchstart'].forE
 function loop(now) {
   /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
   const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving;
-  const gap = busy ? 31 : 80;
+  const deep = !busy && now - lastAct > 4000 && now - (NET._bz || 0) > 4000; if (busy) NET._bz = now; /* uzun süre dokunulmazsa 5 kare/sn: şarj ve ısınma */
+  const gap = busy ? 31 : (deep ? 200 : 80);
   if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
   lastDraw = now;
-  if (busy || now - (NET._sh || 0) > 1000) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
+  if (busy || (!deep && now - (NET._sh || 0) > 1000)) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
   if (!fpsStart) fpsStart = now;
   if (!degraded && frames >= 60) {
     const avg = (NET._rc || 0) / frames; frames = -1e9; /* yalnızca çizim süresi ölçülür */
