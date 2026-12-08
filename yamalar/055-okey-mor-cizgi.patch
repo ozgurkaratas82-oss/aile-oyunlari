@@ -1,0 +1,17 @@
+diff --git a/src/okey3d.js b/src/okey3d.js
+index 8e2ccbe..b0377fb 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -1377,8 +1377,6 @@ const pickGlow = (() => {
+ })();
+-/* okey taşı işareti (masadaki ıstakada da): mor çerçeve + altta OKEY yazısı */
+-const okeyTag = (() => { const cv = document.createElement('canvas'); cv.width = 140; cv.height = 198; const g = cv.getContext('2d');
+-  g.strokeStyle = '#c21fd6'; g.lineWidth = 9; g.beginPath(); g.roundRect ? g.roundRect(6, 6, 128, 186, 14) : g.rect(6, 6, 128, 186); g.stroke();
+-  const gr = g.createLinearGradient(0, 160, 0, 196); gr.addColorStop(0, '#f15cff'); gr.addColorStop(1, '#b30fc4'); g.fillStyle = gr;
+-  g.beginPath(); g.roundRect ? g.roundRect(28, 160, 84, 34, [8, 8, 0, 0]) : g.rect(28, 160, 84, 34); g.fill();
+-  g.fillStyle = '#fff'; g.font = '900 24px system-ui,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('OKEY', 70, 179);
++/* okey taşı işareti (masadaki ıstakada da): altta kalın mor çizgi */
++const okeyTag = (() => { const cv = document.createElement('canvas'); cv.width = 140; cv.height = 198; const g = cv.getContext('2d'); /* okey: yalnızca altta kalın mor çizgi */
++  const gr = g.createLinearGradient(0, 172, 0, 188); gr.addColorStop(0, '#d63be8'); gr.addColorStop(1, '#9e12b3'); g.fillStyle = gr;
++  g.beginPath(); g.roundRect ? g.roundRect(26, 172, 88, 16, 8) : g.rect(26, 172, 88, 16); g.fill();
+   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
