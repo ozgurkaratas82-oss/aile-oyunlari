@@ -1,5 +1,7 @@
 // Aile Oyunları — Okey 3D masa (three.js)
 import * as THREE from 'three';
+import { CARDS, BOT_ICON } from './menuart.js';
+const botImg = () => { const i = document.createElement('img'); i.src = BOT_ICON; i.className = 'boti'; i.alt = ''; return i; };
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import R101 from './okey101.js';
@@ -448,8 +450,9 @@ const COLORS = ['r', 'b', 'k', 'y'];
 const CNAME = { r: 'Kırmızı', b: 'Mavi', k: 'Siyah', y: 'Sarı' };
 const G = { deck: [], ind: null, okey: null, rack: new Array(30).fill(null), bot: [[], [], [], []], disc: [[], [], [], []], turn: 0, phase: 'idle', busy: false, scores: [20, 20, 20, 20], hand: 0, mode: 'klasik' };
 const NET = { on: false, id: null, my: -1, seq: 0, q: [], busy: false, dealing: false, pending: null, es: null, pid: null, snap: null, deadline: 0, warned: false };
-const MODE_NAME = { klasik: 'KLASİK OKEY', renkli: 'RENKLİ OKEY', '101': 'KLASİK 101', '101k': 'KATLAMALI 101' };
-const is101 = () => G.mode === '101' || G.mode === '101k';
+const MODE_NAME = { klasik: 'KLASİK OKEY', renkli: 'RENKLİ OKEY', '101': 'KLASİK 101', '101k': 'KATLAMALI 101', '101h': '101 (HALK)' };
+const is101 = () => G.mode === '101' || G.mode === '101k' || G.mode === '101h';
+const isHalk = () => G.mode === '101h'; /* halk kuralları: açacaksan soldan al, taş bitince yerdekiler karılıp yeniden dizilir, gösterge -101 */
 const RENK_KAT = { y: 2, b: 3, r: 4, k: 5 };
 const Y = new THREE.Vector3(0, 1, 0);
 function cnum(c) { return parseInt(c.slice(1), 10); }
@@ -707,7 +710,7 @@ function firstFreeIn() { return firstFree(); }
 const O = { opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0 };
 function reset101() {
   O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t))); (O.chips || []).forEach((c) => scene.remove(c)); O.chips = [];
-  Object.assign(O, { opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0, last: -1 });
+  Object.assign(O, { mustOpen: false, opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0, last: -1 });
 }
 const thr101 = () => G.mode === '101k' ? Math.max(101, O.maxOpen + 1) : 101;
 const pthr101 = () => G.mode === '101k' ? Math.max(5, O.maxPair + 1) : 5;
@@ -816,13 +819,25 @@ function islekPenalty(s, code) { // masada işlenebilecek taşı atmak cezalı (
   if (!O.melds.length) return;
   if (O.melds.some((m) => R101.canAdd(m, code, G.okey))) { G.scores[s] += 101; toast('⚠️ ' + (s === 0 ? 'İşlenebilecek taşı attın' : NAMES[s] + ' işlenebilecek taş attı') + ' — +101 ceza'); }
 }
+function canOpenWith(hand) { const thr = thr101(), pthr = pthr101(); const b = R101.bestMelds(hand, G.okey), pr = R101.bestPairs(hand, G.okey); return (b.value >= thr && b.rest.length >= 1) || (pr.count >= pthr && pr.rest.length >= 1); }
+function reshuffleDiscards(cb) { /* halk: ortada taş bitince yerdeki taşlar ortadaki yuvaya toplanır, kapanır, açılır ve yeniden dizilir */
+  const all = []; G.disc.forEach((d) => { d.forEach((m) => all.push(m)); }); if (!all.length) return false;
+  G.busy = true; setMsg('Ortada taş bitti — yerdeki taşlar karılıyor…'); liftLid(true);
+  const C = new THREE.Vector3(0, HUB_Y + 0.02, 0);
+  all.forEach((m, i) => { const q = backQ(0); animate(m, C.clone().add(new THREE.Vector3((Math.random() - .5) * .04, 0.03, (Math.random() - .5) * .04)), q, 520, 200 + i * 35, 0.12, i % 4 === 0 ? clack : null); });
+  const T = 200 + all.length * 35 + 650;
+  setTimeout(() => { all.forEach((m) => scene.remove(m)); G.disc = [[], [], [], []]; liftLid(false); shuffleSnd(); }, T); /* yuva kapanır (sesli) */
+  setTimeout(() => { const codes = shuffle(all.map((m) => m.userData.code)); G.deck = codes; liftLid(true); buildDeck(codes.length); }, T + 1000); /* 1 sn sonra açılır, taşlar dizilir */
+  setTimeout(() => { liftLid(false); G.busy = false; toast('🔄 Yerdeki ' + all.length + ' taş karıldı, oyun devam ediyor'); turnUI(); try { saveGame(); } catch (e) {} if (cb) cb(); }, T + 1000 + 900 + all.length * 14);
+  return true;
+}
 function bot101() {
   if (G.phase === 'over') return;
   const s = G.turn; if (s === 0) return; const hand = G.bot[s];
   // çek: açtıysa ve soldakinin taşı işleniyorsa onu al
   const ld = G.disc[leftOf(s)]; let took = null;
   if (O.opened[s] && ld.length) { const c = ld[ld.length - 1].userData.code; if (O.melds.some((m) => R101.canAdd(m, c, G.okey))) took = takeDiscard(leftOf(s)); }
-  if (!took && !G.deck.length) { end101(-1); return; }
+  if (!took && !G.deck.length) { if (isHalk() && reshuffleDiscards(() => bot101())) return; end101(-1); return; }
   let mesh = took || drawFromDeck(s); if (!mesh) return;
   hand.push(mesh.userData.code);
   { const bk = makeTile('back'); bk.position.copy(mesh.position); bk.quaternion.copy(mesh.quaternion); scene.remove(mesh); scene.add(bk); mesh = bk; }
@@ -971,14 +986,20 @@ function deal(given) {
 }
 /* gösterge taşı kimdeyse otomatik gösterilir: diğer oyuncuların puanı düşer, 3 sn panoda yazar (oyunu durdurmaz) */
 function gostergeCheck(given, hands, ind) {
-  if (is101()) return;
+  if (is101() && !(isHalk() && !given)) return;
   let gs = -1, m = 1;
+  if (isHalk()) { /* halk 101: gösterge kimdeyse onun cezasından 101 düşer */
+    gs = hands.findIndex((h) => h.includes(ind)); if (gs < 0) return; G.scores[gs] -= 101; try { saveGame(); turnUI(); } catch (e) {}
+    showGostPop('🎯 Gösterge ' + (gs === 0 ? 'sende' : gen(NAMES[gs]) + ' elinde') + ': <b>' + CNAME[ind[0]] + ' ' + cnum(ind) + '</b><br><span style="font-size:14px;font-weight:700;color:#ffe9a8">' + (gs === 0 ? 'Cezandan' : 'Cezasından') + ' 101 düştü</span>'); return; }
   if (given) { if (!given.gost || given.gost.s < 0) return; gs = given.gost.s; m = given.gost.m || 1; if (given.gost.scores) G.scores = given.gost.scores.slice(); }
   else { gs = hands.findIndex((h) => h.includes(ind)); if (gs < 0) return; m = G.mode === 'renkli' ? (RENK_KAT[ind[0]] || 1) : 1;
     for (let s = 0; s < 4; s++) if (s !== gs) G.scores[s] = Math.max(0, G.scores[s] - m); try { saveGame(); } catch (e) {} }
   try { turnUI(); } catch (e) {}
+  showGostPop('🎯 Gösterge ' + (gs === 0 ? 'sende' : gen(NAMES[gs]) + ' elinde') + ': <b>' + CNAME[ind[0]] + ' ' + cnum(ind) + '</b><br><span style="font-size:14px;font-weight:700;color:#ffe9a8">' + (gs === 0 ? 'Diğer oyunculardan ' : 'Senden ve diğer oyunculardan ') + m + "'er puan düştü</span>");
+}
+function showGostPop(html) {
   let b = $('gostPop'); if (!b) { b = document.createElement('div'); b.id = 'gostPop'; b.style.cssText = 'position:fixed;left:50%;top:18%;transform:translate(-50%,-50%) scale(.85);z-index:88;pointer-events:none;background:linear-gradient(#2c7a4b,#17512f);color:#fff;font:800 16px system-ui,-apple-system,sans-serif;padding:12px 20px;border-radius:16px;border:2px solid #ffd36b;box-shadow:0 12px 30px rgba(0,0,0,.55);text-align:center;opacity:0;transition:opacity .25s,transform .25s;max-width:90vw'; document.body.appendChild(b); }
-  b.innerHTML = '🎯 Gösterge ' + (gs === 0 ? 'sende' : gen(NAMES[gs]) + ' elinde') + ': <b>' + CNAME[ind[0]] + ' ' + cnum(ind) + '</b><br><span style="font-size:14px;font-weight:700;color:#ffe9a8">' + (gs === 0 ? 'Diğer oyunculardan ' : 'Senden ve diğer oyunculardan ') + m + "'er puan düştü</span>";
+  b.innerHTML = html;
   b.style.opacity = '1'; b.style.transform = 'translate(-50%,-50%) scale(1)'; clearTimeout(b._t);
   b._t = setTimeout(() => { b.style.opacity = '0'; b.style.transform = 'translate(-50%,-50%) scale(.85)'; }, 3000);
 }
@@ -1051,8 +1072,11 @@ function takeDiscard(from) { const m = G.disc[from].pop(); if (m) m.userData.ts 
 function meDraw(fromDiscard) {
   if (G.turn !== 0 || G.phase !== 'draw' || G.busy) return;
   if (NET.on) { if (fromDiscard && !G.disc[3].length) return; netPost('draw', { from: fromDiscard ? 'left' : 'deck' }); return; }
-  if (is101() && fromDiscard && !O.opened[0]) { toast('Soldakinin taşını almak için önce elini açmış olmalısın'); return; }
-  if (is101() && !fromDiscard && !G.deck.length) { end101(-1); return; }
+  if (is101() && fromDiscard && !O.opened[0]) {
+    const ld = G.disc[3], top = ld.length ? ld[ld.length - 1].userData.code : null;
+    if (!(isHalk() && top && canOpenWith(myCodes().concat([top])))) { toast(isHalk() ? 'Bu taşla elini açamıyorsun — soldan almak için o taşla hemen açman gerekir' : 'Soldakinin taşını almak için önce elini açmış olmalısın'); return; }
+    O.mustOpen = true; setTimeout(() => toast('Soldan aldın: bu el elini açmalısın (El Aç)'), 400); }
+  if (is101() && !fromDiscard && !G.deck.length) { if (isHalk() && reshuffleDiscards(() => meDraw(false))) return; end101(-1); return; }
   const f = landSlot(); if (f < 0) return;
   let t;
   if (fromDiscard) { if (!G.disc[3].length) return; t = takeDiscard(3); }
@@ -1062,6 +1086,8 @@ function meDraw(fromDiscard) {
 }
 function meDiscard(mesh) {
   if (G.turn !== 0 || G.phase !== 'discard' || G.busy) { snapBack(mesh); return; }
+  if (O.mustOpen && !O.opened[0]) { snapBack(mesh); toast('Soldan aldığın taşla önce elini açmalısın (El Aç)'); return; }
+  O.mustOpen = false;
   const i = mesh.userData.slot; myTiles[i] = null;
   G.disc[0].push(mesh); mesh.userData.ts = DISC_SCALE;
   animate(mesh, discPos(0, G.disc[0].length), faceUpQ(0), 420, 0, 0.12, clack); okeyDropped(0, mesh.userData.code);
@@ -1883,7 +1909,7 @@ html.watch .plabel::after{content:"👁";margin-left:2px}`; document.head.append
   b.innerHTML = '';
   const t = document.createElement('span'); t.textContent = '👁 Misafir · kimin taşına bakacaksın?'; b.appendChild(t);
   const row = document.createElement('div'); row.className = 'wchips';
-  sn.seats.forEach((x, k) => { if (!x) return; const c = document.createElement('button'); c.className = 'wc' + (k === cur ? ' on' : ''); c.textContent = (x.bot ? '🤖 ' : '') + x.name; c.onclick = () => { unlock(); netPost('peek', { seat: k === cur ? -1 : k }); }; row.appendChild(c); });
+  sn.seats.forEach((x, k) => { if (!x) return; const c = document.createElement('button'); c.className = 'wc' + (k === cur ? ' on' : ''); c.textContent = x.name; if (x.bot) c.prepend(botImg(), ' '); c.onclick = () => { unlock(); netPost('peek', { seat: k === cur ? -1 : k }); }; row.appendChild(c); });
   b.appendChild(row);
   if (free) { const o = document.createElement('button'); o.textContent = '🪑 Otur'; o.onclick = () => { unlock(); netPost('sit', {}); }; b.appendChild(o); }
   b.style.display = 'flex';
@@ -2082,7 +2108,7 @@ function setSeatName(v, name, bot, bd) {
   NAMES[v] = name; seats[v].name = name;
   if (seats[v].panel) { seats[v].panel.material = namePanel(name); }
   if (seats[v].hood) { const hm = namePanel(name); hm.side = THREE.DoubleSide; seats[v].hood.material = hm; }
-  if (v > 0) { const lb = $('lb' + v); if (lb) { const bb = lb.querySelector('b'); bb.textContent = (bot ? '🤖 ' : '') + name; if (bd) { const sp = document.createElement('span'); sp.className = 'lvb'; sp.textContent = bd.ic + ' ' + bd.lv; bb.appendChild(sp); } lb.querySelector('.av').textContent = name.charAt(0).toLocaleUpperCase('tr'); } }
+  if (v > 0) { const lb = $('lb' + v); if (lb) { const bb = lb.querySelector('b'); bb.textContent = name; if (bot) bb.prepend(botImg(), ' '); if (bd) { const sp = document.createElement('span'); sp.className = 'lvb'; sp.textContent = bd.ic + ' ' + bd.lv; bb.appendChild(sp); } lb.querySelector('.av').textContent = name.charAt(0).toLocaleUpperCase('tr'); } }
 }
 function renderRoom(sn) {
   $('smMain').classList.add('hidden'); $('smModes').classList.add('hidden'); $('smNet').classList.add('hidden'); $('smRoom').classList.remove('hidden'); if (window.__menuEl) window.__menuEl.style.display = 'none';
@@ -2102,7 +2128,7 @@ function renderLobby(list) {
     const b = document.createElement('button'); b.className = 'mbtn';
     b.innerHTML = '<span class="ic">🀄</span><span><b></b><small></small></span>';
     b.querySelector('b').textContent = t.host + ' masası · ' + MODE_NAME[t.mode];
-    b.querySelector('small').textContent = t.seats.map((x) => x ? (x.bot ? '🤖' : '👤 ' + x.name) : '○ boş').join('  ·  ') + (t.phase !== 'lobby' ? (t.seats.some((x) => x && x.bot) ? '  (oyun sürüyor — robotun yerine geç)' : '  (dolu — misafir olarak izle, görüşmeye katıl)') : (t.seats.every(Boolean) ? '  (dolu — misafir olarak izle)' : ''));
+    { const sm = b.querySelector('small'); sm.textContent = ''; t.seats.forEach((x, i) => { if (i) sm.append('  ·  '); if (x && x.bot) sm.append(botImg()); else sm.append(x ? '👤 ' + x.name : '○ boş'); }); sm.append(t.phase !== 'lobby' ? (t.seats.some((x) => x && x.bot) ? '  (oyun sürüyor — robotun yerine geç)' : '  (dolu — misafir olarak izle, görüşmeye katıl)') : (t.seats.every(Boolean) ? '  (dolu — misafir olarak izle)' : '')); }
     b.onclick = () => { unlock(); netPost('join', { id: t.id }).then((r) => { if (r && r.ok) { NET.id = t.id; LSs('okey_table', t.id); netConnect(t.id); } }); };
     box.appendChild(b);
   });
@@ -2338,7 +2364,7 @@ function restore(st) {
 function askLevel(go) { /* bilgisayara karşı: zorluk sorulur */
   let m = $('lvModal');
   if (!m) { m = document.createElement('div'); m.className = 'modal hidden'; m.id = 'lvModal';
-    m.innerHTML = '<div class="sheet" style="width:min(460px,96vw);text-align:center"><h2 style="margin:0 0 4px">🤖 Bilgisayar ne kadar iyi oynasın?</h2><div class="sub" style="margin-bottom:10px">Seçimin bir sonraki oyunda da hatırlanır</div>'
+    m.innerHTML = '<div class="sheet" style="width:min(460px,96vw);text-align:center"><h2 style="margin:0 0 4px"><img class="boti" src="' + BOT_ICON + '" alt=""> Bilgisayar ne kadar iyi oynasın?</h2><div class="sub" style="margin-bottom:10px">Seçimin bir sonraki oyunda da hatırlanır</div>'
       + [['kolay', '🙂', 'Kolay', 'Rahat oyun: bilgisayar arada hata yapar'], ['orta', '😐', 'Orta', 'Dengeli rakip'], ['zor', '😈', 'Zor', 'Taşları iyi değerlendirir, işine yarayanı vermez']].map((x) => '<button class="mbtn" data-lv="' + x[0] + '"><span class="ic">' + x[1] + '</span><span><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>').join('')
       + '<button class="mback" data-lv="">‹ Geri</button></div>';
     document.body.appendChild(m); }
@@ -2346,7 +2372,7 @@ function askLevel(go) { /* bilgisayara karşı: zorluk sorulur */
     b.onclick = () => { unlock(); m.classList.add('hidden'); const lv = b.dataset.lv; if (!lv) { $('startMenu').classList.remove('hidden'); return; } LSs('okey_level', lv); G.level = lv; go(); }; });
   m.classList.remove('hidden');
 }
-function newGame(mode) { lsSet(null); G.took = [[], [], [], []]; if (!G.level) G.level = LSg('okey_level') || 'orta'; G.mode = mode; G.scores = mode === '101' || mode === '101k' ? [0, 0, 0, 0] : [20, 20, 20, 20]; G.hand = 0; G.phase = 'idle'; clearTable(); localDice((st) => { G.starter = st; deal(); }); }
+function newGame(mode) { lsSet(null); G.took = [[], [], [], []]; if (!G.level) G.level = LSg('okey_level') || 'orta'; G.mode = mode; G.scores = mode === '101' || mode === '101k' || mode === '101h' ? [0, 0, 0, 0] : [20, 20, 20, 20]; G.hand = 0; G.phase = 'idle'; clearTable(); localDice((st) => { G.starter = st; deal(); }); }
 function openMenu(fromButton) {
   const st = lsGet();
   const can = st && (st.next || (st.mine && st.deck));
@@ -2376,6 +2402,7 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 .mseg button.on{background:linear-gradient(#ffe08a,#f0b93b);color:#5a3a05;box-shadow:0 2px 0 #b07a16}
 .mseg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px 9px;line-height:1.15}
 .mseg button .si{font-size:24px;line-height:1}
+.boti{width:1.3em;height:1.3em;vertical-align:-.3em;display:inline-block}
 .mseg button b{font-size:15px;font-weight:900}
 .mseg button small{font-size:11.5px;font-weight:600;opacity:.85}
 #startMenu .sheet{position:relative} #startMenu:has(#smRoom:not(.hidden)) #mstep1{display:none} #smSub{display:none} #startMenu h2{margin-bottom:10px}
@@ -2390,10 +2417,11 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 .mgrid .ib img{display:block;width:100%;height:auto}
 .mgrid .ib.wide{grid-column:1/3}
 .mgrid .msub{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mgrid .msub.three .ib:last-child{grid-column:1/-1;max-width:50%;justify-self:center}
 .mgrid .mtitle{grid-column:1/3;text-align:center;font-weight:900;color:#7b4421;margin-top:2px}
-@media (orientation:landscape){ .mgrid{grid-template-columns:1fr 1fr 1fr} .mgrid .ib.wide{grid-column:auto} .mgrid .msub,.mgrid .mtitle{grid-column:1/4} .mgrid .msub{grid-template-columns:1fr 1fr;max-width:70%;margin:0 auto;width:100%} }`;
+@media (orientation:landscape){ .mgrid{grid-template-columns:1fr 1fr 1fr} .mgrid .ib.wide{grid-column:auto} .mgrid .msub,.mgrid .mtitle{grid-column:1/4} .mgrid .msub{grid-template-columns:1fr 1fr;max-width:70%;margin:0 auto;width:100%} .mgrid .msub.three{grid-template-columns:1fr 1fr 1fr;max-width:100%} .mgrid .msub.three .ib:last-child{grid-column:auto;max-width:none} }`;
   document.head.appendChild(st);
-  const IMG = { klasik: '/img/m_klasik.jpg', renkli: '/img/m_renkli.jpg', '101': '/img/m_c101.jpg', '101k_k': '/img/m_c101klasik.jpg', '101k': '/img/m_c101katlamali.jpg' };
+  const IMG = CARDS; /* yeni resimli kartlar (menuart.js) */
   function grid(pick) {
     const g = document.createElement('div'); g.className = 'mgrid';
     const ib = (src, alt, cls, fn) => { const b = document.createElement('button'); b.className = 'ib' + (cls ? ' ' + cls : ''); b.innerHTML = '<img alt="' + alt + '" src="' + src + '">'; b.onclick = () => { unlock(); fn(); }; return b; };
@@ -2401,20 +2429,21 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
     const t = document.createElement('div'); t.className = 'mtitle'; t.textContent = '💯 101 Okey — hangisi?';
     const sub = document.createElement('div'); sub.className = 'msub';
     sub.appendChild(ib(IMG['101k_k'], 'Klasik 101', '', () => pick('101'))); sub.appendChild(ib(IMG['101k'], 'Katlamalı 101', '', () => pick('101k')));
+    if (pick._local) { sub.classList.add('three'); sub.appendChild(ib(IMG['101h'], 'Halk 101', '', () => pick('101h'))); }
     const back = document.createElement('button'); back.className = 'mback'; back.textContent = '‹ Geri'; back.style.gridColumn = '1/-1'; back.onclick = () => show(false);
     function show(s101) { g.innerHTML = ''; (s101 ? [t, sub, back] : main).forEach((x) => g.appendChild(x)); }
     show(false); g._reset = () => show(false); return g;
   }
   // Bilgisayara karşı
   ['smNew', 'smNetBtn'].forEach((id) => { const e = $(id); if (e) e.style.display = 'none'; });
-  const gl = grid((mode) => { $('startMenu').classList.add('hidden'); if (mode === '101' || mode === '101k') newGame(mode); else askLevel(() => newGame(mode)); });
+  const pickL = (mode) => { $('startMenu').classList.add('hidden'); if (mode === '101' || mode === '101k' || mode === '101h') newGame(mode); else askLevel(() => newGame(mode)); }; pickL._local = true; const gl = grid(pickL);
   $('smMain').appendChild(gl);
   // Davetlilerle: açık masalar + resimli tuşlarla yeni masa
   document.querySelectorAll('#smNet [data-netmode]').forEach((b) => { b.style.display = 'none'; });
   const gn = grid((mode) => { netPost('create', { mode }).then((r) => { if (r && r.ok) { NET.id = r.id; LSs('okey_table', r.id); netConnect(r.id); } }); });
   const nb = $('smNetBack'); nb.parentNode.insertBefore(gn, nb); nb.style.display = 'none';
   // üst seçim
-  const seg = document.createElement('div'); seg.className = 'mseg'; seg.innerHTML = '<button data-s="l" class="on"><span class="si">🤖</span><b>Bilgisayara Karşı</b><small>Tek başına oyna</small></button><button data-s="n"><span class="si">👥</span><b>Davetlilerle</b><small>Ailenle, arkadaşlarınla</small></button>';
+  const seg = document.createElement('div'); seg.className = 'mseg'; seg.innerHTML = '<button data-s="l" class="on"><span class="si"><img class="boti" src="' + BOT_ICON + '" alt=""></span><b>Bilgisayara Karşı</b><small>Tek başına oyna</small></button><button data-s="n"><span class="si">👥</span><b>Davetlilerle</b><small>Ailenle, arkadaşlarınla</small></button>';
   const mk = (n, t) => { const d = document.createElement('div'); d.className = 'mstep'; d.innerHTML = '<span>' + n + '</span>' + t; return d; };
   { const m1 = mk(1, 'Kiminle oynayacaksın?'); m1.id = 'mstep1'; $('smMain').parentNode.insertBefore(m1, $('smMain')); }
   $('smMain').parentNode.insertBefore(seg, $('smMain'));
@@ -2428,7 +2457,7 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
 // test kancası
 
-window.__okey = { seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
+window.__okey = { THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
 /* Oyundan Çık: masadan kalk, görüşmeyi kapat, bağlantıları kes, uygulamayı kapatmayı dene */
 (function () { const b = document.getElementById('quitBtn'); if (!b) return;
