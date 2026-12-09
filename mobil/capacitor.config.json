@@ -1,0 +1,14 @@
+{
+  "appId": "com.ozgurkaratas.aileoyunlari",
+  "appName": "Aile Oyunları",
+  "webDir": "www",
+  "server": {
+    "url": "https://aile-oyunlari-vwp1.onrender.com",
+    "androidScheme": "https",
+    "allowNavigation": ["aile-oyunlari-vwp1.onrender.com"]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0a1640"
+  }
+}
