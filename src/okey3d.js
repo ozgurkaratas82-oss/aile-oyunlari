@@ -699,7 +699,7 @@ function sortCift(h) {
 function applyOrder(order) {
   const meshes = myTiles.filter(Boolean); myTiles.fill(null);
   const pool = meshes.slice(); let slot = 0;
-  order.forEach((code) => { if (code === null) { slot++; return; } if (slot >= 30) slot = firstFreeIn(); const k = pool.findIndex((m) => m.userData.code === code); const m = pool.splice(k, 1)[0]; myTiles[slot] = m; placeMine(slot, m, 380, slot * 18, 0.06); slot++; });
+  order.forEach((code) => { if (code === null) { slot++; return; } const k = pool.findIndex((m) => m.userData.code === code); if (k < 0) return; const m = pool.splice(k, 1)[0]; let s = slot; if (s >= 30 || myTiles[s]) s = firstFree(); if (s < 0) { pool.push(m); return; } myTiles[s] = m; placeMine(s, m, 380, s * 18, 0.06); slot++; }); /* ıstaka taşarsa boş yere koy; dolu yuvanın üstüne yazıp taşı 'hayalet' (oynatılamaz) bırakma */
   pool.forEach((m) => { const f = firstFree(); myTiles[f] = m; placeMine(f, m); });
   setTimeout(clack, 220);
 }
@@ -711,7 +711,7 @@ function firstFreeIn() { return firstFree(); }
 const O = { opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0 };
 function reset101() {
   O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t))); (O.chips || []).forEach((c) => scene.remove(c)); O.chips = [];
-  Object.assign(O, { mustOpen: false, opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0, last: -1 });
+  Object.assign(O, { reshuf: 0, mustOpen: false, opened: [false, false, false, false], pair: [false, false, false, false], openVal: [0, 0, 0, 0], openTurn: [-1, -1, -1, -1], melds: [], maxOpen: 0, maxPair: 0, turnNo: 0, last: -1 });
 }
 const thr101 = () => G.mode === '101k' ? Math.max(101, O.maxOpen + 1) : 101;
 const pthr101 = () => G.mode === '101k' ? Math.max(5, O.maxPair + 1) : 5;
@@ -765,6 +765,9 @@ function layout101() {
   place('meld', [{ x0: -0.37, x1: 0.37, z0: 0.25, z1: 0.5 }, { x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.25 }]); /* köşeler atılan taşlara kalsın */ // önce bize yakın (büyük görünen) alan
   place('pair', [{ x0: -0.5, x1: -0.35, z0: -0.25, z1: 0.25 }, { x0: 0.35, x1: 0.5, z0: -0.25, z1: 0.25 }]);
 }
+function canIsle(mesh, cx, cy) { /* perin üstüne bırakılan taş ancak açmışsan ve o pere gidiyorsa işlenir; yoksa normal atılır */
+  if (!O.opened[0]) return -1; const mi = meldAt(cx, cy); if (mi < 0) return -1; const c = mesh.userData.code;
+  return R101.swapIndex(O.melds[mi], c, G.okey) >= 0 || R101.canAdd(O.melds[mi], c, G.okey) ? mi : -1; }
 function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
   const r = canvas.getBoundingClientRect(); let best = -1, bd = 1e9;
   O.melds.forEach((m, i) => { m.meshes.forEach((t) => { const p = screenOf(t.position); const d = Math.hypot(cx - r.left - p.x, cy - r.top - p.y); if (d < bd) { bd = d; best = i; } }); });
@@ -798,7 +801,9 @@ function open101Me() {
     O.opened[0] = true; O.pair[0] = true; O.openVal[0] = pr.count; O.openTurn[0] = O.turnNo; O.maxPair = Math.max(O.maxPair, pr.count);
     layMelds(0, pr.pairs, 'pair', myMeshFor); toast('🃏 ' + pr.count + ' çiftle açtın!'); turnUI(); return;
   }
-  toast('Henüz açamıyorsun — elin ' + b.value + ' (gereken ' + thr + ') · çift ' + pr.count + ' (gereken ' + pthr + ')');
+  const hi = [0, 1, 2, 3].filter((v) => O.opened[v] && !O.pair[v]).sort((x, y) => O.openVal[y] - O.openVal[x])[0], hp = [0, 1, 2, 3].filter((v) => O.opened[v] && O.pair[v]).sort((x, y) => O.openVal[y] - O.openVal[x])[0];
+  const enY = (hi != null ? '\nEn yüksek açılış: ' + (hi === 0 ? 'Sen' : NAMES[hi]) + ' · ' + O.openVal[hi] : '') + (hp != null ? '\nEn çok çift: ' + (hp === 0 ? 'Sen' : NAMES[hp]) + ' · ' + O.openVal[hp] + ' çift' : '');
+  toast('Henüz açamıyorsun — elin ' + b.value + ' (gereken ' + thr + ') · çift ' + pr.count + ' (gereken ' + pthr + ')' + enY);
 }
 function isleMe(mesh, mi) {
   const m = O.melds[mi];
@@ -822,14 +827,15 @@ function islekPenalty(s, code) { // masada işlenebilecek taşı atmak cezalı (
 }
 function canOpenWith(hand) { const thr = thr101(), pthr = pthr101(); const b = R101.bestMelds(hand, G.okey), pr = R101.bestPairs(hand, G.okey); return (b.value >= thr && b.rest.length >= 1) || (pr.count >= pthr && pr.rest.length >= 1); }
 function reshuffleDiscards(cb) { /* halk: ortada taş bitince yerdeki taşlar ortadaki yuvaya toplanır, kapanır, açılır ve yeniden dizilir */
-  const all = []; G.disc.forEach((d) => { d.forEach((m) => all.push(m)); }); if (!all.length) return false;
+  if (O.reshuf >= 1) return false; /* halk: el başına en fazla 1 kez karılır; ikinci kez taş biterse el biter, cezalar yazılır */
+  const all = []; G.disc.forEach((d) => { d.forEach((m) => all.push(m)); }); if (!all.length) return false; O.reshuf = 1;
   G.busy = true; setMsg('Ortada taş bitti — yerdeki taşlar karılıyor…'); liftLid(true);
   const C = new THREE.Vector3(0, HUB_Y + 0.02, 0);
   all.forEach((m, i) => { const q = backQ(0); animate(m, C.clone().add(new THREE.Vector3((Math.random() - .5) * .04, 0.03, (Math.random() - .5) * .04)), q, 520, 200 + i * 35, 0.12, i % 4 === 0 ? clack : null); });
   const T = 200 + all.length * 35 + 650;
   setTimeout(() => { all.forEach((m) => scene.remove(m)); G.disc = [[], [], [], []]; liftLid(false); shuffleSnd(); }, T); /* yuva kapanır (sesli) */
   setTimeout(() => { const codes = shuffle(all.map((m) => m.userData.code)); G.deck = codes; liftLid(true); buildDeck(codes.length); }, T + 2000); /* 2 sn sonra açılır, taşlar dizilir */
-  setTimeout(() => { liftLid(false); G.busy = false; toast('🔄 Yerdeki ' + all.length + ' taş karıldı, oyun devam ediyor'); turnUI(); try { saveGame(); } catch (e) {} if (cb) cb(); }, T + 2000 + 900 + all.length * 14);
+  setTimeout(() => { liftLid(false); G.busy = false; toast('🔄 Yerdeki ' + all.length + ' taş karıldı, oyun devam ediyor\nBir daha taş biterse el biter, cezalar yazılır'); turnUI(); try { saveGame(); } catch (e) {} if (cb) cb(); }, T + 2000 + 900 + all.length * 14);
   return true;
 }
 function bot101() {
@@ -1241,7 +1247,7 @@ function fitScore() { requestAnimationFrame(() => fitModal($('scoreModal'))); }
     new MutationObserver(() => requestAnimationFrame(() => fitModal(m))).observe(m, { attributes: true, attributeFilter: ['class'] }); });
   hook(); setInterval(hook, 1500); window.addEventListener('resize', () => document.querySelectorAll('.modal').forEach((m) => fitModal(m))); })();
 window.addEventListener('resize', () => { const m = $('scoreModal'); if (m && !m.classList.contains('hidden')) fitScore(); });
-let toastT; function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = '1'; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = '0', 1800); }
+let toastT; function toast(t) { const e = $('toast'); e.textContent = t; e.style.whiteSpace = 'pre-line'; e.style.opacity = '1'; clearTimeout(toastT); toastT = setTimeout(() => e.style.opacity = '0', /\n/.test(t) ? 3200 : 1800); }
 
 // ---------- Dokunma & sürükleme ----------
 const ray = new THREE.Raycaster(); const ptr = new THREE.Vector2();
@@ -1742,7 +1748,7 @@ R2.el.addEventListener('pointermove', (e) => {
     R2.ph.style.display = 'none';
     const canAct = G.turn === 0 && G.phase === 'discard' && !G.busy;
     R2.indHot = is101() ? 0 : (nearHub(e.clientX, e.clientY) ? 2 : 1);
-    if (is101()) { const mi = meldAt(e.clientX, e.clientY); if (mi >= 0) { showHint(O.opened[0] ? (R101.swapIndex(O.melds[mi], g.m.userData.code, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], g.m.userData.code, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu taş buraya işlenmez') : 'İşlemek için önce elini aç', e.clientY); return; } }
+    if (is101()) { const mi = canIsle(g.m, e.clientX, e.clientY); if (mi >= 0) { showHint(R101.swapIndex(O.melds[mi], g.m.userData.code, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : '➕ Bırak: bu pere İŞLE', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
     showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? '⬇ Bırak: taşı AT' : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
   } else {
     showHint(null); R2.indHot = 1; const s = slotAt(e.clientX, e.clientY), p = slotXY(s);
@@ -1761,7 +1767,7 @@ function r2End(e, cancel) {
   if (!g.moved) { if (g.flipped) return; if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
   if (cancel) return;
   const rt = R2.el.getBoundingClientRect();
-  if (e.clientY < rt.top - 6 || nearMyDisc(e.clientX, e.clientY, rt.top + 4)) { if (is101()) { const mi = meldAt(e.clientX, e.clientY); if (mi >= 0) { isleMe(m, mi); return; } r2Discard(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
+  if (e.clientY < rt.top - 6 || nearMyDisc(e.clientX, e.clientY, rt.top + 4)) { if (is101()) { const mi = canIsle(m, e.clientX, e.clientY); if (mi >= 0) { isleMe(m, mi); return; } r2Discard(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
   moveInRack(m, slotAt(e.clientX, e.clientY)); clack();
 }
 R2.el.addEventListener('pointerup', (e) => r2End(e, false));
