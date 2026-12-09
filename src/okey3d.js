@@ -1535,7 +1535,7 @@ requestAnimationFrame(loop);
 .wrack i.wok{box-shadow:0 2px 0 #cfc3ad,inset 0 -4px 0 #b30fc4}
 #scHand{display:flex;flex-direction:column;align-items:center;margin:2px 0 4px}#scHand .wrow{background:#6b3f22}
 #scoreModal .sheet{transform-origin:50% 50%}
-html.zoom .msg{top:calc(env(safe-area-inset-top,0px) + 50px)!important;bottom:auto!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;max-width:min(30vw,230px)!important;font-size:11px;padding:4px 10px;line-height:1.25}
+html.zoom .msg{top:calc(var(--sa_top,env(safe-area-inset-top,0px)) + 50px)!important;bottom:auto!important;left:calc(8px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:none!important;max-width:min(30vw,230px)!important;font-size:11px;padding:4px 10px;line-height:1.25}
 #rack2d.rise{animation:rackRise 1s cubic-bezier(.2,.8,.25,1) both;transform-origin:50% 0}
 @keyframes rackRise{0%{transform:perspective(700px) translateY(-34%) rotateX(68deg) scale(.62);opacity:.0;filter:brightness(.7)}35%{opacity:1}100%{transform:none;opacity:1;filter:none}}
 #rack2d.myturn{border-top-color:#3ddc7a;box-shadow:0 -3px 0 #3ddc7a,0 -12px 26px rgba(61,220,122,.65),inset 0 2px 0 rgba(255,220,170,.35)}
@@ -1556,13 +1556,13 @@ html.winshow .actions{display:none!important}
 #rack2d .ph{z-index:3;position:absolute;border-radius:6px;border:2px dashed rgba(255,215,130,.85);background:rgba(255,215,130,.12);pointer-events:none;display:none}
 #dropHint{position:fixed;z-index:59;pointer-events:none;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;background:rgba(0,0,0,.65);border:1px solid rgba(255,220,150,.6);display:none}
 html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
-@media (orientation:landscape){ html.r2 .actions,html.zoom .actions{bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;right:max(6px,calc((var(--rsp,80px) - 62px) / 2))!important;gap:8px!important;align-items:center}
+@media (orientation:landscape){ html.r2 .actions,html.zoom .actions{bottom:calc(8px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;right:max(6px,calc((var(--rsp,80px) - 62px) / 2))!important;gap:8px!important;align-items:center}
   html.r2 .actions .abtn,html.zoom .actions .abtn{width:62px;height:62px;border-radius:31px;padding:0 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px!important;line-height:1.1;border:3px solid rgba(255,255,255,.85);white-space:nowrap!important}
   html.r2 .actions .abtn .ic,html.zoom .actions .abtn .ic{font-size:22px;line-height:24px}
   html.r2 .actions .abtn:has(.cnt),html.zoom .actions .abtn:has(.cnt){width:auto;min-width:62px;flex-direction:row;gap:3px;font-size:10px!important}
   html.r2 .actions .abtn:has(.cnt) .ic,html.zoom .actions .abtn:has(.cnt) .ic{font-size:16px} }
-html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + env(safe-area-inset-left,0px))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
-html.r2 #turnTimer,html.zoom #turnTimer{bottom:auto!important;top:calc(64px + env(safe-area-inset-top,0px));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
+html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
+html.r2 #turnTimer,html.zoom #turnTimer{bottom:auto!important;top:calc(64px + var(--sa_top,env(safe-area-inset-top,0px)));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
 html.r2 .rot{display:none!important}
 html.r2 .plabel,html.zoom .plabel{transform:translate(-50%,-50%);padding:2px 9px;gap:0;border-width:1.5px;border-radius:14px}
 html.r2 .plabel .av,html.zoom .plabel .av{display:none}
@@ -1575,15 +1575,15 @@ html.r2 .plabel.talk,html.zoom .plabel.talk,.plabel.talk{outline:3px solid #3fe0
 html.r2 .plabel.turn,html.zoom .plabel.turn{background:linear-gradient(180deg,#2fbf62,#1b8a43)!important;border-color:#b6ffcf!important;box-shadow:0 0 0 2px #7dffa8,0 0 18px rgba(80,255,140,.85)!important}
 html.r2 .plabel.turn small,html.zoom .plabel.turn small{color:#eafff0}
 html.zoom #lb2.turn{border:3px solid #5cff9b!important;box-shadow:none!important;outline:0!important} /* karşı: isim neonla tek parça (aynı yeşil çerçeve) */
-html.r2 #cvJoin,html.zoom #cvJoin{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column} /* arama düğmeleri sol altta: üstteki Pes et / Davet et kapanmasın */
-html.r2 #cvBar,html.zoom #cvBar{top:auto!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important;flex-direction:column}
-html.r2 #cvSelf,html.zoom #cvSelf{aspect-ratio:4/3;top:calc(56px + env(safe-area-inset-top,0px));bottom:auto!important;left:auto;right:calc(10px + env(safe-area-inset-right,0px))}
-@media (orientation:portrait){ html.r2 #cvSelf{top:calc(112px + env(safe-area-inset-top,0px))} }
+html.r2 #cvJoin,html.zoom #cvJoin{top:auto!important;bottom:calc(10px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;left:calc(8px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:none!important;flex-direction:column} /* arama düğmeleri sol altta: üstteki Pes et / Davet et kapanmasın */
+html.r2 #cvBar,html.zoom #cvBar{top:auto!important;bottom:calc(10px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;left:calc(8px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:none!important;flex-direction:column}
+html.r2 #cvSelf,html.zoom #cvSelf{aspect-ratio:4/3;top:calc(56px + var(--sa_top,env(safe-area-inset-top,0px)));bottom:auto!important;left:auto;right:calc(10px + var(--sa_right,env(safe-area-inset-right,0px)))}
+@media (orientation:portrait){ html.r2 #cvSelf{top:calc(112px + var(--sa_top,env(safe-area-inset-top,0px)))} }
 html.frot.r2 #cvSelf video,html.frot.zoom #cvSelf video{width:75%!important;height:133.34%!important}
 html.r2 .abtn{padding:7px 10px;font-size:12px;white-space:nowrap}
 @media (orientation:portrait){
   html.r2 .actions{left:0!important;right:0!important;flex-direction:row!important;justify-content:center}
-  html.r2 .msg{top:calc(env(safe-area-inset-top,0px) + 58px)!important;bottom:auto!important;max-width:94vw!important;left:50%!important;transform:translateX(-50%)!important}
+  html.r2 .msg{top:calc(var(--sa_top,env(safe-area-inset-top,0px)) + 58px)!important;bottom:auto!important;max-width:94vw!important;left:50%!important;transform:translateX(-50%)!important}
   html.r2 #turnTimer{bottom:auto!important}
 }
 }`;
@@ -2084,7 +2084,7 @@ function dvBase() { const h = location.hostname; return (/^(\d+\.){3}\d+$|^local
 function davetSheet(baslik, txt, link){ // davet penceresi: dokunuşla doğrudan WhatsApp/SMS açılır (iPhone engellemez)
   var o=document.getElementById('dvSheet'); if(o) o.remove();
   var d=document.createElement('div'); d.id='dvSheet';
-  d.setAttribute('style','position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))');
+  d.setAttribute('style','position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))');
   var b='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0;padding:13px;border-radius:14px;font:inherit;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer;';
   var e=encodeURIComponent(txt);
   d.innerHTML='<div style="background:#fffaf0;color:#3a2410;border-radius:20px;padding:16px;width:min(440px,100%);box-shadow:0 20px 40px rgba(0,0,0,.4)">'

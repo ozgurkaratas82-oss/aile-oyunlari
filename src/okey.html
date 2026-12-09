@@ -31,7 +31,7 @@
   W.__rotApply=apply; apply();
   D.addEventListener('pointerdown',function(){ try{ if(screen.orientation&&screen.orientation.lock&&D.fullscreenElement) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} },true);
 })();</script>
-<style>html.frot,html.frot body{overflow:hidden} html.frot body{position:fixed;left:0;top:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}</style>
+<style>html.frot{--sa_top:env(safe-area-inset-right,0px);--sa_left:env(safe-area-inset-top,0px);--sa_bottom:env(safe-area-inset-left,0px);--sa_right:env(safe-area-inset-bottom,0px)} /* döndürülmüş (yatay) görünümde çentik ve alt çizgi boşlukları doğru kenara */ html.frot,html.frot body{overflow:hidden} html.frot body{position:fixed;left:0;top:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aile Oyunları">
@@ -45,12 +45,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .bg{position:fixed;top:-20px;right:-20px;bottom:-20px;left:-20px;background:url(/img/room.jpg) center/cover;filter:blur(6px) brightness(.75);z-index:0}
 #c3d{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:1;display:block}
 .hud{position:fixed;z-index:5}
-.topbar{left:calc(10px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:8px}
-.mode{right:calc(10px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));display:flex;gap:8px}
+.topbar{left:calc(10px + var(--sa_left,env(safe-area-inset-left,0px)));top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));display:flex;gap:8px}
+.mode{right:calc(10px + var(--sa_right,env(safe-area-inset-right,0px)));top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));display:flex;gap:8px}
 @media (orientation:portrait){.topbar .nm{display:none}}
 .chipbtn{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:700;font-size:13px;border-radius:12px;padding:7px 11px;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.info{left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;color:#ffe7a8;white-space:nowrap}
-.actions{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+.info{left:50%;top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));transform:translateX(-50%);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;color:#ffe7a8;white-space:nowrap}
+.actions{right:calc(10px + var(--sa_right,env(safe-area-inset-right,0px)));bottom:calc(14px + var(--sa_bottom,env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;gap:8px}
 .abtn{border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;color:#4f3305;background:linear-gradient(180deg,#ffe3a0,#e2ac45);box-shadow:0 4px 0 #a8761c,0 8px 14px rgba(0,0,0,.45)}
 .abtn.alt{color:#fff;background:linear-gradient(180deg,#3a8f5d,#1f6a3f);box-shadow:0 4px 0 #0f3d22,0 8px 14px rgba(0,0,0,.45)}
 .abtn.red{color:#fff;background:linear-gradient(180deg,#ff5a6f,#c8102e);box-shadow:0 4px 0 #6d0616,0 8px 14px rgba(0,0,0,.45)}
@@ -91,12 +91,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .rot{display:none}
 @media (orientation:portrait){
   .info{display:none}
-  .rot{display:block;position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 14px;font-weight:800;font-size:13px;white-space:nowrap}
+  .rot{display:block;position:fixed;left:50%;bottom:calc(150px + var(--sa_bottom,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 14px;font-weight:800;font-size:13px;white-space:nowrap}
   .mode .chipbtn{font-size:0;padding:7px 9px}.mode .chipbtn::first-letter{font-size:16px}
 }
 /* küçük yatay telefonlarda da sağ üst düğmeler sadece simge: masanın üstünü kapatmasın */
 @media (orientation:landscape) and (max-width:760px){ .mode .chipbtn{font-size:0;padding:7px 9px}.mode .chipbtn::first-letter{font-size:16px} .topbar .nm{display:none} }
-.msg{pointer-events:none;transition:opacity .5s;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;max-width:70vw;text-align:center}
+.msg{pointer-events:none;transition:opacity .5s;left:50%;bottom:calc(10px + var(--sa_bottom,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:8px;max-width:70vw;text-align:center}
 .msg .dot{width:10px;height:10px;border-radius:50%;background:#666;flex:0 0 auto}.msg .dot.on{background:#ffd36b;box-shadow:0 0 10px #ffd36b}
 .toast{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:30;background:rgba(20,10,5,.88);border:1px solid #c99a3e;border-radius:14px;padding:10px 16px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:86vw}
 .cele{position:fixed;top:0;right:0;bottom:0;left:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(40,20,5,.55),rgba(0,0,0,.75));pointer-events:none}
@@ -111,9 +111,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .abtn .cnt{display:inline-block;min-width:22px;margin-left:5px;padding:1px 6px;border-radius:9px;background:rgba(0,0,0,.4);color:#ffd0d0;font-size:.95em}
 .abtn .cnt.ok{background:#1f6fd1;color:#fff;box-shadow:0 0 8px rgba(80,160,255,.8)}
 .abtn.go{animation:roPulse 1.4s ease-in-out infinite}
-#openInfo{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(var(--rk,0px) + 136px);z-index:5;pointer-events:none;background:rgba(0,0,0,.6);border:1px solid rgba(255,220,150,.45);border-radius:12px;padding:6px 10px;font-size:11.5px;font-weight:700;line-height:1.45;color:#fff;text-align:right;white-space:nowrap}
+#openInfo{right:calc(10px + var(--sa_right,env(safe-area-inset-right,0px)));bottom:calc(var(--rk,0px) + 136px);z-index:5;pointer-events:none;background:rgba(0,0,0,.6);border:1px solid rgba(255,220,150,.45);border-radius:12px;padding:6px 10px;font-size:11.5px;font-weight:700;line-height:1.45;color:#fff;text-align:right;white-space:nowrap}
 #openInfo b{color:#ffd36b}
-@media (orientation:landscape){ #openInfo{top:calc(env(safe-area-inset-top,0px) + 54px);bottom:auto} } /* yatay: sağ üstte, Seri/Çift Diz tuşlarının üstüne binmesin */
+@media (orientation:landscape){ #openInfo{top:calc(var(--sa_top,env(safe-area-inset-top,0px)) + 54px);bottom:auto} } /* yatay: sağ üstte, Seri/Çift Diz tuşlarının üstüne binmesin */
 @media (orientation:portrait){ #openInfo{right:auto;left:50%;transform:translateX(-50%);bottom:calc(var(--rk,0px) + 58px);text-align:center} }
 @media (orientation:landscape) and (max-height:500px){ .msg{font-size:11px;padding:5px 10px;max-width:56vw} }
 .seatrow{padding:10px 12px;margin-top:6px;border-radius:12px;background:#f6ecd6;color:#3b2a1d;font-weight:800}
