@@ -25,6 +25,17 @@ const CALL = require('./callserver.js');
 const CALLJS = require('./call.js.txt');
 const TAVLA3D = require('./tavla3d.bundle.txt');
 const FSJS = require('./fs.txt');
+const zlib = require('zlib');
+/* hızlı açılış: büyük dosyalar sıkıştırılıp (gzip) gönderilir; değişmeyen dosya telefonda saklanır, yeniden indirilmez (ETag) */
+const ZC = new Map();
+function sendC(req, res, type, body) {
+  let z = ZC.get(body); if (!z) { const b = Buffer.from(body); z = { gz: zlib.gzipSync(b, { level: 9 }), raw: b, tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"' }; ZC.set(body, z); }
+  const h = { 'Content-Type': type, 'Cache-Control': 'no-cache', 'ETag': z.tag, 'Vary': 'Accept-Encoding' };
+  if (req.headers['if-none-match'] === z.tag) { res.writeHead(304, h); return res.end(); }
+  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; res.writeHead(200, h); return res.end(z.gz); }
+  res.writeHead(200, h); return res.end(z.raw);
+}
+const JS = 'application/javascript; charset=utf-8';
 
 const BASE_DIR = process.pkg ? path.dirname(process.execPath) : process.cwd();
 const SAVE_FILE = path.join(BASE_DIR, 'tombala-kayit.json');
@@ -277,8 +288,7 @@ const server = http.createServer(async (req, res) => {
   const p = url.pathname;
   try {
     if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/yonetici')) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : PAGE);
+      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : PAGE);
     }
     const icon = /^\/icon-(180|192|512)\.png$/.exec(p);
     if (req.method === 'GET' && icon) {
@@ -308,24 +318,21 @@ const server = http.createServer(async (req, res) => {
       return res.end(Buffer.from(ICONS['192'], 'base64'));
     }
     if (req.method === 'GET' && p === '/cage3d.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
-      return res.end(CAGE3D);
+      return sendC(req, res, JS, CAGE3D);
     }
     if (req.method === 'GET' && p === '/cagepreview') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(CAGEPREV);
     }
     if (req.method === 'GET' && p === '/tombala3d.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(TOMB3D);
+      return sendC(req, res, JS, TOMB3D);
     }
     if (req.method === 'GET' && p === '/t3dpreview') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(T3DPREV);
     }
     if (req.method === 'GET' && p === '/okey3d.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
-      return res.end(OKEY3D);
+      return sendC(req, res, JS, OKEY3D);
     }
     if (req.method === 'GET' && p === '/qr.svg') {
       const target = url.searchParams.get('u') || lanUrls()[0] || '';
@@ -337,10 +344,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/net/url') return json(res, 200, { url: TUN.status === 'on' && TUN.url ? TUN.url : null, lan: (lanUrls()[0] || null) });
     if (req.method === 'GET' && p === '/call/events') return CALL.events(req, res, url);
     if (req.method === 'GET' && p === '/call/watch') return CALL.watch(req, res, url);
-    if (req.method === 'GET' && p === '/tcard3d.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(TCARD3D); }
-    if (req.method === 'GET' && p === '/fs.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(FSJS); }
-    if (req.method === 'GET' && p === '/tavla3d.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(TAVLA3D); }
-    if (req.method === 'GET' && p === '/call.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(CALLJS); }
+    if (req.method === 'GET' && p === '/tcard3d.js') return sendC(req, res, JS, TCARD3D);
+    if (req.method === 'GET' && p === '/fs.js') return sendC(req, res, JS, FSJS);
+    if (req.method === 'GET' && p === '/tavla3d.js') return sendC(req, res, JS, TAVLA3D);
+    if (req.method === 'GET' && p === '/call.js') return sendC(req, res, JS, CALLJS);
     if (req.method === 'GET' && p === '/events') {
       const pid = url.searchParams.get('pid') || '';
       const local = isLocal(req);
