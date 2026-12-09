@@ -1159,7 +1159,7 @@ function botDiscard(s, hand) {
       const code = hand[fin.idx]; hand.splice(fin.idx, 1);
       const m = seats[s].tiles.pop(); scene.remove(m); const show = makeTile(code); show.position.copy(m.position); scene.add(show);
       finTiles.push(show); animate(show, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack);
-      endHand(s, fin.type, fin.okeyDiscard); return;
+      endHand(s, fin.type, fin.okeyDiscard, code); return;
     }
     const di = botChooseDiscard(hand, s); const code = hand.splice(di, 1)[0];
     const old = seats[s].tiles.pop(); const from = old.position.clone(); scene.remove(old);
@@ -1174,7 +1174,7 @@ function snapBack(m) { if (m && m.userData.slot !== undefined) placeMine(m.userD
 
 // ---------- El sonu: kutlama + puan tablosu ----------
 function drawGame() { saveNext(); G.phase = 'over'; setMsg('Ortada taş kalmadı — el berabere'); setTimeout(() => showScores(-1, 'berabere', false), 1200); }
-function endHand(w, type, okeyDiscard) {
+function endHand(w, type, okeyDiscard, finCode) {
   G.phase = 'over'; G.busy = true; turnUI();
   let lose = 2; if (okeyDiscard) lose *= 2; if (type === 'cift') lose *= 2;
   if (G.mode === 'renkli') lose *= RENK_KAT[G.ind[0]] || 1;
@@ -1184,7 +1184,7 @@ function endHand(w, type, okeyDiscard) {
   saveNext();
   celebrate(w === 0 ? 'KAZANDIN!' : NAMES[w] + ' KAZANDI!', how, w === 0);
   if (!NET.on) rankPost(w === 0);
-  if (w > 0) showWinHand(w, G.bot[w].slice());
+  if (w > 0) showWinHand(w, G.bot[w].slice(), finCode, type);
   setTimeout(() => showScores(w, how, okeyDiscard), w > 0 ? 6800 : 3200);
 }
 function applause() {
@@ -1533,6 +1533,11 @@ requestAnimationFrame(loop);
 .wrack i{flex:none;border-radius:4px;background:#f7f3ea center/100% 100% no-repeat;box-shadow:0 2px 0 #cfc3ad}
 .wrack i.gap{background:none;box-shadow:none}
 .wrack i.wok{box-shadow:0 2px 0 #cfc3ad,inset 0 -4px 0 #b30fc4}
+.wrack2{flex-direction:row;align-items:center;gap:14px;justify-content:center;max-width:94vw}
+.wgs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:72vw}
+.wfin{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;background:rgba(255,215,110,.16);border:2px dashed #ffd36b}
+.wfin b{font:900 12px system-ui,sans-serif;color:#ffe9a8;white-space:nowrap}
+.wfin i{flex:none;border-radius:4px;background:#f7f3ea center/100% 100% no-repeat;box-shadow:0 2px 0 #cfc3ad,0 0 14px #ffd36b}
 #scHand{display:flex;flex-direction:column;align-items:center;margin:2px 0 4px}#scHand .wrow{background:#6b3f22}
 #scoreModal .sheet{transform-origin:50% 50%}
 html.zoom .msg{top:calc(var(--sa_top,env(safe-area-inset-top,0px)) + 50px)!important;bottom:auto!important;left:calc(8px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:none!important;max-width:min(30vw,230px)!important;font-size:11px;padding:4px 10px;line-height:1.25}
@@ -1556,7 +1561,7 @@ html.winshow .actions{display:none!important}
 #rack2d .ph{z-index:3;position:absolute;border-radius:6px;border:2px dashed rgba(255,215,130,.85);background:rgba(255,215,130,.12);pointer-events:none;display:none}
 #dropHint{position:fixed;z-index:59;pointer-events:none;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;background:rgba(0,0,0,.65);border:1px solid rgba(255,220,150,.6);display:none}
 html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
-@media (orientation:landscape){ html.r2 .actions,html.zoom .actions{bottom:calc(8px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;right:max(6px,calc((var(--rsp,80px) - 62px) / 2))!important;gap:8px!important;align-items:center}
+@media (orientation:landscape){ html.r2 .actions,html.zoom .actions{bottom:calc(8px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;right:max(calc(6px + var(--sa_right,env(safe-area-inset-right,0px))),calc((var(--rsp,80px) + var(--sa_right,env(safe-area-inset-right,0px)) - 62px) / 2))!important;gap:8px!important;align-items:center}
   html.r2 .actions .abtn,html.zoom .actions .abtn{width:62px;height:62px;border-radius:31px;padding:0 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px!important;line-height:1.1;border:3px solid rgba(255,255,255,.85);white-space:nowrap!important}
   html.r2 .actions .abtn .ic,html.zoom .actions .abtn .ic{font-size:22px;line-height:24px}
   html.r2 .actions .abtn:has(.cnt),html.zoom .actions .abtn:has(.cnt){width:auto;min-width:62px;flex-direction:row;gap:3px;font-size:10px!important}
@@ -1890,25 +1895,43 @@ function handSync() {
   H3.meshes.forEach((h, k) => { if (!seen.has(k)) { H3.group.remove(h); H3.meshes.delete(k); } });
 }
 // el bitince: bitirenin taşları herkesin ekranında, bizim ıstakamızda görünür
-function winRackEl(codes, sz) { /* bitirenin eli: ıstaka görünümünde, gruplar boşluklu */
-  const order = sortSeri(codes), d = document.createElement('div'); d.className = 'wrack';
-  [order.slice(0, 15), order.slice(15, 30)].forEach((row) => { if (!row.some(Boolean)) return; const r = document.createElement('div'); r.className = 'wrow';
-    row.forEach((c) => { const t = document.createElement('i'); t.style.width = (c ? sz : Math.round(sz * 0.4)) + 'px'; t.style.height = Math.round(sz * 37 / 26) + 'px'; if (c) { t.style.backgroundImage = 'url(' + faceUrl(c) + ')'; if (c === G.okey) t.className = 'wok'; } else t.className = 'gap'; r.appendChild(t); });
-    while (r.lastChild && r.lastChild.className === 'gap') r.removeChild(r.lastChild); d.appendChild(r); });
+function winGroups(codes, type) { /* bitirenin elini gerçek gruplarıyla çöz: seri/per ya da çift; okey yerine geçtiği yerde */
+  const ok = G.okey, ck = (c) => { const n = c === ok ? null : R101.norm(c, ok); return n ? COLORS.indexOf(n[0]) * 20 + parseInt(n.slice(1), 10) : 999; };
+  if (type === 'cift' || (!type && isWinning(codes) === 'cift')) {
+    const wild = codes.filter((c) => c === ok), by = {}, groups = [], singles = [];
+    codes.filter((c) => c !== ok).forEach((c) => { const k = R101.norm(c, ok); (by[k] = by[k] || []).push(c); });
+    Object.keys(by).sort((a, b) => ck(by[a][0]) - ck(by[b][0])).forEach((k) => { const a = by[k]; while (a.length >= 2) groups.push(a.splice(0, 2)); if (a.length) singles.push(a[0]); });
+    singles.forEach((s) => groups.push(wild.length ? [s, wild.pop()] : [s]));
+    while (wild.length >= 2) groups.push(wild.splice(0, 2)); if (wild.length) groups.push(wild);
+    return groups;
+  }
+  let res = null; try { res = R101.bestMelds(codes, ok, { klasik: true }); } catch (e) {}
+  if (res && res.melds && res.melds.length && !res.rest.length) { const isSet = (g) => { try { const i = R101.meldInfo(g, ok); return i && i.type !== 'run' ? 1000 : 0; } catch (e) { return 0; } }; return res.melds.map(orderRunCodes).sort((a, b) => (isSet(a) + Math.min(...a.map(ck))) - (isSet(b) + Math.min(...b.map(ck)))); } /* önce seriler (renk sırasıyla), sonra perler */
+  const out = []; let g = []; sortSeri(codes).forEach((c) => { if (c === null) { if (g.length) out.push(g); g = []; } else g.push(c); }); if (g.length) out.push(g); return out;
+}
+function winTile(c, sz) { const t = document.createElement('i'); t.style.width = sz + 'px'; t.style.height = Math.round(sz * 37 / 26) + 'px'; t.style.backgroundImage = 'url(' + faceUrl(c) + ')'; if (c === G.okey) t.className = 'wok'; return t; }
+function winRackEl(codes, sz, fin, type) { /* bitirenin eli: oynadığı gruplar ayrı ayrı, attığı (bitirdiği) taş yanda tek başına */
+  const d = document.createElement('div'); d.className = 'wrack wrack2';
+  const gs = document.createElement('div'); gs.className = 'wgs';
+  winGroups(codes, type).forEach((g) => { const r = document.createElement('div'); r.className = 'wrow'; g.forEach((c) => r.appendChild(winTile(c, sz))); gs.appendChild(r); });
+  d.appendChild(gs);
+  if (fin) { const f = document.createElement('div'); f.className = 'wfin'; f.innerHTML = '<b>' + (fin === G.okey ? 'OKEY atarak bitirdi' : 'Bitirdiği taş') + '</b>'; f.appendChild(winTile(fin, Math.round(sz * 1.25))); d.appendChild(f); }
   return d;
 }
-function showWinHand(w, codes) {
-  G.winHand = { w, codes: codes.slice() };
-  if (!R2.on) { /* yakın görünüm: bitirenin ıstakası konfetili kutlama ekranında, tebrikle */
+function showWinHand(w, codes, fin, type) {
+  G.winHand = { w, codes: codes.slice(), fin, type };
+  if (!R2.on) { /* yakın görünüm: bitirenin eli konfetili kutlama ekranında, tebrikle */
     const c = $('cele'); let o = $('celeR'); if (!o) { o = document.createElement('div'); o.id = 'celeR'; c.appendChild(o); }
-    o.innerHTML = '<div class="wt">🎉 Tebrikler ' + NAMES[w] + '! Bitirdiği el:</div>'; o.appendChild(winRackEl(codes, Math.round(Math.min(40, Math.max(window.innerWidth, window.innerHeight) / 24))));
+    o.innerHTML = '<div class="wt">🎉 Tebrikler ' + NAMES[w] + '! Bitirdiği el:</div>'; o.appendChild(winRackEl(codes, Math.round(Math.min(40, Math.max(window.innerWidth, window.innerHeight) / 24)), fin, type));
     G.celeHold = true; c.classList.remove('hidden'); return; }
-  const order = sortSeri(codes); const slots = new Array(30).fill(null); let k = 0;
-  order.forEach((c) => { if (k >= 30) return; if (c === null) { k++; return; } if (R2.cols < 15 && k % R2.cols === R2.cols - 1 && false) k++; slots[k++] = { userData: { code: c, r2d: true } }; });
+  const order = []; winGroups(codes, type).forEach((g) => { const left = R2.cols - (order.length % R2.cols); if (order.length % R2.cols && g.length > left) for (let i = 0; i < left; i++) order.push(null); g.forEach((x) => order.push(x)); order.push(null); });
+  const slots = new Array(30).fill(null); order.slice(0, 30).forEach((c, k) => { if (c) slots[k] = { userData: { code: c, r2d: true } }; });
   R2.show = { w, slots }; document.documentElement.classList.add('winshow');
   let b = document.getElementById('winBanner');
   if (!b) { b = document.createElement('div'); b.id = 'winBanner'; R2.el.appendChild(b); }
-  b.textContent = '🏆 ' + NAMES[w] + ' bitirdi — eli bu'; b.style.display = 'block';
+  b.innerHTML = ''; b.appendChild(document.createTextNode('🏆 ' + NAMES[w] + ' bitirdi — eli bu' + (fin ? (fin === G.okey ? ' · OKEY atarak: ' : ' · bitirdiği taş: ') : '')));
+  if (fin) { const t = winTile(fin, 22); t.style.display = 'inline-block'; t.style.verticalAlign = 'middle'; t.style.marginLeft = '4px'; t.style.borderRadius = '4px'; t.style.background = '#f7f3ea url(' + faceUrl(fin) + ') center/100% 100% no-repeat'; b.appendChild(t); }
+  b.style.display = 'block';
   R2.sig = ''; handSync();
 }
 function celeDone() { G.celeHold = false; const o = $('celeR'); if (o) o.innerHTML = ''; $('cele').classList.add('hidden'); }
@@ -2332,7 +2355,7 @@ function netApply(e) {
     if (w > 0 && e.code) { const ft = makeTile(e.code); ft.position.copy(slotWorld(w, 1, 7)); scene.add(ft); finTiles.push(ft); animate(ft, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack); }
     const how = (e.type === 'cift' ? 'Çiftten ' : '') + (e.okeyDiscard ? 'Okey atarak ' : '') + 'bitirdi' + (e.mult > 1 ? ' · ×' + e.mult : '');
     celebrate(w === 0 ? 'KAZANDIN!' : NAMES[w] + ' KAZANDI!', how, w === 0);
-    if (w > 0 && e.reveal && e.reveal.length) showWinHand(w, e.reveal.slice());
+    if (w > 0 && e.reveal && e.reveal.length) showWinHand(w, e.reveal.slice(), e.code, e.type);
     setTimeout(() => showScores(w, how, e.okeyDiscard), w > 0 ? 6800 : 3200);
     return 3300;
   }
