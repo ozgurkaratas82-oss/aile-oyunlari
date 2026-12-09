@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/rot.js"></script>
 <title>Yılbaşı Tombalası</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,8 +19,8 @@
   --ink:#3a2a20; --ink2:#7a6658; --line:#eadfce;
   --ruby:#d4233f; --ruby2:#9e1029; --gold:#d9a43b; --gold2:#a8761c; --champ:#f6e7c8;
   --panel:rgba(255,255,255,.82);
-  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
-  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  --safe-t:var(--sa_top,env(safe-area-inset-top,0px)); --safe-b:var(--sa_bottom,env(safe-area-inset-bottom,0px));
+  --safe-l:var(--sa_left,env(safe-area-inset-left,0px)); --safe-r:var(--sa_right,env(safe-area-inset-right,0px));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
@@ -315,7 +316,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
 .card.c4{--cc1:#b18af5;--cc2:#7a4fd0;--cc3:#3b1c80}
 .card.c5{--cc1:#ff8cc0;--cc2:#e0458f;--cc3:#7c0f45}
 .card.c6{--cc1:#47d8cd;--cc2:#13a096;--cc3:#075450}
-.mute{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:45;width:42px;height:42px;border-radius:50%;border:1px solid #e7dac6;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,20,.15)}
+.mute{position:fixed;top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));right:10px;z-index:45;width:42px;height:42px;border-radius:50%;border:1px solid #e7dac6;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,20,.15)}
 
 /* ---- Gerçek basılı tombala kartı (karton, çizgili ızgara, basılı rakam, şeffaf plastik pul) ---- */
 .card{border-radius:7px;padding:9px 9px 11px;border:0;

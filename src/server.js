@@ -25,6 +25,7 @@ const CALL = require('./callserver.js');
 const CALLJS = require('./call.js.txt');
 const TAVLA3D = require('./tavla3d.bundle.txt');
 const FSJS = require('./fs.txt');
+const ROTJS = require('./rot.txt');
 const zlib = require('zlib');
 /* hızlı açılış: büyük dosyalar sıkıştırılıp (gzip) gönderilir; değişmeyen dosya telefonda saklanır, yeniden indirilmez (ETag) */
 const ZC = new Map();
@@ -346,6 +347,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/call/watch') return CALL.watch(req, res, url);
     if (req.method === 'GET' && p === '/tcard3d.js') return sendC(req, res, JS, TCARD3D);
     if (req.method === 'GET' && p === '/fs.js') return sendC(req, res, JS, FSJS);
+    if (req.method === 'GET' && p === '/rot.js') return sendC(req, res, JS, ROTJS);
     if (req.method === 'GET' && p === '/tavla3d.js') return sendC(req, res, JS, TAVLA3D);
     if (req.method === 'GET' && p === '/call.js') return sendC(req, res, JS, CALLJS);
     if (req.method === 'GET' && p === '/events') {

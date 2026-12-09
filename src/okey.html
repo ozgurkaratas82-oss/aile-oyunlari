@@ -1,37 +1,10 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-rot-always>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Okey — Aile Oyunları</title>
-<script>/* Okey her zaman yatay: telefon dikey tutulsa da oyun yan dönmüş (yatay) açılır; uyarı yok */
-(function(){
-  var W=window, D=document, R=false;
-  var dW=Object.getOwnPropertyDescriptor(W,'innerWidth')||Object.getOwnPropertyDescriptor(Window.prototype,'innerWidth');
-  var dH=Object.getOwnPropertyDescriptor(W,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
-  var rw=function(){return dW.get.call(W);}, rh=function(){return dH.get.call(W);};
-  try{ Object.defineProperty(W,'innerWidth',{configurable:true,get:function(){return R?rh():rw();}}); Object.defineProperty(W,'innerHeight',{configurable:true,get:function(){return R?rw():rh();}}); }catch(e){}
-  function pat(proto,a,b){ var da=Object.getOwnPropertyDescriptor(proto,a), db=Object.getOwnPropertyDescriptor(proto,b); if(!da||!db||!da.get) return;
-    Object.defineProperty(proto,a,{configurable:true,get:function(){return R?db.get.call(this):da.get.call(this);}});
-    Object.defineProperty(proto,b,{configurable:true,get:function(){return R?rw()-da.get.call(this):db.get.call(this);}}); }
-  pat(MouseEvent.prototype,'clientX','clientY'); pat(MouseEvent.prototype,'pageX','pageY'); if(W.Touch){ pat(Touch.prototype,'clientX','clientY'); pat(Touch.prototype,'pageX','pageY'); }
-  var gbr=Element.prototype.getBoundingClientRect;
-  Element.prototype.getBoundingClientRect=function(){ var r=gbr.call(this); if(!R) return r; var VW=rw(), l=r.top, t=VW-r.right, w=r.height, h=r.width;
-    return {left:l,top:t,right:l+w,bottom:t+h,width:w,height:h,x:l,y:t,toJSON:function(){return this;}}; };
-  var orig=new WeakMap();
-  function fixCss(){ try{ for(var i=0;i<D.styleSheets.length;i++){ var rs; try{ rs=D.styleSheets[i].cssRules; }catch(e){ continue; } walk(rs); } }catch(e){} }
-  function walk(rs){ for(var j=0;j<rs.length;j++){ var r=rs[j];
-    if(r.media&&r.cssRules){ if(!orig.has(r)) orig.set(r,r.media.mediaText); var o=orig.get(r);
-      var m=R? o.replace(/portrait/g,'__P').replace(/landscape/g,'portrait').replace(/__P/g,'landscape').replace(/max-height/g,'__H').replace(/max-width/g,'max-height').replace(/__H/g,'max-width') : o;
-      if(r.media.mediaText!==m){ try{ while(r.media.length) r.media.deleteMedium(r.media.item(0)); r.media.appendMedium(m); }catch(e){} } walk(r.cssRules); }
-    else if(r.style){ for(var k=0;k<r.style.length;k++){ var n=r.style[k], v=r.style.getPropertyValue(n); var key='o:'+n; if(!r['_'+key]&&/v[wh]\b/.test(v)) r['_'+key]=v; var ov=r['_'+key]; if(ov){ var nv=R? ov.replace(/(\d)vw\b/g,'$1__w').replace(/(\d)vh\b/g,'$1vw').replace(/__w/g,'vh') : ov; if(v!==nv) r.style.setProperty(n,nv,r.style.getPropertyPriority(n)); } } } } }
-  function apply(){ var want=rw()<rh(); if(want!==R){ R=want; D.documentElement.classList.toggle('frot',R); } var b=D.body; if(b){ if(R){ b.style.width=rh()+'px'; b.style.height=rw()+'px'; } else { b.style.width=''; b.style.height=''; } } fixCss(); }
-  W.addEventListener('resize',apply,true); W.addEventListener('orientationchange',function(){ setTimeout(function(){ apply(); W.dispatchEvent(new Event('resize')); },250); });
-  D.addEventListener('DOMContentLoaded',apply); W.addEventListener('load',function(){ apply(); setTimeout(apply,500); setTimeout(function(){ apply(); W.dispatchEvent(new Event('resize')); },1500); });
-  W.__rotApply=apply; apply();
-  D.addEventListener('pointerdown',function(){ try{ if(screen.orientation&&screen.orientation.lock&&D.fullscreenElement) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} },true);
-})();</script>
-<style>html.frot{--sa_top:env(safe-area-inset-right,0px);--sa_left:env(safe-area-inset-top,0px);--sa_bottom:env(safe-area-inset-left,0px);--sa_right:env(safe-area-inset-bottom,0px)} /* döndürülmüş (yatay) görünümde çentik ve alt çizgi boşlukları doğru kenara */ html.frot,html.frot body{overflow:hidden} html.frot body{position:fixed;left:0;top:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}</style>
+<script src="/rot.js"></script><!-- Okey her zaman yatay: telefon dikey tutulsa da oyun yan dönmüş açılır; hangi yana yatırıldığına göre döner -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aile Oyunları">

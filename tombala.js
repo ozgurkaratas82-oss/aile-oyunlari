@@ -1702,6 +1702,7 @@ var require_index = __commonJS({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/rot.js"></script>
 <title>Y\u0131lba\u015F\u0131 Tombalas\u0131</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1717,8 +1718,8 @@ var require_index = __commonJS({
   --ink:#3a2a20; --ink2:#7a6658; --line:#eadfce;
   --ruby:#d4233f; --ruby2:#9e1029; --gold:#d9a43b; --gold2:#a8761c; --champ:#f6e7c8;
   --panel:rgba(255,255,255,.82);
-  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
-  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  --safe-t:var(--sa_top,env(safe-area-inset-top,0px)); --safe-b:var(--sa_bottom,env(safe-area-inset-bottom,0px));
+  --safe-l:var(--sa_left,env(safe-area-inset-left,0px)); --safe-r:var(--sa_right,env(safe-area-inset-right,0px));
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
@@ -2014,7 +2015,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
 .card.c4{--cc1:#b18af5;--cc2:#7a4fd0;--cc3:#3b1c80}
 .card.c5{--cc1:#ff8cc0;--cc2:#e0458f;--cc3:#7c0f45}
 .card.c6{--cc1:#47d8cd;--cc2:#13a096;--cc3:#075450}
-.mute{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:45;width:42px;height:42px;border-radius:50%;border:1px solid #e7dac6;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,20,.15)}
+.mute{position:fixed;top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));right:10px;z-index:45;width:42px;height:42px;border-radius:50%;border:1px solid #e7dac6;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,20,.15)}
 
 /* ---- Ger\xE7ek bas\u0131l\u0131 tombala kart\u0131 (karton, \xE7izgili \u0131zgara, bas\u0131l\u0131 rakam, \u015Feffaf plastik pul) ---- */
 .card{border-radius:7px;padding:9px 9px 11px;border:0;
@@ -2665,6 +2666,7 @@ var require_home = __commonJS({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/rot.js"></script>
 <title>Aile Oyunlar\u0131</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2675,7 +2677,7 @@ var require_home = __commonJS({
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
-:root{--gold1:#ffe79a;--gold2:#e2a93b;--gold3:#9c6a14;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+:root{--gold1:#ffe79a;--gold2:#e2a93b;--gold3:#9c6a14;--safe-t:var(--sa_top,env(safe-area-inset-top,0px));--safe-b:var(--sa_bottom,env(safe-area-inset-bottom,0px));--safe-l:var(--sa_left,env(safe-area-inset-left,0px));--safe-r:var(--sa_right,env(safe-area-inset-right,0px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;color:#fff;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;
@@ -2982,6 +2984,7 @@ var require_tavla = __commonJS({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script src="/rot.js"></script>
 <title>Tavla \u2014 Aile Oyunlar\u0131</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2993,7 +2996,7 @@ var require_tavla = __commonJS({
 <link rel="manifest" href="/manifest.webmanifest">
 <style>
 :root{--ink:#3b2a1d;--ink2:#7d6655;--line:#e7dac6;--gold:#c99a3e;--gold2:#9c6f1c;--ruby:#b3122d;
-  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
+  --safe-t:var(--sa_top,env(safe-area-inset-top,0px));--safe-b:var(--sa_bottom,env(safe-area-inset-bottom,0px));--safe-l:var(--sa_left,env(safe-area-inset-left,0px));--safe-r:var(--sa_right,env(safe-area-inset-right,0px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#f6efe4;
@@ -3036,6 +3039,13 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
 .tcard .tcimg{display:block;width:100%;height:auto}
 .boti{width:1.3em;height:1.3em;vertical-align:-.3em;display:inline-block}
 @media (max-width:420px){.tcards{gap:8px}}
+@media (orientation:landscape) and (max-height:560px){ /* yatay telefon: giri\u015F iki s\xFCtun, kayd\u0131rmadan s\u0131\u011Fs\u0131n */
+  .lobby{max-width:980px;display:grid;grid-template-columns:1fr 1.25fr;grid-auto-rows:min-content;gap:10px;align-items:start;margin:6px auto;padding:0 10px}
+  .lobby>.panel{padding:10px 12px}
+  .lobby>.panel:nth-child(3){grid-column:2;grid-row:1/span 3}
+  .lobby>.panel.hero img{width:52px;height:52px}
+  .lobby .tcards{gap:10px;margin-top:8px}
+}
 
 /* Oyun */
 .game{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -3096,7 +3106,7 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
   body.incall #oppBox{margin-top:104px}
 }
 @media (orientation:landscape){ .rotate-hint{display:none} }
-.mute{position:fixed;top:calc(4px + env(safe-area-inset-top,0px));right:calc(30px + env(safe-area-inset-right,0px));z-index:45;width:38px;height:38px;border-radius:50%;border:1px solid #e7dac6;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,20,.15)}
+.mute{position:fixed;top:calc(4px + var(--sa_top,env(safe-area-inset-top,0px)));right:calc(30px + var(--sa_right,env(safe-area-inset-right,0px)));z-index:45;width:38px;height:38px;border-radius:50%;border:1px solid #e7dac6;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(60,40,20,.15)}
 
 .face{background:#f3ecdb center/cover no-repeat!important;box-shadow:inset 0 0 0 1px rgba(120,90,50,.25)!important;padding:0!important}
 .face i{display:none!important}
@@ -3133,7 +3143,7 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
 #carry .box i{position:absolute;left:0;right:0;bottom:0;height:16%;background:url(/img/tv_side.jpg) center/100% 100%;opacity:.95}
 #carry .box div{position:absolute;left:50%;top:50%;background:url(/img/tv_lid.jpg) center/100% 100%;transform:translate(-50%,-50%) rotate(90deg)}
 #carry .bye{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-size:clamp(22px,5vw,38px);font-weight:900;color:#6b3d1c;text-shadow:0 2px 0 #f0d290;opacity:0;transition:opacity .6s}
-#endCard{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:71;display:flex;gap:12px}
+#endCard{position:fixed;left:50%;bottom:calc(30px + var(--sa_bottom,env(safe-area-inset-bottom,0px)));transform:translateX(-50%);z-index:71;display:flex;gap:12px}
 /* arama d\xFC\u011Fmeleri tavlada \xFCst \xE7ubu\u011Fa: alttaki Zar At / Davet d\xFC\u011Fmelerini kapatmas\u0131n */
 html body #cvJoin{top:calc(3px + var(--safe-t));bottom:auto!important;left:auto!important;right:calc(76px + var(--safe-r));transform:scale(.78);transform-origin:top right}
 html body #cvBar{top:calc(3px + var(--safe-t));bottom:auto!important;left:auto!important;right:calc(76px + var(--safe-r));transform:scale(.72);transform-origin:top right}
@@ -3582,7 +3592,7 @@ function dvBase(){ var h=location.hostname; return (/^(\\d+\\.){3}\\d+$|^localho
 function davetSheet(baslik, txt, link){ // davet penceresi: dokunu\u015Fla do\u011Frudan WhatsApp/SMS a\xE7\u0131l\u0131r (iPhone engellemez)
   var o=document.getElementById('dvSheet'); if(o) o.remove();
   var d=document.createElement('div'); d.id='dvSheet';
-  d.setAttribute('style','position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))');
+  d.setAttribute('style','position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))');
   var b='display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0;padding:13px;border-radius:14px;font:inherit;font-weight:800;font-size:17px;text-decoration:none;border:0;cursor:pointer;';
   var e=encodeURIComponent(txt);
   d.innerHTML='<div style="background:#fffaf0;color:#3a2410;border-radius:20px;padding:16px;width:min(440px,100%);box-shadow:0 20px 40px rgba(0,0,0,.4)">'
@@ -3882,39 +3892,12 @@ connect();
 var require_okey = __commonJS({
   "src/okey.html"(exports2, module2) {
     module2.exports = `<!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-rot-always>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Okey \u2014 Aile Oyunlar\u0131</title>
-<script>/* Okey her zaman yatay: telefon dikey tutulsa da oyun yan d\xF6nm\xFC\u015F (yatay) a\xE7\u0131l\u0131r; uyar\u0131 yok */
-(function(){
-  var W=window, D=document, R=false;
-  var dW=Object.getOwnPropertyDescriptor(W,'innerWidth')||Object.getOwnPropertyDescriptor(Window.prototype,'innerWidth');
-  var dH=Object.getOwnPropertyDescriptor(W,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');
-  var rw=function(){return dW.get.call(W);}, rh=function(){return dH.get.call(W);};
-  try{ Object.defineProperty(W,'innerWidth',{configurable:true,get:function(){return R?rh():rw();}}); Object.defineProperty(W,'innerHeight',{configurable:true,get:function(){return R?rw():rh();}}); }catch(e){}
-  function pat(proto,a,b){ var da=Object.getOwnPropertyDescriptor(proto,a), db=Object.getOwnPropertyDescriptor(proto,b); if(!da||!db||!da.get) return;
-    Object.defineProperty(proto,a,{configurable:true,get:function(){return R?db.get.call(this):da.get.call(this);}});
-    Object.defineProperty(proto,b,{configurable:true,get:function(){return R?rw()-da.get.call(this):db.get.call(this);}}); }
-  pat(MouseEvent.prototype,'clientX','clientY'); pat(MouseEvent.prototype,'pageX','pageY'); if(W.Touch){ pat(Touch.prototype,'clientX','clientY'); pat(Touch.prototype,'pageX','pageY'); }
-  var gbr=Element.prototype.getBoundingClientRect;
-  Element.prototype.getBoundingClientRect=function(){ var r=gbr.call(this); if(!R) return r; var VW=rw(), l=r.top, t=VW-r.right, w=r.height, h=r.width;
-    return {left:l,top:t,right:l+w,bottom:t+h,width:w,height:h,x:l,y:t,toJSON:function(){return this;}}; };
-  var orig=new WeakMap();
-  function fixCss(){ try{ for(var i=0;i<D.styleSheets.length;i++){ var rs; try{ rs=D.styleSheets[i].cssRules; }catch(e){ continue; } walk(rs); } }catch(e){} }
-  function walk(rs){ for(var j=0;j<rs.length;j++){ var r=rs[j];
-    if(r.media&&r.cssRules){ if(!orig.has(r)) orig.set(r,r.media.mediaText); var o=orig.get(r);
-      var m=R? o.replace(/portrait/g,'__P').replace(/landscape/g,'portrait').replace(/__P/g,'landscape').replace(/max-height/g,'__H').replace(/max-width/g,'max-height').replace(/__H/g,'max-width') : o;
-      if(r.media.mediaText!==m){ try{ while(r.media.length) r.media.deleteMedium(r.media.item(0)); r.media.appendMedium(m); }catch(e){} } walk(r.cssRules); }
-    else if(r.style){ for(var k=0;k<r.style.length;k++){ var n=r.style[k], v=r.style.getPropertyValue(n); var key='o:'+n; if(!r['_'+key]&&/v[wh]\\b/.test(v)) r['_'+key]=v; var ov=r['_'+key]; if(ov){ var nv=R? ov.replace(/(\\d)vw\\b/g,'$1__w').replace(/(\\d)vh\\b/g,'$1vw').replace(/__w/g,'vh') : ov; if(v!==nv) r.style.setProperty(n,nv,r.style.getPropertyPriority(n)); } } } } }
-  function apply(){ var want=rw()<rh(); if(want!==R){ R=want; D.documentElement.classList.toggle('frot',R); } var b=D.body; if(b){ if(R){ b.style.width=rh()+'px'; b.style.height=rw()+'px'; } else { b.style.width=''; b.style.height=''; } } fixCss(); }
-  W.addEventListener('resize',apply,true); W.addEventListener('orientationchange',function(){ setTimeout(function(){ apply(); W.dispatchEvent(new Event('resize')); },250); });
-  D.addEventListener('DOMContentLoaded',apply); W.addEventListener('load',function(){ apply(); setTimeout(apply,500); setTimeout(function(){ apply(); W.dispatchEvent(new Event('resize')); },1500); });
-  W.__rotApply=apply; apply();
-  D.addEventListener('pointerdown',function(){ try{ if(screen.orientation&&screen.orientation.lock&&D.fullscreenElement) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} },true);
-})();</script>
-<style>html.frot{--sa_top:env(safe-area-inset-right,0px);--sa_left:env(safe-area-inset-top,0px);--sa_bottom:env(safe-area-inset-left,0px);--sa_right:env(safe-area-inset-bottom,0px)} /* d\xF6nd\xFCr\xFClm\xFC\u015F (yatay) g\xF6r\xFCn\xFCmde \xE7entik ve alt \xE7izgi bo\u015Fluklar\u0131 do\u011Fru kenara */ html.frot,html.frot body{overflow:hidden} html.frot body{position:fixed;left:0;top:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}</style>
+<script src="/rot.js"></script><!-- Okey her zaman yatay: telefon dikey tutulsa da oyun yan d\xF6nm\xFC\u015F a\xE7\u0131l\u0131r; hangi yana yat\u0131r\u0131ld\u0131\u011F\u0131na g\xF6re d\xF6ner -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aile Oyunlar\u0131">
@@ -5954,6 +5937,13 @@ var require_fs = __commonJS({
   }
 });
 
+// src/rot.txt
+var require_rot = __commonJS({
+  "src/rot.txt"(exports2, module2) {
+    module2.exports = "/* Aile Oyunlar\u0131 \u2014 ekran\u0131 yana \xE7evirme. iPhone'da ekran y\xF6n\xFC kilidi a\xE7\u0131kken de \xE7al\u0131\u015F\u0131r:\n   telefon yana yat\u0131r\u0131l\u0131nca (hareket alg\u0131lay\u0131c\u0131s\u0131) sayfa 90\xB0 d\xF6nd\xFCr\xFCl\xFCp yatay d\xFCzende g\xF6sterilir.\n   <html data-rot-always>: Okey gibi her zaman yatay sayfalar (dikey tutulsa da yan d\xF6ner). */\n(function(){\n  var W=window, D=document; if (W.__rotInit) return; W.__rotInit=1;\n  var R=0; /* 0: d\xF6nd\xFCrme yok, 1: saat y\xF6n\xFCnde 90\xB0, -1: ters y\xF6nde 90\xB0 */\n  var ALWAYS=D.documentElement.hasAttribute('data-rot-always'), side=0, lastSide=1;\n  var dW=Object.getOwnPropertyDescriptor(W,'innerWidth')||Object.getOwnPropertyDescriptor(Window.prototype,'innerWidth');\n  var dH=Object.getOwnPropertyDescriptor(W,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight');\n  var rw=function(){return dW.get.call(W);}, rh=function(){return dH.get.call(W);};\n  try{ Object.defineProperty(W,'innerWidth',{configurable:true,get:function(){return R?rh():rw();}}); Object.defineProperty(W,'innerHeight',{configurable:true,get:function(){return R?rw():rh();}}); }catch(e){}\n  function pat(proto,a,b){ var da=Object.getOwnPropertyDescriptor(proto,a), db=Object.getOwnPropertyDescriptor(proto,b); if(!da||!db||!da.get) return;\n    Object.defineProperty(proto,a,{configurable:true,get:function(){ return R===1?db.get.call(this):R===-1?rh()-db.get.call(this):da.get.call(this); }});\n    Object.defineProperty(proto,b,{configurable:true,get:function(){ return R===1?rw()-da.get.call(this):R===-1?da.get.call(this):db.get.call(this); }}); }\n  pat(MouseEvent.prototype,'clientX','clientY'); pat(MouseEvent.prototype,'pageX','pageY'); if(W.Touch){ pat(Touch.prototype,'clientX','clientY'); pat(Touch.prototype,'pageX','pageY'); }\n  var gbr=Element.prototype.getBoundingClientRect;\n  Element.prototype.getBoundingClientRect=function(){ var r=gbr.call(this); if(!R) return r; var l,t,w=r.height,h=r.width;\n    if(R===1){ l=r.top; t=rw()-r.right; } else { l=rh()-r.bottom; t=r.left; }\n    return {left:l,top:t,right:l+w,bottom:t+h,width:w,height:h,x:l,y:t,toJSON:function(){return this;}}; };\n  /* yan d\xF6n\xFCnce CSS: yatay/dikey medya kurallar\u0131 ve vw/vh birimleri yer de\u011Fi\u015Ftirir (her stil dosyas\u0131 i\xE7in bir kez) */\n  var done=new WeakMap();\n  function swapMedia(t){ return t.replace(/portrait/g,'__P').replace(/landscape/g,'portrait').replace(/__P/g,'landscape').replace(/(max|min)-height/g,'$1__H').replace(/(max|min)-width/g,'$1-height').replace(/(max|min)__H/g,'$1-width').replace(/(max|min)-aspect-ratio/g,'$1-aspect-ratio'); }\n  function swapVal(v){ return v.replace(/(\\d)([dsl]?)v([wh])\\b/g,function(m,a,b,c){ return a+b+'v'+(c==='w'?'h':'w'); }); }\n  function fixCss(){ var want=!!R; for(var i=0;i<D.styleSheets.length;i++){ var sh=D.styleSheets[i], key=sh.ownerNode||sh; if((done.get(key)||false)===want) continue; var rs; try{ rs=sh.cssRules; }catch(e){ done.set(key,want); continue; } walk(rs); done.set(key,want); } }\n  function walk(rs){ for(var j=0;j<rs.length;j++){ try{ one(rs[j]); }catch(e){} } }\n  function one(r){\n    if(r.media&&r.cssRules){ var o=r.media.mediaText, m=swapMedia(o); if(m!==o){ try{ while(r.media.length) r.media.deleteMedium(r.media.item(0)); r.media.appendMedium(m); }catch(e){} } walk(r.cssRules); }\n    else { if(r.cssRules&&r.cssRules.length) walk(r.cssRules); if(r.style&&!ALWAYS){ for(var k=0;k<r.style.length;k++){ var n=r.style[k], v=r.style.getPropertyValue(n); if(/\\dv[wh]\\b|\\d[dsl]v[wh]\\b/.test(v)){ var nv=swapVal(v); if(nv!==v) r.style.setProperty(n,nv,r.style.getPropertyPriority(n)); } } } } }\n  var st=D.createElement('style'); st.id='rotCss';\n  st.textContent='html.frot,html.frot body{overflow:hidden}'\n    +'html.frot body{position:fixed;left:0;top:0;margin:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}'\n    +'html.frot.fneg body{transform:rotate(-90deg) translateX(-100%)}'\n    /* \xE7entik ve alt \xE7izgi bo\u015Fluklar\u0131 d\xF6nd\xFCr\xFClm\xFC\u015F ekran\u0131n do\u011Fru kenar\u0131na */\n    +'html.frot{--sa_top:env(safe-area-inset-right,0px);--sa_left:env(safe-area-inset-top,0px);--sa_bottom:env(safe-area-inset-left,0px);--sa_right:env(safe-area-inset-bottom,0px);--safe-t:var(--sa_top);--safe-l:var(--sa_left);--safe-b:var(--sa_bottom);--safe-r:var(--sa_right)}'\n    +'html.frot.fneg{--sa_top:env(safe-area-inset-left,0px);--sa_left:env(safe-area-inset-bottom,0px);--sa_bottom:env(safe-area-inset-right,0px);--sa_right:env(safe-area-inset-top,0px)}'\n    +'html.frot.fscroll body{overflow-y:auto!important;-webkit-overflow-scrolling:touch}';\n  (D.head||D.documentElement).appendChild(st);\n  function apply(){ var portrait=rw()<rh(); var want=!portrait?0:(ALWAYS?(side||lastSide):side);\n    var changed=want!==R; if(changed){ R=want; var h=D.documentElement; h.classList.toggle('frot',!!R); h.classList.toggle('fneg',R===-1); h.classList.toggle('fscroll',!!R&&!ALWAYS); }\n    var b=D.body; if(b){ if(R){ b.style.setProperty('width',rh()+'px','important'); b.style.setProperty('height',rw()+'px','important'); b.style.setProperty('min-height','0','important'); b.style.setProperty('max-height','none','important'); } else { b.style.removeProperty('width'); b.style.removeProperty('height'); b.style.removeProperty('min-height'); b.style.removeProperty('max-height'); } }\n    fixCss(); if(changed) setTimeout(function(){ W.dispatchEvent(new Event('resize')); },30); }\n  W.addEventListener('resize',apply,true); W.addEventListener('orientationchange',function(){ setTimeout(function(){ apply(); W.dispatchEvent(new Event('resize')); },250); });\n  D.addEventListener('DOMContentLoaded',apply); W.addEventListener('load',function(){ apply(); setTimeout(apply,500); setTimeout(function(){ apply(); W.dispatchEvent(new Event('resize')); },1500); });\n  W.__rotApply=apply; apply();\n  try{ new MutationObserver(function(){ if(R) fixCss(); }).observe(D.head||D.documentElement,{childList:true}); }catch(e){} /* sonradan eklenen stiller de d\xF6ns\xFCn */\n  /* hareket alg\u0131lay\u0131c\u0131s\u0131: telefon hangi yana yat\u0131r\u0131ld\u0131 */\n  var iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), cand=0, candT=0;\n  function onMotion(e){ var g=e.accelerationIncludingGravity; if(!g||g.x==null) return; var x=g.x, y=g.y; if(!iOS){ x=-x; y=-y; }\n    var s=side; if(Math.abs(x)>6&&Math.abs(x)>Math.abs(y)*1.4) s=x<0?1:-1; else if(Math.abs(y)>6&&Math.abs(y)>Math.abs(x)*1.4) s=0;\n    var now=Date.now(); if(s!==cand){ cand=s; candT=now; return; } if(s!==side&&now-candT>350){ side=s; if(s) lastSide=s; apply(); } }\n  var listening=false; function listen(){ if(listening) return; listening=true; W.addEventListener('devicemotion',onMotion); }\n  if(W.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'){\n    var ask=function(){ D.removeEventListener('touchend',ask,true); D.removeEventListener('click',ask,true); try{ DeviceMotionEvent.requestPermission().then(function(p){ if(p==='granted') listen(); }).catch(function(){}); }catch(e){} };\n    D.addEventListener('touchend',ask,true); D.addEventListener('click',ask,true);\n    try{ DeviceMotionEvent.requestPermission().then(function(p){ if(p==='granted') listen(); }).catch(function(){}); }catch(e){} /* daha \xF6nce izin verildiyse sormadan ba\u015Flar */\n  } else if(W.DeviceMotionEvent) listen();\n  D.addEventListener('pointerdown',function(){ try{ if(ALWAYS&&screen.orientation&&screen.orientation.lock&&D.fullscreenElement) screen.orientation.lock('landscape').catch(function(){}); }catch(e){} },true);\n})();\n";
+  }
+});
+
 // src/server.js
 var http = require("http");
 var os = require("os");
@@ -5981,6 +5971,7 @@ var CALL = require_callserver();
 var CALLJS = require_call_js();
 var TAVLA3D = require_tavla3d_bundle();
 var FSJS = require_fs();
+var ROTJS = require_rot();
 var zlib = require("zlib");
 var ZC = /* @__PURE__ */ new Map();
 function sendC(req, res, type, body2) {
@@ -6469,6 +6460,7 @@ var server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/call/watch") return CALL.watch(req, res, url);
     if (req.method === "GET" && p === "/tcard3d.js") return sendC(req, res, JS, TCARD3D);
     if (req.method === "GET" && p === "/fs.js") return sendC(req, res, JS, FSJS);
+    if (req.method === "GET" && p === "/rot.js") return sendC(req, res, JS, ROTJS);
     if (req.method === "GET" && p === "/tavla3d.js") return sendC(req, res, JS, TAVLA3D);
     if (req.method === "GET" && p === "/call.js") return sendC(req, res, JS, CALLJS);
     if (req.method === "GET" && p === "/events") {
