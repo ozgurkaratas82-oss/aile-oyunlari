@@ -65,9 +65,13 @@ function bestMelds(hand, okey, opts) {
   const kl = !!(opts && opts.klasik); /* klasik okey: puan değil, perlere/serilere en çok taşı sokan; eşitse kalanlarda seriye/pere en yakın olan */
   let best = { value: 0, score: -1, melds: [] }, steps = 0;
   const useC = Object.assign({}, cnt);
+  const seen = (opts && opts.seen) || {}; /* masada görünen taşlar (gösterge, atılanlar, açılan perler): beklenen taş çıkmışsa o ihtimal zayıf */
+  const avail = (c, v) => { if (v < 1 || v > 13) return 0; const k = c + v; return Math.max(0, 2 - (seen[k] || 0) - (cnt[k] || 0)); };
   const pot = () => { let p = 0; for (const k in useC) { const n = useC[k]; if (n <= 0) continue; const c = k[0], v = parseInt(k.slice(1), 10);
-    if (useC[c + (v + 1)] > 0 || useC[c + (v - 1)] > 0) p += 2; else if (useC[c + (v + 2)] > 0 || useC[c + (v - 2)] > 0) p += 1;
-    if (COLORS.some((o) => o !== c && useC[o + v] > 0)) p += 2; } return p; };
+    if (useC[c + (v + 1)] > 0) p += 1 + avail(c, v - 1) + avail(c, v + 2); /* yan yana: iki ucu da bekler */
+    else if (useC[c + (v + 2)] > 0 && !(useC[c + (v + 1)] > 0)) p += 1 + avail(c, v + 1); /* arada boşluk: ortayı bekler */
+    if (COLORS.indexOf(c) === COLORS.findIndex((o) => useC[o + v] > 0) && COLORS.filter((o) => useC[o + v] > 0).length >= 2) p += 1 + COLORS.filter((o) => !(useC[o + v] > 0)).reduce((a, o) => a + avail(o, v), 0); /* aynı sayı: eksik renkleri bekler */
+  } return p; };
   const go = (i, w, val, chosen) => {
     if (++steps > 30000) return;
     const sc = kl ? chosen.reduce((a, m) => a + m.real.length + m.wild, 0) * 1000 + pot() * 10 + val / 100 : val;

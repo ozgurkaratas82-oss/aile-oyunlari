@@ -31,6 +31,7 @@ function whir() {
     o.connect(f); f.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 2.1);
   } catch (e) {}
 }
+const tick = () => { noise(0, .03, .22, 2300 + Math.random() * 600); }; /* ıstakaya dizilirken hafif taş sesi */
 const clack = () => { noise(0, .05, .9, 1700 + Math.random() * 500); noise(.012, .035, .4, 3600); };
 const shuffleSnd = () => { for (let i = 0; i < 14; i++) noise(i * .045 + Math.random() * .02, .05, .35, 1200 + Math.random() * 1600); };
 function setMuteIcon() { $('muteBtn').textContent = MUTED ? '🔇' : '🔊'; }
@@ -387,8 +388,10 @@ function actPos(i) {
   return new THREE.Vector3(MID_GAP + TW * ACT_S / 2, HUB_Y + TD * ACT_S / 2 + i * TD * ACT_S, 0.035); } // ortada tek 10'lu kule
 // oyuncunun önünde 5'li kuleler: yan yana, bitişik, düz sıra
 const resQ = (s) => backQ(SEAT_ANGLES[s]);
-function resPos(s, k, nst) {
-  if (is101()) { const x = (k - 1) * (TW + 0.004); return new THREE.Vector3(x, TD / 2, 0.285).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* 101: göstergenin dört yanında, her oyuncunun önünde sıra */
+function recvPos(s, r) { /* dağıtılan taşlar: oyuncunun ıstakasının önünde kapalı 5'li desteler */
+  const st = Math.floor(r / 5), l = r % 5, n = is101() ? 5 : 3; return new THREE.Vector3((st - (n - 1) / 2) * (TW + 0.008), TD / 2 + l * TD, s === 0 ? (window.__rz0 || 0.83) : (window.__rz || 0.815)).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* ıstakanın oyuncu tarafında (arkasında) */
+function resPos(s, k, nst, tower) {
+  if (is101() && !tower) { const x = (k - 1) * (TW + 0.004); return new THREE.Vector3(x, TD / 2, 0.285).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* 101: göstergenin dört yanında, her oyuncunun önünde sıra */
   const st = Math.floor(k / 5), l = k % 5; const x = (st - (nst - 1) / 2) * (TW + 0.003); return new THREE.Vector3(x, TD / 2 + l * TD, 0.43).applyAxisAngle(Y, SEAT_ANGLES[s]); }
 function buildDeck(total = 48) {
   act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
@@ -551,8 +554,8 @@ function botChooseDiscard(hand, s) {
 const DISC_SCALE = 1.5; // atılan taşlar gösterge boyunda, düz
 function discPos(s, k) {
   // her oyuncunun sağında, ıstakaların iç tarafında çuhanın köşesi: herkes görebilsin
-  const c = typeof is101 === 'function' && is101(); // 101'de köşeye: açılan perlerle çakışmasın
-  const v = new THREE.Vector3(c ? 0.53 : (window.__dx || 0.44), TD * DISC_SCALE / 2 + k * 0.003, c ? 0.53 : (window.__dz || 0.44)).applyAxisAngle(Y, SEAT_ANGLES[s]); /* atılan taşlar köşede: yedek kulelerden uzak, tam görünür */
+  const c = typeof is101 === 'function' && is101(); // 101'de yanlara: açılan perlerle çakışmasın, ıstakanın altında kalmasın
+  const v = new THREE.Vector3(c ? (window.__d1x || 0.46) : (window.__dx || 0.44), TD * DISC_SCALE / 2 + k * 0.003, c ? (window.__d1z || 0.46) : (window.__dz || 0.44)).applyAxisAngle(Y, SEAT_ANGLES[s]); /* atılan taşlar köşede: yedek kulelerden uzak, tam görünür */
   v.x += (Math.random() - .5) * .012; v.z += (Math.random() - .5) * .012; return v;
 }
 const faceUpQ = (s) => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, SEAT_ANGLES[s] * 0, (Math.random() - .5) * .25, 'YXZ'));
@@ -625,8 +628,12 @@ function sortSeri(h) { /* hiçbir taş kaybolmasın: eksik kalan olursa boş yuv
   put(true); put(false);
   return out;
 }
+function seenCounts() { /* masada herkesin gördüğü taşlar: gösterge, atılan taşlar, açılan perler */ if (window.__seen) return window.__seen;
+  const m = {}, add = (c) => { if (!c || c === 'back' || c === 'J') return; const k = R101.norm(c, G.okey); if (k && k !== 'J') m[k] = (m[k] || 0) + 1; };
+  try { if (G.indOpen && G.ind) add(G.ind); G.disc.forEach((d) => d.forEach((t) => add(t.userData.code))); if (typeof O !== 'undefined') O.melds.forEach((g) => (g.tiles || []).forEach(add)); } catch (e) {}
+  return m; }
 function sortSeri0(h) {
-  let res; try { res = R101.bestMelds(h, G.okey, { klasik: !is101() }); } catch (e) { res = { melds: [], rest: h.slice() }; }
+  let res; try { res = R101.bestMelds(h, G.okey, { klasik: !is101(), seen: seenCounts() }); } catch (e) { res = { melds: [], rest: h.slice() }; }
   const groups = res.melds.map(orderRunCodes);
   const key = (c) => c === G.okey ? 999 : COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
   const rest = (res.rest || []).slice().sort((a, b) => key(a) - key(b));
@@ -751,7 +758,7 @@ function layout101() {
       return;
     }
   };
-  place('meld', [{ x0: -0.45, x1: 0.45, z0: 0.35, z1: 0.56 }, { x0: -0.45, x1: 0.45, z0: -0.56, z1: -0.35 }]); // önce bize yakın (büyük görünen) alan
+  place('meld', [{ x0: -0.37, x1: 0.37, z0: 0.25, z1: 0.5 }, { x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.25 }]); /* köşeler atılan taşlara kalsın */ // önce bize yakın (büyük görünen) alan
   place('pair', [{ x0: -0.5, x1: -0.35, z0: -0.25, z1: 0.25 }, { x0: 0.35, x1: 0.5, z0: -0.25, z1: 0.25 }]);
 }
 function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
@@ -909,7 +916,7 @@ function deal(given) {
   for (let s = 0; s < 4; s++) {
     const nst = Math.ceil(PER[s] / 5); const st = [];
     for (let k = 0; k < PER[s]; k++) {
-      const t = makeTile('back'); const target = resPos(s, k, nst); const q = resQ(s);
+      const t = makeTile('back'); const target = resPos(s, k, nst, true); const q = resQ(s); /* dağıtım öncesi: her oyuncunun önünde düzgün 5'li kuleler (101'de de) */
       t.quaternion.copy(q); t.position.set((Math.random() - .5) * 0.06, -0.06, (Math.random() - .5) * 0.06); t.visible = false; scene.add(t);
       animate(t, target, q, 650, 900 + n * 16, 0.16); n++;
       (st[Math.floor(k / 5)] = st[Math.floor(k / 5)] || []).push(t);
@@ -925,16 +932,23 @@ function deal(given) {
   for (let r = 0; r <= NHD; r++) for (let si = 0; si < 4; si++) {
     if (r === NHD && si !== starter) continue;
     const code = hands[si][r]; const b = order[oi++]; const when = T0 + k * 55;
-    setTimeout(() => {
-      const t = si === 0 ? swap(b, code) : b;
-      if (si === 0) { myTiles[r] = t; placeMine(r, t, 480, 0, 0.18); }
-      else { seats[si].tiles.push(t); const p = slotWorld(si, r < 11 ? 1 : 0, r < 11 ? r : r - 11); animate(t, p, slotQuat(si), 480, 0, 0.18); }
+    setTimeout(() => { /* önce ıstakanın önüne kapalı 5'li desteler halinde */
+      const t = si === 0 ? swap(b, code) : b; recv[si][r] = t;
+      animate(t, recvPos(si, r), resQ(si), 420, 0, 0.14);
       if (k % 3 === 0) clack();
     }, when);
     k++;
   }
+  const recv = [[], [], [], []], TR = T0 + k * 55 + 450, RSTEP = 32;
+  setTimeout(() => { /* sonra desteler sırayla, hızlıca ıstakalara dizilir (her taşta hafif ses) */
+    let z = 0; const NR = Math.max(...recv.map((h) => h.length));
+    for (let r = 0; r < NR; r++) for (let si = 0; si < 4; si++) { const t = recv[si][r]; if (!t) continue; const d = (z++) * RSTEP;
+      if (si === 0) { myTiles[r] = t; placeMine(r, t, 260, d, 0.06); }
+      else { seats[si].tiles.push(t); const p = slotWorld(si, r < 11 ? 1 : 0, r < 11 ? r : r - 11); animate(t, p, slotQuat(si), 260, d, 0.06); }
+      setTimeout(tick, d + 240); }
+  }, TR);
   // 3) gösterge: kulelerden bir taş açılır
-  const bInd = order[oi++]; const T1 = T0 + k * 55 + 300;
+  const bInd = order[oi++]; const T1 = TR + (k + 1) * RSTEP + 600;
   const qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
   setTimeout(() => {
     indicator = swap(bInd, ind); indicator.userData.ts = IND_S;
@@ -1300,7 +1314,8 @@ function placeLabels() {
     // isim, oyuncunun ıstakasının hemen önünde (masa tarafında), küçük ve yatay
     tmpV.set(0, near ? (s === 2 ? (CAMT.mode ? (window.__lbY || 0.0805) : 0.05) : 0.14) : 0.3, near ? (s === 2 ? (CAMT.mode ? (window.__lbZ || 0.693) : 0.71) : 0.745) : 0.74) /* karşının ismi ıstakasının önünde: attığı taşların üstüne binmesin */.applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera);
     const x = (tmpV.x + 1) / 2 * w, y = (1 - tmpV.y) / 2 * h;
-    el.style.left = Math.max(lw + 4, Math.min(w - lw - 4, x)) + 'px'; el.style.top = Math.max(lh + 4, Math.min(h - lh - 4, y)) + 'px';
+    const minT = (!near && s !== 2 && w > h) ? 58 + lh : lh + 4; /* yan isimler üst tuşların altına girmesin */
+    el.style.left = Math.max(lw + 4, Math.min(w - lw - 4, x)) + 'px'; el.style.top = Math.max(minT, Math.min(h - lh - 4, y)) + 'px';
     if (side && w > h) { // yatay: isim ıstakanın önünde, ıstakaya paralel
       const a = tmpV.set(-0.4, 0.02, 0.6).applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera), ax = (a.x + 1) / 2 * w, ay = (1 - a.y) / 2 * h;
       const b = tmpV.set(0.4, 0.02, 0.6).applyAxisAngle(Y, SEAT_ANGLES[s]).project(camera), bx = (b.x + 1) / 2 * w, by = (1 - b.y) / 2 * h;
@@ -1435,7 +1450,7 @@ function loop(now) {
   }
   if (indicator && indicator.userData.code && indicator.userData.code !== 'back' && !indicator.userData.matte) mattify(indicator); // gösterge net ve canlı renkli
   if (indicator) { const hot = R2.indHot || 0; indGlow.visible = hot > 0 && !!R2.on && !!R2.drag && G.turn === 0 && G.phase === 'discard'; /* yalnızca ekrandaki ıstakadan sürüklerken: takılı kalmasın */ if (indGlow.visible) { indGlow.position.set(indicator.position.x, indicator.position.y + TD * 0.7 + 0.003, indicator.position.z); indGlow.scale.setScalar((hot === 2 ? 1.65 : 1.35) * IND_S / 1.3); indGlow.material.opacity = hot === 2 ? 1 : 0.45 + Math.sin(tt * 6) * 0.3; } }
-  const landR2 = window.__oppLand != null ? window.__oppLand : (R2.on || !!CAMT.mode); /* yan ıstakalarda taşlar kanala oturur */
+  const landR2 = window.__oppLand != null ? window.__oppLand : true; /* yan ıstakalarda taşlar her görünümde (dağıtımda da) kanala oturur */
   [1, 3].forEach((k) => { const th = seats[k].thin; if (th) { th.rotation.x = sideTilt(k); const full = landR2; if (Math.abs(th.scale.z - (full ? SIDE_SQ : 0.42)) > 1e-4) th.scale.set(1, full ? 1 : 0.9, full ? SIDE_SQ : 0.42); } }); /* yatay: yan ıstakalar tam derinlikte, kanalları görünür (benim ıstakam gibi) */
   tidyOpp(landR2); // çizimden hemen önce: rakip taşları yerinde
   [1, 2, 3].forEach((i) => { const st = seats[i]; if (!st) return; const r = st.glow && st.glow.userData.rim; if (CAMT.mode && r) r.visible = false; if (st.zl) st.zl.visible = !!CAMT.mode && G.turn === i && G.phase !== 'over' && G.phase !== 'deal';
@@ -1989,6 +2004,7 @@ function diceUI(show, opts = {}) {
 
 // ---------- tek kişilik: el başında zarla başlayanı belirle ----------
 function localDice(cb) {
+  clearTable(); reset101(); try { turnUI(); } catch (e) {} /* yeni el: önceki elin taşları, perleri ve isim levhaları masada kalmasın */
   clearDice(); G.phase = 'dice'; let cand = [0, 1, 2, 3]; let rolls = [null, null, null, null];
   const rowsOf = () => [0, 1, 2, 3].map((s) => ({ name: NAMES[s], v: rolls[s], wait: cand.includes(s) && rolls[s] == null }));
   function round() {
