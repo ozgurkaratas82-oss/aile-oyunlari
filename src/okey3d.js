@@ -392,17 +392,18 @@ function actPos(i) {
 const resQ = (s) => backQ(SEAT_ANGLES[s]);
 function recvPos(s, r) { /* dağıtılan taşlar: oyuncunun ıstakasının önünde kapalı 5'li desteler */
   const st = Math.floor(r / 5), l = r % 5, n = is101() ? 5 : 3; return new THREE.Vector3((st - (n - 1) / 2) * (TW + 0.008), TD / 2 + l * TD, s === 0 ? (window.__rz0 || 0.83) : (window.__rz || 0.815)).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* ıstakanın oyuncu tarafında (arkasında) */
-function resPos(s, k, nst, tower) {
-  if (is101() && !tower) { const x = (k - 1) * (TW + 0.004); return new THREE.Vector3(x, TD / 2, 0.285).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* 101: göstergenin dört yanında, her oyuncunun önünde sıra */
+function resPer(nRes) { const per = [0, 0, 0, 0]; if (is101()) { per[1] = Math.ceil(nRes / 2); per[3] = nRes - per[1]; } else for (let i = 0; i < nRes; i++) per[i % 4]++; return per; } /* 101: yedekler yalnız sağ/sol yanlara — öndeki ve karşıdaki per alanlarıyla çakışmasın */
+function resPos(s, k, nst, tower, cnt) {
+  if (is101() && !tower) { const x = (k - ((cnt || 3) - 1) / 2) * (TW + 0.004); return new THREE.Vector3(x, TD / 2, 0.285).applyAxisAngle(Y, SEAT_ANGLES[s]); } /* 101: göstergenin dört yanında, her oyuncunun önünde sıra */
   const st = Math.floor(k / 5), l = k % 5; const x = (st - (nst - 1) / 2) * (TW + 0.003); return new THREE.Vector3(x, TD / 2 + l * TD, 0.43).applyAxisAngle(Y, SEAT_ANGLES[s]); }
 function buildDeck(total = 48) {
   act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
   const nAct = Math.min(ACT_N, total), nRes = total - nAct;
   // yedekler: oyuncuların önüne eşit dağıt (her oyuncu en çok 12)
-  const per = [0, 0, 0, 0]; for (let i = 0; i < nRes; i++) per[i % 4]++;
+  const per = resPer(nRes);
   let n = 0;
   for (let s = 0; s < 4; s++) for (let k = 0; k < per[s]; k++) {
-    const t = makeTile('back'); const target = resPos(s, k, Math.ceil(per[s] / 5)); const q = resQ(s);
+    const t = makeTile('back'); const target = resPos(s, k, Math.ceil(per[s] / 5), false, per[s]); const q = resQ(s);
     t.quaternion.copy(q); t.position.set(target.x, -0.14, target.z); t.visible = false; scene.add(t);
     animate(t, target, q, 600, 300 + n * 14, 0.0); res.push(t); n++;
   }
@@ -827,8 +828,8 @@ function reshuffleDiscards(cb) { /* halk: ortada taş bitince yerdeki taşlar or
   all.forEach((m, i) => { const q = backQ(0); animate(m, C.clone().add(new THREE.Vector3((Math.random() - .5) * .04, 0.03, (Math.random() - .5) * .04)), q, 520, 200 + i * 35, 0.12, i % 4 === 0 ? clack : null); });
   const T = 200 + all.length * 35 + 650;
   setTimeout(() => { all.forEach((m) => scene.remove(m)); G.disc = [[], [], [], []]; liftLid(false); shuffleSnd(); }, T); /* yuva kapanır (sesli) */
-  setTimeout(() => { const codes = shuffle(all.map((m) => m.userData.code)); G.deck = codes; liftLid(true); buildDeck(codes.length); }, T + 1000); /* 1 sn sonra açılır, taşlar dizilir */
-  setTimeout(() => { liftLid(false); G.busy = false; toast('🔄 Yerdeki ' + all.length + ' taş karıldı, oyun devam ediyor'); turnUI(); try { saveGame(); } catch (e) {} if (cb) cb(); }, T + 1000 + 900 + all.length * 14);
+  setTimeout(() => { const codes = shuffle(all.map((m) => m.userData.code)); G.deck = codes; liftLid(true); buildDeck(codes.length); }, T + 2000); /* 2 sn sonra açılır, taşlar dizilir */
+  setTimeout(() => { liftLid(false); G.busy = false; toast('🔄 Yerdeki ' + all.length + ' taş karıldı, oyun devam ediyor'); turnUI(); try { saveGame(); } catch (e) {} if (cb) cb(); }, T + 2000 + 900 + all.length * 14);
   return true;
 }
 function bot101() {
@@ -906,6 +907,20 @@ function clearTable() {
   if (indicator) scene.remove(indicator);
   finTiles.forEach((t) => scene.remove(t)); finTiles.length = 0;
 }
+const SHUF_WAIT = 2000; /* taşlar makinede karılırken bekleme */
+function machineShuffle(cb) { /* el bitince: masadaki bütün taşlar ortadaki makineye toplanır, kapanır, karılır (2 sn), sonra yeni el dağıtılır */
+  const all = []; const add = (m) => { if (m && m.parent) all.push(m); };
+  myTiles.forEach(add); seats.forEach((s) => s.tiles.forEach(add)); G.disc.forEach((d) => d.forEach(add));
+  if (typeof O !== 'undefined') O.melds.forEach((m) => m.meshes.forEach(add)); add(indicator); finTiles.forEach(add); act.forEach(add); res.forEach(add);
+  if (all.length < 4) { cb(); return 0; }
+  hideWinHand(); G.busy = true; setMsg('Taşlar karılıyor…'); liftLid(true);
+  const C = new THREE.Vector3(0, HUB_Y + 0.02, 0), gap = 700 / all.length;
+  all.forEach((m, i) => animate(m, C.clone().add(new THREE.Vector3((Math.random() - .5) * .05, 0.03, (Math.random() - .5) * .05)), backQ(Math.random() * 6), 520, 150 + i * gap, 0.12, i % 9 === 0 ? clack : null));
+  const T = 150 + 700 + 650;
+  setTimeout(() => { all.forEach((m) => scene.remove(m)); myTiles.fill(null); seats.forEach((s) => { s.tiles = []; }); G.disc = [[], [], [], []]; act.length = 0; res.length = 0; deck.length = 0; finTiles.length = 0; liftLid(false); shuffleSnd(); setTimeout(shuffleSnd, 700); setTimeout(shuffleSnd, 1400); }, T);
+  setTimeout(cb, T + SHUF_WAIT);
+  return T + SHUF_WAIT;
+}
 function deal(given) {
   clearTable(); act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
   G.busy = true; G.phase = 'deal'; setMsg('Taşlar diziliyor…');
@@ -972,9 +987,9 @@ function deal(given) {
   // 4) kalan 48 taş: 10'u ortaya 10'lu kule, gerisi oyuncuların önüne düzgün 5'li kuleler
   const rest = order.slice(oi);
   setTimeout(() => {
-    const nRes = rest.length - ACT_N; const per = [0, 0, 0, 0]; for (let i = 0; i < nRes; i++) per[i % 4]++;
+    const nRes = rest.length - ACT_N; const per = resPer(nRes);
     let j = 0;
-    for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5)), resQ(s), 520, j * 12, 0.06); }
+    for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5), false, per[s]), resQ(s), 520, j * 12, 0.06); }
     for (let i = 0; i < ACT_N; i++) { const t = rest[j++]; act.push(t); t.userData.ts = ACT_S; animate(t, actPos(i), backQ(0), 560, 300 + i * 70, 0.14, i % 3 === 0 ? clack : null); }
     syncDeck();
     setTimeout(() => {
@@ -1281,7 +1296,7 @@ canvas.addEventListener('pointerup', (e) => {
   // bırakma yeri
   const topRow = screenOf(slotWorld(0, 1, 7));
   if (nearHub(e.clientX, e.clientY)) { meFinish(m); return; } /* bitirmek: yalnızca gösterge taşının tam üstüne bırakınca (ortaya atınca bitmesin) */
-  if (e.clientY < topRow.y - 70) { meDiscard(m); return; }
+  if (e.clientY < topRow.y - 70 || nearMyDisc(e.clientX, e.clientY, topRow.y)) { meDiscard(m); return; }
   // en yakın yuva
   let best = -1, bd = 1e9;
   for (let i = 0; i < 30; i++) { const [tier, idx] = slotOf(i); const s = screenOf(slotWorld(0, tier, idx)); const dd = Math.hypot(s.x - e.clientX, s.y - e.clientY); if (dd < bd) { bd = dd; best = i; } }
@@ -1734,6 +1749,11 @@ R2.el.addEventListener('pointermove', (e) => {
     Object.assign(R2.ph.style, { display: 'block', left: p.x - 2 + 'px', top: p.y - 2 + 'px', width: R2.tw + 'px', height: R2.th + 'px' });
   }
 });
+function nearMyDisc(x, y, rackTop) { /* sağdaki atma yeri: taşı sağ köşeye doğru biraz çekmek yeter, çok yukarı itmek gerekmez */
+  const r = canvas.getBoundingClientRect(), b = new THREE.Vector3(is101() ? 0.46 : 0.44, 0.01, is101() ? 0.46 : 0.44), p = screenOf(b), px = r.left + p.x, py = r.top + p.y;
+  const a0 = screenOf(slotWorld(0, 0, 6)), a1 = screenOf(slotWorld(0, 0, 7)), tw = Math.max(24, Math.abs(a1.x - a0.x));
+  if (Math.hypot(x - px, y - py) < tw * 2.2) return true;
+  return x > px - tw * 1.5 && y < rackTop - tw * 0.35; }
 function r2End(e, cancel) {
   const g = R2.drag; if (!g || e.pointerId !== g.id) return; R2.drag = null; clearTimeout(g.lp);
   R2.ph.style.display = 'none'; showHint(null); R2.indHot = 0; g.d.classList.remove('drag');
@@ -1741,7 +1761,7 @@ function r2End(e, cancel) {
   if (!g.moved) { if (g.flipped) return; if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
   if (cancel) return;
   const rt = R2.el.getBoundingClientRect();
-  if (e.clientY < rt.top - 6) { if (is101()) { const mi = meldAt(e.clientX, e.clientY); if (mi >= 0) { isleMe(m, mi); return; } r2Discard(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
+  if (e.clientY < rt.top - 6 || nearMyDisc(e.clientX, e.clientY, rt.top + 4)) { if (is101()) { const mi = meldAt(e.clientX, e.clientY); if (mi >= 0) { isleMe(m, mi); return; } r2Discard(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
   moveInRack(m, slotAt(e.clientX, e.clientY)); clack();
 }
 R2.el.addEventListener('pointerup', (e) => r2End(e, false));
@@ -2233,8 +2253,8 @@ function netApply(e) {
   if (e.t === 'deal') {
     diceUI(false); clearDice();
     NET.dealing = true;
-    deal({ ind: e.ind, starter: vis(e.starter), gost: e.gs != null && e.gs >= 0 ? { s: vis(e.gs), m: e.gm || 1, scores: e.scores ? [0, 1, 2, 3].map((k) => e.scores[(k + NET.my) % 4]) : null } : null, myHand: sn.myHand.length ? sn.myHand.slice() : new Array(vis(e.starter) === 0 ? 15 : 14).fill('back') });
-    return 0;
+    const go = () => deal({ ind: e.ind, starter: vis(e.starter), gost: e.gs != null && e.gs >= 0 ? { s: vis(e.gs), m: e.gm || 1, scores: e.scores ? [0, 1, 2, 3].map((k) => e.scores[(k + NET.my) % 4]) : null } : null, myHand: sn.myHand.length ? sn.myHand.slice() : new Array(vis(e.starter) === 0 ? 15 : 14).fill('back') });
+    const w = machineShuffle(() => { G.busy = false; go(); }); return w ? w + 100 : 0;
   }
   if (e.t === 'draw') {
     const v = vis(e.s); let mesh;
@@ -2333,7 +2353,7 @@ $('autoSeri').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !==
 $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortCift(myCodes())); };
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
 $('scoreBtn').onclick = () => (is101() ? showScores101(-2) : showScores(-2, 'şu anki durum', false));
-$('okBtn').onclick = () => { $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; } if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; deal(); } };
+$('okBtn').onclick = () => { $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; } if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; machineShuffle(() => { G.busy = false; deal(); }); } };
 // ---------- Kayıt: yarım kalan oyuna devam ----------
 const SAVE_KEY = 'okey_save_v1';
 function lsGet() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
