@@ -15,15 +15,16 @@ grep -q RECORD_AUDIO $M
 
 # uygulama simgesi (oyunun kendi simgesi)
 which convert >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
-curl -sfL https://aile-oyunlari-vwp1.onrender.com/icon-512.png -o /tmp/icon.png
-R=android/app/src/main/res
-for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-  n=${d%%:*}; s=${d##*:}; mkdir -p $R/mipmap-$n
-  convert /tmp/icon.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
-  convert /tmp/icon.png -resize ${s}x${s} \( +clone -alpha transparent -fill white -draw "circle $((s/2)),$((s/2)) $((s/2)),1" \) -compose copy_opacity -composite $R/mipmap-$n/ic_launcher_round.png
-  cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_foreground.png
-done
-rm -rf $R/mipmap-anydpi-v26
+if curl -sfL https://aile-oyunlari-vwp1.onrender.com/icon-512.png -o /tmp/icon.png; then
+  R=android/app/src/main/res
+  for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+    n=${d%%:*}; s=${d##*:}; mkdir -p $R/mipmap-$n
+    convert /tmp/icon.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
+    convert /tmp/icon.png -resize ${s}x${s} \( +clone -alpha transparent -fill white -draw "circle $((s/2)),$((s/2)) $((s/2)),1" \) -compose copy_opacity -composite $R/mipmap-$n/ic_launcher_round.png || cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
+    cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_foreground.png
+  done
+  rm -rf $R/mipmap-anydpi-v26
+fi
 
 cd android
 chmod +x gradlew
