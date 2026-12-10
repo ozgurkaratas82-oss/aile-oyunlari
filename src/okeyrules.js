@@ -89,7 +89,7 @@ function usefulness(code, hand) {
   }
   return u;
 }
-function botChooseDiscard(hand) { let bi = 0, bu = 1e9; hand.forEach((c, i) => { const u = usefulness(c, hand.filter((_, j) => j !== i)) + Math.random() * .3; if (u < bu) { bu = u; bi = i; } }); return bi; }
+function botChooseDiscard(hand, avoid) { /* avoid: yerden yeni aldığı taş, hemen geri atılmaz */ const skip = (c) => avoid && c === avoid && hand.some((x) => x !== avoid); let bi = 0, bu = 1e9; hand.forEach((c, i) => { if (skip(c)) return; const u = usefulness(c, hand.filter((_, j) => j !== i)) + Math.random() * .3; if (u < bu) { bu = u; bi = i; } }); return bi; }
 
 
 module.exports = { K, COLORS, cnum, nextOf, shuffle, fullSet, isWinning, findFinish, usefulness, botChooseDiscard };

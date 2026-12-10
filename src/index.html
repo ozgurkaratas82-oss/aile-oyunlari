@@ -470,6 +470,8 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
   <div class="sec row">
     <button class="btn light" id="undoBtn">↩️ Son taşı geri al</button>
     <button class="btn light" id="newGameBtn">🆕 Yeni oyun</button>
+    <button class="btn light" id="botsBtn">🤖 Bilgisayarla dene (3 oyuncu ekle)</button>
+    <button class="btn light" id="noBotsBtn">🚫 Bilgisayarları çıkar</button>
   </div>
   <div class="sec">
     <h3 style="font-size:13px;color:var(--gold2);letter-spacing:1px;margin:0 0 4px">ELLE TAŞ SEÇ</h3>
@@ -931,6 +933,8 @@ $('inviteBtn').onclick = openInv; $('closeInv').onclick = closeInv;
 $('menuBtn').onclick = openSheet; $('closeSheet').onclick = closeSheet; $('sheetBg').onclick = function(){ closeSheet(); closeInv(); };
 $('undoBtn').onclick = function(){ if(confirm('Son çekilen taş geri alınsın mı?')) post('/api/admin/undo',{pid:pid}).then(showErr); };
 $('newGameBtn').onclick = function(){ if(confirm('Yeni oyun başlasın mı? Çekilen taşlar sıfırlanır, herkese yeni kart verilir.')) post('/api/admin/newgame',{pid:pid}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
+$('botsBtn').onclick = function(){ post('/api/admin/bots',{pid:pid}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
+$('noBotsBtn').onclick = function(){ post('/api/admin/nobots',{pid:pid}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
 function inviteUrl(){ return ((state && state.urls && state.urls[0]) || location.origin)+'/tombala'; }
 function inviteText(){ return '🎄 Yılbaşı Tombalası\'na davetlisin! Bu linke dokun, oyuna gel: '+inviteUrl(); }
 if (navigator.share) $('invShare').classList.remove('hidden');

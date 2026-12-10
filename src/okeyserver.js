@@ -267,13 +267,14 @@ function botStep(t) {
   if (t.tphase === 'draw') {
     const ld = t.disc[left(s)]; let from = 'deck';
     if (ld.length) { const c = ld[ld.length - 1]; if (c === t.okey || R.usefulness(c, hand) >= 3.5) from = 'left'; }
+    t.botTook = from === 'left' ? ld[ld.length - 1] : null;
     doDraw(t, s, from); push(t);
     if (t.phase !== 'play') return;
     t.botTimer = setTimeout(() => botStep(t), 1000 + Math.random() * 500); return;
   }
   const fin = R.findFinish(hand);
   if (fin) { const code = hand[fin.idx]; doFinish(t, s, code); return; }
-  const di = R.botChooseDiscard(hand); doDiscard(t, s, hand[di]); push(t); schedule(t);
+  const di = R.botChooseDiscard(hand, t.botTook); t.botTook = null; doDiscard(t, s, hand[di]); push(t); schedule(t);
 }
 
 // ---- API ----

@@ -283,6 +283,56 @@ function cleanName(n) {
 }
 
 // ---------------- İstekler ----------------
+function doClaim(pid, type) { /* Tombala: çinko / tombala iddiası (oyuncu ya da bilgisayar) */
+      const pl = S.players[pid];
+      if (!pl) return [400, { error: 'Oyuncu bulunamadı.' }];
+      if (!pl.card) return [400, { error: 'Kartın yok, önce oyuna katıl.' }];
+      if (!S.drawn.length) return [400, { error: 'Henüz taş çekilmedi.' }];
+      const rows = rowsDone(pl.card);
+      const n = S.drawn.length;
+      const has = k => S.winners[k].some(x => x.pid === pid);
+      if (type === 'tombala') {
+        if (isOver() && S.winners[3][0].draw !== n) return [400, { error: 'Oyun bitti.' }];
+        if (has(3)) return [400, { error: 'Zaten Tombala yaptın!' }];
+        if (rows < 3) {
+          announce(`${pl.name} hatalı TOMBALA dedi! 😅`, 'hata');
+          return [200, { ok: false, msg: 'Kartında hâlâ çıkmamış sayılar var. Hatalı Tombala!' }];
+        }
+        S.winners[3].push({ pid: pid, name: pl.name, draw: n });
+        broadcast();
+        announce(`${pl.name} TOMBALA yaptı!`, 'tombala', { who: pl.name, stage: 3 });
+        return [200, { ok: true }];
+      }
+      // çinko
+      if (isOver()) return [400, { error: 'Oyun bitti.' }];
+      for (const k of [1, 2]) {
+        const W = S.winners[k];
+        if (W.length) {
+          if (W[0].draw === n && !has(k) && rows >= k) { // aynı taşta beraberlik
+            W.push({ pid: pid, name: pl.name, draw: n }); broadcast();
+            announce(`${pl.name} de ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
+            return [200, { ok: true }];
+          }
+          continue;
+        }
+        if (rows >= k) {
+          W.push({ pid: pid, name: pl.name, draw: n }); broadcast();
+          announce(`${pl.name} ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
+          return [200, { ok: true }];
+        }
+        announce(`${pl.name} hatalı ÇİNKO dedi! 😅`, 'hata');
+        return [200, { ok: false, msg: k === 1 ? 'Tamamlanmış bir sıran yok. Hatalı Çinko!' : '2. Çinko için iki sıranın tamamlanması gerekiyor. Hatalı Çinko!' }];
+      }
+      return [200, { ok: false, msg: 'Çinkolar tamamlandı, şimdi sıra Tombala\'da!' }];
+    }
+function botsAfterDraw() { /* deneme için eklenen bilgisayar oyuncuları: sırası tamamlanınca biraz bekleyip çinko/tombala der */
+  const n = S.drawn.length;
+  for (const [id, pl] of Object.entries(S.players)) {
+    if (!pl.bot || !pl.card) continue; const rows = rowsDone(pl.card), has = (k) => S.winners[k].some((x) => x.pid === id);
+    let type = null; if (rows >= 3 && !has(3)) type = 'tombala'; else for (const k of [1, 2]) { if (!S.winners[k].length && rows >= k) { type = 'cinko'; break; } }
+    if (type) setTimeout(() => { if (S.drawn.length === n && S.players[id]) { try { doClaim(id, type); } catch (e) {} } }, 1500 + Math.random() * 2500);
+  }
+}
 const server = http.createServer(async (req, res) => {
   if (CLOUD && !TUN.url && req.headers.host) { TUN.url = 'https://' + req.headers.host; TUN.status = 'on'; }
   const url = new URL(req.url, 'http://x');
@@ -407,48 +457,7 @@ const server = http.createServer(async (req, res) => {
       pl.card = makeCard(); broadcast();
       return json(res, 200, { ok: true });
     }
-    if (p === '/api/claim') {
-      const pl = S.players[b.pid];
-      if (!pl) return json(res, 400, { error: 'Oyuncu bulunamadı.' });
-      if (!pl.card) return json(res, 400, { error: 'Kartın yok, önce oyuna katıl.' });
-      if (!S.drawn.length) return json(res, 400, { error: 'Henüz taş çekilmedi.' });
-      const rows = rowsDone(pl.card);
-      const n = S.drawn.length;
-      const has = k => S.winners[k].some(x => x.pid === b.pid);
-      if (b.type === 'tombala') {
-        if (isOver() && S.winners[3][0].draw !== n) return json(res, 400, { error: 'Oyun bitti.' });
-        if (has(3)) return json(res, 400, { error: 'Zaten Tombala yaptın!' });
-        if (rows < 3) {
-          announce(`${pl.name} hatalı TOMBALA dedi! 😅`, 'hata');
-          return json(res, 200, { ok: false, msg: 'Kartında hâlâ çıkmamış sayılar var. Hatalı Tombala!' });
-        }
-        S.winners[3].push({ pid: b.pid, name: pl.name, draw: n });
-        broadcast();
-        announce(`${pl.name} TOMBALA yaptı!`, 'tombala', { who: pl.name, stage: 3 });
-        return json(res, 200, { ok: true });
-      }
-      // çinko
-      if (isOver()) return json(res, 400, { error: 'Oyun bitti.' });
-      for (const k of [1, 2]) {
-        const W = S.winners[k];
-        if (W.length) {
-          if (W[0].draw === n && !has(k) && rows >= k) { // aynı taşta beraberlik
-            W.push({ pid: b.pid, name: pl.name, draw: n }); broadcast();
-            announce(`${pl.name} de ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
-            return json(res, 200, { ok: true });
-          }
-          continue;
-        }
-        if (rows >= k) {
-          W.push({ pid: b.pid, name: pl.name, draw: n }); broadcast();
-          announce(`${pl.name} ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
-          return json(res, 200, { ok: true });
-        }
-        announce(`${pl.name} hatalı ÇİNKO dedi! 😅`, 'hata');
-        return json(res, 200, { ok: false, msg: k === 1 ? 'Tamamlanmış bir sıran yok. Hatalı Çinko!' : '2. Çinko için iki sıranın tamamlanması gerekiyor. Hatalı Çinko!' });
-      }
-      return json(res, 200, { ok: false, msg: 'Çinkolar tamamlandı, şimdi sıra Tombala\'da!' });
-    }
+    if (p === '/api/claim') { const r = doClaim(b.pid, b.type); return json(res, r[0], r[1]); }
 
     // ---- Tavla ----
     if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
@@ -485,6 +494,7 @@ const server = http.createServer(async (req, res) => {
         if (act === 'pick') {
           S.drawn.push(num); broadcast();
           announce(String(num), 'draw', { n: num, manual: true });
+          botsAfterDraw();
           return json(res, 200, { ok: true });
         }
         spinning = true; broadcast();
@@ -494,6 +504,7 @@ const server = http.createServer(async (req, res) => {
           if (!S.drawn.includes(num) && !isOver()) S.drawn.push(num);
           broadcast();
           announce(String(num), 'draw', { n: num });
+          botsAfterDraw();
         }, SPIN_MS);
         return json(res, 200, { ok: true });
       }
@@ -509,6 +520,18 @@ const server = http.createServer(async (req, res) => {
         S.gameId = newId(); S.drawn = []; S.winners = { 1: [], 2: [], 3: [] };
         for (const pl of Object.values(S.players)) if (pl.card) pl.card = makeCard();
         broadcast(); announce('Yeni oyun başladı! Kartlar yenilendi 🎉', 'info', { reset: true });
+        return json(res, 200, { ok: true });
+      }
+      if (act === 'bots') { /* deneme: bilgisayar oyuncuları ekle */
+        const have = Object.values(S.players).filter((x) => x.bot).length; let k = 0;
+        for (let i = 1; i <= 3 && have + k < 3; i++) { const nm = '🤖 Bilgisayar ' + i; if (Object.values(S.players).some((x) => x.name === nm)) continue; S.players[newId()] = { name: nm, card: makeCard(), bot: true }; k++; }
+        broadcast(); announce(k ? `🤖 ${k} bilgisayar oyuncu katıldı (deneme)` : 'Bilgisayar oyuncular zaten masada', 'info');
+        return json(res, 200, { ok: true });
+      }
+      if (act === 'nobots') {
+        let k = 0; for (const [id, x] of Object.entries(S.players)) if (x.bot) { delete S.players[id]; k++; }
+        for (const w of [1, 2, 3]) S.winners[w] = S.winners[w].filter((x) => S.players[x.pid]);
+        ensureAdmin(); broadcast(); announce(k ? `🤖 Bilgisayar oyuncular çıkarıldı` : 'Masada bilgisayar oyuncu yok', 'info');
         return json(res, 200, { ok: true });
       }
       if (act === 'kick') {

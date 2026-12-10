@@ -546,11 +546,12 @@ function usefulness(code, hand) {
 }
 /* bilgisayar zorluğu: kolay · orta · zor (bilgisayara karşı oynarken seçilir) */
 function botLevel() { return G.level || 'orta'; }
-function botChooseDiscard(hand, s) {
+function botChooseDiscard(hand, s, avoid) { /* avoid: yerden yeni aldığı taş — aldığı taşı (ya da eşini) hemen geri atmaz */
   const lv = botLevel(), noise = lv === 'kolay' ? 2.6 : lv === 'zor' ? 0 : .3;
-  if (lv === 'kolay' && Math.random() < 0.25) { const ok = hand.map((c, i) => i).filter((i) => hand[i] !== G.okey); return ok[Math.floor(Math.random() * ok.length)] || 0; } /* kolay: arada rastgele atar */
+  if (lv === 'kolay' && Math.random() < 0.25) { const ok = hand.map((c, i) => i).filter((i) => hand[i] !== G.okey && hand[i] !== avoid); return ok[Math.floor(Math.random() * ok.length)] || 0; } /* kolay: arada rastgele atar */
   const nx = s != null ? (s + 1) % 4 : -1, want = (G.took && nx >= 0 && G.took[nx]) || [];
-  let bi = 0, bu = 1e9; hand.forEach((c, i) => { let u = usefulness(c, hand.filter((_, j) => j !== i)) + Math.random() * noise;
+  const skip = (c) => avoid && c === avoid && hand.some((x) => x !== avoid);
+  let bi = 0, bu = 1e9; hand.forEach((c, i) => { if (skip(c)) return; let u = usefulness(c, hand.filter((_, j) => j !== i)) + Math.random() * noise;
     if (lv === 'zor' && want.length) u += usefulness(c, want) * 0.6; /* zor: sağındakinin işine yarayacak taşı vermez */
     if (u < bu) { bu = u; bi = i; } }); return bi; }
 
@@ -1141,8 +1142,9 @@ function botTurn() {
   if (G.phase === 'discard') { botDiscard(s, hand); return; }
   // çekiş: soldakinin taşı işe yarıyorsa al
   const ld = G.disc[leftOf(s)]; let took = null;
+  G.botTook = null;
   if (ld.length) { const c = ld[ld.length - 1].userData.code, th = botLevel() === 'kolay' ? 5 : botLevel() === 'zor' ? 2.8 : 3.5;
-    if (c === G.okey || usefulness(c, hand) >= th) { took = takeDiscard(leftOf(s)); if (took) { G.took = G.took || [[], [], [], []]; G.took[s].push(c); if (G.took[s].length > 6) G.took[s].shift(); } } }
+    if (c === G.okey || usefulness(c, hand) >= th) { took = takeDiscard(leftOf(s)); if (took) { G.botTook = c; G.took = G.took || [[], [], [], []]; G.took[s].push(c); if (G.took[s].length > 6) G.took[s].shift(); } } }
   let mesh = took || drawFromDeck(s); if (!mesh) return;
   hand.push(mesh.userData.code);
   { const bk = makeTile('back'); bk.position.copy(mesh.position); bk.quaternion.copy(mesh.quaternion); scene.remove(mesh); scene.add(bk); mesh = bk; } // rakibin taşı tepeden görünmesin
@@ -1161,7 +1163,7 @@ function botDiscard(s, hand) {
       finTiles.push(show); animate(show, FIN_POS.clone(), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)), 500, 0, 0.2, clack);
       endHand(s, fin.type, fin.okeyDiscard, code); return;
     }
-    const di = botChooseDiscard(hand, s); const code = hand.splice(di, 1)[0];
+    const di = botChooseDiscard(hand, s, G.botTook); G.botTook = null; const code = hand.splice(di, 1)[0];
     const old = seats[s].tiles.pop(); const from = old.position.clone(); scene.remove(old);
     const t = makeTile(code); t.position.copy(from); t.quaternion.copy(slotQuat(s)); scene.add(t);
     G.disc[s].push(t); t.userData.ts = DISC_SCALE;
