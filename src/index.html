@@ -172,6 +172,7 @@ input{-webkit-user-select:text;user-select:text}
 .wbox .wn.none{color:#c8b9a6;font-weight:500}
 .wbox.got{background:linear-gradient(180deg,#fff6dc,#f6e0a6);border-color:#e7c46d;box-shadow:0 6px 14px rgba(217,164,59,.25)}
 .plist{display:flex;flex-direction:column;gap:6px}
+html .sheet#sheet .pl{background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.12)!important;color:#f3e7d0!important}html .sheet#sheet .pl.me{background:rgba(217,180,106,.22)!important;border-color:rgba(217,180,106,.55)!important}html .sheet#sheet .pl .l{color:#d8c7a8!important}html .sheet#sheet .pl .crownBtn{background:linear-gradient(180deg,#ffe8a8,#efbd4e)!important;color:#5a3a05!important;border-color:transparent!important}
 .pl{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid #f1e8db}
 .pl.me{background:#fff7e6;border-color:#ecd093}
 .pl .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -194,6 +195,8 @@ input{-webkit-user-select:text;user-select:text}
   .panel{padding:12px}
 }
 @media (orientation:landscape) and (max-height:520px){
+  #pickBoard{grid-template-columns:repeat(15,1fr);gap:4px}
+  #sheet,#invSheet{max-height:calc(100vh - 8px)}
   .title{margin:0 0 6px}.title h1{font-size:22px}.title .sub{display:none}
   .bigstone{--s:clamp(70px,20vh,110px)}
   .stage-info .cnt{font-size:24px}
@@ -687,7 +690,7 @@ function renderPlayers(el, admin){
     var l=document.createElement('span'); l.className='l'; l.textContent = p.watch ? 'izliyor' : (state.drawn.length ? p.left+' kaldı' : '15 sayı'); r.appendChild(l);
     if (admin && p.id){
       if (!p.admin){
-        var t=document.createElement('button'); t.className='btn light small'; t.textContent='👑';
+        var t=document.createElement('button'); t.className='btn light small crownBtn'; t.textContent='👑 Yönetici yap';
         t.title='Yönetici yap';
         t.onclick=function(){ if(confirm('Yöneticilik '+p.name+' adlı oyuncuya devredilsin mi?')) post('/api/admin/transfer',{pid:pid,to:p.id}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
         r.appendChild(t);

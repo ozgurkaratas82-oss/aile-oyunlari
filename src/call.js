@@ -40,6 +40,11 @@
   function ui() {
     if ($('cvJoin')) return;
     var st = el('style'); st.textContent = css; document.head.appendChild(st);
+    /* bir menü/pencere açıkken görüşme düğmeleri ve görüntüler onun üstüne binmesin: pencere kapanınca geri gelir (görüşme sürer) */
+    var hs = el('style'); hs.textContent = 'html.cv-hide #cvJoin,html.cv-hide #cvBar,html.cv-hide .cv-tile,html.cv-hide #cvSelf{visibility:hidden!important;pointer-events:none!important}'; document.head.appendChild(hs);
+    setInterval(function () { var on = false, A = innerWidth * innerHeight; var els = document.querySelectorAll('.modal,.sheet,#sheet,#invSheet,#dvSheet,#temaPick,[role=dialog],.celebrate,#scoreModal,#lvModal,#startMenu');
+      for (var i = 0; i < els.length && !on; i++) { var e = els[i]; if (e.closest('#cvBar,#cvJoin,.cv-tile,#cvRing')) continue; if (e.classList.contains('hidden')) continue; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue; var r = e.getBoundingClientRect(); if (r.width * r.height > A * 0.2) on = true; }
+      document.documentElement.classList.toggle('cv-hide', on); }, 350);
     var j = el('div'); j.id = 'cvJoin';
     var IV = '<svg viewBox="0 0 32 24" width="30" height="23" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><rect x="1.5" y="3" width="20" height="18" rx="4.5"/><path d="M21.5 10 L30 4.8 V19.2 L21.5 14 Z"/></svg>';
     var IA = '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M6.6 2.8 4.3 3.9C3 4.6 2.5 6.2 3 7.6c2.4 6.6 6.8 11 13.4 13.4 1.4.5 3-.1 3.7-1.3l1.1-2.3c.4-.8.1-1.7-.6-2.2l-3-2c-.7-.5-1.7-.3-2.2.3l-.9 1.1c-2.4-1.2-4.4-3.2-5.6-5.6l1.1-.9c.6-.5.8-1.5.3-2.2l-2-3C8.3 2.7 7.4 2.4 6.6 2.8Z"/></svg>';

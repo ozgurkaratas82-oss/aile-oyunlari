@@ -1227,7 +1227,7 @@ function showScores(w, how, okeyDiscard) {
   $('scGost').innerHTML = ''; const gi = document.createElement('img'); gi.src = '/img/tiles/' + G.ind + '.png'; gi.className = 'gimg';
   const oi = document.createElement('img'); oi.src = '/img/tiles/' + G.okey + '.png'; oi.className = 'gimg';
   const sp = document.createElement('span'); sp.textContent = ' Gösterge  →  Okey ';
-  $('scGost').appendChild(gi); $('scGost').appendChild(sp); $('scGost').appendChild(oi);
+  if (G.ind && G.okey && G.indOpen) { $('scGost').appendChild(gi); $('scGost').appendChild(sp); $('scGost').appendChild(oi); }
   const tb = $('scRows'); tb.innerHTML = '';
   const order = [0, 1, 2, 3].sort((a, b) => G.scores[b] - G.scores[a]);
   order.forEach((s) => { const tr = document.createElement('tr'); if (s === w) tr.className = 'win';
