@@ -1380,11 +1380,20 @@ function camSpot(v) {
   const r = canvas.getBoundingClientRect(), w = camSize(), h = w * 3 / 4, pts = [];
   for (const a of [-0.5, 0.5]) for (const b of [0, 0.13]) for (const c of [0.68, 0.84]) { tmpV.set(a, b, c).applyAxisAngle(Y, SEAT_ANGLES[v]).project(camera); pts.push([r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]); }
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), gap = 4, top = 4;
-  if (v === 2) { /* karşı: ıstakanın arkası (üstü); üstteki düğmelerin arasına sığdır */
-    const cy = Math.max(top + h / 2, y0 - gap - h / 2); let cx = (x0 + x1) / 2, L = 0, Rr = innerWidth;
-    document.querySelectorAll('button, .topbar a').forEach((b) => { if (!b.offsetParent || b.closest('.cv-tile,#cvBar')) return; const q = b.getBoundingClientRect(); if (q.top > cy + h / 2 || q.bottom < cy - h / 2 || q.width > innerWidth * 0.5) return; if (q.right <= cx) L = Math.max(L, q.right); else if (q.left >= cx) Rr = Math.min(Rr, q.left); else if (q.left + q.width / 2 < cx) L = Math.max(L, q.right); else Rr = Math.min(Rr, q.left); });
-    cx = Math.max(L + 6 + w / 2, Math.min(Rr - 6 - w / 2, cx));
-    return { x: cx, y: cy, w, c: 1 };
+  if (v === 2) { /* karşı: ıstakanın arkası (üstü). Görüntü boyu herkeste aynı; deste, gösterge, atılan taşlar ve açılan perler açık kalır, düğmelere binmez */
+    const S = (x, y, z) => { tmpV.set(x, y, z).project(camera); return [r.left + (tmpV.x + 1) / 2 * r.width, r.top + (1 - tmpV.y) / 2 * r.height]; };
+    const box = (ps, m) => { const X = ps.map((p) => p[0]), Yy = ps.map((p) => p[1]); return { l: Math.min(...X) - m, r: Math.max(...X) + m, t: Math.min(...Yy) - m, b: Math.max(...Yy) + m }; };
+    const obs = [], bb = new THREE.Box3(); [...act, indicator].forEach((m) => { if (!m || !m.parent || !m.visible) return; bb.setFromObject(m); const cs = []; for (const X of [bb.min.x, bb.max.x]) for (const Yv of [bb.min.y, bb.max.y]) for (const Z of [bb.min.z, bb.max.z]) cs.push(S(X, Yv, Z)); obs.push(box(cs, 6)); }); /* ortadaki deste ve gösterge (gerçek boyu) */
+    for (let s = 0; s < 4; s++) { const dp = []; for (let k = 1; k <= 6; k++) { const p = discPos(s, k); for (const dx of [-0.05, 0.05]) for (const dz of [-0.05, 0.05]) dp.push(S(p.x + dx, p.y + 0.02, p.z + dz)); } obs.push(box(dp, 4)); } /* atılan taşlar (dört köşe) */
+    if (is101() && O.melds && O.melds.length) O.melds.forEach((m) => m.meshes.forEach((t) => { if (t && t.position.z < -0.15) obs.push(box([S(t.position.x - 0.03, t.position.y, t.position.z - 0.04), S(t.position.x + 0.03, t.position.y + 0.02, t.position.z + 0.04)], 3)); })); /* karşı taraftaki açılmış perler */
+    document.querySelectorAll('button, .topbar a, .plabel').forEach((b) => { if (!b.offsetParent || b.closest('.cv-tile,#cvBar,#cvJoin')) return; const q = b.getBoundingClientRect(); if (!q.width || q.width > innerWidth * 0.5 || q.top > innerHeight * 0.6) return; const lab = b.classList.contains('plabel'); obs.push({ l: q.left - 4, r: q.right + 4, t: q.top - 2, b: q.bottom + 2, btn: lab ? 0 : 1, w8: b.id === 'lb2' ? 0.05 : lab ? 0.4 : 3 }); }); /* karşının isim etiketi kapanabilir (görüntüde adı yazıyor) */
+    for (const sv of [1, 3]) { const q = camSpot(sv); obs.push({ l: q.x - w / 2 - 6, r: q.x + w / 2 + 6, t: q.y - h / 2 - 6, b: q.y + h / 2 + 6, btn: 1 }); } /* yan oyuncuların görüntüleri */
+    { const sv = $('cvSelf'); if (sv && sv.offsetParent) { const q = sv.getBoundingClientRect(); obs.push({ l: q.left - 6, r: q.right + 6, t: q.top - 6, b: q.bottom + 6, btn: 1 }); } } /* kendi görüntüm */
+    const cost = (cx, cy) => { const a = { l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 }; let c = 0; if (a.l < 4 || a.r > innerWidth - 4 || a.t < 2) c += 1e7; obs.forEach((q) => { const ox = Math.min(a.r, q.r) - Math.max(a.l, q.l), oy = Math.min(a.b, q.b) - Math.max(a.t, q.t); if (ox > 0 && oy > 0) c += ox * oy * (q.w8 != null ? q.w8 : q.btn ? 3 : 1); }); return c; };
+    const cy0 = Math.max(top + h / 2, y0 - gap - h / 2), cands = [];
+    for (const cy of [cy0, top + h / 2, cy0 + h * 0.25]) for (let cx = w / 2 + 6; cx <= innerWidth - w / 2 - 6; cx += 6) cands.push([cx, cy, Math.abs(cx - (x0 + x1) / 2) * 0.02 + Math.abs(cy - cy0) * 0.05]);
+    let best = null, bc = 1e18; cands.forEach(([cx, cy, pen]) => { const c = cost(cx, cy) + pen; if (c < bc) { bc = c; best = [cx, cy]; } });
+    return { x: best[0], y: best[1], w, c: 1 };
   }
   /* yanlar: ıstakanın arka (dış) tarafı, ıstakanın uzak ucu hizasında; sağdaki düğmelere ve isimlere binmez */
   const cy = Math.max(top + 40 + h / 2, y0 + h / 2), near = pts.filter((p) => p[1] <= cy + h / 2 + 10);

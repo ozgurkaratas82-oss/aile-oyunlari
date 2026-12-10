@@ -325,14 +325,8 @@ function doClaim(pid, type) { /* Tombala: çinko / tombala iddiası (oyuncu ya d
       }
       return [200, { ok: false, msg: 'Çinkolar tamamlandı, şimdi sıra Tombala\'da!' }];
     }
-function botsAfterDraw() { /* deneme için eklenen bilgisayar oyuncuları: sırası tamamlanınca biraz bekleyip çinko/tombala der */
-  const n = S.drawn.length;
-  for (const [id, pl] of Object.entries(S.players)) {
-    if (!pl.bot || !pl.card) continue; const rows = rowsDone(pl.card), has = (k) => S.winners[k].some((x) => x.pid === id);
-    let type = null; if (rows >= 3 && !has(3)) type = 'tombala'; else for (const k of [1, 2]) { if (!S.winners[k].length && rows >= k) { type = 'cinko'; break; } }
-    if (type) setTimeout(() => { if (S.drawn.length === n && S.players[id]) { try { doClaim(id, type); } catch (e) {} } }, 1500 + Math.random() * 2500);
-  }
-}
+/* deneme bitti: kalmış bilgisayar oyuncular (Tombala) sunucu açılınca masadan kalkar */
+try { let gone = 0; for (const [id, x] of Object.entries(S.players || {})) if (x && x.bot) { delete S.players[id]; gone++; } if (gone) for (const w of [1, 2, 3]) S.winners[w] = (S.winners[w] || []).filter((x) => S.players[x.pid]); } catch (e) {}
 const server = http.createServer(async (req, res) => {
   if (CLOUD && !TUN.url && req.headers.host) { TUN.url = 'https://' + req.headers.host; TUN.status = 'on'; }
   const url = new URL(req.url, 'http://x');
@@ -494,7 +488,6 @@ const server = http.createServer(async (req, res) => {
         if (act === 'pick') {
           S.drawn.push(num); broadcast();
           announce(String(num), 'draw', { n: num, manual: true });
-          botsAfterDraw();
           return json(res, 200, { ok: true });
         }
         spinning = true; broadcast();
@@ -504,7 +497,6 @@ const server = http.createServer(async (req, res) => {
           if (!S.drawn.includes(num) && !isOver()) S.drawn.push(num);
           broadcast();
           announce(String(num), 'draw', { n: num });
-          botsAfterDraw();
         }, SPIN_MS);
         return json(res, 200, { ok: true });
       }
@@ -520,18 +512,6 @@ const server = http.createServer(async (req, res) => {
         S.gameId = newId(); S.drawn = []; S.winners = { 1: [], 2: [], 3: [] };
         for (const pl of Object.values(S.players)) if (pl.card) pl.card = makeCard();
         broadcast(); announce('Yeni oyun başladı! Kartlar yenilendi 🎉', 'info', { reset: true });
-        return json(res, 200, { ok: true });
-      }
-      if (act === 'bots') { /* deneme: bilgisayar oyuncuları ekle */
-        const have = Object.values(S.players).filter((x) => x.bot).length; let k = 0;
-        for (let i = 1; i <= 3 && have + k < 3; i++) { const nm = '🤖 Bilgisayar ' + i; if (Object.values(S.players).some((x) => x.name === nm)) continue; S.players[newId()] = { name: nm, card: makeCard(), bot: true }; k++; }
-        broadcast(); announce(k ? `🤖 ${k} bilgisayar oyuncu katıldı (deneme)` : 'Bilgisayar oyuncular zaten masada', 'info');
-        return json(res, 200, { ok: true });
-      }
-      if (act === 'nobots') {
-        let k = 0; for (const [id, x] of Object.entries(S.players)) if (x.bot) { delete S.players[id]; k++; }
-        for (const w of [1, 2, 3]) S.winners[w] = S.winners[w].filter((x) => S.players[x.pid]);
-        ensureAdmin(); broadcast(); announce(k ? `🤖 Bilgisayar oyuncular çıkarıldı` : 'Masada bilgisayar oyuncu yok', 'info');
         return json(res, 200, { ok: true });
       }
       if (act === 'kick') {

@@ -109,7 +109,7 @@
   function onMembers(ms) {
     var prev = list.map(function (x) { return x.peer; }); list = ms;
     ms.forEach(function (x) {
-      if (x.peer === me) return;
+      if (x.peer === me) { if (inCall && !!x.rot !== rotNow()) { C._rot = rotNow(); post('state', { room: cfg.room, from: me, cam: cam, mic: mic, rot: C._rot }); } return; } /* sunucudaki yan-dönme bilgim yanlışsa düzelt (yeniden bağlanınca sıfırlanıyordu) */
       var p = peers[x.peer];
       if (p && p.tile) { p.tile.classList.toggle('rotv', !!x.rot); p.tile.classList.toggle('nocam', !x.cam); p.tile.querySelector('.mi').textContent = x.mic ? '🎤' : '🔇'; p.name = x.name; p.tile.querySelector('.nm').textContent = x.name; p.member = x; }
       // yeni gelen herkese, eskiler değil yeni gelen arar: ben yeniysem ben ararım
