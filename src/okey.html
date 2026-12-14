@@ -21,7 +21,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .topbar{left:calc(10px + var(--sa_left,env(safe-area-inset-left,0px)));top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));display:flex;gap:8px}
 .mode{right:calc(10px + var(--sa_right,env(safe-area-inset-right,0px)));top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));display:flex;gap:8px}
 @media (orientation:portrait){.topbar .nm{display:none}}
-.chipbtn{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:700;font-size:13px;border-radius:12px;padding:7px 11px;text-decoration:none;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.chipbtn{border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.52);color:#fff;font:inherit;font-weight:700;font-size:13px;border-radius:12px;padding:7px 11px;text-decoration:none;cursor:pointer;}
 .info{left:50%;top:calc(8px + var(--sa_top,env(safe-area-inset-top,0px)));transform:translateX(-50%);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;color:#ffe7a8;white-space:nowrap}
 .actions{right:calc(10px + var(--sa_right,env(safe-area-inset-right,0px)));bottom:calc(14px + var(--sa_bottom,env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;gap:8px}
 .abtn{border:0;border-radius:14px;padding:10px 14px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;color:#4f3305;background:linear-gradient(180deg,#ffe3a0,#e2ac45);box-shadow:0 4px 0 #a8761c,0 8px 14px rgba(0,0,0,.45)}
@@ -96,7 +96,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 #diceRes .drow{display:flex;justify-content:space-between;gap:14px;padding:3px 6px;font-size:14px}
 #diceRes .drow.win{background:rgba(255,211,107,.25);border-radius:8px}
 #goBtn{margin-top:10px;font:900 20px inherit;padding:12px 26px;border-radius:16px;border:0;background:linear-gradient(#7be3a1,#2fae66);color:#fff;box-shadow:0 5px 0 #1d7a45;cursor:pointer}
-#diceBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:rgba(31,157,85,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
+#diceBtn{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:45;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:linear-gradient(180deg,#2bb56a,#1a8a4c);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
 #diceBtn:active{transform:translate(-50%,-50%) scale(.96)}
 @keyframes roPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(95,224,143,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 12px rgba(95,224,143,0)}}
 #turnTimer{pointer-events:none;position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:41;background:#e5383b;color:#fff;font-weight:900;padding:10px 16px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:pulse .8s ease-in-out infinite alternate;max-width:92vw;text-align:center}

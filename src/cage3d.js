@@ -187,6 +187,7 @@ function fitCamera() {
 // ---------- döngü ----------
 const anims = [];
 function tween(dur, fn, done, delay = 0) { anims.push({ s: performance.now() + delay, dur, fn, done }); }
+let lastR = 0, SERIN = false;
 const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 let last = 0;
 function loop(now) {
@@ -196,7 +197,7 @@ function loop(now) {
   globe.rotation.z += omega * dt;
   physics(dt);
   for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; if (now < a.s) continue; const t = Math.min(1, (now - a.s) / a.dur); a.fn(t); if (t >= 1) { anims.splice(i, 1); a.done && a.done(); } }
-  renderer.render(scene, camera);
+  if (!(SERIN && now - lastR < 32)) { lastR = now; renderer.render(scene, camera); }
   rafId = requestAnimationFrame(loop);
 }
 function resize() {
@@ -215,8 +216,9 @@ function setup() {
   canvas = document.createElement('canvas'); canvas.className = 'cage3d';
   canvas.style.cssText = 'width:100%;height:100%;display:block';
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); /* pil: çark çekiliş boyunca tam hızda döner, en çok 1.5 kat çözünürlük yeter */
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  SERIN = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })();
+  renderer.setPixelRatio(SERIN ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)); /* pil: en çok 1.5 kat çözünürlük */
+  renderer.shadowMap.enabled = !SERIN; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
   try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.7; pm.dispose(); } catch (e) {}

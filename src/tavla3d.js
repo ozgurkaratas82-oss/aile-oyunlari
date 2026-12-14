@@ -502,12 +502,12 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 const BW2 = 1.0;
-let last = 0;
+let last = 0, lastR = 0, SERIN = false;
 function loop(now) {
   const rawDt = Math.min(0.06, (now - (last || now)) / 1000), dt = Math.min(0.033, rawDt); last = now;
   const busy = anims.length > 0 || dice.some((d) => !d.finished) || !!closeAnim || !!drag;
   stepAnims(now); stepDice(dt); stepClose(rawDt);
-  if (busy || dirty > 0) { renderer.render(scene, camera); if (!busy && dirty > 0) dirty--; else if (busy) dirty = 3; }
+  if ((busy || dirty > 0) && !(SERIN && now - lastR < 32)) { lastR = now; renderer.render(scene, camera); if (!busy && dirty > 0) dirty--; else if (busy) dirty = 3; }
   requestAnimationFrame(loop);
 }
 TV.init = function (el) {
@@ -516,8 +516,9 @@ TV.init = function (el) {
   canvas = document.createElement('canvas'); canvas.className = 'tv3d'; canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:manipulation';
   host.appendChild(canvas);
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (LOW || /iPhone|iPod|Android/i.test(navigator.userAgent)) ? 1.5 : 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  SERIN = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })();
+  renderer.setPixelRatio(SERIN ? 1 : Math.min(window.devicePixelRatio || 1, (LOW || /iPhone|iPod|Android/i.test(navigator.userAgent)) ? 1.5 : 2));
+  renderer.shadowMap.enabled = !SERIN; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95; renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
   try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.4; pm.dispose(); } catch (e) {}

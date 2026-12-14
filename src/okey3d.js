@@ -62,8 +62,9 @@ const canvas = $('c3d');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 const PHONE = /iPhone|iPod|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 500; /* telefonda ısınmayı azalt */
 const LOW = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3 || Math.min(screen.width, screen.height) < 380;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
-renderer.shadowMap.enabled = true;
+const SERIN = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })(); /* Serin mod: düşük çözünürlük, gölge yok, en çok 30 kare — telefon az ısınır */
+renderer.setPixelRatio(SERIN ? 1 : Math.min(window.devicePixelRatio || 1, PHONE ? 1.5 : 2));
+renderer.shadowMap.enabled = !SERIN;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -451,9 +452,8 @@ function takeFromDeck() {
 const anims = [];
 function animate(obj, toPos, toQuat, dur, delay, arc, onDone) {
   const st = performance.now() + delay;
-  /* aynı taşın henüz bitmemiş eski hareketi yenisiyle çakışıyorsa eskisi atlanır (son komut geçerli).
-     Telefon arkadayken ekran çizilmediği için hareketler birikiyordu; dönünce eski hareket en son bitip taşları ıstakanın önünde bırakıyordu. */
-  for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; if (a.obj === obj && a.start + a.dur > st) { anims.splice(i, 1); try { a.onDone && a.onDone(); } catch (e) {} } }
+  /* Telefon arkadayken ekran çizilmediği için hareketler birikiyor; dönünce hepsi aynı anda biter.
+     stepAnims sırayla işler: sonra verilen hareket en son uygulanır, taş doğru yerde kalır. */
   anims.push({ obj, fromP: null, fromQ: null, toPos, toQuat, dur, start: st, arc, onDone });
 }
 function stepAnims(now) {
@@ -1556,12 +1556,12 @@ function loop(now) {
   /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
   const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving || dice.some((d) => !d.finished); /* zar dönerken tam hız (yoksa zarlar ağır çekim gibi yavaşlar) */
   const deep = !busy && now - lastAct > 4000 && now - (NET._bz || 0) > 4000; if (busy) NET._bz = now; /* uzun süre dokunulmazsa 5 kare/sn: şarj ve ısınma */
-  const gap = busy ? 31 : (deep ? 1500 : 120); /* pil: dokunulmadan 4 sn sonra ekran neredeyse hiç yeniden çizilmez (saniyede ~1 kare) */
+  const gap = busy ? 33 : (deep ? 1500 : 120); /* pil: dokunulmadan 4 sn sonra ekran neredeyse hiç yeniden çizilmez (saniyede ~1 kare) */
   if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
   lastDraw = now;
   if (busy || (!deep && now - (NET._sh || 0) > 3000)) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
   if (!fpsStart) fpsStart = now;
-  if (!degraded && frames >= 60) {
+  if (!degraded && !SERIN && frames >= 60) {
     const avg = (NET._rc || 0) / frames; frames = -1e9; /* yalnızca çizim süresi ölçülür */
     if (avg > 20) { degraded = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => m.needsUpdate = true); } }); resize(); }
   }

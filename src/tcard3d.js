@@ -220,13 +220,13 @@ function loop(now) {
   });
   let pulsing = false; overlays.forEach((o) => { if (o.userData.pulse) { pulsing = true; o.material.opacity = 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(now / 180)); } });
   if (now < wakeUntil) renderer.shadowMap.needsUpdate = true;
-  renderer.render(scene, camera);
+  if (!(SERIN && now - lastR < 32 && now < wakeUntil)) { lastR = now; renderer.render(scene, camera); }
   // pil tasarrufu: sadece bir şey değişince tam hızda çiz; son taş parıltısı saniyede ~8 kare, ekran kapalıyken hiç
   if (now < wakeUntil) requestAnimationFrame(loop);
   else if (pulsing && now - pulseFrom < 12000 && !document.hidden) setTimeout(() => requestAnimationFrame(loop), 120);
   else rafOn = false;
 }
-let rafOn = false, wakeUntil = 0, pulseFrom = 0;
+let rafOn = false, wakeUntil = 0, pulseFrom = 0, lastR = 0, SERIN = false;
 function wake(ms) { const n = performance.now(); wakeUntil = Math.max(wakeUntil, n + (ms || 60)); if (!rafOn) { rafOn = true; requestAnimationFrame(loop); } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && T.ok) wake(200); });
 T.mount = function (sceneEl, cEl) {
@@ -235,8 +235,9 @@ T.mount = function (sceneEl, cEl) {
   canvas = document.createElement('canvas'); canvas.className = 'tc3d'; canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;border-radius:inherit';
   host.insertBefore(canvas, host.firstChild);
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  SERIN = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })();
+  renderer.setPixelRatio(SERIN ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = !SERIN; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
   try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.3; pm.dispose(); } catch (e) {}

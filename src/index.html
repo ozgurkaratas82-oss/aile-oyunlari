@@ -58,7 +58,7 @@ input{-webkit-user-select:text;user-select:text}
 
 .panel{background:var(--panel);border:1px solid rgba(234,223,206,.9);border-radius:22px;padding:14px;
   box-shadow:0 1px 0 #fff inset,0 12px 30px rgba(120,80,40,.10),0 2px 6px rgba(120,80,40,.06);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  }
 .panel h3{margin:0 0 10px;font-size:13px;color:var(--gold2);letter-spacing:1.2px;text-transform:uppercase;font-weight:800}
 .panel h3 .muted{text-transform:none;letter-spacing:0;font-weight:500}
 .muted{color:var(--ink2);font-size:13px}
@@ -248,7 +248,7 @@ html .sheet#sheet .pl{background:rgba(0,0,0,.28)!important;border:1px solid rgba
 body:has(#dock:not(.hidden)) #cvJoin,body:has(#dock:not(.hidden)) #cvBar{bottom:calc(84px + var(--safe-b))!important}
 body:has(#dock:not(.hidden)) #cvSelf{bottom:calc(166px + var(--safe-b))!important}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px calc(12px + var(--safe-r)) calc(10px + var(--safe-b)) calc(12px + var(--safe-l));
-  background:rgba(255,253,249,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  background:rgba(255,253,249,.92);
   border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(120,80,40,.10);display:flex;gap:10px;justify-content:center}
 .dock .btn{flex:0 1 auto}
 .dock .draw{font-size:20px;padding:14px 20px;flex:1 1 auto;max-width:340px}
@@ -359,7 +359,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
 .cell .chip{top:6%;right:6%;bottom:6%;left:6%;border-radius:50%;font-size:1em;color:rgba(80,20,0,.55);text-shadow:none;letter-spacing:-1px;
   background:radial-gradient(circle at 32% 26%,rgba(255,236,200,.95) 0 8%,rgba(255,150,60,.62) 30%,rgba(240,95,10,.58) 62%,rgba(170,55,0,.78) 100%);
   box-shadow:0 0 0 2px rgba(200,70,0,.55),inset 0 0 0 4px rgba(255,190,120,.35),inset 0 -3px 5px rgba(120,30,0,.35),0 3px 4px rgba(0,0,0,.35);
-  -webkit-backdrop-filter:saturate(1.3);backdrop-filter:saturate(1.3)}
+  }
 .cell.done{background:#fff3c4;box-shadow:inset 0 0 0 2px #e8b400}
 .cell.last{animation:pulse .9s ease-in-out 10 alternate;background:#fff3c4}
 .ov3d .m3d{width:min(94vw,720px);height:min(60vh,520px);border-radius:22px;overflow:hidden;

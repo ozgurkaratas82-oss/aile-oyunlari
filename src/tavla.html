@@ -227,7 +227,7 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
 @media (orientation:portrait){ body:has(#cvBar) .game{padding-top:86px} html.tv3d-on body:has(#cvBar) .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 400px))!important} } /* aramada: üstte rakibin görüntüsüne yer aç, tahta biraz küçülür */
 
 /* Zar At: sırası gelenin tahtasının ortasında, yarı şeffaf, kalın yazı */
-#rollOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:rgba(31,157,85,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
+#rollOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:linear-gradient(180deg,#2bb56a,#1a8a4c);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
 #rollOv:active{transform:translate(-50%,-50%) scale(.96)}
 @keyframes roPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(95,224,143,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 12px rgba(95,224,143,0)}}
 html:not(.tv3d-on) #rollOv{display:none!important}
