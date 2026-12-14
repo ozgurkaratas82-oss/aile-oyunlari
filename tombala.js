@@ -3059,8 +3059,10 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
     h+='<b>\u{1F3C6} En iyiler</b><table>'+r.top.map(function(x,i){ return '<tr><td>'+(i+1)+'.</td><td>'+x.icon+' '+x.name.replace(/</g,'')+' <small style="color:#9c6f1c">'+x.lv+'</small></td><td>'+x.pts+' puan</td></tr>'; }).join('')+'</table>';
     h+='<div style="font-size:12px;color:#7d6655;margin-top:8px">Okey: eli bitiren +10 (\xE7iftten/okey atarak +5). Tavla: el +5 (mars +10), ma\xE7 +20. Bilgisayara kar\u015F\u0131 yar\u0131s\u0131. Tombala: \xE7inko +5, tombala +15. Batak: online kazanan +20; bilgisayara kar\u015F\u0131 Kolay +5, Orta +10, Zor +15.</div>';
     h+='<div id="kodBox" style="margin-top:10px;padding:10px;border-radius:12px;background:#eef6ff;font-size:13px;line-height:1.4">\u{1F4F1} <b>Ba\u015Fka cihazda da bu isimle oynamak i\xE7in kod:</b> <span id="kodVal" style="font-size:20px;font-weight:900;letter-spacing:3px">\u2026</span><br><small style="color:#5a6b7d">Di\u011Fer cihazda ayn\u0131 ismi yaz\u0131nca bu kodu ister. Kodu sadece kendi cihazlar\u0131na gir, kimseyle payla\u015Fma.</small></div>';
+    h+='<button class="mbtn" style="width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1px dashed #c99a3e;font-weight:800;background:transparent;color:#7b4421;font-size:13px" onclick="this.closest(\\'.modal\\').remove(); if(window.AO_ADMIN) AO_ADMIN.ac();">\u{1F6E0}\uFE0F '+(window.AO_ADMIN&&AO_ADMIN.aktif()?'Y\xF6netici paneli':'Y\xF6netici giri\u015Fi')+'</button>';
     h+='<button class="mbtn" style="width:100%;margin-top:12px;padding:12px;border-radius:14px;border:0;font-weight:900;background:#f2bf4a" onclick="this.closest(\\'.modal\\').remove()">Tamam</button></div>';
     setTimeout(function(){ if(window.AO_ISIM) AO_ISIM.kod().then(function(k){ var e=document.getElementById('kodVal'); if(e) e.textContent=k||'\u2014'; }); },0);
+    h+='';
     d.innerHTML=h; d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(10,8,5,.6);display:flex;align-items:center;justify-content:center;padding:16px';
   };
   var _so=showName; showName=function(){ _so(); loadRank(); };
@@ -8038,7 +8040,21 @@ window.AO_ISIM = (function () {
 // Y\xF6netici bu cihazda giri\u015F yapt\u0131ysa: oyundayken sol kenarda \u{1F6E0}\uFE0F d\xFC\u011Fmesi (panel oyunun \xFCst\xFCnde a\xE7\u0131l\u0131r, oyun s\xFCrer) + yeni olay bildirimleri.
 (function () {
   var pw = null; try { pw = localStorage.getItem('ao_admin'); } catch (e) {}
-  if (!pw || /^\\/yonetim/.test(location.pathname) || window !== window.top) return;
+  if (/^\\/yonetim/.test(location.pathname) || window !== window.top) return;
+  // Y\xF6netici giri\u015Fi de ayn\u0131 ekranda: ayr\u0131 sayfaya gitmeden \u015Fifre sorulur, panel oyunun/men\xFCn\xFCn \xFCst\xFCnde a\xE7\u0131l\u0131r.
+  window.AO_ADMIN = { aktif: function () { return !!pw; }, ac: function () { if (pw) open(); else login(); } };
+  function login() { if (document.getElementById('aoAdmL')) return; var m = document.createElement('div'); m.id = 'aoAdmL';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(5,10,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+    m.innerHTML = '<div style="max-width:330px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;text-align:center"><h3 style="margin:0 0 6px;color:#7b4421">\u{1F6E0}\uFE0F Y\xF6netici giri\u015Fi</h3><div style="font-size:13px;margin-bottom:8px">\u015Eifreyi bir kez gir; bu cihaz hat\u0131rlan\u0131r. Panel bu ekran\u0131n \xFCst\xFCnde a\xE7\u0131l\u0131r.</div><input id="aoAdmP" type="password" placeholder="Y\xF6netici \u015Fifresi" style="width:100%;font-size:17px;padding:10px;border-radius:12px;border:2px solid #d9b56a;box-sizing:border-box"><div id="aoAdmE" style="color:#c8102e;font-weight:800;min-height:18px;margin:6px 0;font-size:13px"></div><button id="aoAdmG" style="border:0;border-radius:12px;padding:11px 18px;font-weight:900;font-size:16px;background:#1f9d55;color:#fff">Giri\u015F</button> <button id="aoAdmX" style="border:0;border-radius:12px;padding:11px 18px;font-weight:900;font-size:16px;background:#e9dfcc;color:#5a3a1a">Vazge\xE7</button></div>';
+    document.body.appendChild(m); var inp = document.getElementById('aoAdmP'); inp.focus();
+    document.getElementById('aoAdmX').onclick = function () { m.remove(); };
+    var go = function () { var v = inp.value.trim(); if (!v) return; document.getElementById('aoAdmG').disabled = true;
+      fetch('/api/yonetim/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: v, son: 0 }) }).then(function (r) { return r.json(); }).then(function (r) {
+        document.getElementById('aoAdmG').disabled = false;
+        if (r && r.ok) { pw = v; try { localStorage.setItem('ao_admin', v); } catch (e) {} m.remove(); son = r.son || 0; first = false; unread = 0; if (!btn) start(); open(); }
+        else document.getElementById('aoAdmE').textContent = (r && r.error) || 'Giri\u015F yap\u0131lamad\u0131.'; }).catch(function () { document.getElementById('aoAdmG').disabled = false; document.getElementById('aoAdmE').textContent = 'Ba\u011Flant\u0131 hatas\u0131.'; }); };
+    document.getElementById('aoAdmG').onclick = go; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); }
+  if (!pw) return;
   var son = 0, unread = 0, first = true, btn, badge, timer = null;
   function css() { var s = document.createElement('style');
     s.textContent = '#aoAdmB{position:fixed;z-index:99970;left:calc(2px + env(safe-area-inset-left,0px));top:22%;width:40px;height:40px;touch-action:none;opacity:.88;border-radius:50%;border:2px solid #f2bf4a;background:rgba(30,20,8,.82);color:#fff;font-size:20px;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +

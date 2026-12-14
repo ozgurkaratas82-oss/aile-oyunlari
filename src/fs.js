@@ -168,7 +168,21 @@ window.AO_ISIM = (function () {
 // Yönetici bu cihazda giriş yaptıysa: oyundayken sol kenarda 🛠️ düğmesi (panel oyunun üstünde açılır, oyun sürer) + yeni olay bildirimleri.
 (function () {
   var pw = null; try { pw = localStorage.getItem('ao_admin'); } catch (e) {}
-  if (!pw || /^\/yonetim/.test(location.pathname) || window !== window.top) return;
+  if (/^\/yonetim/.test(location.pathname) || window !== window.top) return;
+  // Yönetici girişi de aynı ekranda: ayrı sayfaya gitmeden şifre sorulur, panel oyunun/menünün üstünde açılır.
+  window.AO_ADMIN = { aktif: function () { return !!pw; }, ac: function () { if (pw) open(); else login(); } };
+  function login() { if (document.getElementById('aoAdmL')) return; var m = document.createElement('div'); m.id = 'aoAdmL';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(5,10,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+    m.innerHTML = '<div style="max-width:330px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;text-align:center"><h3 style="margin:0 0 6px;color:#7b4421">🛠️ Yönetici girişi</h3><div style="font-size:13px;margin-bottom:8px">Şifreyi bir kez gir; bu cihaz hatırlanır. Panel bu ekranın üstünde açılır.</div><input id="aoAdmP" type="password" placeholder="Yönetici şifresi" style="width:100%;font-size:17px;padding:10px;border-radius:12px;border:2px solid #d9b56a;box-sizing:border-box"><div id="aoAdmE" style="color:#c8102e;font-weight:800;min-height:18px;margin:6px 0;font-size:13px"></div><button id="aoAdmG" style="border:0;border-radius:12px;padding:11px 18px;font-weight:900;font-size:16px;background:#1f9d55;color:#fff">Giriş</button> <button id="aoAdmX" style="border:0;border-radius:12px;padding:11px 18px;font-weight:900;font-size:16px;background:#e9dfcc;color:#5a3a1a">Vazgeç</button></div>';
+    document.body.appendChild(m); var inp = document.getElementById('aoAdmP'); inp.focus();
+    document.getElementById('aoAdmX').onclick = function () { m.remove(); };
+    var go = function () { var v = inp.value.trim(); if (!v) return; document.getElementById('aoAdmG').disabled = true;
+      fetch('/api/yonetim/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: v, son: 0 }) }).then(function (r) { return r.json(); }).then(function (r) {
+        document.getElementById('aoAdmG').disabled = false;
+        if (r && r.ok) { pw = v; try { localStorage.setItem('ao_admin', v); } catch (e) {} m.remove(); son = r.son || 0; first = false; unread = 0; if (!btn) start(); open(); }
+        else document.getElementById('aoAdmE').textContent = (r && r.error) || 'Giriş yapılamadı.'; }).catch(function () { document.getElementById('aoAdmG').disabled = false; document.getElementById('aoAdmE').textContent = 'Bağlantı hatası.'; }); };
+    document.getElementById('aoAdmG').onclick = go; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); }
+  if (!pw) return;
   var son = 0, unread = 0, first = true, btn, badge, timer = null;
   function css() { var s = document.createElement('style');
     s.textContent = '#aoAdmB{position:fixed;z-index:99970;left:calc(2px + env(safe-area-inset-left,0px));top:22%;width:40px;height:40px;touch-action:none;opacity:.88;border-radius:50%;border:2px solid #f2bf4a;background:rgba(30,20,8,.82);color:#fff;font-size:20px;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +
