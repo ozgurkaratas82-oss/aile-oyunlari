@@ -2484,12 +2484,15 @@ $('okBtn').onclick = () => { clearInterval(G.scT); const mw = G.scMatch; G.scMat
   if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; machineShuffle(() => { G.busy = false; deal(); }); } };
 // ---------- Kayıt: yarım kalan oyuna devam ----------
 const SAVE_KEY = 'okey_save_v1';
-function lsGet() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
-function lsSet(v) { try { if (v) localStorage.setItem(SAVE_KEY, JSON.stringify(v)); else localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+/* her oyun türünün (Klasik, Renkli, 101'ler) yarım kalan oyunu ayrı saklanır */
+const skey = (m) => SAVE_KEY + '_' + (m || 'klasik');
+try { const old = localStorage.getItem(SAVE_KEY); if (old) { const o = JSON.parse(old); if (o && !localStorage.getItem(skey(o.mode))) localStorage.setItem(skey(o.mode), old); localStorage.removeItem(SAVE_KEY); } } catch (e) {} /* eski tek kayıt kendi türüne taşınır */
+function lsGet(m) { try { return JSON.parse(localStorage.getItem(skey(m || G.mode)) || 'null'); } catch (e) { return null; } }
+function lsSet(v, m) { try { const k = skey(m || (v && v.mode) || G.mode); if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) {} }
 function saveGame() {
   if (typeof NET !== 'undefined' && NET.on) return;
-  if (is101()) return;
   if (G.phase !== 'draw' && G.phase !== 'discard') return;
+  if (is101()) { lsSet({ v: 1, mode: G.mode, next: true, cur: true, scores: G.scores.slice(), hand: G.hand, starter: G.starter || 0, level: G.level, t: Date.now() }); return; } /* 101: devam edince bu el yeniden dağıtılır */
   lsSet({ v: 1, mode: G.mode, ind: G.ind, okey: G.okey, deck: G.deck.slice(), bot: G.bot.map((h) => h.slice()),
     disc: G.disc.map((d) => d.map((m) => m.userData.code)), mine: myTiles.map((m) => m ? m.userData.code : null),
     turn: G.turn, phase: G.phase, scores: G.scores.slice(), hand: G.hand, starter: G.starter || 0, level: G.level, t: Date.now() });
@@ -2520,17 +2523,27 @@ function askLevel(go) { /* bilgisayara karşı: zorluk sorulur */
     b.onclick = () => { unlock(); m.classList.add('hidden'); const lv = b.dataset.lv; if (!lv) { $('startMenu').classList.remove('hidden'); return; } LSs('okey_level', lv); G.level = lv; go(); }; });
   m.classList.remove('hidden');
 }
-function newGame(mode) { lsSet(null); G.took = [[], [], [], []]; if (!G.level) G.level = LSg('okey_level') || 'orta'; G.mode = mode; G.scores = mode === '101' || mode === '101k' || mode === '101h' ? [0, 0, 0, 0] : [20, 20, 20, 20]; G.hand = 0; G.phase = 'idle'; clearTable(); localDice((st) => { G.starter = st; deal(); }); }
+function newGame(mode) { lsSet(null, mode); G.took = [[], [], [], []]; if (!G.level) G.level = LSg('okey_level') || 'orta'; G.mode = mode; G.scores = mode === '101' || mode === '101k' || mode === '101h' ? [0, 0, 0, 0] : [20, 20, 20, 20]; G.hand = 0; G.phase = 'idle'; clearTable(); localDice((st) => { G.starter = st; deal(); }); }
 function openMenu(fromButton) {
-  const st = lsGet();
-  const can = st && (st.next || (st.mine && st.deck));
-  $('smCont').classList.toggle('hidden', !can);
-  if (can) $('smContTxt').textContent = MODE_NAME[st.mode || 'klasik'] + ' · ' + (st.hand + 1) + '. el · puanın ' + st.scores[0];
+  $('smCont').classList.add('hidden'); /* Devam Et artık her oyun türünün içinde ayrı sorulur */
   $('smMain').classList.remove('hidden'); $('smModes').classList.add('hidden'); if (window.__menuSeg) { window.__menuEl.style.display = ''; window.__menuSeg('l'); }
   $('smBack').classList.remove('hidden'); $('smNet').classList.add('hidden'); $('smRoom').classList.add('hidden');
   $('startMenu').classList.remove('hidden');
 }
 $('smCont').onclick = () => { unlock(); $('startMenu').classList.add('hidden'); const st = lsGet(); if (st) restore(st); };
+function askResume(mode, fresh) { /* bilgisayara karşı: bu türün yarım kalan oyunu varsa Devam Et / Yeni Oyun */
+  const st = lsGet(mode); if (!(st && (st.next || (st.mine && st.deck)))) { fresh(); return; }
+  let m = $('resModal');
+  if (!m) { m = document.createElement('div'); m.className = 'modal hidden'; m.id = 'resModal'; document.body.appendChild(m); }
+  const pts = /^101/.test(mode) ? 'cezan ' + st.scores[0] : 'puanın ' + st.scores[0];
+  m.innerHTML = '<div class="sheet" style="width:min(460px,96vw);text-align:center"><h2 style="margin:0 0 4px">' + MODE_NAME[mode] + '</h2><div class="sub" style="margin-bottom:10px">Yarım kalan bir oyunun var</div>'
+    + '<button class="mbtn cont" data-r="c"><span class="ic">▶️</span><span><b>Devam Et</b><small>' + (st.hand + 1) + '. el · ' + pts + (st.cur ? ' · bu el yeniden dağıtılır' : '') + '</small></span></button>'
+    + '<button class="mbtn" data-r="n"><span class="ic">🆕</span><span><b>Yeni Oyun</b><small>Puanlar sıfırlanır, yarım kalan oyun silinir</small></span></button>'
+    + '<button class="mback" data-r="">‹ Geri</button></div>';
+  m.querySelectorAll('[data-r]').forEach((b) => { b.onclick = () => { unlock(); m.classList.add('hidden'); const r = b.dataset.r;
+    if (!r) { $('startMenu').classList.remove('hidden'); return; } if (r === 'c') { restore(st); return; } fresh(); }; });
+  m.classList.remove('hidden');
+}
 $('smNew').onclick = () => { $('smMain').classList.add('hidden'); $('smModes').classList.remove('hidden'); };
 $('smNetBtn').onclick = () => { unlock(); $('smMain').classList.add('hidden'); $('smNet').classList.remove('hidden'); netConnect(null); };
 $('smNetBack').onclick = () => { $('smNet').classList.add('hidden'); $('smMain').classList.remove('hidden'); };
@@ -2540,7 +2553,7 @@ $('roomInvite').onclick = () => inviteTable();
 if ($('invBtn')) $('invBtn').onclick = () => inviteTable();
 $('roomLeave').onclick = () => { netPost('leave', {}).then(() => { LSs('okey_table', ''); $('smRoom').classList.add('hidden'); $('smNet').classList.remove('hidden'); if (window.__menuEl) window.__menuEl.style.display = ''; netConnect(null); }); };
 $('smBack').onclick = () => { $('smModes').classList.add('hidden'); $('smMain').classList.remove('hidden'); };
-document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () => { if (b.disabled) return; unlock(); $('startMenu').classList.add('hidden'); askLevel(() => newGame(b.dataset.mode)); });
+document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () => { if (b.disabled) return; unlock(); $('startMenu').classList.add('hidden'); askResume(b.dataset.mode, () => askLevel(() => newGame(b.dataset.mode))); });
 // Resimli tuş menüsü: üstte Bilgisayara karşı / Davetlilerle, altında Klasik · Renkli · 101 (101 → Klasik 101 / Katlamalı 101)
 (function () {
   const st = document.createElement('style'); st.textContent = `
@@ -2584,7 +2597,7 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
   }
   // Bilgisayara karşı
   ['smNew', 'smNetBtn'].forEach((id) => { const e = $(id); if (e) e.style.display = 'none'; });
-  const pickL = (mode) => { $('startMenu').classList.add('hidden'); if (mode === '101' || mode === '101k' || mode === '101h') newGame(mode); else askLevel(() => newGame(mode)); }; pickL._local = true; const gl = grid(pickL);
+  const pickL = (mode) => { $('startMenu').classList.add('hidden'); askResume(mode, () => { if (mode === '101' || mode === '101k' || mode === '101h') newGame(mode); else askLevel(() => newGame(mode)); }); }; pickL._local = true; const gl = grid(pickL);
   $('smMain').appendChild(gl);
   // Davetlilerle: açık masalar + resimli tuşlarla yeni masa
   document.querySelectorAll('#smNet [data-netmode]').forEach((b) => { b.style.display = 'none'; });
