@@ -1,0 +1,79 @@
+diff --git a/src/cage3d.js b/src/cage3d.js
+index 09efb7e..a2d6e97 100644
+--- a/src/cage3d.js
++++ b/src/cage3d.js
+@@ -164,3 +164,3 @@ function fitCamera() {
+   camera.fov = portrait ? 46 : 36;
+-  const tgt = new THREE.Vector3(0, CY, DD / 2 + 0.075); /* topların çıkış deliği (huni) ekranın ortasında */
++  const tgt = new THREE.Vector3(0, CY - (window.__cUp != null ? window.__cUp : 0.13), DD / 2 + 0.075); /* topların çıkış deliği ortanın biraz üstünde */
+   const dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
+@@ -217,3 +217,3 @@ function setup() {
+   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2));
++  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); /* pil: çark çekiliş boyunca tam hızda döner, en çok 1.5 kat çözünürlük yeter */
+   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+@@ -225,3 +225,3 @@ function setup() {
+   const key = new THREE.SpotLight(0xffe7c2, 26, 6, Math.PI / 5, 0.5, 1.4); key.position.set(0.5, 2.2, 1.1); key.target.position.set(0, 0.3, 0);
+-  key.castShadow = true; key.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048); key.shadow.bias = -0.0003; key.shadow.radius = 4; scene.add(key, key.target);
++  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0003; key.shadow.radius = 4; scene.add(key, key.target);
+   const rim = new THREE.DirectionalLight(0xbcd0ff, 0.6); rim.position.set(-1.5, 1.2, -1.5); scene.add(rim);
+diff --git a/src/call.js b/src/call.js
+index 4c9b417..ca4eb8d 100644
+--- a/src/call.js
++++ b/src/call.js
+@@ -46,3 +46,3 @@
+       for (var i = 0; i < els.length && !on; i++) { var e = els[i]; if (e.closest('#cvBar,#cvJoin,.cv-tile,#cvRing')) continue; if (e.classList.contains('hidden')) continue; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue; var r = e.getBoundingClientRect(); if (r.width * r.height > A * 0.2) on = true; }
+-      document.documentElement.classList.toggle('cv-hide', on); }, 350);
++      document.documentElement.classList.toggle('cv-hide', on); }, 600);
+     var j = el('div'); j.id = 'cvJoin';
+diff --git a/src/fs.js b/src/fs.js
+index b9c6a4c..69c7b27 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -50,2 +50,3 @@
+     if (done) return; done = true;
++    if (navigator.audioSession) return; /* iOS 17+: ses kanalı ayarı yeter; sürekli çalan sessiz ses dosyası gerekmez (pil yemesin) */
+     try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyası çalarken web sesleri de sessiz düğmeye takılmaz */
+diff --git a/src/fs.txt b/src/fs.txt
+index b9c6a4c..69c7b27 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -50,2 +50,3 @@
+     if (done) return; done = true;
++    if (navigator.audioSession) return; /* iOS 17+: ses kanalı ayarı yeter; sürekli çalan sessiz ses dosyası gerekmez (pil yemesin) */
+     try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyası çalarken web sesleri de sessiz düğmeye takılmaz */
+diff --git a/src/okey3d.js b/src/okey3d.js
+index 3651f94..ab8b06d 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -1845,3 +1845,3 @@ R2.el.addEventListener('pointermove', (e) => {
+   g.d.style.left = (e.clientX - rt.left - g.ox) + 'px'; g.d.style.top = (e.clientY - rt.top - g.oy) + 'px';
+-  if (e.clientY < rt.top - 6) {
++  if (e.clientY < rt.top - R2UP() || nearMyDisc(e.clientX, e.clientY, rt.top)) {
+     R2.ph.style.display = 'none';
+@@ -1851,3 +1851,3 @@ R2.el.addEventListener('pointermove', (e) => {
+       const mi = meldAt(e.clientX, e.clientY, 70); if (mi >= 0) { const c = g.m.userData.code; showHint(!O.opened[0] ? '✋ Önce elini aç — bırakırsan taş geri döner' : R101.swapIndex(O.melds[mi], c, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], c, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu pere işlenmez — geri döner', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
+-    showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? '⬇ Bırak: taşı AT' : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
++    showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? null : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
+   } else {
+@@ -1860,4 +1860,6 @@ function nearMyDisc(x, y, rackTop) { /* sağdaki atma yeri: taşı sağ köşeye
+   const a0 = screenOf(slotWorld(0, 0, 6)), a1 = screenOf(slotWorld(0, 0, 7)), tw = Math.max(24, Math.abs(a1.x - a0.x));
++  if (y > rackTop - tw * 0.6) return false; /* ıstakanın içinde (sıralarken) sağ uca götürülen taş asla atılmasın */
+   if (Math.hypot(x - px, y - py) < tw * 2.2) return true;
+   return x > px - tw * 1.5 && y < rackTop - tw * 0.35; }
++const R2UP = () => Math.max(22, Math.round((R2.th || 60) * 0.4)); /* atmak için taş ıstakanın bu kadar üstüne çıkarılmalı: sıralarken yanlışlıkla atılmasın */
+ function r2End(e, cancel) {
+@@ -1869,3 +1871,3 @@ function r2End(e, cancel) {
+   const rt = R2.el.getBoundingClientRect();
+-  if (e.clientY < rt.top - 6 || nearMyDisc(e.clientX, e.clientY, rt.top + 4)) { if (is101()) { drop101(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
++  if (e.clientY < rt.top - R2UP() || nearMyDisc(e.clientX, e.clientY, rt.top)) { if (is101()) { drop101(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
+   moveInRack(m, slotAt(e.clientX, e.clientY)); clack();
+diff --git a/src/tcard3d.js b/src/tcard3d.js
+index 6202fdc..200a0fe 100644
+--- a/src/tcard3d.js
++++ b/src/tcard3d.js
+@@ -244,3 +244,3 @@ T.mount = function (sceneEl, cEl) {
+   scene.add(new THREE.HemisphereLight(0xfff3e0, 0x3a2414, 0.55));
+-  key = new THREE.DirectionalLight(0xfff4e4, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 3; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.5;
++  key = new THREE.DirectionalLight(0xfff4e4, 2.6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 3; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.5;
+   scene.add(key, key.target);
