@@ -27,6 +27,10 @@ document.addEventListener('visibilitychange', () => {
   try { if (AC) { const a0 = AC, p = a0.resume(); AC_STALE = true; if (p && p.then) p.then(() => { if (AC === a0 && a0.state === 'running') freshAC(); }).catch(() => {}); } } catch (e) {} /* dokunuşsuz açılabiliyorsa hemen yenile */
 });
 window.addEventListener('pageshow', () => { if (AC) AC_STALE = true; });
+/* telefon arkadayken dağıtım bittiyse: dönünce ıstakadaki taşları yerlerine oturt (dağıtım sürüyorsa bitmesini bekle) */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; let n = 0;
+  const t = setInterval(() => { n++; if (n > 40) { clearInterval(t); return; } if (typeof G === 'undefined' || G.busy || anims.length) return; clearInterval(t);
+    if (G.phase === 'idle') return; try { myTiles.forEach((m, i) => { if (m) placeMine(i, m); }); } catch (e) {} }, 400); });
 function noise(t0, dur, vol, freq) {
   if (!AC || MUTED) return;
   try {
@@ -446,16 +450,20 @@ function takeFromDeck() {
 // ---------- Animasyon altyapısı ----------
 const anims = [];
 function animate(obj, toPos, toQuat, dur, delay, arc, onDone) {
-  anims.push({ obj, fromP: null, fromQ: null, toPos, toQuat, dur, start: performance.now() + delay, arc, onDone });
+  const st = performance.now() + delay;
+  /* aynı taşın henüz bitmemiş eski hareketi yenisiyle çakışıyorsa eskisi atlanır (son komut geçerli).
+     Telefon arkadayken ekran çizilmediği için hareketler birikiyordu; dönünce eski hareket en son bitip taşları ıstakanın önünde bırakıyordu. */
+  for (let i = anims.length - 1; i >= 0; i--) { const a = anims[i]; if (a.obj === obj && a.start + a.dur > st) { anims.splice(i, 1); try { a.onDone && a.onDone(); } catch (e) {} } }
+  anims.push({ obj, fromP: null, fromQ: null, toPos, toQuat, dur, start: st, arc, onDone });
 }
 function stepAnims(now) {
-  for (let i = anims.length - 1; i >= 0; i--) {
+  for (let i = 0; i < anims.length; i++) { /* sırayla: sonra verilen hareket en son uygulanır */
     const a = anims[i]; if (now < a.start) continue;
     if (!a.fromP) { a.fromP = a.obj.position.clone(); a.fromQ = a.obj.quaternion.clone(); a.obj.visible = true; }
     let t = Math.min(1, (now - a.start) / a.dur); const e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     a.obj.position.lerpVectors(a.fromP, a.toPos, e); a.obj.position.y += Math.sin(Math.PI * e) * a.arc;
     a.obj.quaternion.slerpQuaternions(a.fromQ, a.toQuat, e);
-    if (t >= 1) { anims.splice(i, 1); a.onDone && a.onDone(); }
+    if (t >= 1) { anims.splice(i, 1); i--; a.onDone && a.onDone(); }
   }
 }
 
