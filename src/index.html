@@ -52,6 +52,7 @@ input{-webkit-user-select:text;user-select:text}
   background:linear-gradient(180deg,#e53a55 0%,#b3122d 60%,#7d0a1d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 4px 8px rgba(160,30,50,.18))}
 .title h1 .g{background:linear-gradient(180deg,#f3cf7a,#c38b22);-webkit-background-clip:text;background-clip:text}
+.rkchip{margin-left:8px;font-weight:800;font-size:12px;color:#7b4421;background:#fff3d6;border:1px solid #e9d2a0;border-radius:999px;padding:2px 9px}
 .title .sub{color:var(--ink2);font-size:13px;margin-top:2px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e2554f;margin-right:5px;vertical-align:middle;box-shadow:0 0 0 3px rgba(226,85,79,.15)}
 .dot.on{background:#2fae66;box-shadow:0 0 0 3px rgba(47,174,102,.15)}
@@ -422,6 +423,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
 .skin3d .card{margin:0!important}
 </style>
 <script src="/fs.js"></script>
+<script>(function(){ function go(){ if(window.AO_RANK) AO_RANK.chip('tombala', document.getElementById('rkChip')); } setTimeout(go,1500); setInterval(function(){ if(!document.hidden) go(); }, 60000); })();</script>
 </head>
 <body>
 <div class="snow" id="snow"></div>
@@ -431,7 +433,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
   <a href="/" style="display:inline-block;margin-bottom:4px;position:relative;z-index:2;color:#7a6658;text-decoration:none;font-weight:700;font-size:13px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.75);border:1px solid #eadfce">← Oyunlar</a>
   <div class="title">
     <h1><span class="g">✦</span> Yılbaşı Tombalası <span class="g">✦</span></h1>
-    <div class="sub"><span class="dot" id="conn"></span><span id="connTxt">Bağlanıyor…</span></div>
+    <div class="sub"><span class="dot" id="conn"></span><span id="connTxt">Bağlanıyor…</span><span class="rkchip" id="rkChip" style="display:none"></span></div>
   </div>
 
   <!-- KATILIM -->

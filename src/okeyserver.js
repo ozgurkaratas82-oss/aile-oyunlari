@@ -33,7 +33,7 @@ function snap(t, pid) {
   return {
     watch, peeking: watch ? (Number.isInteger(watcherOf(t, pid).peek)) : true, watchers: Object.entries(t.watchers || {}).map(([k, w]) => ({ name: w.name, ph: phOf(k), peek: Number.isInteger(w.peek) ? w.peek : null })),
     id: t.id, mode: t.mode, phase: t.phase, host: t.host === pid, hand: t.hand, seq: t.seq,
-    seats: t.seats.map((x) => x ? { name: x.name, bot: !!x.bot, online: x.bot ? true : online(x.pid), ph: x.bot ? '' : phOf(x.pid), b: x.bot ? null : RK.badge(x.name) } : null),
+    seats: t.seats.map((x) => x ? { name: x.name, bot: !!x.bot, online: x.bot ? true : online(x.pid), ph: x.bot ? '' : phOf(x.pid), b: x.bot ? null : RK.badge(x.name, 'okey') } : null),
     mySeat: me,
     myHand: me >= 0 && t.hands && !(watch && !(Number.isInteger(watcherOf(t, pid).peek))) ? t.hands[me].slice() : [],
     counts: t.hands ? t.hands.map((h) => h.length) : [0, 0, 0, 0],
@@ -128,7 +128,7 @@ function endHand(t, w, type, code) {
   for (let s = 0; s < 4; s++) if (s !== w) { delta[s] = -lose; t.scores[s] = Math.max(0, t.scores[s] - lose); }
   // beceri puanı: eli bitiren kazanır (çiftten / okey atarak bitirene ek puan)
   if (w >= 0 && t.seats[w] && !t.seats[w].bot) RK.win(t.seats[w].name, 'okey', 10 + (type === 'cift' ? 5 : 0) + (okeyDiscard ? 5 : 0));
-  for (let s = 0; s < 4; s++) if (s !== w && t.seats[s] && !t.seats[s].bot) RK.lose(t.seats[s].name);
+  for (let s = 0; s < 4; s++) if (s !== w && t.seats[s] && !t.seats[s].bot) RK.lose(t.seats[s].name, 'okey');
   t.phase = 'over';
   t.lastEnd = { w, type, okeyDiscard, code, reveal: w >= 0 ? t.hands[w].slice() : [], delta, scores: t.scores.slice(), mult: t.mode === 'renkli' ? (RENK_KAT[t.ind[0]] || 1) : 1 };
   log(t, Object.assign({ t: 'end' }, t.lastEnd));
@@ -191,7 +191,7 @@ function end101(t, w, okeyFin) {
   }
   for (let s = 0; s < 4; s++) t.scores[s] += delta[s];
   if (w >= 0 && t.seats[w] && !t.seats[w].bot) RK.win(t.seats[w].name, 'okey', 15);
-  for (let s = 0; s < 4; s++) if (s !== w && t.seats[s] && !t.seats[s].bot) RK.lose(t.seats[s].name);
+  for (let s = 0; s < 4; s++) if (s !== w && t.seats[s] && !t.seats[s].bot) RK.lose(t.seats[s].name, 'okey');
   t.phase = 'over';
   t.lastEnd = { w, type: 'm101', okeyDiscard: !!okeyFin, elden, reveal: [], delta, scores: t.scores.slice(), m101: true, opened: o.opened.slice() };
   log(t, Object.assign({ t: 'end' }, t.lastEnd)); push(t);
@@ -306,7 +306,7 @@ function api(act, b, res, json) {
     push(t); pushLobby(); return json(res, 200, { ok: true, seat: s });
   }
   if (act === 'leave') { leave(t, pid); return json(res, 200, { ok: true }); }
-  if (act === 'resign') { const s0 = seatOf(t, pid); if (s0 < 0) return json(res, 400, { error: 'Bu masada oturmuyorsun.' }); if (t.phase !== 'lobby') { RK.penalty(t.seats[s0].name, 10); if (is101(t)) t.scores[s0] += 202; else { const m = t.mode === 'renkli' && t.ind ? (RENK_KAT[t.ind[0]] || 1) : 1; t.scores[s0] = Math.max(0, t.scores[s0] - 2 * m); } } leave(t, pid, true); return json(res, 200, { ok: true }); }
+  if (act === 'resign') { const s0 = seatOf(t, pid); if (s0 < 0) return json(res, 400, { error: 'Bu masada oturmuyorsun.' }); if (t.phase !== 'lobby') { RK.penalty(t.seats[s0].name, 10, 'okey'); if (is101(t)) t.scores[s0] += 202; else { const m = t.mode === 'renkli' && t.ind ? (RENK_KAT[t.ind[0]] || 1) : 1; t.scores[s0] = Math.max(0, t.scores[s0] - 2 * m); } } leave(t, pid, true); return json(res, 200, { ok: true }); }
   if (act === 'start') {
     if (t.host !== pid) return json(res, 403, { error: 'Oyunu masayı açan başlatır.' });
     if (t.phase !== 'lobby') return json(res, 400, { error: 'Oyun zaten başladı.' });

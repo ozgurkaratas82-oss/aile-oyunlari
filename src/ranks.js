@@ -15,17 +15,33 @@ const LEVELS = [
   { min: 300, name: 'Usta', icon: '🏅' }, { min: 600, name: 'Büyük Usta', icon: '🏆' }, { min: 1200, name: 'Efsane', icon: '👑' },
 ];
 const key = (name) => String(name || '').trim().toLocaleLowerCase('tr').replace(/^robot.*$/, '');
-function rec(name) { const k = key(name); if (!k) return null; return P[k] || (P[k] = { name: String(name).trim(), pts: 0, win: 0, lose: 0, okey: 0, tavla: 0 }); }
+// Puan HER OYUN İÇİN AYRI tutulur: g.okey, g.tavla, g.batak … (eski tek puan, kazanılan oyun sayısına göre bölünüp taşınır)
+const GAMES = ['okey', 'tavla', 'tombala', 'batak'];
+const nz = (v) => Math.max(0, Math.min(1e6, parseInt(v, 10) || 0));
+function fix(r) { if (!r) return r; if (!r.g) { r.g = {}; const o = nz(r.okey), t = nz(r.tavla), tot = o + t, p = nz(r.pts);
+    /* eski tek puan Okey'de gösteriliyordu: Okey puanı olarak kalır; Tavla puanı bundan sonra ayrı birikir */
+    r.g.okey = { pts: p, win: o, lose: tot ? Math.round(nz(r.lose) * o / tot) : nz(r.lose) }; r.g.tavla = { pts: 0, win: t, lose: nz(r.lose) - r.g.okey.lose }; }
+  GAMES.forEach((g) => { const x = r.g[g] || (r.g[g] = { pts: 0, win: 0, lose: 0 }); x.pts = nz(x.pts); x.win = nz(x.win); x.lose = nz(x.lose); });
+  r.pts = GAMES.reduce((a, g) => a + r.g[g].pts, 0); r.win = GAMES.reduce((a, g) => a + r.g[g].win, 0); r.lose = GAMES.reduce((a, g) => a + r.g[g].lose, 0); r.okey = r.g.okey.win; r.tavla = r.g.tavla.win; return r; }
+Object.keys(P).forEach((k) => fix(P[k]));
+function rec(name) { const k = key(name); if (!k) return null; return fix(P[k] || (P[k] = { name: String(name).trim(), pts: 0, win: 0, lose: 0, okey: 0, tavla: 0 })); }
 function level(pts) { let L = LEVELS[0], i = 0; LEVELS.forEach((l, j) => { if (pts >= l.min) { L = l; i = j; } }); const nx = LEVELS[i + 1]; return { name: L.name, icon: L.icon, idx: i, next: nx ? nx.min : null, nextName: nx ? nx.name : null, min: L.min }; }
-function info(name) { const r = P[key(name)]; const pts = r ? r.pts : 0; return Object.assign({ pts, win: r ? r.win : 0, lose: r ? r.lose : 0 }, level(pts)); }
-function badge(name) { if (!key(name)) return null; const i = info(name); return { lv: i.name, ic: i.icon, pts: i.pts }; }
-// game: 'okey' | 'tavla'
-function win(name, game, pts) { const r = rec(name); if (!r) return; r.pts += pts; r.win++; r[game] = (r[game] || 0) + 1; save(); }
-function lose(name) { const r = rec(name); if (!r) return; r.lose++; save(); }
-// pes eden: kaybetmiş sayılır ve beceri puanı düşer
-function penalty(name, pts) { const r = rec(name); if (!r) return; r.lose++; r.pts = Math.max(0, r.pts - pts); save(); }
-function raw(name) { const r = P[key(name)]; return r ? Object.assign({}, r) : null; }
-function restore(name, r) { const k = key(name); if (!k || P[k] || !r) return false; const n = (v) => Math.max(0, Math.min(1e6, parseInt(v, 10) || 0));
-  P[k] = { name: String(name).trim().slice(0, 20), pts: n(r.pts), win: n(r.win), lose: n(r.lose), okey: n(r.okey), tavla: n(r.tavla) }; save(); return true; }
-function top(n) { return Object.values(P).sort((a, b) => b.pts - a.pts).slice(0, n || 10).map((r) => { const L = level(r.pts); return { name: r.name, pts: r.pts, win: r.win, icon: L.icon, lv: L.name }; }); }
-module.exports = { win, lose, penalty, raw, restore, info, badge, top, LEVELS };
+function gs(r, game) { return r && game && r.g && r.g[game] ? r.g[game] : r; }
+function info(name, game) { const r = fix(P[key(name)]); const x = gs(r, game); const pts = x ? x.pts : 0; return Object.assign({ pts, win: x ? x.win : 0, lose: x ? x.lose : 0, game: game || null }, level(pts)); }
+function badge(name, game) { if (!key(name)) return null; const i = info(name, game); return { lv: i.name, ic: i.icon, pts: i.pts }; }
+function win(name, game, pts) { const r = rec(name); if (!r) return; const x = r.g[game] || r.g.okey; x.pts += pts; x.win++; fix(r); save(); }
+function lose(name, game) { const r = rec(name); if (!r) return; (r.g[game] || r.g.okey).lose++; fix(r); save(); }
+// pes eden: kaybetmiş sayılır ve o oyunun beceri puanı düşer
+function penalty(name, pts, game) { const r = rec(name); if (!r) return; const x = r.g[game] || r.g.okey; x.lose++; x.pts = Math.max(0, x.pts - pts); fix(r); save(); }
+function raw(name) { const r = fix(P[key(name)]); return r ? JSON.parse(JSON.stringify(r)) : null; }
+/* telefonun yedeğinden geri yükleme: sunucu yeniden başlayıp kayıt silinse ya da arada yeni kayıt açılsa bile
+   her oyunun puanı/kazanma/kaybetme sayısı için yedekteki büyük değer korunur — puan silinmez */
+function restore(name, r) { const k = key(name); if (!k || !r || typeof r !== 'object') return false;
+  const b = fix(JSON.parse(JSON.stringify({ name: String(name).trim().slice(0, 20), pts: r.pts, win: r.win, lose: r.lose, okey: r.okey, tavla: r.tavla, g: r.g && typeof r.g === 'object' ? r.g : undefined })));
+  const c = P[k]; if (!c) { P[k] = b; save(); return true; } fix(c);
+  let ch = false; GAMES.forEach((g) => ['pts', 'win', 'lose'].forEach((f) => { if (b.g[g][f] > c.g[g][f]) { c.g[g][f] = b.g[g][f]; ch = true; } })); if (ch) { fix(c); save(); } return ch; }
+/* ana menü unvanı: oynanan oyunların (puanı ya da maçı olan) puan ortalamasına göre */
+function overall(name) { const r = fix(P[key(name)]); const pl = r ? GAMES.filter((g) => r.g[g].pts || r.g[g].win || r.g[g].lose) : [];
+  const avg = pl.length ? Math.round(pl.reduce((a, g) => a + r.g[g].pts, 0) / pl.length) : 0; return Object.assign({ pts: avg, games: pl.length }, level(avg)); }
+function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, game).pts - gs(a, game).pts).slice(0, n || 10).map((r) => { const x = gs(r, game), L = level(x.pts); return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name }; }); }
+module.exports = { win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };

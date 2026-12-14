@@ -24,6 +24,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:radial-gradient(70% 50% at 50% 0%,#fffaf2,rgba(255,250,242,0)),linear-gradient(180deg,#f8f1e6,#efe3d0)}
 input,select{-webkit-user-select:text;user-select:text;font:inherit}
 .hidden{display:none!important}
+.rkchip{flex:none;white-space:nowrap;margin-right:48px;font-weight:800;font-size:13px;color:#f3e3c0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 10px}
+@media (max-width:420px){ .rkchip{font-size:11px;padding:4px 8px} }
 .top{display:flex;align-items:center;gap:10px;max-width:1200px;margin:0 auto 6px}
 .back{color:var(--ink2);text-decoration:none;font-weight:700;font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.7);border:1px solid var(--line)}
 .top h1{margin:0;font-size:20px;flex:1;font-weight:900;color:#6b3d1c;letter-spacing:.5px}
@@ -250,6 +252,7 @@ function pcSrc(c){ if(!document.body.classList.contains('th-ahsap')) return c===
   <a class="back" href="/" id="backLink">← Oyunlar</a>
   <button class="back temaBtn" id="temaBtn" type="button" title="Tahta teması">🎨<span class="tl"> Tema</span></button>
   <h1 id="ttl">🎲 Tavla</h1>
+  <span class="rkchip" id="rkChip" style="display:none"></span>
   <span class="dot" id="conn"></span>
 </div>
 
@@ -522,6 +525,10 @@ function onPt(pt){
   sel = (sel===pt) ? null : pt; renderHL();
 }
 // 3D tahtada dokunulan yerden nokta bul
+/* puan yedeğini sunucuya geri yükle (sunucu yeniden başladıysa Tavla kazancı yedeği ezmesin) */
+(function(){ if(!window.AO_RANK) return; var nm=function(){ try{ return localStorage.getItem('tb_name')||''; }catch(e){ return ''; } };
+  function sync(){ AO_RANK.chip('tavla', document.getElementById('rkChip')); }
+  sync(); setInterval(function(){ if(!document.hidden) sync(); }, 90000); /* Tavla kazançları da telefondaki yedeğe yazılsın */ })();
 window.__tv={cur:function(){return cur;},carry:function(f){carry(f);},legal:function(){return myLegal();},top:function(f){return topPiece(f);},stack:function(i,k,n){return stackPos(i,k,n);},cur:function(){return cur;}};
 function ptFromBoard(x,y){
   if (x>FX.R) return 'off';

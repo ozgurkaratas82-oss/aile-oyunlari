@@ -208,7 +208,7 @@ function send(c, ev, data) {
   try { c.res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch (e) {}
 }
 function broadcast() { save(); for (const c of clients) send(c, 'state', publicState(c)); }
-function tPlayersB(ps) { const o = {}; ['w', 'b'].forEach((c) => { const x = ps[c]; o[c] = x ? Object.assign({}, x, { b: x.bot ? null : RK.badge(x.name) }) : null; }); return o; }
+function tPlayersB(ps) { const o = {}; ['w', 'b'].forEach((c) => { const x = ps[c]; o[c] = x ? Object.assign({}, x, { b: x.bot ? null : RK.badge(x.name, 'tavla') }) : null; }); return o; }
 function tavlaState() {
   return { tables: Object.values(S.tavla || {}).map(t => ({
     id: t.id, name: t.name, target: t.target, score: t.score, players: tPlayersB(t.players), pos: t.pos, turn: t.turn,
@@ -311,7 +311,7 @@ function doClaim(pid, type) { /* Tombala: çinko / tombala iddiası (oyuncu ya d
           announce(`${pl.name} hatalı TOMBALA dedi! 😅`, 'hata');
           return [200, { ok: false, msg: 'Kartında hâlâ çıkmamış sayılar var. Hatalı Tombala!' }];
         }
-        S.winners[3].push({ pid: pid, name: pl.name, draw: n });
+        S.winners[3].push({ pid: pid, name: pl.name, draw: n }); RK.win(pl.name, 'tombala', 15); /* Tombala beceri puanı */
         broadcast();
         announce(`${pl.name} TOMBALA yaptı!`, 'tombala', { who: pl.name, stage: 3 });
         return [200, { ok: true }];
@@ -322,14 +322,14 @@ function doClaim(pid, type) { /* Tombala: çinko / tombala iddiası (oyuncu ya d
         const W = S.winners[k];
         if (W.length) {
           if (W[0].draw === n && !has(k) && rows >= k) { // aynı taşta beraberlik
-            W.push({ pid: pid, name: pl.name, draw: n }); broadcast();
+            W.push({ pid: pid, name: pl.name, draw: n }); RK.win(pl.name, 'tombala', 5); broadcast();
             announce(`${pl.name} de ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
             return [200, { ok: true }];
           }
           continue;
         }
         if (rows >= k) {
-          W.push({ pid: pid, name: pl.name, draw: n }); broadcast();
+          W.push({ pid: pid, name: pl.name, draw: n }); RK.win(pl.name, 'tombala', 5); broadcast();
           announce(`${pl.name} ${k}. ÇİNKO yaptı!`, 'cinko', { who: pl.name, stage: k });
           return [200, { ok: true }];
         }
@@ -425,9 +425,9 @@ const server = http.createServer(async (req, res) => {
       req.on('close', () => { clients.delete(c); broadcast(); });
       return;
     }
-    if (req.method === 'GET' && p === '/api/rank') { const u = new URL(req.url, 'http://x'); const nm = u.searchParams.get('name') || ''; return json(res, 200, { me: RK.info(nm), rec: RK.raw(nm), top: RK.top(10), levels: RK.LEVELS }); }
+    if (req.method === 'GET' && p === '/api/rank') { const u = new URL(req.url, 'http://x'); const nm = u.searchParams.get('name') || '', gm = RK.GAMES.includes(u.searchParams.get('game')) ? u.searchParams.get('game') : null; return json(res, 200, { me: RK.info(nm, gm), rec: RK.raw(nm), top: RK.top(10, gm), levels: RK.LEVELS, games: RK.GAMES.reduce((o, g) => (o[g] = RK.info(nm, g), o), {}), overall: RK.overall(nm) }); }
     if (req.method === 'POST' && (p === '/api/rank/okeybot' || p === '/api/rank/restore')) { let bd = ''; req.on('data', (d) => { bd += d; if (bd.length > 4000) req.destroy(); }); req.on('end', () => { try { const b = JSON.parse(bd || '{}'); const nm = String(b.name || '');
-      if (p === '/api/rank/restore') RK.restore(nm, b.rec); else if (b.resign) RK.penalty(nm, 5); else if (b.win) RK.win(nm, 'okey', 5); else RK.lose(nm); } catch (e) {} json(res, 200, { ok: true }); }); return; }
+      if (p === '/api/rank/restore') RK.restore(nm, b.rec); else if (b.resign) RK.penalty(nm, 5, 'okey'); else if (b.win) RK.win(nm, 'okey', 5); else RK.lose(nm, 'okey'); } catch (e) {} json(res, 200, { ok: true }); }); return; }
     if (req.method === 'GET' && p === '/api/whoami') {
       const name = viaTunnel(req) ? '' : await guessName(req.socket.remoteAddress);
       return json(res, 200, { name });
@@ -619,10 +619,10 @@ function tWin(t) {
 }
 // beceri puanı: el kazanan +5 (mars +10), maçı kazanan +20 (bilgisayara karşı yarısı)
 function tPoints(t, c, pts, match) {
-  const W = t.players[c], L = t.players[tOther(c)]; if (!W || W.bot) { if (match && L && !L.bot) RK.lose(L.name); return; }
+  const W = t.players[c], L = t.players[tOther(c)]; if (!W || W.bot) { if (match && L && !L.bot) RK.lose(L.name, 'tavla'); return; }
   const vsBot = !L || L.bot, k = vsBot ? 0.5 : 1;
   RK.win(W.name, 'tavla', Math.round((pts * 5 + (match ? 20 : 0)) * k));
-  if (match && L && !L.bot) RK.lose(L.name);
+  if (match && L && !L.bot) RK.lose(L.name, 'tavla');
 }
 function tBot(t) {
   const c = t.turn; if (!c || !t.players[c] || !t.players[c].bot) return;
@@ -712,7 +712,7 @@ function tavlaApi(act, b, res) {
     t.score[o] = Math.max(t.score[o], t.target); t.winner = o; t.dice = []; t.turnStart = null; t.phase = 'matchover';
     t.msg = `${t.players[seat].name} pes etti — ${t.players[o] ? t.players[o].name : 'rakip'} MAÇI KAZANDI! 🏆`;
     const W = t.players[o], L = t.players[seat];
-    if (W && !W.bot) RK.win(W.name, 'tavla', (L && L.bot) || !L ? 10 : 20); if (L && !L.bot) RK.penalty(L.name, 10);
+    if (W && !W.bot) RK.win(W.name, 'tavla', (L && L.bot) || !L ? 10 : 20); if (L && !L.bot) RK.penalty(L.name, 10, 'tavla');
     broadcastTavla(); announce(`Tavla ${t.name}: ${t.msg}`, 'win', { table: t.id, game: 'tavla', who: W ? W.name : '' });
     return json(res, 200, { ok: true });
   }
