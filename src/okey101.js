@@ -49,7 +49,7 @@ function candidates(hand, okey) {
     for (let v = a; v <= b; v++) { if (cnt[c + v]) need.push(c + v); else miss++; }
     if (miss > W || need.length === 0 || miss > 2) continue;
     let value = 0; for (let v = a; v <= b; v++) value += v;
-    out.push({ real: need, wild: miss, value });
+    out.push({ real: need, wild: miss, value, run: true });
   }
   for (let n = 1; n <= 13; n++) {
     const have = COLORS.filter((c) => cnt[c + n]);
@@ -74,7 +74,7 @@ function bestMelds(hand, okey, opts) {
   } return p; };
   const go = (i, w, val, chosen) => {
     if (++steps > 30000) return;
-    const sc = kl ? chosen.reduce((a, m) => a + m.real.length + m.wild, 0) * 1000 + pot() * 10 + val / 100 : val;
+    const sc = kl ? chosen.reduce((a, m) => a + m.real.length + m.wild, 0) * 1000 + (opts && opts.preferRun ? chosen.reduce((a, m) => a + (m.run ? m.real.length + m.wild : 0), 0) * 100 : 0) + pot() * 10 + val / 100 : val; /* seri diz: aynı sayıda taş girerse seri (1-2-3-4), per (3-3-3) önüne geçer */
     if (sc > best.score) best = { value: val, score: sc, melds: chosen.slice() };
     for (let j = i; j < out.length; j++) {
       const m = out[j]; if (m.wild > w) continue;
@@ -94,6 +94,19 @@ function bestMelds(hand, okey, opts) {
   const melds = best.melds.map((m) => { const t = m.real.map((c) => take(c)); for (let k = 0; k < m.wild; k++) { const i = pool.indexOf(okey); t.push(pool.splice(i, 1)[0]); } return t.filter(Boolean); }).filter((t) => meldInfo(t, okey));
   const value = melds.reduce((s, t) => s + meldInfo(t, okey).value, 0);
   return { value, melds, rest: pool };
+}
+// elde en az 1 taş kalacak şekilde en iyi perler (son taş atılarak bitirilir).
+// En iyi dizilim bütün taşları kullanıyorsa (ör. 4 taş: 5-6-7-8) bir taşı dışarıda bırakıp tekrar dener.
+function bestMeldsLeave1(hand, okey, opts) {
+  const b = bestMelds(hand, okey, opts); if (b.rest.length >= 1 || !hand.length) return b;
+  let best = null;
+  for (const c of [...new Set(hand)]) {
+    const h2 = hand.slice(); h2.splice(h2.indexOf(c), 1);
+    const b2 = bestMelds(h2, okey, opts); b2.rest = b2.rest.concat([c]);
+    const sc = b2.value - (isWild(c, okey) || c === 'joker' ? 0.5 : 0);
+    if (!best || sc > best.sc) best = Object.assign(b2, { sc });
+  }
+  return best || b;
 }
 // çift sayısı (okey herhangi bir tekle çift olur)
 function bestPairs(hand, okey) {
@@ -123,11 +136,10 @@ function swapIndex(meld, code, okey) {
     if (!isWild(meld.tiles[i], okey)) continue;
     const t = meld.tiles.slice(); t[i] = code; const n = meldInfo(t, okey);
     if (!n || n.type !== info.type) continue;
-    if (info.type === 'set' && meld.tiles.length < 4) continue;
-    if (info.type === 'run' && (n.start !== info.start || n.len !== info.len)) continue;
+    if (info.type === 'run' && n.len !== info.len) continue; /* okey serinin başında da sonunda da olabilir */
     return i;
   }
   return -1;
 }
 function tileValue(code, okey) { if (code === okey) return 101; return num(norm(code, okey)); }
-module.exports = { meldInfo, bestMelds, bestPairs, canAdd, swapIndex, tileValue, isWild, norm };
+module.exports = { meldInfo, bestMelds, bestMeldsLeave1, bestPairs, canAdd, swapIndex, tileValue, isWild, norm };

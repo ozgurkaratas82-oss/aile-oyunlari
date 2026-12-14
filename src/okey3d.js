@@ -13,8 +13,20 @@ const LSs = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 // ---------- Ses ----------
 let MUTED = LSg('ao_mute') === '1';
 let AC = null;
-function unlock() { try { if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } if (AC && AC.state === 'suspended') AC.resume(); } catch (e) {} }
-document.addEventListener('pointerdown', unlock);
+/* Ses: ekran koruyucu / kilit sonrası oyuna dönünce ses kendiliğinden geri gelir (sessiz tuşuna dokunulmaz).
+   iOS kilitten sonra ses motorunu 'interrupted' bırakır ya da 'running' görünüp sessiz kalır: bu yüzden dönüşte
+   ses motoru yenilenir; tarayıcı dokunuş isterse ilk dokunuşta (taş çekme, sürükleme…) yeniden açılır. */
+let AC_STALE = false;
+function freshAC() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (AC) { try { AC.close(); } catch (e) {} } AC = new C(); AC_STALE = false;
+  const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); if (AC.state !== 'running') AC.resume(); } catch (e) {} }
+function unlock() { try { if (!AC || AC_STALE) { freshAC(); return; } if (AC.state !== 'running') AC.resume(); } catch (e) {} }
+document.addEventListener('pointerdown', unlock, true);
+document.addEventListener('touchend', unlock, true);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') { if (AC) AC_STALE = true; return; }
+  try { if (AC) { const p = AC.resume(); AC_STALE = true; if (p && p.then) p.then(() => { if (AC.state === 'running') freshAC(); }).catch(() => {}); } } catch (e) {} /* dokunuşsuz açılabiliyorsa hemen yenile */
+});
+window.addEventListener('pageshow', () => { if (AC) AC_STALE = true; });
 function noise(t0, dur, vol, freq) {
   if (!AC || MUTED) return;
   try {
@@ -34,6 +46,7 @@ function whir() {
   } catch (e) {}
 }
 const tick = () => { noise(0, .03, .22, 2300 + Math.random() * 600); }; /* ıstakaya dizilirken hafif taş sesi */
+const tap = () => { noise(0, .04, .5, 1400 + Math.random() * 500); }; /* masaya inen taş */
 const clack = () => { noise(0, .05, .9, 1700 + Math.random() * 500); noise(.012, .035, .4, 3600); };
 const shuffleSnd = () => { for (let i = 0; i < 14; i++) noise(i * .045 + Math.random() * .02, .05, .35, 1200 + Math.random() * 1600); };
 function setMuteIcon() { $('muteBtn').textContent = MUTED ? '🔇' : '🔊'; }
@@ -405,12 +418,12 @@ function buildDeck(total = 48) {
   for (let s = 0; s < 4; s++) for (let k = 0; k < per[s]; k++) {
     const t = makeTile('back'); const target = resPos(s, k, Math.ceil(per[s] / 5), false, per[s]); const q = resQ(s);
     t.quaternion.copy(q); t.position.set(target.x, -0.14, target.z); t.visible = false; scene.add(t);
-    animate(t, target, q, 600, 300 + n * 14, 0.0); res.push(t); n++;
+    animate(t, target, q, 600, 300 + n * 14, 0.0, n % 2 === 0 ? tap : null); res.push(t); n++; /* makineden çıkarken ses */
   }
   for (let i = 0; i < nAct; i++) {
     const t = makeTile('back'); const target = actPos(i); const q = backQ(0); t.userData.ts = ACT_S;
     t.quaternion.copy(q); t.position.set(target.x, -0.14, target.z); t.visible = false; scene.add(t);
-    animate(t, target, q, 600, 300 + n * 14, 0.0); act.push(t); n++;
+    animate(t, target, q, 600, 300 + n * 14, 0.0, n % 2 === 0 ? tap : null); act.push(t); n++;
   }
   syncDeck();
 }
@@ -624,13 +637,20 @@ function sortSeri(h) { /* hiçbir taş kaybolmasın: eksik kalan olursa boş yuv
   const junk = []; for (let i = 0; i < n; i++) if (lone(i)) junk.push(i);
   if (!junk.length) return out;
   const key = (c) => COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
-  const codes = junk.map((i) => out[i]).sort((a, b) => key(b) - key(a)); junk.forEach((i) => { out[i] = null; });
+  const codes = junk.map((i) => out[i]).sort((a, b) => key(a) - key(b)); junk.forEach((i) => { out[i] = null; });
+  return junkRight(out, codes);
+}
+/* ıskarta taşlar: ıstakanın en sağında, aralıksız tek blok (soldaki gruptan bir boşlukla ayrı) */
+function junkRight(out, codes) {
+  const cols = R2.on ? R2.cols : 15, n = out.length; codes = codes.slice();
   const free = (i) => i >= 0 && i < n && !out[i];
-  const put = (gap) => { for (let r = rowOf(n - 1); r >= 0 && codes.length; r--) { for (let i = Math.min(n - 1, r * cols + cols - 1); i >= r * cols && codes.length; i--) {
-    if (!free(i)) continue; const lE = i % cols === 0, rE = (i + 1) % cols === 0;
-    if (gap && ((!lE && !free(i - 1)) || (!rE && !free(i + 1)))) continue;
-    out[i] = codes.shift(); } } };
-  put(true); put(false);
+  for (let r = Math.floor((n - 1) / cols); r >= 0 && codes.length; r--) {
+    const e = Math.min(n - 1, r * cols + cols - 1); let k = e; while (k >= r * cols && free(k)) k--;
+    const start = k >= r * cols ? k + 2 : r * cols; const room = e - start + 1; if (room <= 0) continue;
+    const take = codes.splice(Math.max(0, codes.length - room), room); /* en büyükler alt sıranın en sağına */
+    take.forEach((c, j) => { out[e - take.length + 1 + j] = c; });
+  }
+  codes.forEach((c) => { const i = out.indexOf(null); if (i >= 0) out[i] = c; else out.push(c); });
   return out;
 }
 function seenCounts() { /* masada herkesin gördüğü taşlar: gösterge, atılan taşlar, açılan perler */ if (window.__seen) return window.__seen;
@@ -638,7 +658,7 @@ function seenCounts() { /* masada herkesin gördüğü taşlar: gösterge, atıl
   try { if (G.indOpen && G.ind) add(G.ind); G.disc.forEach((d) => d.forEach((t) => add(t.userData.code))); if (typeof O !== 'undefined') O.melds.forEach((g) => (g.tiles || []).forEach(add)); } catch (e) {}
   return m; }
 function sortSeri0(h) {
-  let res; try { res = R101.bestMelds(h, G.okey, { klasik: !is101(), seen: seenCounts() }); } catch (e) { res = { melds: [], rest: h.slice() }; }
+  let res; try { res = R101.bestMelds(h, G.okey, { klasik: true, preferRun: true, seen: seenCounts() }); } catch (e) { res = { melds: [], rest: h.slice() }; }
   const groups = res.melds.map(orderRunCodes);
   const key = (c) => c === G.okey ? 999 : COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
   const rest = (res.rest || []).slice().sort((a, b) => key(a) - key(b));
@@ -686,7 +706,23 @@ function sortSeri0(h) {
       const o = fit(groups.concat(trial)); if (o) { lefts = trial; best = o; } }
     return best;
   }
-  return packGroups(groups.concat([rest]));
+  /* sığmadı (101'de 22 taş): gruplar soldan, aralarına boşluk koyabildiğimiz kadar; ıskarta en sağda aralıksız */
+  const junk0 = [].concat(...COLORS.filter((g) => byC2[g]).map((g) => byC2[g]));
+  return packRack(groups.concat(cands, byC.J ? [byC.J] : []), junk0);
+}
+function packRack(groups, junk) {
+  const cols = R2.on ? R2.cols : 15, total = 30, rows = Math.ceil(total / cols), out = new Array(total).fill(null);
+  const tiles = groups.reduce((a, g) => a + g.length, 0) + junk.length; let slack = Math.max(0, total - tiles);
+  const reserve = junk.length && slack > 0 ? 1 : 0; let r = 0, c = 0;
+  for (const g of groups.filter((x) => x && x.length)) {
+    if (c > 0) {
+      if (c + g.length > cols) { const waste = cols - c; if (r + 1 < rows && slack - reserve >= waste) { slack -= waste; r++; c = 0; } } /* grup bölünmesin: alt sıraya geç */
+      else if (slack - reserve > 0 && c + 1 + g.length <= cols) { c++; slack--; } /* gruplar arasında bir boşluk */
+    }
+    for (const x of g) { if (c >= cols) { r++; c = 0; } if (r >= rows) break; out[r * cols + c] = x; c++; }
+  }
+  let i = total - 1; for (let k = junk.length - 1; k >= 0; k--) { while (i >= 0 && out[i]) i--; if (i < 0) { const f = out.indexOf(null); if (f >= 0) out[f] = junk[k]; continue; } out[i] = junk[k]; i--; }
+  return out;
 }
 function sortCift(h) {
   const cnt = {}; h.forEach((x) => cnt[x] = (cnt[x] || 0) + 1);
@@ -695,7 +731,8 @@ function sortCift(h) {
   // tek kalanları okeyle çift yap
   const wild = singles.filter((c) => c === G.okey); let others = singles.filter((c) => c !== G.okey);
   wild.forEach((w) => { if (others.length) pairs.push([others.shift(), w]); else others.push(w); });
-  return packGroups(pairs.concat(others.length ? [others] : []));
+  const key = (c) => c === G.okey ? 999 : COLORS.indexOf(R101.norm(c, G.okey)[0]) * 20 + parseInt(R101.norm(c, G.okey).slice(1), 10);
+  return packRack(pairs, others.sort((a, b) => key(a) - key(b))); /* çiftler soldan; çift olmayanlar sağda, aralıksız */
 }
 function applyOrder(order) {
   const meshes = myTiles.filter(Boolean); myTiles.fill(null);
@@ -769,10 +806,10 @@ function layout101() {
 function canIsle(mesh, cx, cy) { /* perin üstüne bırakılan taş ancak açmışsan ve o pere gidiyorsa işlenir; yoksa normal atılır */
   if (!O.opened[0]) return -1; const mi = meldAt(cx, cy); if (mi < 0) return -1; const c = mesh.userData.code;
   return R101.swapIndex(O.melds[mi], c, G.okey) >= 0 || R101.canAdd(O.melds[mi], c, G.okey) ? mi : -1; }
-function meldAt(cx, cy) { // ekranda bırakılan noktaya en yakın masa grubu
+function meldAt(cx, cy, lim) { // ekranda bırakılan noktaya en yakın masa grubu
   const r = canvas.getBoundingClientRect(); let best = -1, bd = 1e9;
   O.melds.forEach((m, i) => { m.meshes.forEach((t) => { const p = screenOf(t.position); const d = Math.hypot(cx - r.left - p.x, cy - r.top - p.y); if (d < bd) { bd = d; best = i; } }); });
-  return bd < 42 ? best : -1;
+  return bd < (lim || 48) ? best : -1;
 }
 function layMelds(s, groups, type, fromMeshes) { // fromMeshes(code) -> mesh (elden çıkarılan)
   if (!O._extra) O.last = s; // en son açan (sonradan açılan perler sayılmaz)
@@ -781,8 +818,8 @@ function layMelds(s, groups, type, fromMeshes) { // fromMeshes(code) -> mesh (el
 }
 function myMeshFor(code) { const i = myTiles.findIndex((t) => t && t.userData.code === code); const t = myTiles[i]; myTiles[i] = null; t.userData.r2d = false; t.visible = true; return t; }
 function extraMelds(s, hand) { // elini açmış oyuncunun sonradan açabileceği yeni perler (alt sınır yok, elde en az 1 taş kalır)
-  if (O.pair[s]) { const pr = R101.bestPairs(hand, G.okey); return pr.pairs.length && pr.rest.length >= 1 ? { type: 'pair', groups: pr.pairs } : null; }
-  const b = R101.bestMelds(hand, G.okey); return b.melds.length && b.rest.length >= 1 ? { type: 'meld', groups: b.melds } : null;
+  if (O.pair[s]) { const pr = pairsLeave1(hand); return pr.pairs.length && pr.rest.length >= 1 ? { type: 'pair', groups: pr.pairs } : null; }
+  const b = R101.bestMeldsLeave1(hand, G.okey); return b.melds.length && b.rest.length >= 1 ? { type: 'meld', groups: b.melds } : null;
 }
 function open101Me() {
   if (G.turn !== 0 || G.phase !== 'discard' || G.busy) return;
@@ -793,7 +830,7 @@ function open101Me() {
   }
   if (NET.on) { netPost('open', {}); return; }
   const hand = myCodes(), thr = thr101(), pthr = pthr101();
-  const b = R101.bestMelds(hand, G.okey), pr = R101.bestPairs(hand, G.okey);
+  const b = R101.bestMeldsLeave1(hand, G.okey), pr = pairsLeave1(hand);
   if (b.value >= thr && b.rest.length >= 1) {
     O.opened[0] = true; O.openVal[0] = b.value; O.openTurn[0] = O.turnNo; O.maxOpen = Math.max(O.maxOpen, b.value);
     layMelds(0, b.melds, 'meld', myMeshFor); toast('🃏 Elini ' + b.value + ' ile açtın!'); turnUI(); return;
@@ -826,7 +863,8 @@ function islekPenalty(s, code) { // masada işlenebilecek taşı atmak cezalı (
   if (!O.melds.length) return;
   if (O.melds.some((m) => R101.canAdd(m, code, G.okey))) { G.scores[s] += 101; toast('⚠️ ' + (s === 0 ? 'İşlenebilecek taşı attın' : NAMES[s] + ' işlenebilecek taş attı') + ' — +101 ceza'); }
 }
-function canOpenWith(hand) { const thr = thr101(), pthr = pthr101(); const b = R101.bestMelds(hand, G.okey), pr = R101.bestPairs(hand, G.okey); return (b.value >= thr && b.rest.length >= 1) || (pr.count >= pthr && pr.rest.length >= 1); }
+function pairsLeave1(hand) { const pr = R101.bestPairs(hand, G.okey); if (pr.rest.length || !pr.pairs.length) return pr; const last = pr.pairs[pr.pairs.length - 1]; return { count: pr.count - 1, pairs: pr.pairs.slice(0, -1), rest: last.slice() }; }
+function canOpenWith(hand) { const thr = thr101(), pthr = pthr101(); const b = R101.bestMeldsLeave1(hand, G.okey), pr = pairsLeave1(hand); return (b.value >= thr && b.rest.length >= 1) || (pr.count >= pthr && pr.rest.length >= 1); }
 function reshuffleDiscards(cb) { /* halk: ortada taş bitince yerdeki taşlar ortadaki yuvaya toplanır, kapanır, açılır ve yeniden dizilir */
   if (O.reshuf >= 1) return false; /* halk: el başına en fazla 1 kez karılır; ikinci kez taş biterse el biter, cezalar yazılır */
   const all = []; G.disc.forEach((d) => { d.forEach((m) => all.push(m)); }); if (!all.length) return false; O.reshuf = 1;
@@ -854,7 +892,7 @@ function bot101() {
   setTimeout(() => {
     const fromBot = (code) => { const i = hand.indexOf(code); hand.splice(i, 1); const old = seats[s].tiles.pop(); const t = makeTile(code); if (old) { t.position.copy(old.position); scene.remove(old); } scene.add(t); return t; };
     if (!O.opened[s]) {
-      const b = R101.bestMelds(hand, G.okey), pr = R101.bestPairs(hand, G.okey);
+      const b = R101.bestMeldsLeave1(hand, G.okey), pr = pairsLeave1(hand);
       if (b.value >= thr101() && b.rest.length >= 1) { O.opened[s] = true; O.openVal[s] = b.value; O.openTurn[s] = O.turnNo; O.maxOpen = Math.max(O.maxOpen, b.value); layMelds(s, b.melds, 'meld', fromBot); toast('🃏 ' + NAMES[s] + ' elini ' + b.value + ' ile açtı'); }
       else if (pr.count >= Math.max(pthr101(), 6) && pr.rest.length >= 1) { O.opened[s] = true; O.pair[s] = true; O.openVal[s] = pr.count; O.openTurn[s] = O.turnNo; O.maxPair = Math.max(O.maxPair, pr.count); layMelds(s, pr.pairs, 'pair', fromBot); toast('🃏 ' + NAMES[s] + ' ' + pr.count + ' çiftle açtı'); }
     }
@@ -866,14 +904,14 @@ function bot101() {
     if (di < 0) di = 0;
     const code = hand.splice(di, 1)[0]; const old = seats[s].tiles.pop(); const t = makeTile(code); if (old) { t.position.copy(old.position); t.quaternion.copy(old.quaternion); scene.remove(old); } scene.add(t);
     G.disc[s].push(t); t.userData.ts = DISC_SCALE; animate(t, discPos(s, G.disc[s].length), faceUpQ(s), 450, 0, 0.12, clack); okeyDropped(s, code);
-    O.turnNo++; islekPenalty(s, code);
-    if (!hand.length) { end101(s, code === G.okey); return; }
+    O.turnNo++; if (hand.length) islekPenalty(s, code);
+    if (!hand.length) { end101(s, code === G.okey, code); return; }
     G.turn = (s + 1) % 4; G.phase = 'draw'; turnUI();
     if (G.turn !== 0) setTimeout(botTurn, 1000 + Math.random() * 500);
   }, 900 + Math.random() * 400);
 }
 function handOf(s) { return s === 0 ? myCodes() : G.bot[s]; }
-function end101(w, okeyFin) {
+function end101(w, okeyFin, finCode) {
   if (G.phase === 'over') return;
   G.phase = 'over'; G.busy = true; turnUI();
   const elden = w >= 0 && O.openTurn[w] === O.turnNo - 1 && O.openTurn[w] >= 0 && O.melds.filter((m) => m.owner === w).length > 0 && O.openTurn[w] === O.turnNo - 1;
@@ -888,10 +926,33 @@ function end101(w, okeyFin) {
   for (let s = 0; s < 4; s++) G.scores[s] += delta[s];
   G.lastDelta = delta; saveNext();
   if (w >= 0) { celebrate(w === 0 ? 'BİTİRDİN!' : NAMES[w] + ' BİTİRDİ!', (okeyFin ? 'Okey atarak · ' : '') + (elden ? 'Elden · ' : '') + '−' + (101 * (okeyFin ? 2 : 1)), w === 0); rankPost(w === 0); }
+  if (w > 0) { const gs = O.melds.filter((m) => m.owner === w).map((m) => m.tiles.slice()); if (gs.length) showWinHand(w, gs.flat(), finCode, { groups: gs }); } /* bitirenin ıstakası: açtığı perler + son attığı taş */
   else setMsg('Ortada taş kalmadı — el bitti');
   setTimeout(() => showScores101(w), w > 0 ? 5000 : 2600);
 }
+// Oyun sonu: klasik/renkli 20 puandan başlar, biri 0'a inince oyun biter (en çok puanı kalan kazanır);
+// 101'de oyun 9 el sürer (toplam cezası en düşük olan kazanır)
+const HANDS101 = 9;
+function matchWinner() {
+  if (is101()) { if (G.hand + 1 < HANDS101) return -1; return [0, 1, 2, 3].sort((a, b) => G.scores[a] - G.scores[b])[0]; }
+  if (!G.scores.some((x) => x <= 0)) return -1; return [0, 1, 2, 3].sort((a, b) => G.scores[b] - G.scores[a])[0];
+}
+function scoreEnd(view) { /* el sonu puan tablosu: dokununca ya da 2 sn sonra kapanır; oyun bittiyse kazanan + alkış, sonra yeni oyun */
+  clearInterval(G.scT); G.scMatch = -1; if (view) return;
+  const mw = matchWinner();
+  if (mw >= 0) {
+    G.scMatch = mw; $('scTitle').textContent = '🏆 OYUN BİTTİ — ' + (mw === 0 ? 'SEN KAZANDIN!' : NAMES[mw] + ' kazandı!');
+    $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + ' el oynandı · ' + (is101() ? 'en az cezayı alan kazanır' : 'en çok puanı kalan kazanır');
+    setTimeout(() => celebrate(mw === 0 ? 'OYUNU KAZANDIN!' : NAMES[mw] + ' OYUNU KAZANDI!', 'Yeni puan tablosuyla yeni oyun başlıyor', true), 300);
+    let k = 8; $('okBtn').textContent = '🆕 Yeni oyun (' + k + ')';
+    G.scT = setInterval(() => { k--; if (k <= 0) { clearInterval(G.scT); $('okBtn').onclick(); } else $('okBtn').textContent = '🆕 Yeni oyun (' + k + ')'; }, 1000);
+    return;
+  }
+  let k = 2; $('okBtn').textContent = '✓ Sonraki el (' + k + ')';
+  G.scT = setInterval(() => { k--; if (k <= 0) { clearInterval(G.scT); if (!$('scoreModal').classList.contains('hidden')) $('okBtn').onclick(); } else $('okBtn').textContent = '✓ Sonraki el (' + k + ')'; }, 1000);
+}
 function showScores101(w) {
+  if (G.celeHold) celeDone();
   const view = w === -2 && G.phase !== 'over';
   $('scTitle').textContent = view ? '📋 Puan tablosu' : (w < 0 ? '🤝 Ortada taş kalmadı' : (w === 0 ? '🏆 Eli bitirdin!' : '🏆 ' + NAMES[w] + ' eli bitirdi'));
   $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + '. el' + (view ? ' sürüyor' : '') + ' · ceza puanı en düşük olan önde';
@@ -899,15 +960,15 @@ function showScores101(w) {
   $('scGost').innerHTML = '';
   const tb = $('scRows'); tb.innerHTML = '';
   [0, 1, 2, 3].sort((a, b) => G.scores[a] - G.scores[b]).forEach((s, i) => { const tr = document.createElement('tr'); if (s === w) tr.className = 'win';
-    [(i === 0 ? '👑 ' : '') + NAMES[s] + (view ? (O.opened[s] ? ' (açtı)' : '') : (O.opened[s] ? '' : ' (açamadı)')), view || !G.lastDelta ? '—' : (G.lastDelta[s] > 0 ? '+' : '') + G.lastDelta[s], String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    [(i === 0 ? '👑 ' : '') + NAMES[s] + (view ? (O.opened[s] ? ' (açtı)' : '') : (O.opened[s] || s === w ? '' : ' (açamadı)')), view || !G.lastDelta ? '—' : (G.lastDelta[s] > 0 ? '+' : '') + G.lastDelta[s], String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
     tb.appendChild(tr); });
-  $('scCol').textContent = 'Toplam ceza'; $('scNote').textContent = 'Bitiren −101 (okey atarak −202). Açamayan +202, açanlar elinde kalan taşların toplamı (çift açan ×2). Okeyle ya da elden bitirince cezalar ikiye katlanır. İşlenebilecek taşı atan +101.';
-  $('scoreModal').classList.remove('hidden');
+  $('scCol').textContent = 'Toplam ceza'; $('scNote').textContent = '101 kuralı: ceza puanı toplanır, en az olan kazanır. Bitiren −101 alır (eksi iyidir; okey atarak −202). Açamayan +202, açanlar elinde kalan taşların toplamı (çift açan ×2). Okeyle ya da elden bitirince cezalar ikiye katlanır. İşlenebilecek taşı atan +101. Oyun ' + HANDS101 + ' el sürer.';
+  $('scoreModal').classList.remove('hidden'); scoreEnd(view);
 }
 
 // ---------- Dağıtım ----------
 function clearTable() {
-  hideWinHand(); if (typeof O !== 'undefined') O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t)));
+  hideWinHand(); if (typeof O !== 'undefined') { O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t))); (O.chips || []).forEach((c) => scene.remove(c)); O.chips = []; } /* perlerin isim levhaları da kalksın */
   myTiles.forEach((m) => m && scene.remove(m)); myTiles.fill(null);
   seats.forEach((s) => { s.tiles.forEach((t) => scene.remove(t)); s.tiles = []; });
   G.disc.forEach((d) => d.forEach((m) => scene.remove(m))); G.disc = [[], [], [], []];
@@ -919,6 +980,7 @@ function machineShuffle(cb) { /* el bitince: masadaki bütün taşlar ortadaki m
   const all = []; const add = (m) => { if (m && m.parent) all.push(m); };
   myTiles.forEach(add); seats.forEach((s) => s.tiles.forEach(add)); G.disc.forEach((d) => d.forEach(add));
   if (typeof O !== 'undefined') O.melds.forEach((m) => m.meshes.forEach(add)); add(indicator); finTiles.forEach(add); act.forEach(add); res.forEach(add);
+  if (typeof O !== 'undefined') { (O.chips || []).forEach((c) => scene.remove(c)); O.chips = []; } /* makine toplarken masada isim yazıları kalmasın */
   if (all.length < 4) { cb(); return 0; }
   hideWinHand(); G.busy = true; setMsg('Taşlar karılıyor…'); liftLid(true);
   const C = new THREE.Vector3(0, HUB_Y + 0.02, 0), gap = 700 / all.length;
@@ -949,14 +1011,16 @@ function deal(given) {
   G.ind = ind; G.okey = nextOf(ind); G.indOpen = false; // gösterge açılana kadar okey belli olmasın
   shuffleSnd(); whir();
   // 1) Gerçek okey: 106 taşın hepsi yüzü kapalı 5'li kuleler halinde oyuncuların önünde
-  const PER = [27, 27, 26, 26]; const order = []; let n = 0;
+  /* makineden çıkan 106 taş: 21 deste — hepsi 5'li, yalnız 1 tanesi 6'lı (bizim önümüzde 6 deste: 5+5+5+5+5+6, diğerlerinde 5'er deste) */
+  const PER = [31, 25, 25, 25]; const order = []; let n = 0;
   for (let s = 0; s < 4; s++) {
-    const nst = Math.ceil(PER[s] / 5); const st = [];
+    const nst = Math.floor(PER[s] / 5); const st = [];
     for (let k = 0; k < PER[s]; k++) {
-      const t = makeTile('back'); const target = resPos(s, k, nst, true); const q = resQ(s); /* dağıtım öncesi: her oyuncunun önünde düzgün 5'li kuleler (101'de de) */
+      const six = k >= nst * 5; /* 6'lı destenin en üstteki taşı */
+      const t = makeTile('back'); const target = six ? resPos(s, nst * 5 - 1, nst, true).add(new THREE.Vector3(0, TD, 0)) : resPos(s, k, nst, true); const q = resQ(s);
       t.quaternion.copy(q); t.position.set((Math.random() - .5) * 0.06, -0.06, (Math.random() - .5) * 0.06); t.visible = false; scene.add(t);
-      animate(t, target, q, 650, 900 + n * 16, 0.16); n++;
-      (st[Math.floor(k / 5)] = st[Math.floor(k / 5)] || []).push(t);
+      animate(t, target, q, 650, 900 + n * 16, 0.16, n % 2 === 0 ? tap : null); n++; /* makineden çıkan her taş masaya inerken ses */
+      const ti = six ? nst - 1 : Math.floor(k / 5); (st[ti] = st[ti] || []).push(t);
     }
     // dağıtırken kulelerin üstünden al
     st.forEach((col) => { for (let i = col.length - 1; i >= 0; i--) order.push(col[i]); });
@@ -971,8 +1035,7 @@ function deal(given) {
     const code = hands[si][r]; const b = order[oi++]; const when = T0 + k * 55;
     setTimeout(() => { /* önce ıstakanın önüne kapalı 5'li desteler halinde */
       const t = si === 0 ? swap(b, code) : b; recv[si][r] = t;
-      animate(t, recvPos(si, r), resQ(si), 420, 0, 0.14);
-      if (k % 3 === 0) clack();
+      animate(t, recvPos(si, r), resQ(si), 420, 0, 0.14, tap); /* ıstakanın önüne inen her taşta hafif ses */
     }, when);
     k++;
   }
@@ -996,7 +1059,7 @@ function deal(given) {
   setTimeout(() => {
     const nRes = rest.length - ACT_N; const per = resPer(nRes);
     let j = 0;
-    for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5), false, per[s]), resQ(s), 520, j * 12, 0.06); }
+    for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5), false, per[s]), resQ(s), 520, j * 12, 0.06, j % 3 === 0 ? tick : null); }
     for (let i = 0; i < ACT_N; i++) { const t = rest[j++]; act.push(t); t.userData.ts = ACT_S; animate(t, actPos(i), backQ(0), 560, 300 + i * 70, 0.14, i % 3 === 0 ? clack : null); }
     syncDeck();
     setTimeout(() => {
@@ -1113,7 +1176,7 @@ function meDiscard(mesh) {
   const i = mesh.userData.slot; myTiles[i] = null;
   G.disc[0].push(mesh); mesh.userData.ts = DISC_SCALE;
   animate(mesh, discPos(0, G.disc[0].length), faceUpQ(0), 420, 0, 0.12, clack); okeyDropped(0, mesh.userData.code);
-  if (is101() && !NET.on) { O.turnNo++; islekPenalty(0, mesh.userData.code); if (!myTiles.some(Boolean)) { end101(0, mesh.userData.code === G.okey); return; } }
+  if (is101() && !NET.on) { O.turnNo++; if (!myTiles.some(Boolean)) { end101(0, mesh.userData.code === G.okey, mesh.userData.code); return; } islekPenalty(0, mesh.userData.code); } /* bitiren son taş cezalı sayılmaz */
   G.turn = 1; G.phase = 'draw'; turnUI();
   if (NET.on) { NET.pending = mesh.userData.code; netPost('discard', { code: mesh.userData.code }); return; }
   saveGame();
@@ -1234,8 +1297,8 @@ function showScores(w, how, okeyDiscard) {
     [(s === w ? '👑 ' : '') + NAMES[s], s === w ? '—' : (G.lastDelta && G.lastDelta[s] ? String(G.lastDelta[s]) : '0'), String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
     tb.appendChild(tr); });
   if (G.celeHold) celeDone(); /* kutlama (bitirenin ıstakası) kapanır, puan tablosu açılır */
-  $('scCol').textContent = 'Kalan puan'; $('scNote').textContent = 'Herkes 20 puanla başlar. Bitiren dışındakiler 2 düşer; okey atarak ya da çiftten bitirince düşüş ikiye katlanır.';
-  $('scoreModal').classList.remove('hidden'); fitScore();
+  $('scCol').textContent = 'Kalan puan'; $('scNote').textContent = 'Herkes 20 puanla başlar. Bitiren dışındakiler 2 düşer; okey atarak ya da çiftten bitirince düşüş ikiye katlanır. Biri 0 puana inince oyun biter, en çok puanı kalan kazanır.';
+  $('scoreModal').classList.remove('hidden'); fitScore(); scoreEnd(view);
 }
 function fitModal(m) { /* pencere (menü, puan tablosu, zorluk) ekrana tam sığsın: gerekirse küçülür */
   if (!m || m.classList.contains('hidden')) return; const sh = m.querySelector('.sheet'); if (!sh) return;
@@ -1329,7 +1392,7 @@ function updateLabels() {
 const tmpV = new THREE.Vector3();
 const SIDE_SQ = 0.45; /* yan ıstakalar ince (yatay) */
 const X1 = new THREE.Vector3(1, 0, 0);
-function sideTilt(s) { return (s === 1 || s === 3) && CAMT.mode ? (window.__tilt != null ? window.__tilt : -0.12) /* yan ıstakaların oymalı yüzü masaya 90 derece dik */ : 0; }
+function sideTilt(s) { return (s === 1 || s === 3) && CAMT.mode ? (window.__tilt != null ? window.__tilt : (s === 3 ? 0.04 : -0.12)) /* soldaki ıstaka ~9° (yaklaşık %10) daha dik */ /* yan ıstakaların oymalı yüzü masaya 90 derece dik */ : 0; }
 function tidyOpp(land) { // yatay: rakip taşları ıstakada boşluksuz, ortalı ve alçak dursun (sadece üst kenarı görünsün)
   for (let s = 1; s < 4; s++) {
     const ts = seats[s].tiles.filter((t) => !anims.some((a) => a.obj === t)); const n = ts.length; if (!n) continue;
@@ -1485,10 +1548,10 @@ function loop(now) {
   /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
   const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving || dice.some((d) => !d.finished); /* zar dönerken tam hız (yoksa zarlar ağır çekim gibi yavaşlar) */
   const deep = !busy && now - lastAct > 4000 && now - (NET._bz || 0) > 4000; if (busy) NET._bz = now; /* uzun süre dokunulmazsa 5 kare/sn: şarj ve ısınma */
-  const gap = busy ? 31 : (deep ? 200 : 80);
+  const gap = busy ? 31 : (deep ? 400 : 100); /* pil: dokunulmadan 4 sn sonra saniyede 2-3 kare */
   if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
   lastDraw = now;
-  if (busy || (!deep && now - (NET._sh || 0) > 1000)) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
+  if (busy || (!deep && now - (NET._sh || 0) > 3000)) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
   if (!fpsStart) fpsStart = now;
   if (!degraded && frames >= 60) {
     const avg = (NET._rc || 0) / frames; frames = -1e9; /* yalnızca çizim süresi ölçülür */
@@ -1572,11 +1635,11 @@ html.winshow .actions{display:none!important}
 #rack2d .ph{z-index:3;position:absolute;border-radius:6px;border:2px dashed rgba(255,215,130,.85);background:rgba(255,215,130,.12);pointer-events:none;display:none}
 #dropHint{position:fixed;z-index:59;pointer-events:none;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:12px;font-weight:900;font-size:14px;color:#fff;background:rgba(0,0,0,.65);border:1px solid rgba(255,220,150,.6);display:none}
 html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
-@media (orientation:landscape){ html.r2 .actions,html.zoom .actions{bottom:calc(8px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;right:max(calc(6px + var(--sa_right,env(safe-area-inset-right,0px))),calc((var(--rsp,80px) + var(--sa_right,env(safe-area-inset-right,0px)) - 62px) / 2))!important;gap:8px!important;align-items:center}
-  html.r2 .actions .abtn,html.zoom .actions .abtn{width:62px;height:62px;border-radius:31px;padding:0 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px!important;line-height:1.1;border:3px solid rgba(255,255,255,.85);white-space:nowrap!important}
-  html.r2 .actions .abtn .ic,html.zoom .actions .abtn .ic{font-size:22px;line-height:24px}
-  html.r2 .actions .abtn:has(.cnt),html.zoom .actions .abtn:has(.cnt){width:auto;min-width:62px;flex-direction:row;gap:3px;font-size:10px!important}
-  html.r2 .actions .abtn:has(.cnt) .ic,html.zoom .actions .abtn:has(.cnt) .ic{font-size:16px} }
+@media (orientation:landscape){ /* yuvarlak sağ tuşlar her zaman (dağıtımda da): eski görünüme dönmesin */ html .actions{bottom:calc(8px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;right:max(calc(6px + var(--sa_right,env(safe-area-inset-right,0px))),calc((var(--rsp,80px) + var(--sa_right,env(safe-area-inset-right,0px)) - 62px) / 2))!important;gap:8px!important;align-items:center}
+  html .actions .abtn{width:62px;height:62px;border-radius:31px;padding:0 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px!important;line-height:1.1;border:3px solid rgba(255,255,255,.85);white-space:nowrap!important}
+  html .actions .abtn .ic{font-size:22px;line-height:24px}
+  html .actions .abtn:has(.cnt){width:auto;min-width:62px;flex-direction:row;gap:3px;font-size:10px!important}
+  html .actions .abtn:has(.cnt) .ic{font-size:16px} }
 html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
 html.r2 #turnTimer,html.zoom #turnTimer{bottom:auto!important;top:calc(64px + var(--sa_top,env(safe-area-inset-top,0px)));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
 html.r2 .rot{display:none!important}
@@ -1711,6 +1774,26 @@ function nearHub(clientX, clientY) { // bitirmek için: taşı ortadaki siyah da
   const nd = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(nd, camera);
   const pt = new THREE.Vector3(); if (!rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(HUB_Y + 0.006)), pt)) return false;
   return Math.hypot(pt.x - hub.position.x, pt.z - hub.position.z) < 0.205; /* siyah daire */ }
+/* 101'de taş bırakma: son taş her zaman atılır (el biter); bir perin üstüne bırakılan taş işlenir ya da
+   işlenemiyorsa nedeni söylenip ıstakaya geri döner (yanlışlıkla atılıp ceza yazılmasın);
+   masadaki pere işlenebilecek bir taşı atmaya kalkarsan önce uyarılır, ikinci kez atarsan atılır (+101 ceza) */
+function drop101(m, x, y) {
+  const last = myTiles.filter(Boolean).length <= 1;
+  if (last) { r2Discard(m, x, y); return; }
+  const mi = meldAt(x, y, 70);
+  if (mi >= 0) {
+    const c = m.userData.code;
+    if (!O.opened[0]) { toast('Taş işlemek için önce elini açmalısın (El Aç)'); return; }
+    if (R101.swapIndex(O.melds[mi], c, G.okey) >= 0 || R101.canAdd(O.melds[mi], c, G.okey)) { isleMe(m, mi); return; }
+    toast('Bu taş o pere işlenmez — taş ıstakana döndü'); return;
+  }
+  const c = m.userData.code, isl = O.melds.length && O.melds.some((g) => R101.canAdd(g, c, G.okey));
+  if (isl && G.turn === 0 && G.phase === 'discard' && !G.busy && !(G.islWarn && G.islWarn.c === c && Date.now() - G.islWarn.t < 8000)) {
+    G.islWarn = { c, t: Date.now() };
+    toast('⚠️ Bu taş masadaki bir pere işlenebilir — atarsan +101 ceza yazılır.\n' + (O.opened[0] ? 'İşlemek için perin üstüne bırak. ' : '') + 'Yine de atmak istiyorsan tekrar at.'); return;
+  }
+  G.islWarn = null; r2Discard(m, x, y);
+}
 function r2Discard(m, x, y) {
   if (G.turn !== 0 || G.busy) { toast('Sıra sende değil'); return false; }
   if (G.phase !== 'discard') { toast('Önce ortadan ya da soldakinden taş çek'); return false; }
@@ -1764,7 +1847,8 @@ R2.el.addEventListener('pointermove', (e) => {
     R2.ph.style.display = 'none';
     const canAct = G.turn === 0 && G.phase === 'discard' && !G.busy;
     R2.indHot = is101() ? 0 : (nearHub(e.clientX, e.clientY) ? 2 : 1);
-    if (is101()) { const mi = canIsle(g.m, e.clientX, e.clientY); if (mi >= 0) { showHint(R101.swapIndex(O.melds[mi], g.m.userData.code, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : '➕ Bırak: bu pere İŞLE', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
+    if (is101()) { if (myTiles.filter(Boolean).length <= 1) { showHint('🏁 Bırak: son taşı at, ELİ BİTİR', e.clientY); return; }
+      const mi = meldAt(e.clientX, e.clientY, 70); if (mi >= 0) { const c = g.m.userData.code; showHint(!O.opened[0] ? '✋ Önce elini aç — bırakırsan taş geri döner' : R101.swapIndex(O.melds[mi], c, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], c, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu pere işlenmez — geri döner', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
     showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? '⬇ Bırak: taşı AT' : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
   } else {
     showHint(null); R2.indHot = 1; const s = slotAt(e.clientX, e.clientY), p = slotXY(s);
@@ -1783,7 +1867,7 @@ function r2End(e, cancel) {
   if (!g.moved) { if (g.flipped) return; if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
   if (cancel) return;
   const rt = R2.el.getBoundingClientRect();
-  if (e.clientY < rt.top - 6 || nearMyDisc(e.clientX, e.clientY, rt.top + 4)) { if (is101()) { const mi = canIsle(m, e.clientX, e.clientY); if (mi >= 0) { isleMe(m, mi); return; } r2Discard(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
+  if (e.clientY < rt.top - 6 || nearMyDisc(e.clientX, e.clientY, rt.top + 4)) { if (is101()) { drop101(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
   moveInRack(m, slotAt(e.clientX, e.clientY)); clack();
 }
 R2.el.addEventListener('pointerup', (e) => r2End(e, false));
@@ -1907,6 +1991,7 @@ function handSync() {
 }
 // el bitince: bitirenin taşları herkesin ekranında, bizim ıstakamızda görünür
 function winGroups(codes, type) { /* bitirenin elini gerçek gruplarıyla çöz: seri/per ya da çift; okey yerine geçtiği yerde */
+  if (type && type.groups) return type.groups; /* 101: bitirenin masadaki perleri olduğu gibi */
   const ok = G.okey, ck = (c) => { const n = c === ok ? null : R101.norm(c, ok); return n ? COLORS.indexOf(n[0]) * 20 + parseInt(n.slice(1), 10) : 999; };
   if (type === 'cift' || (!type && isWinning(codes) === 'cift')) {
     const wild = codes.filter((c) => c === ok), by = {}, groups = [], singles = [];
@@ -2393,7 +2478,10 @@ $('autoSeri').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !==
 $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortCift(myCodes())); };
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
 $('scoreBtn').onclick = () => (is101() ? showScores101(-2) : showScores(-2, 'şu anki durum', false));
-$('okBtn').onclick = () => { $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; } if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; machineShuffle(() => { G.busy = false; deal(); }); } };
+$('scoreModal').addEventListener('click', (e) => { if (e.target.closest('button')) return; $('okBtn').onclick(); }); /* tabloya dokununca da kapansın */
+$('okBtn').onclick = () => { clearInterval(G.scT); const mw = G.scMatch; G.scMatch = -1; $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; }
+  if (G.phase === 'over' && mw >= 0) { machineShuffle(() => { G.busy = false; newGame(G.mode); }); return; } /* oyun bitti: yeni puan tablosuyla yeni oyun */
+  if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; machineShuffle(() => { G.busy = false; deal(); }); } };
 // ---------- Kayıt: yarım kalan oyuna devam ----------
 const SAVE_KEY = 'okey_save_v1';
 function lsGet() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
@@ -2517,7 +2605,7 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
 // test kancası
 
-window.__okey = { THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
+window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) => endHand(w, t, o, c), THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
 /* Oyundan Çık: masadan kalk, görüşmeyi kapat, bağlantıları kes, uygulamayı kapatmayı dene */
 (function () { const b = document.getElementById('quitBtn'); if (!b) return;

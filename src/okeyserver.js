@@ -146,7 +146,7 @@ function orderRun(m, okey) {
 }
 function open101(t, s, force) {
   const o = t.o;
-  const hand = t.hands[s], b = R101.bestMelds(hand, t.okey), pr = R101.bestPairs(hand, t.okey);
+  const hand = t.hands[s], b = R101.bestMeldsLeave1(hand, t.okey), pr = (() => { const p = R101.bestPairs(hand, t.okey); if (p.rest.length || !p.pairs.length) return p; const l = p.pairs[p.pairs.length - 1]; return { count: p.count - 1, pairs: p.pairs.slice(0, -1), rest: l.slice() }; })(); /* en az 1 taş elde kalsın (son taşı atarak bitirmek için) */
   const take = (codes) => codes.forEach((c) => hand.splice(hand.indexOf(c), 1));
   if (o.opened[s]) { // elini açan oyuncu sonradan yeni per açar (alt sınır yok, elde en az 1 taş kalır)
     let ms = null;
@@ -216,7 +216,11 @@ function bot101(t, s) {
   if (di < 0) di = 0;
   doDiscard(t, s, hand[di]); push(t); schedule(t);
 }
-function nextHand(t) { if (!tables[t.id] || t.phase !== 'over') return; clearTimeout(t.nextTimer); t.hand++; deal(t); }
+function nextHand(t) { if (!tables[t.id] || t.phase !== 'over') return; clearTimeout(t.nextTimer);
+  /* oyun bitti mi? klasik/renkli: biri 0 puana indi; 101: 9 el oynandı — yeni puan tablosuyla yeni oyun */
+  const over = is101(t) ? t.hand + 1 >= 9 : t.scores.some((x) => x <= 0);
+  if (over) { t.scores = is101(t) ? [0, 0, 0, 0] : [20, 20, 20, 20]; t.hand = 0; } else t.hand++;
+  deal(t); }
 function doDraw(t, s, from) {
   let code;
   if (from === 'left' && is101(t) && !t.o.opened[s]) return 'Soldakinin taşını almak için önce elini açmalısın.';
