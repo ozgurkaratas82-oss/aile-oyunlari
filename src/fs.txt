@@ -48,6 +48,7 @@
   function kick() {
     if (!inCall()) setSession('playback'); /* iOS 17+: sessiz düğmeyi dinlemeyen ses kanalı */
     if (done) return; done = true;
+    if (navigator.audioSession) return; /* iOS 17+: ses kanalı ayarı yeter; sürekli çalan sessiz ses dosyası gerekmez (pil yemesin) */
     try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyası çalarken web sesleri de sessiz düğmeye takılmaz */
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { D.addEventListener(ev, kick, true); });

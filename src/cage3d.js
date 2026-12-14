@@ -162,7 +162,7 @@ function fitCamera() {
     [-0.3, TRAY_Y, fz], [0.3, TRAY_Y, fz], [0, CY - 0.35, 0.2]];
   const el = window.__cEl != null ? window.__cEl[portrait ? 0 : 1] : (portrait ? 0.2 : 0.17); // bakış açısı: eskisi gibi önden, hafif yukarıdan
   camera.fov = portrait ? 46 : 36;
-  const tgt = new THREE.Vector3(0, CY, DD / 2 + 0.075); /* topların çıkış deliği (huni) ekranın ortasında */
+  const tgt = new THREE.Vector3(0, CY - (window.__cUp != null ? window.__cUp : 0.13), DD / 2 + 0.075); /* topların çıkış deliği ortanın biraz üstünde */
   const dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
   const place = (d) => { camera.position.copy(tgt).addScaledVector(dir, d); camera.lookAt(tgt); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); };
   let hi = 6;
@@ -215,7 +215,7 @@ function setup() {
   canvas = document.createElement('canvas'); canvas.className = 'cage3d';
   canvas.style.cssText = 'width:100%;height:100%;display:block';
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); /* pil: çark çekiliş boyunca tam hızda döner, en çok 1.5 kat çözünürlük yeter */
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
   scene = new THREE.Scene();
@@ -223,7 +223,7 @@ function setup() {
   camera = new THREE.PerspectiveCamera(34, 1, 0.05, 20);
   scene.add(new THREE.HemisphereLight(0xfff1dc, 0x1c140c, 0.55));
   const key = new THREE.SpotLight(0xffe7c2, 26, 6, Math.PI / 5, 0.5, 1.4); key.position.set(0.5, 2.2, 1.1); key.target.position.set(0, 0.3, 0);
-  key.castShadow = true; key.shadow.mapSize.set(LOW ? 1024 : 2048, LOW ? 1024 : 2048); key.shadow.bias = -0.0003; key.shadow.radius = 4; scene.add(key, key.target);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0003; key.shadow.radius = 4; scene.add(key, key.target);
   const rim = new THREE.DirectionalLight(0xbcd0ff, 0.6); rim.position.set(-1.5, 1.2, -1.5); scene.add(rim);
   ballGeo = new THREE.SphereGeometry(BR, 32, 20);
   build();

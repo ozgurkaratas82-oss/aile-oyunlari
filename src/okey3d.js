@@ -1843,13 +1843,13 @@ R2.el.addEventListener('pointermove', (e) => {
   if (!g.moved) { if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 7) return; if (g.flipped) return; clearTimeout(g.lp); g.moved = true; g.d.classList.add('drag'); g.d.classList.remove('sel'); handSync(); }
   const rt = R2.el.getBoundingClientRect();
   g.d.style.left = (e.clientX - rt.left - g.ox) + 'px'; g.d.style.top = (e.clientY - rt.top - g.oy) + 'px';
-  if (e.clientY < rt.top - 6) {
+  if (e.clientY < rt.top - R2UP() || nearMyDisc(e.clientX, e.clientY, rt.top)) {
     R2.ph.style.display = 'none';
     const canAct = G.turn === 0 && G.phase === 'discard' && !G.busy;
     R2.indHot = is101() ? 0 : (nearHub(e.clientX, e.clientY) ? 2 : 1);
     if (is101()) { if (myTiles.filter(Boolean).length <= 1) { showHint('🏁 Bırak: son taşı at, ELİ BİTİR', e.clientY); return; }
       const mi = meldAt(e.clientX, e.clientY, 70); if (mi >= 0) { const c = g.m.userData.code; showHint(!O.opened[0] ? '✋ Önce elini aç — bırakırsan taş geri döner' : R101.swapIndex(O.melds[mi], c, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], c, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu pere işlenmez — geri döner', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
-    showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? '⬇ Bırak: taşı AT' : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
+    showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? null : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
   } else {
     showHint(null); R2.indHot = 1; const s = slotAt(e.clientX, e.clientY), p = slotXY(s);
     Object.assign(R2.ph.style, { display: 'block', left: p.x - 2 + 'px', top: p.y - 2 + 'px', width: R2.tw + 'px', height: R2.th + 'px' });
@@ -1858,8 +1858,10 @@ R2.el.addEventListener('pointermove', (e) => {
 function nearMyDisc(x, y, rackTop) { /* sağdaki atma yeri: taşı sağ köşeye doğru biraz çekmek yeter, çok yukarı itmek gerekmez */
   const r = canvas.getBoundingClientRect(), b = new THREE.Vector3(is101() ? 0.46 : 0.44, 0.01, is101() ? 0.46 : 0.44), p = screenOf(b), px = r.left + p.x, py = r.top + p.y;
   const a0 = screenOf(slotWorld(0, 0, 6)), a1 = screenOf(slotWorld(0, 0, 7)), tw = Math.max(24, Math.abs(a1.x - a0.x));
+  if (y > rackTop - tw * 0.6) return false; /* ıstakanın içinde (sıralarken) sağ uca götürülen taş asla atılmasın */
   if (Math.hypot(x - px, y - py) < tw * 2.2) return true;
   return x > px - tw * 1.5 && y < rackTop - tw * 0.35; }
+const R2UP = () => Math.max(22, Math.round((R2.th || 60) * 0.4)); /* atmak için taş ıstakanın bu kadar üstüne çıkarılmalı: sıralarken yanlışlıkla atılmasın */
 function r2End(e, cancel) {
   const g = R2.drag; if (!g || e.pointerId !== g.id) return; R2.drag = null; clearTimeout(g.lp);
   R2.ph.style.display = 'none'; showHint(null); R2.indHot = 0; g.d.classList.remove('drag');
@@ -1867,7 +1869,7 @@ function r2End(e, cancel) {
   if (!g.moved) { if (g.flipped) return; if (!cancel) { const was = m.userData.sel; myTiles.forEach((x) => { if (x) x.userData.sel = false; }); m.userData.sel = !was; clack(); } return; }
   if (cancel) return;
   const rt = R2.el.getBoundingClientRect();
-  if (e.clientY < rt.top - 6 || nearMyDisc(e.clientX, e.clientY, rt.top + 4)) { if (is101()) { drop101(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
+  if (e.clientY < rt.top - R2UP() || nearMyDisc(e.clientX, e.clientY, rt.top)) { if (is101()) { drop101(m, e.clientX, e.clientY); return; } if (nearHub(e.clientX, e.clientY)) r2Finish(m); else r2Discard(m, e.clientX, e.clientY); return; }
   moveInRack(m, slotAt(e.clientX, e.clientY)); clack();
 }
 R2.el.addEventListener('pointerup', (e) => r2End(e, false));

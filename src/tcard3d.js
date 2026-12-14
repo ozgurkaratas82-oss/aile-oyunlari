@@ -242,7 +242,7 @@ T.mount = function (sceneEl, cEl) {
   try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.3; pm.dispose(); } catch (e) {}
   camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000); camera.up.set(0, 0, -1);
   scene.add(new THREE.HemisphereLight(0xfff3e0, 0x3a2414, 0.55));
-  key = new THREE.DirectionalLight(0xfff4e4, 2.6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 3; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.5;
+  key = new THREE.DirectionalLight(0xfff4e4, 2.6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 3; key.shadow.bias = -0.0005; key.shadow.normalBias = 0.5;
   scene.add(key, key.target);
   const wt = loader.load('/img/walnut_photo.jpg'); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping;
   table = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ map: wt, color: 0xc8b2a0, roughness: 0.45 }));
