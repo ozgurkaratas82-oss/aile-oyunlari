@@ -1392,7 +1392,7 @@ function updateLabels() {
 const tmpV = new THREE.Vector3();
 const SIDE_SQ = 0.45; /* yan ıstakalar ince (yatay) */
 const X1 = new THREE.Vector3(1, 0, 0);
-function sideTilt(s) { return (s === 1 || s === 3) && CAMT.mode ? (window.__tilt != null ? window.__tilt : (s === 3 ? 0.04 : -0.12)) /* soldaki ıstaka ~9° (yaklaşık %10) daha dik */ /* yan ıstakaların oymalı yüzü masaya 90 derece dik */ : 0; }
+function sideTilt(s) { return (s === 1 || s === 3) && CAMT.mode ? (window.__tilt != null ? window.__tilt : (s === 3 ? -0.2 : -0.12)) /* soldaki ıstaka daha dik (yaklaşık %15) */ /* yan ıstakaların oymalı yüzü masaya 90 derece dik */ : 0; }
 function tidyOpp(land) { // yatay: rakip taşları ıstakada boşluksuz, ortalı ve alçak dursun (sadece üst kenarı görünsün)
   for (let s = 1; s < 4; s++) {
     const ts = seats[s].tiles.filter((t) => !anims.some((a) => a.obj === t)); const n = ts.length; if (!n) continue;

@@ -52,11 +52,14 @@
   }
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { D.addEventListener(ev, kick, true); });
   D.addEventListener('visibilitychange', function () {
-    if (D.hidden) { /* uygulamadan çıkınca sessiz ses dursun: oyun arkada çalışmaya devam etmesin (pil/ısınma) */
-      if (el && !inCall()) { try { el.pause(); } catch (e) {} setSession('auto'); }
+    if (D.hidden) { /* ekran kilitlenince / uygulamadan çıkınca: sessiz ses tamamen bırakılsın — kilit ekranında
+         "Okey — Aile Oyunları" çalar kutusu kalmasın, oyun arkada açık görünmesin (pil). Dönüşte ilk dokunuşta yeniden kurulur. */
+      if (!inCall()) { release(); setSession('auto'); }
       return; }
     if (el) { try { el.play().catch(function () {}); } catch (e) {} } });
-  window.addEventListener('pagehide', function () { if (el) { try { el.pause(); } catch (e) {} } });
+  function release() { if (el) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} } el = null; done = false;
+    try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } } catch (e) {} }
+  window.addEventListener('pagehide', function () { release(); });
   try { /* görüntülü/sesli aramada mikrofon çalışsın */
     var md = navigator.mediaDevices; if (md && md.getUserMedia) { var g = md.getUserMedia.bind(md); md.getUserMedia = function (c) { setSession('play-and-record'); return g(c); }; }
   } catch (e) {}

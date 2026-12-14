@@ -39,7 +39,7 @@ const DD = 0.24; // tambur derinliği (z)
 let trayBalls = [], rackGrp = null, counter = null, trayN = 0, rackK = 10;
 const TRAY_Y = 0.115, TRAY_Z = 0.42;
 // çıkan toplar rafı: her sırada rackK top; en yeni sıra önde, eskiler arkada (her geri sıra biraz yüksekte, basamak gibi)
-const RDX = BR * 2 + 0.008, RDZ = BR * 2 + 0.016, RSTEP = 0.02, RBACK = 0.33;
+const RDX = BR * 2 + 0.008, RDZ = BR * 2 + 0.016, RBACK = 0.33; let RSTEP = 0.03;
 function rackRows(n) { return Math.max(1, Math.ceil(n / rackK)); }
 function rackFrontZ(n) { return RBACK + (rackRows(n) - 1) * RDZ; }
 function trayPos(i, n) {
@@ -158,11 +158,11 @@ function setTray(list) {
 const _v = new THREE.Vector3();
 function fitCamera() {
   const portrait = camera.aspect < 0.9, fz = rackFrontZ(trayN) + RDZ / 2, hw = rackK * RDX / 2 + 0.03;
-  const pts = [[-R - 0.02, CY + R + 0.02, 0], [R + 0.02, CY + R + 0.02, 0], [-R, CY - R, DD / 2 + 0.1], [R, CY - R, DD / 2 + 0.1],
-    [-hw, TRAY_Y, fz], [hw, TRAY_Y, fz], [-hw, TRAY_Y + rackRows(trayN) * RSTEP + 2 * BR, RBACK - RDZ / 2], [hw, TRAY_Y + rackRows(trayN) * RSTEP + 2 * BR, RBACK - RDZ / 2]];
-  const el = portrait ? 0.62 : 0.4; // bakış açısı (radyan): dikeyde daha yukarıdan
+  const pts = [[-R - 0.03, CY + R + 0.03, 0], [R + 0.03, CY + R + 0.03, 0], [-R - 0.03, CY - R, DD / 2 + 0.1], [R + 0.03, CY - R, DD / 2 + 0.1],
+    [-0.3, TRAY_Y, fz], [0.3, TRAY_Y, fz], [0, CY - 0.35, 0.2]];
+  const el = window.__cEl != null ? window.__cEl[portrait ? 0 : 1] : (portrait ? 0.2 : 0.17); // bakış açısı: eskisi gibi önden, hafif yukarıdan
   camera.fov = portrait ? 46 : 36;
-  const tgt = new THREE.Vector3(0, (CY + R + TRAY_Y) / 2 - 0.02, fz * 0.45);
+  const tgt = new THREE.Vector3(0, CY, DD / 2 + 0.075); /* topların çıkış deliği (huni) ekranın ortasında */
   const dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
   const place = (d) => { camera.position.copy(tgt).addScaledVector(dir, d); camera.lookAt(tgt); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); };
   let hi = 6;
@@ -178,7 +178,7 @@ function fitCamera() {
     let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { _v.set(p[0], p[1], p[2]).project(camera); x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y); }
     const hh = Math.tan(camera.fov * Math.PI / 360) * hi, hw2 = hh * camera.aspect;
     const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-    tgt.addScaledVector(up, (y0 + y1) / 2 * hh).addScaledVector(rt, (x0 + x1) / 2 * hw2);
+    tgt.addScaledVector(rt, (x0 + x1) / 2 * hw2); /* yalnız yatayda ortala; dikeyde huni ortada kalsın */
   }
   place(hi);
   C._tgt = tgt; C._dir = dir; C._dist = hi;
@@ -231,7 +231,7 @@ function setup() {
 }
 C.mount = function (el, nums, recent) {
   if (!setup()) return false;
-  host = el; host.appendChild(canvas); C._list = (recent || []).slice();
+  host = el; host.appendChild(canvas); C._list = []; /* çıkan toplar artık makinenin altında ayrı panelde (index.html): makine büyük ve önden görünsün */
   { const w = host.clientWidth || 300, h = host.clientHeight || 300; rackK = (w / h) < 0.9 ? 10 : 15; }
   if (!C._rz) { C._rz = true; window.addEventListener('resize', () => { if (running) resize(); }); }
   anims.length = 0; if (reveal) { scene.remove(reveal); reveal = null; }

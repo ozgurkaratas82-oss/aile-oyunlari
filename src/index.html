@@ -367,10 +367,22 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
 .ov3d .count{font-size:30px}
 /* çekiliş makinesi tam ekran (dikey ve yatay), yazılar üstte/altta resmin üzerinde; kaydırma yok */
 .draw-ov.ov3d{overflow:hidden;touch-action:none;background:#140c06}
-.ov3d .m3d{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;border-radius:0;box-shadow:none}
+.ov3d .m3d{position:absolute;top:0;right:var(--rkW,0px);bottom:var(--rkH,0px);left:0;width:auto;height:auto;border-radius:0;box-shadow:none}
+/* çıkan toplar paneli: en yeniler önde (en alt sıra), eskiler arkada (üst sıralar); hepsi ekrana sığar */
+.rackP{position:absolute;z-index:3;left:0;right:0;bottom:0;height:var(--rkH);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;
+  padding:6px 8px calc(8px + var(--safe-b));box-sizing:border-box;background:linear-gradient(180deg,#3a2414,#1d1109);border-top:2px solid #c99a3e;box-shadow:0 -8px 20px rgba(0,0,0,.45)}
+.rackP .rt{color:#f1d48a;font-weight:900;font-size:13px;letter-spacing:1px;margin-bottom:2px}
+.rackP .rr{display:flex;gap:4px;justify-content:center;padding:2px 6px;border-radius:999px;background:rgba(0,0,0,.25)}
+.rackP .rr.old{opacity:.82;filter:saturate(.85)}
+.rackP .rr.new{background:rgba(241,212,138,.16);box-shadow:inset 0 0 0 1px rgba(241,212,138,.45)}
+.rackP .stone{font-weight:900}
+.rackP .stone.pop{animation:rkpop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rkpop{0%{transform:translateY(-40px) scale(1.8);opacity:0}100%{transform:none;opacity:1}}
+@media (orientation:landscape){ .rackP{left:auto;top:0;height:auto;width:var(--rkW);border-top:0;border-left:2px solid #c99a3e;justify-content:center;padding:8px calc(8px + var(--safe-r)) 8px 8px} }
 .ov3d .draw-title{position:absolute;z-index:2;top:calc(10px + var(--safe-t));left:0;right:0;text-align:center;margin:0;color:#ffe3a3;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none}
 .ov3d .count{position:absolute;z-index:2;bottom:calc(14px + var(--safe-b));left:0;right:0;text-align:center;color:#ffe3a3;text-shadow:0 2px 10px rgba(0,0,0,.85);pointer-events:none}
-@media (orientation:landscape) and (max-height:500px){ .ov3d .draw-title{font-size:16px;top:calc(6px + var(--safe-t))} .ov3d .count{font-size:22px;bottom:calc(6px + var(--safe-b));left:auto;right:calc(16px + var(--safe-r));width:auto} }
+.ov3d .draw-title{right:var(--rkW,0px)} .ov3d .count{right:var(--rkW,0px);bottom:calc(var(--rkH,0px) + 8px)}
+@media (orientation:landscape) and (max-height:500px){ .ov3d .draw-title{font-size:16px;top:calc(6px + var(--safe-t))} .ov3d .count{font-size:22px;bottom:calc(6px + var(--safe-b))} }
 @keyframes chipdrop{0%{transform:translateY(-60px) scale(1.5);opacity:0}60%{transform:translateY(4px) scale(.95);opacity:1}80%{transform:translateY(-3px) scale(1.02)}100%{transform:none}}
 .cell .chip.drop{animation:chipdrop .45s cubic-bezier(.3,.8,.4,1.2)}
 
@@ -607,7 +619,7 @@ function speak(text){
     speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
 }
 var wakeLock=null;
-function keepAwake(){ try{ if(navigator.wakeLock && document.visibilityState==='visible' && !wakeLock){
+function keepAwake(){ return; /* ekranı açık tutma kapatıldı: ekran koruyucu telefonun ayarına göre normal devreye girsin */ try{ if(navigator.wakeLock && document.visibilityState==='visible' && !wakeLock){
   navigator.wakeLock.request('screen').then(function(l){ wakeLock=l; l.addEventListener('release',function(){ wakeLock=null; }); }).catch(function(){}); } }catch(e){} }
 
 /* Ağ */
@@ -829,6 +841,7 @@ function openDrum(){
     var box=document.createElement('div'); box.className='m3d'; ov.appendChild(box);
     var c3=document.createElement('div'); c3.className='count'; c3.id='drumCount'; ov.appendChild(c3);
     document.body.appendChild(ov);
+    rackBuild(ov, state ? state.drawn.slice() : [], null);
     var left3=[]; var ds3=drawnSet(); for (var i3=1;i3<=90;i3++) if(!ds3[i3]) left3.push(i3);
     if (CAGE3D.mount(box, left3, state ? state.drawn.slice(0, hideLast ? state.drawn.length : state.drawn.length) : [])){
       use3D = true; setTimeout(function(){ CAGE3D.spin(); }, 150); sndCage(3.3);
@@ -877,12 +890,25 @@ function openDrum(){
   ovTimer=setTimeout(function(){ closeDrum(); }, 7000); // güvenlik
   if (state) { renderIfGame(); }
 }
+/* çarkın altında (yatayda sağında) çıkan toplar: her sırada 10 (yatayda 9) top; sıra dolunca eskiler bir arkaya (yukarı) geçer */
+function rackBuild(ov, list, fresh){
+  ov._rk=list.slice(); var land=innerWidth>innerHeight, K=land?9:10, W=innerWidth, H=innerHeight;
+  var rows=Math.max(1,Math.ceil((list.length+(fresh==null?1:0))/K)), sz, panel;
+  if (!land){ sz=Math.min(Math.floor((W-28)/K)-4, 40); var maxH=H*0.42-34; if (rows*(sz+8)>maxH) sz=Math.max(16,Math.floor(maxH/rows)-8); panel=rows*(sz+8)+34+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b'))||0); ov.style.setProperty('--rkH',Math.round(panel)+'px'); ov.style.setProperty('--rkW','0px'); }
+  else { sz=Math.min(Math.floor((H-44)/rows)-8, 36); panel=K*(sz+4)+34; if (panel>W*0.46){ sz=Math.max(16,Math.floor((W*0.46-34)/K)-4); panel=K*(sz+4)+34; } ov.style.setProperty('--rkW',Math.round(panel)+'px'); ov.style.setProperty('--rkH','0px'); }
+  var p=ov.querySelector('.rackP'); if(!p){ p=document.createElement('div'); p.className='rackP'; ov.appendChild(p); }
+  clear(p); var t=document.createElement('div'); t.className='rt'; t.textContent='ÇIKAN TOPLAR ('+list.length+')'; p.appendChild(t);
+  var nr=Math.ceil(list.length/K);
+  for (var r=0;r<nr;r++){ var row=document.createElement('div'); row.className='rr'+(r===nr-1?' new':' old');
+    list.slice(r*K,(r+1)*K).forEach(function(n){ var b=stoneEl(n,'lit'); b.style.setProperty('--s',sz+'px'); b.style.fontSize=Math.round(sz*0.44)+'px'; if(n===fresh) b.classList.add('pop'); row.appendChild(b); });
+    p.appendChild(row); }
+}
 function revealDrum(n){
   if (!ov){ return false; }
   if (use3D){
     ov.classList.add('rev'); var c=$('drumCount'); if(c) c.textContent='';
     clearTimeout(ovTimer);
-    CAGE3D.reveal(n, function(){ if(!ov) return; ov.querySelector('.draw-title').textContent='Çıkan Taş'; if(c) c.textContent=n; sndReveal(); speak(numTr(n)); ovTimer=setTimeout(function(){ closeDrum(); }, 2200); });
+    CAGE3D.reveal(n, function(){ if(!ov) return; ov.querySelector('.draw-title').textContent='Çıkan Taş'; if(c) c.textContent=n; sndReveal(); speak(numTr(n)); if(ov._rk){ var L=ov._rk.slice(); if(L.indexOf(n)<0) L.push(n); rackBuild(ov, L, n); } ovTimer=setTimeout(function(){ closeDrum(); }, 2200); });
     ovTimer=setTimeout(function(){ closeDrum(); }, 6000);
     return true;
   }
