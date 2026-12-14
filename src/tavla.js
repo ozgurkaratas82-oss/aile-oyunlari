@@ -154,12 +154,68 @@ function evaluate(p, c) {
   }
   return v;
 }
-function botPlay(p, c, dice) {
+// Açık taşın vurulma olasılığı (36 zar sonucundan kaçında rakip o haneye ulaşır)
+function shots(p, c, i) {
+  const o = c === 'w' ? 'b' : 'w'; let n = 0;
+  const from = []; // rakip taşlarının i'ye uzaklıkları
+  if (p.bar[o]) from.push(c === 'w' ? 25 - i : i); // bar'dan giriş: siyah 0'dan, beyaz 25'ten
+  for (let j = 1; j <= 24; j++) if (opp(p, c, j)) { const d = c === 'w' ? i - j : j - i; if (d > 0) from.push(d); }
+  if (!from.length) return 0;
+  const blocked = (k) => own(p, c, k) >= 2;
+  const step = (k) => (c === 'w' ? i - k : i + k); // i'den k geri (rakibin geldiği yöne)
+  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) {
+    let hit = false;
+    for (const d of from) {
+      if (d === a || d === b) { hit = true; break; }
+      if (a === b) { for (let m = 2; m <= 4; m++) if (d === a * m) { let ok = true; for (let s = 1; s < m; s++) { const k = step(d - a * s); if (k >= 1 && k <= 24 && blocked(k)) ok = false; } if (ok) { hit = true; break; } } }
+      else if (d === a + b) { const k1 = step(d - a), k2 = step(d - b); if (!(k1 >= 1 && k1 <= 24 && blocked(k1)) || !(k2 >= 1 && k2 <= 24 && blocked(k2))) { hit = true; } }
+      if (hit) break;
+    }
+    if (hit) n++;
+  }
+  return n;
+}
+function evaluateHard(p, c) {
+  const o = c === 'w' ? 'b' : 'w';
+  let v = (pip(p, o) - pip(p, c)) * 1.0 + p.off[c] * 7 + p.bar[o] * 18 - p.bar[c] * 16;
+  let points = 0, homePts = 0, prime = 0, run = 0;
+  for (let i = 1; i <= 24; i++) {
+    const n = own(p, c, i);
+    if (n === 1) { const sh = shots(p, c, i); const lose = (c === 'w' ? (25 - i) : i); v -= sh / 36 * (8 + lose * 0.9); }
+    if (n >= 2) { points++; const home = c === 'w' ? i <= 6 : i >= 19; if (home) homePts++; run++; prime = Math.max(prime, run); if (n > 3) v -= (n - 3) * 0.8; }
+    else run = 0;
+  }
+  v += points * 2.5 + homePts * 3.5 + (prime >= 3 ? prime * prime * 1.2 : 0);
+  if (p.bar[o]) v += homePts * 2.5; // rakip kırıkken kapalı ev çok değerli
+  return v;
+}
+// Zor: en iyi 6 hamleyi, rakibin 21 farklı zarına vereceği en iyi cevaba göre de tartar (bir hamle ileriyi düşünür)
+const ROLLS = []; for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) ROLLS.push([a, b, a === b ? 1 : 2]);
+function lookahead(p, c, list) {
+  const o = c === 'w' ? 'b' : 'w';
+  const cand = list.map((r) => ({ r, v: evaluateHard(r.pos, c) })).sort((x, y) => y.v - x.v).slice(0, 6);
+  let best = cand[0].r, bv = -Infinity;
+  for (const { r } of cand) {
+    if (r.pos.off[c] === 15) return r.seq;
+    let sum = 0;
+    for (const [a, b, w] of ROLLS) {
+      const s = sequences(r.pos, o, a === b ? [a, a, a, a] : [a, b]); let ov = -Infinity, op = r.pos;
+      if (s.max) for (const x of s.list) { const e = evaluate(x.pos, o); if (e > ov) { ov = e; op = x.pos; } }
+      sum += w * evaluateHard(op, c);
+    }
+    if (sum > bv) { bv = sum; best = r; }
+  }
+  return best.seq;
+}
+// level: kolay (çok hata yapar), orta (eski bilgisayar), zor (vurulma olasılığını hesaplar)
+function botPlay(p, c, dice, level) {
   const { list, max } = sequences(p, c, dice);
   if (!max) return [];
+  if (level === 'kolay' && Math.random() < 0.45) return list[Math.floor(Math.random() * list.length)].seq;
+  if (level === 'zor') return lookahead(p, c, list);
   let best = null, bv = -Infinity;
   for (const r of list) {
-    const v = evaluate(r.pos, c) + Math.random() * 0.5;
+    const v = evaluate(r.pos, c) + Math.random() * (level === 'kolay' ? 14 : 0.5);
     if (v > bv) { bv = v; best = r; }
   }
   return best.seq;

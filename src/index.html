@@ -42,6 +42,7 @@ input{-webkit-user-select:text;user-select:text}
 .snow{position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:0;overflow:hidden}
 .flake{position:absolute;top:-20px;color:#c9d6ee;animation:fall linear infinite}
 .flake.g{color:#e6c37a}
+.snow.pause .flake{animation-play-state:paused}
 @keyframes fall{to{transform:translate3d(30px,110vh,0) rotate(360deg)}}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
 .hidden{display:none!important}
@@ -101,7 +102,7 @@ input{-webkit-user-select:text;user-select:text}
   background:radial-gradient(circle at 34% 28%,#ff9aa6 0%,#ec3550 35%,#b5132f 75%,#7d0a1d 100%);
   box-shadow:0 calc(var(--s)*.08) 0 #6b0718,0 calc(var(--s)*.15) calc(var(--s)*.22) rgba(158,16,41,.35),inset 0 calc(var(--s)*.05) calc(var(--s)*.08) rgba(255,255,255,.5)}
 .stone.lit::before{border-color:rgba(255,235,200,.75)}
-.stone.newest{animation:glow 1.2s ease-in-out infinite alternate}
+.stone.newest{animation:glow 1.2s ease-in-out 8 alternate}
 @keyframes glow{to{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold),0 0 18px var(--gold)}}
 
 /* Sahne */
@@ -139,7 +140,7 @@ input{-webkit-user-select:text;user-select:text}
 @keyframes deal{0%{transform:rotateY(-180deg) rotateX(25deg) scale(.6);opacity:0}55%{opacity:1}100%{transform:rotateX(5deg)}}
 .card{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 @keyframes pop{0%{transform:translateY(-26px) scale(1.5);opacity:0}100%{transform:none;opacity:1}}
-.cell.last{animation:pulse .9s ease-in-out infinite alternate}
+.cell.last{animation:pulse .9s ease-in-out 10 alternate}
 @keyframes pulse{to{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(217,164,59,.9)}}
 .cell.done{box-shadow:0 0 0 2px var(--gold),inset 0 2px 0 #fff}
 .cell.shake{animation:shake .4s}
@@ -195,8 +196,19 @@ html .sheet#sheet .pl{background:rgba(0,0,0,.28)!important;border:1px solid rgba
   .panel{padding:12px}
 }
 @media (orientation:landscape) and (max-height:520px){
-  #pickBoard{grid-template-columns:repeat(15,1fr);gap:4px}
-  #sheet,#invSheet{max-height:calc(100vh - 8px)}
+  #pickBoard{grid-template-columns:repeat(15,1fr);gap:3px}
+  #invSheet{max-height:calc(100vh - 8px)}
+  /* yatayda yönetim tam ekran ve iki sütun: solda taşlar, sağda oyuncular (kaydırmadan) */
+  #sheet{top:0;bottom:0;max-height:none;width:100%;border-radius:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:16px;overflow:hidden;padding:calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) calc(8px + var(--safe-b)) calc(12px + var(--safe-l))}
+  #sheet>.grab{display:none}
+  #sheet>.row:nth-child(2){grid-column:1/3;grid-row:1}
+  #sheet>.sec{margin:6px 0 0;min-height:0}
+  #sheet>.sec:nth-child(3){grid-column:1;grid-row:2;flex-wrap:nowrap}
+  #sheet>.sec:nth-child(3) .btn{flex:1;padding-top:8px;padding-bottom:8px}
+  #sheet>.sec:nth-child(4){grid-column:1;grid-row:3;overflow:auto}
+  #sheet>.sec:nth-child(4) .muted{display:none}
+  #sheet>.sec:nth-child(5){grid-column:2;grid-row:2/4;overflow:auto;-webkit-overflow-scrolling:touch}
+  #sheet .pl{padding:5px 8px}
   .title{margin:0 0 6px}.title h1{font-size:22px}.title .sub{display:none}
   .bigstone{--s:clamp(70px,20vh,110px)}
   .stage-info .cnt{font-size:24px}
@@ -349,11 +361,16 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
   box-shadow:0 0 0 2px rgba(200,70,0,.55),inset 0 0 0 4px rgba(255,190,120,.35),inset 0 -3px 5px rgba(120,30,0,.35),0 3px 4px rgba(0,0,0,.35);
   -webkit-backdrop-filter:saturate(1.3);backdrop-filter:saturate(1.3)}
 .cell.done{background:#fff3c4;box-shadow:inset 0 0 0 2px #e8b400}
-.cell.last{animation:pulse .9s ease-in-out infinite alternate;background:#fff3c4}
+.cell.last{animation:pulse .9s ease-in-out 10 alternate;background:#fff3c4}
 .ov3d .m3d{width:min(94vw,720px);height:min(60vh,520px);border-radius:22px;overflow:hidden;
   background:radial-gradient(ellipse at 50% 35%,#4a3524,#140c06 75%);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 3px rgba(226,169,59,.7)}
 .ov3d .count{font-size:30px}
-@media (orientation:landscape) and (max-height:500px){ .ov3d .m3d{height:calc(100vh - 64px - var(--safe-t) - var(--safe-b));width:min(92vw,calc((100vh - 64px) * 1.7))} .ov3d .count{display:none} .ov3d .draw-title{margin-bottom:4px;font-size:18px} }
+/* çekiliş makinesi tam ekran (dikey ve yatay), yazılar üstte/altta resmin üzerinde; kaydırma yok */
+.draw-ov.ov3d{overflow:hidden;touch-action:none;background:#140c06}
+.ov3d .m3d{position:absolute;top:0;right:0;bottom:0;left:0;width:auto;height:auto;border-radius:0;box-shadow:none}
+.ov3d .draw-title{position:absolute;z-index:2;top:calc(10px + var(--safe-t));left:0;right:0;text-align:center;margin:0;color:#ffe3a3;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none}
+.ov3d .count{position:absolute;z-index:2;bottom:calc(14px + var(--safe-b));left:0;right:0;text-align:center;color:#ffe3a3;text-shadow:0 2px 10px rgba(0,0,0,.85);pointer-events:none}
+@media (orientation:landscape) and (max-height:500px){ .ov3d .draw-title{font-size:16px;top:calc(6px + var(--safe-t))} .ov3d .count{font-size:22px;bottom:calc(6px + var(--safe-b));left:auto;right:calc(16px + var(--safe-r));width:auto} }
 @keyframes chipdrop{0%{transform:translateY(-60px) scale(1.5);opacity:0}60%{transform:translateY(4px) scale(.95);opacity:1}80%{transform:translateY(-3px) scale(1.02)}100%{transform:none}}
 .cell .chip.drop{animation:chipdrop .45s cubic-bezier(.3,.8,.4,1.2)}
 
@@ -538,6 +555,9 @@ var voiceOn = LS.get('tb_voice'); voiceOn = voiceOn === null ? true : voiceOn ==
   for (var i=0;i<n;i++){ var f=document.createElement('div'); f.className='flake'+(i%4?'':' g'); f.textContent = i%3 ? '❄' : '✦';
     f.style.left=(Math.random()*100)+'%'; f.style.fontSize=(8+Math.random()*12)+'px';
     f.style.animationDuration=(10+Math.random()*12)+'s'; f.style.animationDelay=(-Math.random()*20)+'s'; s.appendChild(f);} })();
+/* pil: kar taneleri dokunmadan 30 sn sonra durur, ekrana dokununca tekrar yağar */
+(function(){ var s=$('snow'), t=0; function go(){ s.classList.remove('pause'); clearTimeout(t); t=setTimeout(function(){ s.classList.add('pause'); }, 30000); }
+  ['pointerdown','keydown'].forEach(function(e){ document.addEventListener(e, go, {passive:true}); }); go(); })();
 
 /* Ses */
 var MUTED=false; try{ MUTED=localStorage.getItem('ao_mute')==='1'; }catch(e){}
@@ -630,6 +650,7 @@ function renderBoard(el, clickable){
   var set={}, last=d[d.length-1]; d.forEach(function(n){ set[n]=1; });
   if (el.children.length !== 90){ clear(el); for (var i=1;i<=90;i++){ (function(n){
     var s=stoneEl(n,'dim'); if (clickable) s.onclick=function(){ if(drawnSet()[n]) return; post('/api/admin/pick',{pid:pid,n:n}).then(function(r){ showErr(r); if(!r.error) closeSheet(); }); };
+    else s.onclick=function(){ var k=state.drawn.indexOf(n); if(k<0){ toast(n+' henüz çıkmadı'); return; } var t=state.drawn.length; toast(n+' → '+(k+1)+'. sırada çıktı'+(k===t-1?' (son çıkan)':' ('+(t-1-k)+' taş önce)')); };
     el.appendChild(s); })(i); } }
   for (var j=1;j<=90;j++){ el.children[j-1].className='stone '+(set[j]?'lit':'dim')+(j===last?' newest':''); }
 }

@@ -225,6 +225,19 @@ function announce(text, kind, extra) {
   for (const c of clients) send(c, 'announce', a);
 }
 setInterval(() => { for (const c of clients) { try { c.res.write(': ping\n\n'); } catch (e) {} } }, 15000);
+// Yönetici çıkarsa (telefon kapandı, uygulamadan çıktı) 30 sn sonra yöneticilik, oyuna ilk girenlerden çevrimiçi olan ilk kişiye geçer
+let admOffSince = 0;
+setInterval(() => {
+  if (!S.adminPid || !S.players[S.adminPid]) return;
+  const online = new Set([...clients].filter(x => x.pid).map(x => x.pid));
+  if (online.has(S.adminPid)) { admOffSince = 0; return; }
+  if (!admOffSince) { admOffSince = Date.now(); return; }
+  if (Date.now() - admOffSince < 30000) return;
+  const next = Object.keys(S.players).find(id => id !== S.adminPid && online.has(id));
+  if (!next) return;
+  const old = S.players[S.adminPid]; S.adminPid = next; admOffSince = 0; broadcast();
+  announce(`👑 ${old ? old.name + ' oyundan çıktı, ' : ''}${S.players[next].name} artık yönetici`, 'info');
+}, 5000);
 
 // ---------------- Yardımcılar ----------------
 function lanUrls() {
@@ -536,14 +549,28 @@ function tLater(t, ms, fn) { clearTimeout(tTimers[t.id]); tTimers[t.id] = setTim
 function tStartGame(t, starter) {
   t.pos = T.initialPos(); t.dice = []; t.rolled = []; t.last = []; t.winner = null; t.turnStart = null; t.moved = false;
   if (starter) { t.turn = starter; t.phase = 'roll'; t.readyAt = Date.now() + 3200; t.msg = `${t.players[starter].name} başlıyor`; t.opening = null; broadcastTavla(); tBot(t); return; }
-  // Başlangıç: herkes bir zar atar, büyük atan başlar
-  let a, b; do { a = T.rollDie(); b = T.rollDie(); } while (a === b);
-  t.opening = { w: a, b: b }; t.rollId++; t.phase = 'opening'; t.turn = null;
-  t.msg = 'Kim başlayacak? Zarlar atılıyor…';
+  // Başlangıç: herkes kendi zarını "Zar At" ile atar (bilgisayar kendisi atar), büyük atan başlar; eşitse tekrar
+  t.opening = { w: 0, b: 0 }; t.phase = 'opening'; t.turn = null; t.readyAt = Date.now() + 2600;
+  t.msg = 'Kim başlayacak? Herkes bir zar atsın';
+  broadcastTavla(); tOpenBot(t);
+}
+function tOpenBot(t) {
+  const c = ['w', 'b'].find((x) => t.players[x] && t.players[x].bot && !t.opening[x]);
+  if (c) tLater(t, Math.max(1400, (t.readyAt || 0) - Date.now() + 900), () => { if (t.phase === 'opening' && !t.opening[c]) tOpenRoll(t, c); });
+}
+function tOpenRoll(t, c) {
+  t.opening[c] = T.rollDie(); t.rollId++;
+  const a = t.opening.w, b = t.opening.b;
+  if (!a || !b) { t.msg = `${t.players[c].name} ${t.opening[c]} attı. ${t.players[tOther(c)].name} zar atsın`; broadcastTavla(); tOpenBot(t); return; }
+  if (a === b) {
+    t.msg = `İkisi de ${a} attı, berabere! Tekrar atın`; broadcastTavla();
+    tLater(t, 2600, () => { t.opening = { w: 0, b: 0 }; t.rollId++; t.msg = 'Tekrar: herkes bir zar atsın'; broadcastTavla(); tOpenBot(t); });
+    return;
+  }
+  t.msg = `${t.players[a > b ? 'w' : 'b'].name} büyük attı (${Math.max(a, b)}), başlıyor`;
   broadcastTavla();
-  tLater(t, process.env.TAVLA_SLOW ? 12000 : 2600, () => {
+  tLater(t, process.env.TAVLA_SLOW ? 12000 : 3400, () => {
     t.turn = a > b ? 'w' : 'b'; t.phase = 'roll'; t.readyAt = Date.now() + 3600;
-    t.msg = `${t.players[t.turn].name} büyük attı (${Math.max(a, b)}), başlıyor`;
     broadcastTavla(); tBot(t);
   });
 }
@@ -601,7 +628,7 @@ function tBot(t) {
   const c = t.turn; if (!c || !t.players[c] || !t.players[c].bot) return;
   if (t.phase === 'roll') tLater(t, Math.max(1100, (t.readyAt || 0) - Date.now() + 600), () => { if (t.phase === 'roll' && t.turn === c) tRoll(t); });
   else if (t.phase === 'move') {
-    const seq = T.botPlay(t.pos, c, t.dice);
+    const seq = T.botPlay(t.pos, c, t.dice, t.level);
     let i = 0;
     const step = () => {
       if (t.phase !== 'move' || t.turn !== c) return;
@@ -627,7 +654,7 @@ function tavlaApi(act, b, res) {
     let k = 1; const names = new Set(Object.values(S.tavla).map(x => x.name)); while (names.has('Masa ' + k)) k++;
     const id = newId();
     const target = 5;
-    const t = S.tavla[id] = { id, name: 'Masa ' + k, target, score: { w: 0, b: 0 }, players: { w: { uid, name }, b: b.bot ? { uid: 'bot', name: '🤖 Bilgisayar', bot: true } : null },
+    const t = S.tavla[id] = { id, name: 'Masa ' + k, target, score: { w: 0, b: 0 }, players: { w: { uid, name }, b: b.bot ? { uid: 'bot', name: '🤖 Bilgisayar' + ({ kolay: ' (Kolay)', zor: ' (Zor)' }[b.level] || ''), bot: true } : null }, level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta',
       pos: T.initialPos(), turn: null, phase: 'waiting', dice: [], rolled: [], rollId: 0, opening: null, msg: 'Rakip bekleniyor…', last: [], created: Date.now() };
     if (tReady(t)) tStartGame(t); else broadcastTavla();
     return json(res, 200, { id });
@@ -659,10 +686,17 @@ function tavlaApi(act, b, res) {
   if (act === 'cheat' && process.env.TAVLA_TEST) { // yalnızca test: eli bitmek üzere kur
     const p = T.initialPos(); p.pts.fill(0); p.pts[1] = 1; p.pts[24] = -2; p.off.w = 14; p.off.b = 13; t.pos = p; if (b.score) t.score = b.score; broadcastTavla(); return json(res, 200, { ok: true });
   }
+  if (act === 'roll' && t.phase === 'opening') {
+    if (t.opening[seat]) return json(res, 400, { error: 'Zarını attın, rakibi bekle.' });
+    const w0 = (t.readyAt || 0) - Date.now(); // pullar dizilirken basıldıysa dizilince kendiliğinden atılır
+    if (w0 > 0) { setTimeout(() => { if (S.tavla[t.id] === t && t.phase === 'opening' && !t.opening[seat]) tOpenRoll(t, seat); }, w0); return json(res, 200, { ok: true, wait: w0 }); }
+    tOpenRoll(t, seat); return json(res, 200, { ok: true });
+  }
   if (t.turn !== seat) return json(res, 400, { error: 'Sıra sende değil.' });
   if (act === 'roll') {
     if (t.phase !== 'roll') return json(res, 400, { error: 'Şu an zar atılamaz.' });
-    if (Date.now() < (t.readyAt || 0)) return json(res, 400, { error: 'Pullar diziliyor, biraz bekle…' });
+    const w1 = (t.readyAt || 0) - Date.now(); // yeni elde pullar dizilirken basıldıysa: hata verme, dizilince at
+    if (w1 > 0) { const rid = t.rollId; setTimeout(() => { if (S.tavla[t.id] === t && t.phase === 'roll' && t.turn === seat && t.rollId === rid) tRoll(t); }, w1); return json(res, 200, { ok: true, wait: w1 }); }
     tRoll(t); return json(res, 200, { ok: true });
   }
   if (act === 'move') {

@@ -146,6 +146,7 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
   border-radius:14px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35);pointer-events:none;animation:drIn .35s ease}
 #diceRead .dv{display:inline-block;width:34px;height:34px;vertical-align:middle;border-radius:7px;margin:0 3px;background:#fbf6ea center/100% 100% no-repeat;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.15);font-size:0;color:transparent}
 #diceRead .dv.d1{background-image:url(/img/tiles/d1.jpg)}#diceRead .dv.d2{background-image:url(/img/tiles/d2.jpg)}#diceRead .dv.d3{background-image:url(/img/tiles/d3.jpg)}
+#diceRead .dv.q{font-size:22px;font-weight:900;color:#6b3d1c;text-align:center;line-height:34px}
 #diceRead .dv.d4{background-image:url(/img/tiles/d4.jpg)}#diceRead .dv.d5{background-image:url(/img/tiles/d5.jpg)}#diceRead .dv.d6{background-image:url(/img/tiles/d6.jpg)}
 #diceRead.fade{opacity:0}
 #diceRead .sep{opacity:.6;margin:0 2px}#diceRead .nm{opacity:.9;font-size:13px}#diceRead .cift{color:#ffd27a}
@@ -192,6 +193,7 @@ html body #cvSelf{top:calc(62px + var(--safe-t));bottom:auto!important;left:auto
 #diceBar .dv.u{opacity:.35;filter:grayscale(1)}
 #diceBar .dv.d1{background-image:url(/img/tiles/d1.jpg)}#diceBar .dv.d2{background-image:url(/img/tiles/d2.jpg)}#diceBar .dv.d3{background-image:url(/img/tiles/d3.jpg)}#diceBar .dv.d4{background-image:url(/img/tiles/d4.jpg)}#diceBar .dv.d5{background-image:url(/img/tiles/d5.jpg)}#diceBar .dv.d6{background-image:url(/img/tiles/d6.jpg)}
 #diceBar .cift{color:#c0392b;margin-left:4px}
+html #diceBar.hidden{display:flex!important;visibility:hidden}
 .th-ahsap #diceBar{color:#f1d48a}.th-ahsap #diceBar .cift{color:#ffd27a}
 /* ===== Ahşap tema (varsayılan): koyu deniz yeşili zemin, altın çerçeveli oyuncu kartları ===== */
 body.th-ahsap{background:#0d2f31}
@@ -418,9 +420,10 @@ function render(){
   renderHL();
   if (window.TV3D && TV3D.ok) render3D();
 }
-var diceKey='';
+var diceKey='', openSeen={};
 function diceBarUpd(t){ var el=$('diceBar'); if(!el) return;
-  if(!t||!t.rolled||!t.rolled.length||t.phase==='opening'){ el.classList.add('hidden'); return; }
+  /* zar atılmadan önce (sıra zar atmada) eski zar gösterilmesin: yeni atılacak zar sanılıyordu */
+  if(!t||!t.rolled||!t.rolled.length||t.phase==='opening'||t.phase==='roll'||t.phase==='over'||t.phase==='matchover'){ el.classList.add('hidden'); return; }
   var a=t.rolled[0], b=t.rolled[1], rem=t.phase==='roll'?[]:(t.dice?t.dice.slice():[]), who, vals=[a,b], who=t.phase==='roll'?(t.turn==='w'?'b':'w'):t.turn, h='<span>'+(who===myColor()?'Attığın':bh(nameOf(who))+' attı')+':</span>';
   var left=a===b?rem.length:-1;
   vals.forEach(function(v,i){ var u; if(a===b) u=left===0; else { var ix=rem.indexOf(v); u=ix<0; if(!u) rem.splice(ix,1); } h+='<b class="dv d'+v+(u?' u':'')+'"></b>'; });
@@ -430,7 +433,8 @@ function showRead(k){ var el=$('diceRead'); if(!k||!cur){ el.classList.add('hidd
   if (el.dataset.k===k && !el.classList.contains('hidden')) return;
   var t=cur, h='';
   if (t.phase==='opening' && t.opening){ var me=myColor()||'w', op=me==='w'?'b':'w';
-    h='<span class="nm">'+bh(nameOf(me))+'</span> <b class="dv d'+t.opening[me]+'">'+t.opening[me]+'</b><span class="sep">–</span><b class="dv d'+t.opening[op]+'">'+t.opening[op]+'</b> <span class="nm">'+bh(nameOf(op))+'</span>'; }
+    var dv=function(v){ return v?'<b class="dv d'+v+'">'+v+'</b>':'<b class="dv q">?</b>'; };
+    h='<span class="nm">'+bh(nameOf(me))+'</span> '+dv(t.opening[me])+'<span class="sep">–</span>'+dv(t.opening[op])+' <span class="nm">'+bh(nameOf(op))+'</span>'; }
   else if (t.rolled && t.rolled.length){ var a=t.rolled[0], b=t.rolled[1];
     h='<span class="nm">'+bh(nameOf(t.turn))+'</span> <b class="dv d'+a+'">'+a+'</b><span class="sep"> </span><b class="dv d'+b+'">'+b+'</b>'+(a===b?' <span class="cift">'+['','Hep yek','Dubara','Dü se','Dört cihar','Pencü','Düşeş'][a]+'!</span>':''); }
   el.innerHTML=h; el.dataset.k=k; el.classList.remove('hidden'); el.classList.remove('fade'); clearTimeout(showRead._t); showRead._t=setTimeout(function(){ el.classList.add('fade'); },1800); }
@@ -455,7 +459,10 @@ function render3D(){
   var hl=hl3D();
   // zarlar
   var d=null, me=myColor();
-  if (t.phase==='opening' && t.opening){ d={vals:[t.opening[me==='b'?'b':'w'],t.opening[me==='b'?'w':'b']],key:'o'+t.rollId+':'+t.opening.w+t.opening.b,opening:true,fromMe:true}; }
+  if (t.phase==='opening' && t.opening){ var mc=me==='b'?'b':'w', oc=mc==='w'?'b':'w', ov=[], sd=[], st=[];
+    if(!t.opening.w && !t.opening.b) openSeen={};
+    [mc,oc].forEach(function(c){ var v=t.opening[c]; if(!v) return; ov.push(v); sd.push(c===mc?0.22:-0.22); st.push(openSeen[c]===v); openSeen[c]=v; });
+    d={vals:ov,sides:sd,still:st,key:'o'+t.rollId+':'+t.opening.w+t.opening.b,opening:true,fromMe:true}; }
   else if (t.rolled && t.rolled.length && (t.phase==='move'||t.phase==='nomove'||t.phase==='done')){
     var rem=t.dice?t.dice.slice():[], used=[];
     t.rolled.forEach(function(v){ if (t.rolled[0]===t.rolled[1]) used.push(rem.length===0); else { var ix=rem.indexOf(v); if(ix<0) used.push(true); else { rem.splice(ix,1); used.push(false); } } });
@@ -515,7 +522,7 @@ function onPt(pt){
   sel = (sel===pt) ? null : pt; renderHL();
 }
 // 3D tahtada dokunulan yerden nokta bul
-window.__tv={carry:function(f){carry(f);},legal:function(){return myLegal();},top:function(f){return topPiece(f);},stack:function(i,k,n){return stackPos(i,k,n);},cur:function(){return cur;}};
+window.__tv={cur:function(){return cur;},carry:function(f){carry(f);},legal:function(){return myLegal();},top:function(f){return topPiece(f);},stack:function(i,k,n){return stackPos(i,k,n);},cur:function(){return cur;}};
 function ptFromBoard(x,y){
   if (x>FX.R) return 'off';
   if (x>FX.M1 && x<FX.M2) return 'bar';
@@ -537,7 +544,7 @@ function renderDice(animate){
   var box=$('dice'); var t=cur; box.innerHTML='';
   var size = Math.max(26, Math.min(64, $('bwrap').clientWidth*0.055));
   var vals=[], labels=[];
-  if (t.phase==='opening' && t.opening){ vals=[t.opening.w,t.opening.b]; labels=[nameOf('w'),nameOf('b')]; }
+  if (t.phase==='opening' && t.opening){ if(t.opening.w){ vals.push(t.opening.w); labels.push(nameOf('w')); } if(t.opening.b){ vals.push(t.opening.b); labels.push(nameOf('b')); } }
   else if (t.rolled && t.rolled.length && (t.phase==='move'||t.phase==='nomove'||t.phase==='done')) vals=t.rolled;
   if (!vals.length) return;
   var remaining = t.dice ? t.dice.slice() : [];
@@ -654,7 +661,8 @@ function renderGame(){
   lastMoveCount=ln;
   var animate = t.rollId!==lastRoll && lastRoll!==-1; lastRoll=t.rollId; renderDice(animate);
   var myTurn = me && t.turn===me;
-  $('rollBtn').classList.toggle('hidden', !(myTurn && t.phase==='roll')); $('rollOv').classList.toggle('hidden', !(myTurn && t.phase==='roll'));
+  var canRoll = (myTurn && t.phase==='roll') || (me && t.phase==='opening' && t.opening && !t.opening[me]);
+  $('rollBtn').classList.toggle('hidden', !canRoll); $('rollOv').classList.toggle('hidden', !canRoll);
   $('undoBtn').classList.toggle('hidden', !(myTurn && t.canUndo));
   $('rematchBtn').classList.toggle('hidden', !(me && t.phase==='matchover'));
   $('leaveBtn').textContent = me ? '🚪 Masadan kalk' : '← Masalara dön';
@@ -804,7 +812,16 @@ document.addEventListener('visibilitychange',function(){ if(document.visibilityS
 
 var target=5;
 Array.prototype.forEach.call(document.querySelectorAll('#targetSeg button'),function(b){ b.onclick=function(){ target=+b.getAttribute('data-v'); Array.prototype.forEach.call(document.querySelectorAll('#targetSeg button'),function(x){ x.classList.toggle('on',x===b); }); }; });
-$('newBot').onclick=function(){ if(!ensureName()) return; unlock(); post('/api/tavla/create',{bot:true,target:target}).then(function(r){ if(!showErr(r).error) openTable(r.id); }); };
+$('newBot').onclick=function(){ if(!ensureName()) return; unlock();
+  /* bilgisayarın zorluk seviyesi: son seçilen hatırlanır */
+  var cur0='orta'; try{ cur0=localStorage.getItem('tv_level')||'orta'; }catch(e){}
+  var ov=document.createElement('div'); ov.id='temaPick'; ov.className='lvPick';
+  var L=[['kolay','😊 Kolay','Sık hata yapar, yeni başlayanlar için'],['orta','🙂 Orta','Dengeli oynar'],['zor','😈 Zor','Riskleri hesaplar, açık taş bırakmaz']];
+  ov.innerHTML='<div class="box"><h3>🤖 Bilgisayar ne kadar güçlü olsun?</h3>'+L.map(function(x){ return '<button class="opt'+(x[0]===cur0?' on':'')+'" data-l="'+x[0]+'"><span>'+x[1]+'<small>'+x[2]+'</small></span></button>'; }).join('')+'<button class="kapat">Vazgeç</button></div>';
+  ov.onclick=function(e){ var b=e.target.closest('button'); if(e.target===ov || (b&&b.classList.contains('kapat'))){ ov.remove(); return; } if(!b||!b.dataset.l) return;
+    var lv=b.dataset.l; try{ localStorage.setItem('tv_level',lv); }catch(e2){} ov.remove();
+    post('/api/tavla/create',{bot:true,target:target,level:lv}).then(function(r){ if(!showErr(r).error) openTable(r.id); }); };
+  document.body.appendChild(ov); };
 $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/api/tavla/create',{bot:false,target:target}).then(function(r){ if(!showErr(r).error) openTable(r.id); }); };
 // ---- 3D tahta ----
 (function(){
@@ -869,7 +886,7 @@ setInterval(function(){
   w.classList.toggle('hidden',!show);
   if (show){ w.textContent='⏰ Sıra sende! '+(cur.phase==='roll'?'Zarını at':'Hamleni yap')+' — '+Math.max(0,Math.ceil((60000-el)/1000))+' sn sonra sistem oynayacak'; if(!warned){ warned=true; [880,660].forEach(function(f,i){ try{ if(!AC||MUTED) return; var o=AC.createOscillator(),g=AC.createGain(); o.frequency.value=f; var tt=AC.currentTime+i*.18; g.gain.setValueAtTime(.0001,tt); g.gain.exponentialRampToValueAtTime(.2,tt+.02); g.gain.exponentialRampToValueAtTime(.0001,tt+.25); o.connect(g); g.connect(AC.destination); o.start(tt); o.stop(tt+.3);}catch(e){} }); } }
 },500);
-$('rollBtn').onclick=function(){ unlock(); post('/api/tavla/roll',{id:cur.id}).then(showErr); };
+$('rollBtn').onclick=function(){ unlock(); post('/api/tavla/roll',{id:cur.id}).then(function(r){ showErr(r); if(r&&r.error&&cur) renderGame(); }); }; /* hata olursa Zar At tuşu geri gelsin */
 $('rollOv').addEventListener('pointerdown',function(e){ e.stopPropagation(); });
 $('rollOv').onclick=function(e){ e.stopPropagation(); $('rollOv').classList.add('hidden'); $('rollBtn').onclick(); };
 $('undoBtn').onclick=function(){ sel=null; post('/api/tavla/undo',{id:cur.id}).then(showErr); };

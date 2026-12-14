@@ -376,12 +376,14 @@ TV.setState = function (st) {
   st.pieces.forEach((p) => want[p.c].push(p));
   ['w', 'b'].forEach((c) => {
     while (pieces[c].length < 15) { const m = makePiece(c); m.visible = false; pieces[c].push(m); }
-    const free = pieces[c].slice(); const assign = [];
-    want[c].forEach((p) => {
-      const tp = S(p.x, p.y); let bi = 0, bd = 1e9;
-      free.forEach((m, i) => { const d = m.visible ? m.position.distanceTo(tp) : 5; if (d < bd) { bd = d; bi = i; } });
-      assign.push([free.splice(bi, 1)[0], p]);
-    });
+    // yerinde duran pullar kimliğini korusun: tüm (pul, hedef) çiftleri en kısa mesafeden başlayarak eşleşir.
+    // (Eskiden sırayla en yakını seçiliyordu; bu, oynanan pul yerine başka bir pulun geriye kayması gibi görünüyordu.)
+    const all = pieces[c], pairs = [];
+    want[c].forEach((p, wi) => { const tp = S(p.x, p.y); all.forEach((m, mi) => pairs.push([m.visible ? m.position.distanceTo(tp) : 5, wi, mi])); });
+    pairs.sort((x, y) => x[0] - y[0]);
+    const usedW = new Set(), usedM = new Set(), assign = [];
+    for (const [, wi, mi] of pairs) { if (usedW.has(wi) || usedM.has(mi)) continue; usedW.add(wi); usedM.add(mi); assign.push([all[mi], want[c][wi]]); }
+    const free = all.filter((m, mi) => !usedM.has(mi));
     // çok sayıda pul aynı anda yer değiştiriyorsa (hazneden çıkış / toplanma) sırayla gitsin
     const moving = assign.filter(([m, p]) => m.visible && m.position.distanceTo(targetOf(p).to) > 0.003);
     const bulk = moving.length > 3;
@@ -407,7 +409,8 @@ TV.setState = function (st) {
     lastKey = st.dice.key; clearDice(); diceDone = null;
     if (st.dice.vals && st.dice.vals.length) {
       const mine = st.dice.fromMe; const fromZ = mine ? 0.42 : -0.42;
-      st.dice.vals.forEach((v, i) => throwDie(v, fromZ, st.dice.opening ? (i === 0 ? 0.22 : -0.22) : (mine ? 0.22 : -0.22), (Math.random() - .5) * 0.06, i));
+      st.dice.vals.forEach((v, i) => throwDie(v, st.dice.sides ? (st.dice.sides[i] > 0 ? 0.42 : -0.42) : fromZ, st.dice.sides ? st.dice.sides[i] : st.dice.opening ? (i === 0 ? 0.22 : -0.22) : (mine ? 0.22 : -0.22), (Math.random() - .5) * 0.06, i));
+      if (st.dice.still) dice.forEach((d, i) => { if (st.dice.still[i]) d.t = 5; });
       diceDone = st.dice.onDone || null;
       if (st.dice.animate === false) dice.forEach((d) => { d.t = 5; });
     }

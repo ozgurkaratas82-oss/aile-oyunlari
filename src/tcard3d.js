@@ -9,6 +9,7 @@ window.TCARD3D = T;
 let renderer, scene, camera, host, cardEl, canvas, W = 1, H = 1, LOW = false;
 let table, card, cardKey = '', chips = {}, overlays = [], dealT = 0, bumpTex = null;
 const loader = new THREE.TextureLoader();
+THREE.DefaultLoadingManager.onLoad = () => { if (T.ok) wake(150); };
 const imgs = {};
 function img(url) { if (imgs[url]) return imgs[url]; const i = new Image(); i.src = url; imgs[url] = i; i.onload = () => { cardKey = ''; T.sync(); }; return i; }
 
@@ -171,6 +172,8 @@ T.sync = function () {
       : new THREE.MeshBasicMaterial({ map: frameTexture(), transparent: true, depthWrite: false }));
     pl.rotation.x = -Math.PI / 2; pl.position.set(c.ax + c.w / 2, 3.2, c.ay + c.h / 2); pl.userData.pulse = c.last; scene.add(pl); overlays.push(pl);
   });
+  if (overlays.some((o) => o.userData.pulse)) pulseFrom = performance.now();
+  wake(900);
 };
 function buildCard(cr, tex) {
   if (card) { scene.remove(card); card.geometry.dispose(); }
@@ -215,10 +218,17 @@ function loop(now) {
     m.position.set(u.x, y + lift, u.z);
     if (u.ao) { const sc = u.D * (1.25 + lift / 120); u.ao.scale.set(sc, sc, 1); u.ao.position.set(u.x + u.D * 0.1 + lift * 0.25, 2.75, u.z + u.D * 0.1 + lift * 0.2); u.ao.material.opacity = Math.max(0.15, 1 - lift / 110); }
   });
-  overlays.forEach((o) => { if (o.userData.pulse) o.material.opacity = 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(now / 180)); });
+  let pulsing = false; overlays.forEach((o) => { if (o.userData.pulse) { pulsing = true; o.material.opacity = 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(now / 180)); } });
+  if (now < wakeUntil) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
-  requestAnimationFrame(loop);
+  // pil tasarrufu: sadece bir şey değişince tam hızda çiz; son taş parıltısı saniyede ~8 kare, ekran kapalıyken hiç
+  if (now < wakeUntil) requestAnimationFrame(loop);
+  else if (pulsing && now - pulseFrom < 12000 && !document.hidden) setTimeout(() => requestAnimationFrame(loop), 120);
+  else rafOn = false;
 }
+let rafOn = false, wakeUntil = 0, pulseFrom = 0;
+function wake(ms) { const n = performance.now(); wakeUntil = Math.max(wakeUntil, n + (ms || 60)); if (!rafOn) { rafOn = true; requestAnimationFrame(loop); } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && T.ok) wake(200); });
 T.mount = function (sceneEl, cEl) {
   if (T.ok || !T.supported()) return T.ok;
   host = sceneEl; cardEl = cEl; LOW = (navigator.hardwareConcurrency || 4) <= 4;
@@ -244,6 +254,6 @@ T.mount = function (sceneEl, cEl) {
   new ResizeObserver(() => T.sync()).observe(host);
   new MutationObserver(() => T.sync()).observe(cardEl, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   window.addEventListener('scroll', () => {}, { passive: true });
-  requestAnimationFrame(loop);
+  renderer.shadowMap.autoUpdate = false; wake(1200);
   return true;
 };

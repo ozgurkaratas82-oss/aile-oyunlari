@@ -36,9 +36,16 @@ function ballMat(n) {
 
 // ---------- makine: dik duran paslanmaz çelik tambur (çekiliş makinesi) ----------
 const DD = 0.24; // tambur derinliği (z)
-let trayBalls = [];
+let trayBalls = [], rackGrp = null, counter = null, trayN = 0, rackK = 10;
 const TRAY_Y = 0.115, TRAY_Z = 0.42;
-function trayPos(i) { return new THREE.Vector3(-0.27 + i * (BR * 2 + 0.006), TRAY_Y + BR, TRAY_Z); }
+// çıkan toplar rafı: her sırada rackK top; en yeni sıra önde, eskiler arkada (her geri sıra biraz yüksekte, basamak gibi)
+const RDX = BR * 2 + 0.008, RDZ = BR * 2 + 0.016, RSTEP = 0.02, RBACK = 0.33;
+function rackRows(n) { return Math.max(1, Math.ceil(n / rackK)); }
+function rackFrontZ(n) { return RBACK + (rackRows(n) - 1) * RDZ; }
+function trayPos(i, n) {
+  const rows = rackRows(n), r = Math.floor(i / rackK), c = i % rackK, back = rows - 1 - r;
+  return new THREE.Vector3((c - (rackK - 1) / 2) * RDX, TRAY_Y + BR + back * RSTEP, rackFrontZ(n) - back * RDZ);
+}
 function build() {
   const steel = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.16 });
   const steelDark = new THREE.MeshStandardMaterial({ color: 0xa9b0b9, metalness: 1, roughness: 0.28 });
@@ -47,9 +54,8 @@ function build() {
   const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.9 }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.receiveShadow = true; scene.add(floor);
   // beyaz tezgâh + önde topların dizildiği ray
-  const counter = new THREE.Mesh(new RoundedBoxGeometry(1.0, 0.1, 0.62, 4, 0.02), white); counter.position.set(0, 0.05, 0.12); counter.castShadow = counter.receiveShadow = true; scene.add(counter);
-  const rail = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.018, 0.075, 3, 0.006), steelDark); rail.position.set(-0.03, TRAY_Y - 0.007, TRAY_Z); rail.receiveShadow = true; scene.add(rail);
-  for (const sz of [-1, 1]) { const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.66, 8), steel); lip.rotation.z = Math.PI / 2; lip.position.set(-0.03, TRAY_Y + 0.012, TRAY_Z + sz * 0.033); scene.add(lip); }
+  counter = new THREE.Mesh(new RoundedBoxGeometry(1, 0.1, 1, 4, 0.012), white); counter.castShadow = counter.receiveShadow = true; scene.add(counter);
+  C._mats = { white, steel, steelDark };
   // ayaklar: iki yanda çelik A-ayak + mil
   for (const sx of [-1, 1]) {
     const x = sx * (DD / 2 + 0.06);
@@ -83,7 +89,7 @@ function build() {
   funnel.rotation.x = Math.PI / 2; funnel.position.set(0, CY, DD / 2 + 0.075); scene.add(funnel);
   crank = new THREE.Group(); scene.add(crank); // (dönüş tamburun kendisinde)
   // huniden tezgâha inen çelik boru
-  const tube = new THREE.CatmullRomCurve3([new THREE.Vector3(0, CY, DD / 2 + 0.1), new THREE.Vector3(0, CY - 0.05, DD / 2 + 0.16), new THREE.Vector3(0.04, 0.24, TRAY_Z - 0.06), new THREE.Vector3(0.2, TRAY_Y + BR + 0.01, TRAY_Z)]);
+  const tube = new THREE.CatmullRomCurve3([new THREE.Vector3(0, CY, DD / 2 + 0.1), new THREE.Vector3(0, CY - 0.05, DD / 2 + 0.16), new THREE.Vector3(0.05, 0.2, DD / 2 + 0.2), new THREE.Vector3(0.16, TRAY_Y + BR + 0.01, RBACK - 0.07)]);
   C._path = tube;
   const tm = new THREE.Mesh(new THREE.TubeGeometry(tube, 48, BR + 0.006, 16, false), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transmission: LOW ? 0 : 0.9, transparent: true, opacity: LOW ? 0.25 : 0.5, thickness: 0.01, metalness: 0 }));
   scene.add(tm);
@@ -134,7 +140,48 @@ function physics(dt) {
 }
 function setTray(list) {
   trayBalls.forEach((m) => scene.remove(m)); trayBalls = [];
-  (list || []).slice(-8).forEach((n, i) => { const m = new THREE.Mesh(ballGeo, ballMat(n)); m.position.copy(trayPos(i)); m.rotation.y = 0; m.castShadow = true; scene.add(m); trayBalls.push(m); });
+  if (rackGrp) { scene.remove(rackGrp); rackGrp.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+  list = list || []; const n = list.length; trayN = n;
+  const rows = rackRows(n), w = rackK * RDX + 0.05, M = C._mats;
+  // tezgâh: makinenin arkasından rafın önüne kadar
+  const zBack = -DD / 2 - 0.16, zFront = rackFrontZ(n) + RDZ / 2 + 0.05, cw = Math.max(0.62, w + 0.1);
+  counter.scale.set(cw, 1, zFront - zBack); counter.position.set(0, 0.05, (zFront + zBack) / 2);
+  rackGrp = new THREE.Group(); scene.add(rackGrp);
+  for (let r = 0; r < rows; r++) {
+    const back = rows - 1 - r, z = rackFrontZ(n) - back * RDZ, y = TRAY_Y + back * RSTEP;
+    if (back > 0) { const st = new THREE.Mesh(new THREE.BoxGeometry(w, back * RSTEP, RDZ), M.white); st.position.set(0, TRAY_Y + back * RSTEP / 2 - 0.005, z); st.receiveShadow = true; rackGrp.add(st); }
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(w, 0.012, RDZ * 0.82), M.steelDark); rail.position.set(0, y - 0.002, z); rail.receiveShadow = true; rackGrp.add(rail);
+  }
+  list.forEach((num, i) => { const m = new THREE.Mesh(ballGeo, ballMat(num)); m.position.copy(trayPos(i, n)); m.rotation.y = 0; m.castShadow = !LOW; scene.add(m); trayBalls.push(m); });
+}
+// her şey (küre + raf + çıkan top) ekrana sığacak şekilde kamerayı uzaklaştır
+const _v = new THREE.Vector3();
+function fitCamera() {
+  const portrait = camera.aspect < 0.9, fz = rackFrontZ(trayN) + RDZ / 2, hw = rackK * RDX / 2 + 0.03;
+  const pts = [[-R - 0.02, CY + R + 0.02, 0], [R + 0.02, CY + R + 0.02, 0], [-R, CY - R, DD / 2 + 0.1], [R, CY - R, DD / 2 + 0.1],
+    [-hw, TRAY_Y, fz], [hw, TRAY_Y, fz], [-hw, TRAY_Y + rackRows(trayN) * RSTEP + 2 * BR, RBACK - RDZ / 2], [hw, TRAY_Y + rackRows(trayN) * RSTEP + 2 * BR, RBACK - RDZ / 2]];
+  const el = portrait ? 0.62 : 0.4; // bakış açısı (radyan): dikeyde daha yukarıdan
+  camera.fov = portrait ? 46 : 36;
+  const tgt = new THREE.Vector3(0, (CY + R + TRAY_Y) / 2 - 0.02, fz * 0.45);
+  const dir = new THREE.Vector3(0, Math.sin(el), Math.cos(el));
+  const place = (d) => { camera.position.copy(tgt).addScaledVector(dir, d); camera.lookAt(tgt); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); };
+  let hi = 6;
+  for (let pass = 0; pass < 3; pass++) {
+    let lo = 0.3; hi = 6;
+    for (let it = 0; it < 22; it++) {
+      const d = (lo + hi) / 2; place(d);
+      let ok = true; for (const p of pts) { _v.set(p[0], p[1], p[2]).project(camera); if (Math.abs(_v.x) > 0.94 || Math.abs(_v.y) > 0.88 || _v.z > 1) { ok = false; break; } }
+      if (ok) hi = d; else lo = d;
+    }
+    place(hi);
+    // resmi ekranın ortasına al (boşluk eşit kalsın)
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { _v.set(p[0], p[1], p[2]).project(camera); x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); y0 = Math.min(y0, _v.y); y1 = Math.max(y1, _v.y); }
+    const hh = Math.tan(camera.fov * Math.PI / 360) * hi, hw2 = hh * camera.aspect;
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    tgt.addScaledVector(up, (y0 + y1) / 2 * hh).addScaledVector(rt, (x0 + x1) / 2 * hw2);
+  }
+  place(hi);
+  C._tgt = tgt; C._dir = dir; C._dist = hi;
 }
 
 // ---------- döngü ----------
@@ -155,9 +202,8 @@ function loop(now) {
 function resize() {
   if (!host) return; const w = host.clientWidth || 300, h = host.clientHeight || 300;
   renderer.setSize(w, h, false); camera.aspect = w / h;
-  if (h > w * 1.1) { camera.fov = 44 * Math.min(1.25, (h / w) / 1.4); camera.position.set(0, 0.6, 1.3); }
-  else { camera.fov = 34; camera.position.set(0, 0.54, camera.aspect > 1.8 ? 1.5 : 1.55); }
-  camera.lookAt(0, h > w * 1.1 ? 0.36 : 0.33, 0.05); camera.updateProjectionMatrix();
+  const k = camera.aspect < 0.9 ? 10 : 15; if (k !== rackK && C._list) { rackK = k; setTray(C._list); } rackK = k;
+  fitCamera();
 }
 
 // ---------- dış arayüz ----------
@@ -185,11 +231,12 @@ function setup() {
 }
 C.mount = function (el, nums, recent) {
   if (!setup()) return false;
-  host = el; host.appendChild(canvas); resize();
+  host = el; host.appendChild(canvas); C._list = (recent || []).slice();
+  { const w = host.clientWidth || 300, h = host.clientHeight || 300; rackK = (w / h) < 0.9 ? 10 : 15; }
   if (!C._rz) { C._rz = true; window.addEventListener('resize', () => { if (running) resize(); }); }
   anims.length = 0; if (reveal) { scene.remove(reveal); reveal = null; }
   const list = (nums && nums.length ? nums : Array.from({ length: 90 }, (_, i) => i + 1)).slice().sort(() => Math.random() - .5);
-  fillBalls(list); setTray(recent); omega = 0; spinning = false;
+  fillBalls(list); setTray(C._list); resize(); omega = 0; spinning = false;
   running = true; last = 0; cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop);
   // topların yerine oturması için birkaç adım
   for (let i = 0; i < 40; i++) physics(0.016);
@@ -207,9 +254,9 @@ C.reveal = function (n, cb) {
   tween(420, (t) => { const e = ease(t); m.position.lerpVectors(start, mid, e); }, () => tween(260, (t) => { m.position.lerpVectors(mid, p0, t); }, () => {
     tween(900, (t) => { const k = t * t * (3 - 2 * t); m.position.copy(path.getPoint(k)); m.rotateX(0.35); }, () => {
       // kaptan kalkıp öne gelir, büyür ve sayıyı gösterir
-      const from = m.position.clone(), to = new THREE.Vector3(0, 0.4, 0.75), q0 = m.quaternion.clone();
+      const from = m.position.clone(), to = C._tgt.clone().addScaledVector(C._dir, C._dist * 0.42).add(new THREE.Vector3(0, 0.02, 0)), q0 = m.quaternion.clone();
       const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.18, 0, 0));
-      tween(650, (t) => { const e = ease(t); m.position.lerpVectors(from, to, e); m.position.y += Math.sin(e * Math.PI) * 0.08; m.scale.setScalar(1 + e * 2.4); m.quaternion.slerpQuaternions(q0, q1, e); }, () => { reveal = m; cb && cb(); });
+      tween(650, (t) => { const e = ease(t); m.position.lerpVectors(from, to, e); m.position.y += Math.sin(e * Math.PI) * 0.08; m.scale.setScalar(1 + e * 1.6 * Math.max(1, C._dist)); m.quaternion.slerpQuaternions(q0, q1, e); }, () => { reveal = m; cb && cb(); });
     }, 0);
   }), 250);
 };

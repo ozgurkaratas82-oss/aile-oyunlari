@@ -42,7 +42,7 @@
     var st = el('style'); st.textContent = css; document.head.appendChild(st);
     /* bir menü/pencere açıkken görüşme düğmeleri ve görüntüler onun üstüne binmesin: pencere kapanınca geri gelir (görüşme sürer) */
     var hs = el('style'); hs.textContent = 'html.cv-hide #cvJoin,html.cv-hide #cvBar,html.cv-hide .cv-tile,html.cv-hide #cvSelf{visibility:hidden!important;pointer-events:none!important}'; document.head.appendChild(hs);
-    setInterval(function () { var on = false, A = innerWidth * innerHeight; var els = document.querySelectorAll('.modal,.sheet,#sheet,#invSheet,#dvSheet,#temaPick,[role=dialog],.celebrate,#scoreModal,#lvModal,#startMenu');
+    setInterval(function () { var on = false, A = innerWidth * innerHeight; var els = document.querySelectorAll('.modal,.sheet,#sheet,#invSheet,#dvSheet,#temaPick,[role=dialog],.celebrate,#scoreModal,#lvModal,#startMenu,.draw-ov');
       for (var i = 0; i < els.length && !on; i++) { var e = els[i]; if (e.closest('#cvBar,#cvJoin,.cv-tile,#cvRing')) continue; if (e.classList.contains('hidden')) continue; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue; var r = e.getBoundingClientRect(); if (r.width * r.height > A * 0.2) on = true; }
       document.documentElement.classList.toggle('cv-hide', on); }, 350);
     var j = el('div'); j.id = 'cvJoin';
