@@ -4819,16 +4819,16 @@ var require_ranks = __commonJS({
     function up(cmd) {
       return fetch(UP, { method: "POST", headers: { Authorization: "Bearer " + UPT, "Content-Type": "application/json" }, body: JSON.stringify(cmd) }).then((r) => r.json());
     }
-    if (UP && UPT && typeof fetch === "function") up(["GET", "aile-puan"]).then((r) => {
+    var upReady = UP && UPT && typeof fetch === "function" ? up(["GET", "aile-puan"]).then((r) => {
       try {
         const d = JSON.parse(r.result || "{}");
         Object.keys(d).forEach((k) => {
-          if (!P[k] || d[k].pts > P[k].pts) P[k] = d[k];
+          if (d[k] && typeof d[k] === "object") restore(d[k].name || k, d[k]);
         });
       } catch (e) {
       }
     }).catch(() => {
-    });
+    }) : Promise.resolve();
     var saveT = null;
     function save2() {
       clearTimeout(saveT);
@@ -4936,7 +4936,7 @@ var require_ranks = __commonJS({
     function restore(name, r) {
       const k = key(name);
       if (!k || !r || typeof r !== "object") return false;
-      const b = fix(JSON.parse(JSON.stringify({ name: String(name).trim().slice(0, 20), pts: r.pts, win: r.win, lose: r.lose, okey: r.okey, tavla: r.tavla, g: r.g && typeof r.g === "object" ? r.g : void 0 })));
+      const b = fix(JSON.parse(JSON.stringify({ name: String(name).trim().slice(0, 20), pts: r.pts, win: r.win, lose: r.lose, okey: r.okey, tavla: r.tavla, fix160: r.fix160 ? 1 : void 0, g: r.g && typeof r.g === "object" ? r.g : void 0 })));
       const c = P[k];
       if (!c) {
         P[k] = b;
@@ -4969,6 +4969,14 @@ var require_ranks = __commonJS({
         return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name };
       });
     }
+    upReady.then(() => {
+      const r = rec("\xD6zg\xFCr");
+      if (!r || r.fix160) return;
+      if (r.g.okey.pts < 160) r.g.okey.pts = 160;
+      r.fix160 = 1;
+      fix(r);
+      save2();
+    });
     module2.exports = { win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
   }
 });

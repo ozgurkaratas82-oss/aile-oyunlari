@@ -8,7 +8,7 @@ let P = {}; try { P = JSON.parse(fs.readFileSync(FILE, 'utf8')) || {}; } catch (
 // 3) her oyuncunun telefonu kendi kaydının yedeğini tutar; sunucu sıfırlanırsa telefon geri yükler (restore)
 const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
 function up(cmd) { return fetch(UP, { method: 'POST', headers: { Authorization: 'Bearer ' + UPT, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
-if (UP && UPT && typeof fetch === 'function') up(['GET', 'aile-puan']).then((r) => { try { const d = JSON.parse(r.result || '{}'); Object.keys(d).forEach((k) => { if (!P[k] || d[k].pts > P[k].pts) P[k] = d[k]; }); } catch (e) {} }).catch(() => {});
+const upReady = (UP && UPT && typeof fetch === 'function') ? up(['GET', 'aile-puan']).then((r) => { try { const d = JSON.parse(r.result || '{}'); Object.keys(d).forEach((k) => { if (d[k] && typeof d[k] === 'object') restore(d[k].name || k, d[k]); }); /* oyun oyun en büyük değer: hiçbir oyunun puanı kaybolmaz */ } catch (e) {} }).catch(() => {}) : Promise.resolve();
 let saveT = null; function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(FILE, JSON.stringify(P)); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'aile-puan', JSON.stringify(P)]).catch(() => {}); }, 800); }
 const LEVELS = [
   { min: 0, name: 'Acemi', icon: '🌱' }, { min: 40, name: 'Çırak', icon: '🔰' }, { min: 120, name: 'Kalfa', icon: '⭐' },
@@ -37,11 +37,13 @@ function raw(name) { const r = fix(P[key(name)]); return r ? JSON.parse(JSON.str
 /* telefonun yedeğinden geri yükleme: sunucu yeniden başlayıp kayıt silinse ya da arada yeni kayıt açılsa bile
    her oyunun puanı/kazanma/kaybetme sayısı için yedekteki büyük değer korunur — puan silinmez */
 function restore(name, r) { const k = key(name); if (!k || !r || typeof r !== 'object') return false;
-  const b = fix(JSON.parse(JSON.stringify({ name: String(name).trim().slice(0, 20), pts: r.pts, win: r.win, lose: r.lose, okey: r.okey, tavla: r.tavla, g: r.g && typeof r.g === 'object' ? r.g : undefined })));
+  const b = fix(JSON.parse(JSON.stringify({ name: String(name).trim().slice(0, 20), pts: r.pts, win: r.win, lose: r.lose, okey: r.okey, tavla: r.tavla, fix160: r.fix160 ? 1 : undefined, g: r.g && typeof r.g === 'object' ? r.g : undefined })));
   const c = P[k]; if (!c) { P[k] = b; save(); return true; } fix(c);
   let ch = false; GAMES.forEach((g) => ['pts', 'win', 'lose'].forEach((f) => { if (b.g[g][f] > c.g[g][f]) { c.g[g][f] = b.g[g][f]; ch = true; } })); if (ch) { fix(c); save(); } return ch; }
 /* ana menü unvanı: oynanan oyunların (puanı ya da maçı olan) puan ortalamasına göre */
 function overall(name) { const r = fix(P[key(name)]); const pl = r ? GAMES.filter((g) => r.g[g].pts || r.g[g].win || r.g[g].lose) : [];
   const avg = pl.length ? Math.round(pl.reduce((a, g) => a + r.g[g].pts, 0) / pl.length) : 0; return Object.assign({ pts: avg, games: pl.length }, level(avg)); }
 function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, game).pts - gs(a, game).pts).slice(0, n || 10).map((r) => { const x = gs(r, game), L = level(x.pts); return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name }; }); }
+// tek seferlik düzeltme: Özgür'ün kaybolan 160 Okey puanı geri verilir (bir kez; sonra tekrar etmez)
+upReady.then(() => { const r = rec('Özgür'); if (!r || r.fix160) return; if (r.g.okey.pts < 160) r.g.okey.pts = 160; r.fix160 = 1; fix(r); save(); });
 module.exports = { win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
