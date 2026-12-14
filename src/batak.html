@@ -276,9 +276,10 @@ function enter(id){ TID=id; LSs('batak_table',id); lobbyClose(); history.replace
   if(ES) ES.close(); ES=new EventSource('/batak/events?pid='+encodeURIComponent(myPid())+'&table='+encodeURIComponent(id));
   ES.addEventListener('table',function(e){ try{ onSnap(JSON.parse(e.data)); }catch(x){ console.log(x); } });
   ES.addEventListener('gone',function(){ toast('Masa kapandı.'); leaveLocal(); });
+  ES.addEventListener('kicked',function(){ toast('Yönetici seni masadan çıkardı.'); leaveLocal(); });
   ES.addEventListener('lobby',function(){ /* masada değilim: katıl */ post('join',{id:id}).then(function(r){ if(!r||!r.ok){ leaveLocal(); } }); });
 }
-function leaveLocal(){ if(ES){ ES.close(); ES=null; } ST=null; TID=null; LSs('batak_table',null); $('modal').classList.add('hidden'); history.replaceState(null,'','/iskambil#batak'); show('scrBatak'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
+function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } ST=null; TID=null; LSs('batak_table',null); $('modal').classList.add('hidden'); history.replaceState(null,'','/iskambil#batak'); show('scrBatak'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
 $('exitBtn').onclick=function(){ if(ST && ST.phase!=='over' && ST.phase!=='wait' && !confirm('Oyundan çıkmak istiyor musun? Yerine bilgisayar oynar; sonra Devam Et ile dönebilirsin.')) return; if(ES){ ES.close(); ES=null; } show('scrBatak'); };
 $('waitLeave').onclick=function(){ post('leave',{id:TID}); leaveLocal(); };
 $('waitStart').onclick=function(){ post('start',{id:TID}); };
@@ -290,6 +291,7 @@ var V=function(s){ return ST?(s-ST.mySeat+4)%4:s; }; // ekrandaki yer: 0 alt (be
 function onSnap(sn){
   var first=!ST; var old=ST; ST=sn;
   if(sn.mySeat<0){ post('join',{id:sn.id}); return; }
+  if(window.AO_IZIN) AO_IZIN.show(sn.izin, function(v){ post('izin',{id:TID,v:v}); });
   if(sn.phase==='wait'){ show('scrWait'); renderWait(sn); return; }
   if($('game').classList.contains('hidden')) show('game');
   setupCall(sn);

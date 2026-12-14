@@ -8,7 +8,10 @@ const is101 = (t) => t.mode === '101' || t.mode === '101k';
 const tables = {};          // id -> masa
 const okClients = new Set(); // { res, pid }
 const RENK_KAT = { y: 2, b: 3, r: 4, k: 5 };
-const BOT_NAMES = ['Robot Ali', 'Robot Ayşe', 'Robot Veli'];
+const BN = require('./botnames.js');
+const STAT = require('./stats.js');
+const NM = require('./names.js');
+const AL = require('./adminlog.js');
 const left = (s) => (s + 3) % 4;
 
 function send(c, ev, data) { try { c.res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch (e) {} }
@@ -41,6 +44,7 @@ function snap(t, pid) {
     deckN: t.deck ? t.deck.length : 0,
     ind: t.ind, okey: t.okey, turn: t.turn, tphase: t.tphase, scores: t.scores, starter: t.starter, rolls: t.rolls || null, cand: t.cand || null, left: t.turnAt ? Math.max(0, t.turnAt + TURN_MS - Date.now()) : null, turnMs: TURN_MS, warnMs: WARN_MS,
     last: t.lastEnd || null, o: t.o && is101(t) ? t.o : null,
+    izin: (t.izin && t.izin[pid]) || null,
   };
 }
 function evFor(e, seat) { // desteden çekilen taşı yalnızca çeken görür
@@ -285,13 +289,16 @@ function botStep(t) {
 function api(act, b, res, json) {
   const pid = String(b.pid || ''); const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Oyuncu';
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
+  if ((act === 'create' || act === 'join') && !NM.ok(name, pid)) return json(res, 403, { error: NM.MSG });
   if (act === 'create') {
     for (const t of Object.values(tables)) if (t.phase === 'lobby' && seatOf(t, pid) >= 0) leave(t, pid);
     const id = crypto.randomBytes(3).toString('hex');
     const t = { id, host: pid, mode: ['renkli', '101', '101k'].includes(b.mode) ? b.mode : 'klasik', seats: [{ pid, name }, null, null, null], phase: 'lobby', scores: ['101', '101k'].includes(b.mode) ? [0, 0, 0, 0] : [20, 20, 20, 20], hand: 0, starter: null, seq: 0, log: [] };
-    tables[id] = t; pushLobby(); return json(res, 200, { ok: true, id });
+    tables[id] = t; t.created = Date.now(); STAT.hit('okey', 'online'); AL.add('okey', '🌐 ' + name + ' Okey masası açtı'); pushLobby(); return json(res, 200, { ok: true, id });
   }
-  const t = tables[b.id]; if (!t) return json(res, 404, { error: 'Masa bulunamadı.' });
+  const t = tables[b.id]; if (!t) return json(res, 404, { error: 'Masa bulunamadı.' }); t.touched = Date.now();
+  if (act === 'izin') { t.izin = t.izin || {}; AL.add('okey', (b.v === 'yes' && t.izin[pid] ? '✅ ' + name + ' elini görmene izin verdi' : '⛔ ' + name + ' izin vermedi / izni kapattı')); if (b.v === 'yes' && t.izin[pid]) t.izin[pid] = 'yes'; else delete t.izin[pid]; push(t); return json(res, 200, { ok: true }); }
+  if (act === 'join' && t.ban && t.ban[pid]) return json(res, 403, { error: 'Yönetici seni bu masadan çıkardı.' });
   if (act === 'join') {
     let s = seatOf(t, pid);
     if (s < 0) {
@@ -300,7 +307,7 @@ function api(act, b, res, json) {
       } else { s = b.watch ? -1 : Number.isInteger(b.seat) && !t.seats[b.seat] ? b.seat : t.seats.findIndex((x) => !x); }
       if (s < 0) { t.watchers = t.watchers || {}; t.watchers[pid] = Object.assign(t.watchers[pid] || {}, { name }); push(t); pushLobby(); return json(res, 200, { ok: true, watch: true }); }
       const was = t.seats[s]; if (t.watchers) delete t.watchers[pid];
-      t.seats[s] = { pid, name };
+      t.seats[s] = { pid, name }; AL.add('okey', '👤 ' + name + ' Okey masasına katıldı');
       if (t.phase !== 'lobby') log(t, { t: 'sit', s, name, was: was ? was.name : '' });
     } else t.seats[s].name = name;
     push(t); pushLobby(); return json(res, 200, { ok: true, seat: s });
@@ -310,7 +317,7 @@ function api(act, b, res, json) {
   if (act === 'start') {
     if (t.host !== pid) return json(res, 403, { error: 'Oyunu masayı açan başlatır.' });
     if (t.phase !== 'lobby') return json(res, 400, { error: 'Oyun zaten başladı.' });
-    let k = 0; for (let s = 0; s < 4; s++) if (!t.seats[s]) t.seats[s] = { pid: 'bot' + s, name: BOT_NAMES[k++] || 'Robot', bot: true };
+    { const empty = [0, 1, 2, 3].filter((s) => !t.seats[s]); const nm = BN.pick(empty.length, t.seats.filter(Boolean).map((x) => x.name)); empty.forEach((s, i) => { t.seats[s] = { pid: 'bot' + s, name: nm[i], bot: true }; }); }
     startDice(t); pushLobby(); return json(res, 200, { ok: true });
   }
   if (act === 'go') { const s = seatOf(t, pid); if (t.phase !== 'ready' || s !== t.starter) return json(res, 400, { error: 'Oyunu en büyük zarı atan başlatır.' }); clearTimeout(t.goTimer); deal(t); return json(res, 200, { ok: true }); }
@@ -338,7 +345,7 @@ function api(act, b, res, json) {
   push(t); schedule(t);
   return json(res, 200, { ok: true });
 }
-function leave(t, pid, resign, auto) {
+function leave(t, pid, resign, auto) { if (t.izin) delete t.izin[pid];
   const s = seatOf(t, pid);
   if (s < 0) { if (watcherOf(t, pid)) { delete t.watchers[pid]; for (const c of okClients) if (c.pid === pid && c.table === t.id) c.table = null; push(t); } return; }
   if (t.phase === 'lobby') {
@@ -363,7 +370,7 @@ function events(req, res, url) {
   okClients.add(c);
   if (c.table) { const t = tables[c.table]; c.seq = t.seq; send(c, 'table', { snap: snap(t, pid), events: [] }); push(t); }
   else send(c, 'lobby', lobbyList());
-  req.on('close', () => { okClients.delete(c); const t = tables[c.table]; if (t) push(t); });
+  req.on('close', () => { okClients.delete(c); const t = tables[c.table]; if (t && t.izin && t.izin[c.pid] && !online(c.pid)) { delete t.izin[c.pid]; AL.add('okey', '🔒 Oyuncu oyundan çıktı, el görme izni bitti'); } if (t) push(t); });
 }
 // masaya katılınca istemci yeni bir olay akışı açar (table parametresiyle)
 setInterval(() => { for (const c of okClients) { try { c.res.write(': k\n\n'); } catch (e) {} } }, 20000);
@@ -392,4 +399,21 @@ setInterval(() => {
     });
   }
 }, 10000);
-module.exports = { api, events, tables };
+function adminAct(islem, id, k) {
+  const t = tables[id]; if (!t) return { error: 'Masa bulunamadı.' };
+  if (islem === 'kapat') { clearTimeout(t.botTimer); clearTimeout(t.nextTimer); delete tables[t.id]; for (const c of okClients) if (c.table === t.id) { send(c, 'kicked', { kapat: 1 }); c.table = null; } pushLobby(); return { ok: true }; }
+  const x = t.seats[k]; if (!x || x.bot) return { error: 'Bu koltukta oyuncu yok.' };
+  if (islem === 'at') {
+    t.ban = t.ban || {}; t.ban[x.pid] = 1; if (t.izin) delete t.izin[x.pid];
+    for (const c of okClients) if (c.pid === x.pid && c.table === t.id) send(c, 'kicked', {});
+    leave(t, x.pid, false, false);
+    if (tables[t.id] && t.seats[k] && t.seats[k].bot) { t.seats[k].name = BN.pick(1, t.seats.filter(Boolean).map((y) => y.name))[0]; push(t); }
+    return { ok: true };
+  }
+  if (islem === 'izin') { t.izin = t.izin || {}; if (t.izin[x.pid] !== 'yes') t.izin[x.pid] = 'asked'; push(t); return { ok: true }; }
+  if (islem === 'el') { if (!t.izin || t.izin[x.pid] !== 'yes' || !online(x.pid)) return { error: 'Oyuncu izin vermedi ya da oyunda değil.' }; return { ok: true, el: t.hands ? t.hands[k].filter(Boolean) : [], okey: t.okey, oyun: 'okey' }; }
+  return { error: 'Bilinmeyen işlem.' };
+}
+function adminList() { return Object.values(tables).map((t) => ({ oyun: 'okey', id: t.id, tur: { klasik: 'Klasik', renkli: 'Renkli', '101': '101', '101k': '101 Katlamalı' }[t.mode] || t.mode, durum: t.phase === 'lobby' ? 'bekliyor' : t.phase === 'over' ? 'el bitti' : 'el ' + (t.hand || 1), acilis: t.created || null, son: t.touched || null,
+  oyuncular: t.seats.map((x) => (x ? { ad: x.name, bot: !!x.bot, cevrimici: x.bot ? false : online(x.pid), izin: x.bot ? null : ((t.izin || {})[x.pid] || null) } : null)) })); }
+module.exports = { adminAct, adminList, api, events, tables };

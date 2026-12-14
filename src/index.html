@@ -959,7 +959,7 @@ $('joinBtn').onclick = function(){
   unlockAudio();
   var name=$('nameInp').value.trim(); if(!name){ $('joinErr').textContent='Lütfen adını yaz.'; return; }
   $('joinBtn').disabled=true;
-  post('/api/join',{name:name,pid:pid,watch:false}).then(function(r){
+  post('/api/join',{name:name,pid:pid,watch:false,dev:(function(){ try{ return localStorage.getItem('ao_pid')||''; }catch(e){ return ''; } })()}).then(function(r){
     $('joinBtn').disabled=false;
     if (r.error){ $('joinErr').textContent=r.error; return; }
     pid=r.pid; LS.set('tb_pid',pid); LS.set('tb_name',name); $('joinErr').textContent='';
@@ -970,7 +970,7 @@ $('nameInp').addEventListener('keydown', function(e){ if(e.key==='Enter') $('joi
 $('onlyAdminBtn').onclick = function(){
   unlockAudio();
   var name=$('nameInp').value.trim() || 'Ev Ekranı';
-  post('/api/join',{name:name,pid:pid,watch:true}).then(function(r){
+  post('/api/join',{name:name,pid:pid,watch:true,dev:(function(){ try{ return localStorage.getItem('ao_pid')||''; }catch(e){ return ''; } })()}).then(function(r){
     if (r.error){ $('joinErr').textContent=r.error; return; }
     pid=r.pid; LS.set('tb_pid',pid); connect();
   });

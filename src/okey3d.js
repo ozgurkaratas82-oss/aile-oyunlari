@@ -2258,6 +2258,7 @@ function netConnect(table) {
   NET.es = es;
   es.addEventListener('lobby', (e) => { try { renderLobby(JSON.parse(e.data)); } catch (x) {} });
   es.addEventListener('table', (e) => { try { onTable(JSON.parse(e.data)); } catch (x) { console.error(x); } });
+  es.addEventListener('kicked', (e) => { let k = {}; try { k = JSON.parse(e.data); } catch (x) {} toast(k.kapat ? 'Yönetici masayı kapattı.' : 'Yönetici seni masadan çıkardı.'); if (window.AO_IZIN) AO_IZIN.show(null); NET.on = false; LSs('okey_table', ''); setTimeout(() => netConnect(null), 300); });
 }
 function setSeatName(v, name, bot, bd) {
   NAMES[v] = name; seats[v].name = name;
@@ -2290,7 +2291,8 @@ function renderLobby(list) {
 }
 function onTable(msg) {
   const sn = msg.snap; NET.snap = sn;
-  if (sn.mySeat < 0) { NET.on = false; LSs('okey_table', ''); netConnect(null); return; }
+  if (sn.mySeat < 0) { if (window.AO_IZIN) AO_IZIN.show(null); NET.on = false; LSs('okey_table', ''); netConnect(null); return; }
+  if (window.AO_IZIN) AO_IZIN.show(sn.watch ? null : sn.izin, (v) => netPost('izin', { v }));
   const seatChanged = NET.on && (NET.my !== sn.mySeat || !!NET.watch !== !!sn.watch);
   const seatChanged2 = NET.on && NET.watch && !!NET.peeking !== !!sn.peeking;
   NET.watch = !!sn.watch; NET.peeking = sn.peeking !== false; document.documentElement.classList.toggle('watch', NET.watch);
@@ -2533,7 +2535,7 @@ function askLevel(go) { /* bilgisayara karşı: zorluk sorulur */
     b.onclick = () => { unlock(); m.classList.add('hidden'); const lv = b.dataset.lv; if (!lv) { $('startMenu').classList.remove('hidden'); return; } LSs('okey_level', lv); G.level = lv; go(); }; });
   m.classList.remove('hidden');
 }
-function newGame(mode) { lsSet(null, mode); G.took = [[], [], [], []]; if (!G.level) G.level = LSg('okey_level') || 'orta'; G.mode = mode; G.scores = mode === '101' || mode === '101k' || mode === '101h' ? [0, 0, 0, 0] : [20, 20, 20, 20]; G.hand = 0; G.phase = 'idle'; clearTable(); localDice((st) => { G.starter = st; deal(); }); }
+function newGame(mode) { try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'okey', k: 'bot' }) }).catch(() => {}); } catch (e) {} lsSet(null, mode); G.took = [[], [], [], []]; if (!G.level) G.level = LSg('okey_level') || 'orta'; G.mode = mode; G.scores = mode === '101' || mode === '101k' || mode === '101h' ? [0, 0, 0, 0] : [20, 20, 20, 20]; G.hand = 0; G.phase = 'idle'; clearTable(); localDice((st) => { G.starter = st; deal(); }); }
 function openMenu(fromButton) {
   $('smCont').classList.add('hidden'); /* Devam Et artık her oyun türünün içinde ayrı sorulur */
   $('smMain').classList.remove('hidden'); $('smModes').classList.add('hidden'); if (window.__menuSeg) { window.__menuEl.style.display = ''; window.__menuSeg('l'); }
