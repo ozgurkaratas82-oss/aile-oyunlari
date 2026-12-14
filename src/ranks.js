@@ -7,7 +7,10 @@ let P = {}; try { P = JSON.parse(fs.readFileSync(FILE, 'utf8')) || {}; } catch (
 // Kalıcılık: 1) dosya  2) (varsa) Upstash Redis — UPSTASH_REDIS_REST_URL / _TOKEN ortam değişkenleri
 // 3) her oyuncunun telefonu kendi kaydının yedeğini tutar; sunucu sıfırlanırsa telefon geri yükler (restore)
 const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
-function up(cmd) { return fetch(UP, { method: 'POST', headers: { Authorization: 'Bearer ' + UPT, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
+const DEPO = { durum: UP && UPT ? 'bekleniyor' : 'Upstash ayarı yok (yalnız dosya + telefon yedeği)', son: null };
+function up(cmd) { return fetch(String(UP).trim().replace(/^["']|["']$/g, ''), { method: 'POST', headers: { Authorization: 'Bearer ' + String(UPT).trim().replace(/^["']|["']$/g, ''), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) })
+  .then((r) => r.json().then((j) => { DEPO.son = new Date().toISOString(); if (!r.ok || j.error) { DEPO.durum = 'HATA ' + r.status + ': ' + String(j.error || '').slice(0, 120); console.log('[puan deposu] ' + DEPO.durum); } else if (DEPO.durum !== 'bağlı') { DEPO.durum = 'bağlı'; console.log('[puan deposu] Upstash bağlı'); } return j; }))
+  .catch((e) => { DEPO.durum = 'HATA bağlantı: ' + String(e && e.message || e).slice(0, 120); console.log('[puan deposu] ' + DEPO.durum); throw e; }); }
 const upReady = (UP && UPT && typeof fetch === 'function') ? up(['GET', 'aile-puan']).then((r) => { try { const d = JSON.parse(r.result || '{}'); Object.keys(d).forEach((k) => { if (d[k] && typeof d[k] === 'object') restore(d[k].name || k, d[k]); }); /* oyun oyun en büyük değer: hiçbir oyunun puanı kaybolmaz */ } catch (e) {} }).catch(() => {}) : Promise.resolve();
 let saveT = null; function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { fs.writeFileSync(FILE, JSON.stringify(P)); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'aile-puan', JSON.stringify(P)]).catch(() => {}); }, 800); }
 const LEVELS = [
@@ -46,4 +49,4 @@ function overall(name) { const r = fix(P[key(name)]); const pl = r ? GAMES.filte
 function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, game).pts - gs(a, game).pts).slice(0, n || 10).map((r) => { const x = gs(r, game), L = level(x.pts); return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name }; }); }
 // tek seferlik düzeltme: Özgür'ün kaybolan 160 Okey puanı geri verilir (bir kez; sonra tekrar etmez)
 upReady.then(() => { const r = rec('Özgür'); if (!r || r.fix160) return; if (r.g.okey.pts < 160) r.g.okey.pts = 160; r.fix160 = 1; fix(r); save(); });
-module.exports = { win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
+module.exports = { DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };

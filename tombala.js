@@ -4816,8 +4816,23 @@ var require_ranks = __commonJS({
     }
     var UP = process.env.UPSTASH_REDIS_REST_URL;
     var UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
+    var DEPO = { durum: UP && UPT ? "bekleniyor" : "Upstash ayar\u0131 yok (yaln\u0131z dosya + telefon yede\u011Fi)", son: null };
     function up(cmd) {
-      return fetch(UP, { method: "POST", headers: { Authorization: "Bearer " + UPT, "Content-Type": "application/json" }, body: JSON.stringify(cmd) }).then((r) => r.json());
+      return fetch(String(UP).trim().replace(/^["']|["']$/g, ""), { method: "POST", headers: { Authorization: "Bearer " + String(UPT).trim().replace(/^["']|["']$/g, ""), "Content-Type": "application/json" }, body: JSON.stringify(cmd) }).then((r) => r.json().then((j) => {
+        DEPO.son = (/* @__PURE__ */ new Date()).toISOString();
+        if (!r.ok || j.error) {
+          DEPO.durum = "HATA " + r.status + ": " + String(j.error || "").slice(0, 120);
+          console.log("[puan deposu] " + DEPO.durum);
+        } else if (DEPO.durum !== "ba\u011Fl\u0131") {
+          DEPO.durum = "ba\u011Fl\u0131";
+          console.log("[puan deposu] Upstash ba\u011Fl\u0131");
+        }
+        return j;
+      })).catch((e) => {
+        DEPO.durum = "HATA ba\u011Flant\u0131: " + String(e && e.message || e).slice(0, 120);
+        console.log("[puan deposu] " + DEPO.durum);
+        throw e;
+      });
     }
     var upReady = UP && UPT && typeof fetch === "function" ? up(["GET", "aile-puan"]).then((r) => {
       try {
@@ -4977,7 +4992,7 @@ var require_ranks = __commonJS({
       fix(r);
       save2();
     });
-    module2.exports = { win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
+    module2.exports = { DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
   }
 });
 
@@ -7979,6 +7994,7 @@ var server = http.createServer(async (req, res) => {
       });
       return;
     }
+    if (req.method === "GET" && p === "/api/rank/depo") return json(res, 200, { depo: RK.DEPO.durum, son: RK.DEPO.son, oyuncu: Object.keys(RK.top(1e3)).length });
     if (req.method === "GET" && p === "/api/rank") {
       const u = new URL(req.url, "http://x");
       const nm = u.searchParams.get("name") || "", gm = RK.GAMES.includes(u.searchParams.get("game")) ? u.searchParams.get("game") : null;
