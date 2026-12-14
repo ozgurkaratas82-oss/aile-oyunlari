@@ -27,7 +27,7 @@ function lobbyList() {
 function snap(t, pid) {
   const me = seatOf(t, pid);
   return {
-    id: t.id, mode: t.mode, phase: t.phase, host: t.host === pid, round: t.round, rounds: t.rounds, seq: t.seq,
+    id: t.id, mode: t.mode, level: t.level || 'orta', phase: t.phase, host: t.host === pid, round: t.round, rounds: t.rounds, seq: t.seq,
     seats: t.seats.map((x) => (x ? { name: x.name, bot: !!x.bot, online: x.bot ? true : online(x.pid), ph: x.bot ? '' : phOf(x.pid), b: x.bot ? null : RK.badge(x.name, 'batak') } : null)),
     mySeat: me,
     myHand: me >= 0 && t.hands ? B.sortHand(t.hands[me], t.trump) : [],
@@ -50,7 +50,7 @@ function pushLobby() { for (const c of bkClients) if (!c.table) send(c, 'lobby',
 function deal(t) {
   const d = B.shuffle(B.deck(), () => crypto.randomInt(1e9) / 1e9);
   t.hands = [0, 1, 2, 3].map((i) => d.slice(i * 13, i * 13 + 13));
-  t.trick = []; t.last = null; t.taken = [0, 0, 0, 0]; t.broken = false; t.played = [];
+  t.trick = []; t.last = null; t.taken = [0, 0, 0, 0]; t.broken = false; t.played = []; t.voids = [[], [], [], []];
   t.bids = [null, null, null, null]; t.passed = [false, false, false, false]; t.bidder = null; t.bid = 0; t.endInfo = null; t.acks = {};
   if (t.mode === 'koz') { t.trump = 'S'; t.phase = 'bid'; t.turn = nxt(t.dealer); }
   else { t.trump = null; t.phase = 'bid'; t.turn = nxt(t.dealer); t.minBid = 5; }
@@ -101,6 +101,7 @@ function doPlay(t, s, c) {
   const L = B.legal(h, t.trick, t.trump, t.broken);
   if (!L.includes(c)) return ruleMsg(t, h, c);
   h.splice(h.indexOf(c), 1); t.played.push(c);
+  if (t.trick.length && B.suit(c) !== B.suit(t.trick[0].c)) { t.voids = t.voids || [[], [], [], []]; if (!t.voids[s].includes(B.suit(t.trick[0].c))) t.voids[s].push(B.suit(t.trick[0].c)); if (B.suit(c) !== t.trump && t.trump && !t.voids[s].includes(t.trump)) t.voids[s].push(t.trump); }
   if (B.suit(c) === t.trump && t.trick.length && B.suit(t.trick[0].c) !== t.trump) t.broken = true;
   if (B.suit(c) === t.trump && !t.trick.length) t.broken = true;
   t.trick.push({ s, c });
@@ -128,7 +129,7 @@ function endRound(t) {
   t.phase = over ? 'over' : 'end'; t.turn = -1; t.turnAt = 0; t.acks = {};
   if (over) {
     const mx = Math.max(...t.totals); const bots = t.seats.filter((x) => x && x.bot).length;
-    t.seats.forEach((x, s) => { if (!x || x.bot) return; if (t.totals[s] === mx) RK.win(x.name, 'batak', bots >= 3 ? 10 : 20); else RK.lose(x.name, 'batak'); });
+    t.seats.forEach((x, s) => { if (!x || x.bot) return; if (t.totals[s] === mx) RK.win(x.name, 'batak', bots >= 3 ? ({ kolay: 5, orta: 10, zor: 15 }[t.level] || 10) : 20); else RK.lose(x.name, 'batak'); });
     t.endInfo.winners = [0, 1, 2, 3].filter((s) => t.totals[s] === mx);
   }
   push(t);
@@ -150,19 +151,24 @@ function schedule(t) {
   if (!isAuto(t, s)) { const x = t.seats[s]; const wait = online(x.pid) ? (t.turnAt + TURN_MS - Date.now()) : (t.turnAt + 8000 - Date.now()); t.botTimer = setTimeout(() => schedule(t), Math.max(200, wait + 60)); return; }
   t.botTimer = setTimeout(() => { if (tables[t.id] !== t || t.turn !== s) return; botStep(t, s); push(t); schedule(t); }, t.seats[s] && t.seats[s].bot ? BOT_MS + (FAST ? 0 : Math.random() * 500) : 50);
 }
+const lvOf = (t, s) => (t.lv && t.lv[s]) || t.level || 'orta'; // (t.lv yalnız testlerde koltuk koltuk seviye için)
 function botStep(t, s) {
-  const h = t.hands[s];
+  const h = t.hands[s], lv = lvOf(t, s), jitter = lv === 'kolay' ? Math.round((Math.random() - 0.5) * 2.4) : 0;
   if (t.phase === 'bid') {
-    if (t.mode === 'koz') return doBid(t, s, B.botSoz(h));
-    const mx = B.botIhaleMax(h); const cur = Math.max(0, ...t.bids.map((x) => x || 0)); const min = Math.max(5, cur + 1);
-    const lastOne = t.passed.filter(Boolean).length === 3;
+    if (t.mode === 'koz') { const e = B.estimate(h, 'S'); let v = lv === 'zor' ? Math.round(e - 0.35) : B.botSoz(h) + jitter; return doBid(t, s, Math.max(1, Math.min(13, v))); }
+    let mx = B.botIhaleMax(h); if (lv === 'kolay' && mx) mx = Math.max(5, mx + jitter); if (lv === 'zor') { const bt = B.bestTrump(h); mx = Math.floor(bt.v + 0.15); if (mx < 5) mx = 0; }
+    const cur = Math.max(0, ...t.bids.map((x) => x || 0)); const min = Math.max(5, cur + 1);
     if (mx >= min) return doBid(t, s, min);
     return doBid(t, s, 'pas');
   }
   if (t.phase === 'trump') return doTrump(t, s, B.bestTrump(h).s);
   if (t.phase === 'play') {
-    const need = t.mode === 'koz' ? t.taken[s] < t.bids[s] : (s === t.bidder ? t.taken[s] < t.bid : true);
-    const c = B.botPlay({ hand: h, trick: t.trick, trump: t.trump, broken: t.broken, played: t.played, wantMore: need, bidder: t.mode === 'ihale' ? t.bidder : null, me: s });
+    const need = t.mode === 'koz' ? (lv === 'zor' ? true : t.taken[s] < t.bids[s]) : (s === t.bidder ? t.taken[s] < t.bid : true);
+    const st = { hand: h, trick: t.trick, trump: t.trump, broken: t.broken, played: t.played, wantMore: need, bidder: t.mode === 'ihale' ? t.bidder : null, me: s };
+    let c;
+    if (lv === 'kolay') c = B.botPlayKolay(st);
+    else if (lv === 'zor') { st.voids = (t.voids || [[], [], [], []]).map((v) => new Set(v)); st.after = []; for (let k = 1; k < 4 - t.trick.length; k++) st.after.push((s + k) % 4); c = B.botPlayZor(st); }
+    else c = B.botPlay(st);
     return doPlay(t, s, c);
   }
 }
@@ -175,13 +181,13 @@ function api(act, b, res, json) {
     for (const t of Object.values(tables)) { const s = seatOf(t, pid); if (s >= 0) leave(t, pid); }
     const id = crypto.randomBytes(3).toString('hex');
     const rounds = [5, 7, 9, 11].includes(+b.rounds) ? +b.rounds : 11;
-    const t = { id, host: pid, mode: b.mode === 'ihale' ? 'ihale' : 'koz', rounds, round: 0, seats: [{ pid, name }, null, null, null], phase: 'wait', totals: [0, 0, 0, 0], history: [], trick: [], seq: 0, created: Date.now() };
+    const t = { id, host: pid, mode: b.mode === 'ihale' ? 'ihale' : 'koz', level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta', rounds, round: 0, seats: [{ pid, name }, null, null, null], phase: 'wait', totals: [0, 0, 0, 0], history: [], trick: [], seq: 0, created: Date.now() };
     tables[id] = t;
     if (b.bots) { fillBots(t); startGame(t); }
     pushLobby(); return json(res, 200, { ok: true, id });
   }
   const t = tables[b.id]; if (!t) return json(res, 404, { error: 'Masa bulunamadı.' });
-  if (act === 'status') { const mine = seatOf(t, pid) >= 0 || t.seats.some((x) => x && x.bot && x.back === pid); return json(res, mine && t.phase !== 'over' ? 200 : 404, mine && t.phase !== 'over' ? { ok: true, mode: t.mode, round: t.round, rounds: t.rounds } : { error: 'Masa yok.' }); }
+  if (act === 'status') { const mine = seatOf(t, pid) >= 0 || t.seats.some((x) => x && x.bot && x.back === pid); return json(res, mine && t.phase !== 'over' ? 200 : 404, mine && t.phase !== 'over' ? { ok: true, level: t.level, mode: t.mode, round: t.round, rounds: t.rounds } : { error: 'Masa yok.' }); }
   if (act === 'join') {
     let s = seatOf(t, pid);
     if (s < 0) {

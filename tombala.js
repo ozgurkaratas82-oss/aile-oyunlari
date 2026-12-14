@@ -6176,6 +6176,75 @@ var require_batakrules = __commonJS({
       const nonT = L.filter((c) => suit(c) !== st.trump);
       return low(nonT.length ? nonT : L);
     }
+    function botPlayZor(st) {
+      const L = legal(st.hand, st.trick, st.trump, st.broken);
+      if (L.length === 1) return L[0];
+      const played = new Set(st.played || []), T2 = st.trump, me = st.me, voids = st.voids || [/* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set(), /* @__PURE__ */ new Set()];
+      const outside = (su) => {
+        let n = 0;
+        for (let r = 2; r <= 14; r++) {
+          const k = su + r;
+          if (!played.has(k) && !st.hand.includes(k)) n++;
+        }
+        return n;
+      };
+      const isTop = (c) => {
+        for (let r = rank(c) + 1; r <= 14; r++) {
+          const k = suit(c) + r;
+          if (!played.has(k) && !st.hand.includes(k)) return false;
+        }
+        return true;
+      };
+      const low = (a) => a.slice().sort((x, y) => (suit(x) === T2) - (suit(y) === T2) || rank(x) - rank(y))[0];
+      const high = (a) => a.slice().sort((x, y) => rank(y) - rank(x))[0];
+      const cnt = {};
+      st.hand.forEach((c) => {
+        cnt[suit(c)] = (cnt[suit(c)] || 0) + 1;
+      });
+      const others = [0, 1, 2, 3].filter((x) => x !== me);
+      const foes = st.bidder != null && st.bidder !== me ? [st.bidder] : others;
+      const canRuff = (p, su) => su !== T2 && voids[p].has(su) && !voids[p].has(T2) && outside(T2) > 0;
+      const want = st.wantMore !== false;
+      const trick = st.trick;
+      if (!trick.length) {
+        const myT = st.hand.filter((c) => suit(c) === T2);
+        if (want && st.broken && myT.length && myT.length >= outside(T2) && L.some((c) => suit(c) === T2 && isTop(c))) return high(L.filter((c) => suit(c) === T2));
+        const sure = L.filter((c) => suit(c) !== T2 && isTop(c) && !others.some((p) => canRuff(p, suit(c))));
+        if (want && sure.length) return high(sure);
+        if (want && L.some((c) => suit(c) === T2 && isTop(c)) && st.broken) return high(L.filter((c) => suit(c) === T2 && isTop(c)));
+        let pool2 = L.filter((c) => suit(c) !== T2 && !foes.some((p) => canRuff(p, suit(c))));
+        if (!pool2.length) pool2 = L.filter((c) => suit(c) !== T2);
+        if (!pool2.length) pool2 = L;
+        return pool2.slice().sort((a, b) => cnt[suit(a)] - cnt[suit(b)] || rank(a) - rank(b))[0];
+      }
+      const w = winning(trick, T2);
+      const beats = L.filter((c) => winning(trick.concat([{ s: -1, c }]), T2).c === c);
+      const rest = st.after || [];
+      const led = suit(trick[0].c);
+      const stopBidder = st.bidder != null && st.bidder !== me && (w.s === st.bidder || rest.includes(st.bidder));
+      const goFor = want || stopBidder;
+      if (goFor && beats.length) {
+        if (!rest.length) return low(beats);
+        const threat = rest.some((p) => canRuff(p, led)) && suit(beats[0]) !== T2;
+        const safe = beats.filter((c) => isTop(c) || suit(c) === T2 && suit(w.c) !== T2 && !rest.some((p) => voids[p].has(led) && !voids[p].has(T2)));
+        if (!threat && safe.length) return low(safe);
+        if (threat) {
+          const tr = beats.filter((c) => suit(c) === T2);
+          if (tr.length) return high(tr);
+        }
+        if (beats.every((c) => suit(c) === T2)) return low(beats);
+        return high(beats);
+      }
+      const nonT = L.filter((c) => suit(c) !== T2);
+      const pool = nonT.length ? nonT : L;
+      return pool.slice().sort((a, b) => isTop(a) - isTop(b) || cnt[suit(a)] - cnt[suit(b)] || rank(a) - rank(b))[0];
+    }
+    function botPlayKolay(st, rnd) {
+      rnd = rnd || Math.random;
+      const L = legal(st.hand, st.trick, st.trump, st.broken);
+      if (rnd() < 0.55) return L[Math.floor(rnd() * L.length)];
+      return botPlay(st);
+    }
     function scoreKoz(soz, taken) {
       return taken >= soz ? soz * 10 + (taken - soz) : -soz * 10;
     }
@@ -6183,7 +6252,7 @@ var require_batakrules = __commonJS({
       if (!isBidder) return taken * 10;
       return taken >= bid ? taken * 10 : -bid * 10;
     }
-    module2.exports = { SUITS, suit, rank, deck, shuffle, sortHand, winning, legal, estimate, bestTrump, botSoz, botIhaleMax, botPlay, scoreKoz, scoreIhale };
+    module2.exports = { botPlayZor, botPlayKolay, SUITS, suit, rank, deck, shuffle, sortHand, winning, legal, estimate, bestTrump, botSoz, botIhaleMax, botPlay, scoreKoz, scoreIhale };
   }
 });
 
@@ -6235,6 +6304,7 @@ data: ${JSON.stringify(data)}
       return {
         id: t.id,
         mode: t.mode,
+        level: t.level || "orta",
         phase: t.phase,
         host: t.host === pid,
         round: t.round,
@@ -6282,6 +6352,7 @@ data: ${JSON.stringify(data)}
       t.taken = [0, 0, 0, 0];
       t.broken = false;
       t.played = [];
+      t.voids = [[], [], [], []];
       t.bids = [null, null, null, null];
       t.passed = [false, false, false, false];
       t.bidder = null;
@@ -6377,6 +6448,11 @@ data: ${JSON.stringify(data)}
       if (!L.includes(c)) return ruleMsg(t, h, c);
       h.splice(h.indexOf(c), 1);
       t.played.push(c);
+      if (t.trick.length && B.suit(c) !== B.suit(t.trick[0].c)) {
+        t.voids = t.voids || [[], [], [], []];
+        if (!t.voids[s].includes(B.suit(t.trick[0].c))) t.voids[s].push(B.suit(t.trick[0].c));
+        if (B.suit(c) !== t.trump && t.trump && !t.voids[s].includes(t.trump)) t.voids[s].push(t.trump);
+      }
       if (B.suit(c) === t.trump && t.trick.length && B.suit(t.trick[0].c) !== t.trump) t.broken = true;
       if (B.suit(c) === t.trump && !t.trick.length) t.broken = true;
       t.trick.push({ s, c });
@@ -6428,7 +6504,7 @@ data: ${JSON.stringify(data)}
         const bots = t.seats.filter((x) => x && x.bot).length;
         t.seats.forEach((x, s) => {
           if (!x || x.bot) return;
-          if (t.totals[s] === mx) RK2.win(x.name, "batak", bots >= 3 ? 10 : 20);
+          if (t.totals[s] === mx) RK2.win(x.name, "batak", bots >= 3 ? { kolay: 5, orta: 10, zor: 15 }[t.level] || 10 : 20);
           else RK2.lose(x.name, "batak");
         });
         t.endInfo.winners = [0, 1, 2, 3].filter((s) => t.totals[s] === mx);
@@ -6472,21 +6548,39 @@ data: ${JSON.stringify(data)}
         schedule(t);
       }, t.seats[s] && t.seats[s].bot ? BOT_MS + (FAST ? 0 : Math.random() * 500) : 50);
     }
+    var lvOf = (t, s) => t.lv && t.lv[s] || t.level || "orta";
     function botStep(t, s) {
-      const h = t.hands[s];
+      const h = t.hands[s], lv = lvOf(t, s), jitter = lv === "kolay" ? Math.round((Math.random() - 0.5) * 2.4) : 0;
       if (t.phase === "bid") {
-        if (t.mode === "koz") return doBid(t, s, B.botSoz(h));
-        const mx = B.botIhaleMax(h);
+        if (t.mode === "koz") {
+          const e = B.estimate(h, "S");
+          let v = lv === "zor" ? Math.round(e - 0.35) : B.botSoz(h) + jitter;
+          return doBid(t, s, Math.max(1, Math.min(13, v)));
+        }
+        let mx = B.botIhaleMax(h);
+        if (lv === "kolay" && mx) mx = Math.max(5, mx + jitter);
+        if (lv === "zor") {
+          const bt = B.bestTrump(h);
+          mx = Math.floor(bt.v + 0.15);
+          if (mx < 5) mx = 0;
+        }
         const cur = Math.max(0, ...t.bids.map((x) => x || 0));
         const min = Math.max(5, cur + 1);
-        const lastOne = t.passed.filter(Boolean).length === 3;
         if (mx >= min) return doBid(t, s, min);
         return doBid(t, s, "pas");
       }
       if (t.phase === "trump") return doTrump(t, s, B.bestTrump(h).s);
       if (t.phase === "play") {
-        const need = t.mode === "koz" ? t.taken[s] < t.bids[s] : s === t.bidder ? t.taken[s] < t.bid : true;
-        const c = B.botPlay({ hand: h, trick: t.trick, trump: t.trump, broken: t.broken, played: t.played, wantMore: need, bidder: t.mode === "ihale" ? t.bidder : null, me: s });
+        const need = t.mode === "koz" ? lv === "zor" ? true : t.taken[s] < t.bids[s] : s === t.bidder ? t.taken[s] < t.bid : true;
+        const st = { hand: h, trick: t.trick, trump: t.trump, broken: t.broken, played: t.played, wantMore: need, bidder: t.mode === "ihale" ? t.bidder : null, me: s };
+        let c;
+        if (lv === "kolay") c = B.botPlayKolay(st);
+        else if (lv === "zor") {
+          st.voids = (t.voids || [[], [], [], []]).map((v) => new Set(v));
+          st.after = [];
+          for (let k = 1; k < 4 - t.trick.length; k++) st.after.push((s + k) % 4);
+          c = B.botPlayZor(st);
+        } else c = B.botPlay(st);
         return doPlay(t, s, c);
       }
     }
@@ -6501,7 +6595,7 @@ data: ${JSON.stringify(data)}
         }
         const id = crypto2.randomBytes(3).toString("hex");
         const rounds = [5, 7, 9, 11].includes(+b.rounds) ? +b.rounds : 11;
-        const t2 = { id, host: pid, mode: b.mode === "ihale" ? "ihale" : "koz", rounds, round: 0, seats: [{ pid, name }, null, null, null], phase: "wait", totals: [0, 0, 0, 0], history: [], trick: [], seq: 0, created: Date.now() };
+        const t2 = { id, host: pid, mode: b.mode === "ihale" ? "ihale" : "koz", level: ["kolay", "orta", "zor"].includes(b.level) ? b.level : "orta", rounds, round: 0, seats: [{ pid, name }, null, null, null], phase: "wait", totals: [0, 0, 0, 0], history: [], trick: [], seq: 0, created: Date.now() };
         tables[id] = t2;
         if (b.bots) {
           fillBots(t2);
@@ -6514,7 +6608,7 @@ data: ${JSON.stringify(data)}
       if (!t) return json2(res, 404, { error: "Masa bulunamad\u0131." });
       if (act === "status") {
         const mine = seatOf(t, pid) >= 0 || t.seats.some((x) => x && x.bot && x.back === pid);
-        return json2(res, mine && t.phase !== "over" ? 200 : 404, mine && t.phase !== "over" ? { ok: true, mode: t.mode, round: t.round, rounds: t.rounds } : { error: "Masa yok." });
+        return json2(res, mine && t.phase !== "over" ? 200 : 404, mine && t.phase !== "over" ? { ok: true, level: t.level, mode: t.mode, round: t.round, rounds: t.rounds } : { error: "Masa yok." });
       }
       if (act === "join") {
         let s2 = seatOf(t, pid);
@@ -6787,7 +6881,7 @@ button{font:inherit}
 .cele b{font-size:clamp(34px,8vw,80px);font-weight:900;background:linear-gradient(180deg,#fff6d0,#ffd36b 45%,#c98d22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a2400);animation:pop .5s ease-out}
 @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 @media (orientation:landscape) and (max-height:520px){ .info{font-size:12px;padding:4px 10px} .hb{padding:6px 8px;font-size:12px} .seat{padding:2px 8px 2px 2px}.seat .av{width:26px;height:26px}.seat b{font-size:12.5px}.seat small{font-size:10.5px} .panel{top:42%;padding:8px 12px}.grid button{padding:6px 0;font-size:15px} }
-@media (orientation:portrait) and (max-width:480px){ .hb .tx{display:none} }
+@media (orientation:portrait) and (max-width:480px){ .hb .tx{display:none} .info{top:calc(48px + var(--st));font-size:12.5px;max-width:94vw;overflow:hidden;text-overflow:ellipsis} }
 /* g\xF6r\xFC\u015Fme d\xFC\u011Fmeleri ve kendi g\xF6r\xFCnt\xFCm kartlar\u0131 \xF6rtmesin */
 body.cvb #hand{bottom:calc(66px + var(--sb))}
 #cvSelf{top:calc(50px + var(--st))!important;bottom:auto!important;left:calc(8px + var(--sl))!important}
@@ -6825,7 +6919,8 @@ body.cvb #hand{bottom:calc(66px + var(--sb))}
   <div class="mbody">
     <div class="opts">
       <div class="seg" id="roundSeg">Ka\xE7 tur? <button data-r="5">5</button><button data-r="7">7</button><button data-r="9">9</button><button data-r="11" class="on">11</button></div>
-      <button class="obtn go" id="botBtn"><span class="ic">\u{1F916}</span><span><b>Bilgisayara Kar\u015F\u0131</b><small>Hemen ba\u015Fla \u2014 3 bilgisayar oyuncusu</small></span></button>
+      <div class="seg" id="lvSeg">Zorluk: <button data-l="kolay">\u{1F642} Kolay</button><button data-l="orta" class="on">\u{1F610} Orta</button><button data-l="zor">\u{1F608} Zor</button></div>
+      <button class="obtn go" id="botBtn"><span class="ic">\u{1F916}</span><span><b>Bilgisayara Kar\u015F\u0131</b><small>Hemen ba\u015Fla \u2014 3 bilgisayar oyuncusu (se\xE7ti\u011Fin zorlukta)</small></span></button>
       <button class="obtn" id="netBtn"><span class="ic">\u{1F310}</span><span><b>Online Oyna</b><small>Masa a\xE7, linki WhatsApp'tan g\xF6nder; bo\u015F yerlere bilgisayar oturur</small></span></button>
     </div>
     <div class="tlist" id="tlist"></div>
@@ -6906,21 +7001,23 @@ function snd(kind){ if(MUTED) return; var a=ac(); if(!a||a.state!=='running') re
   if(kind==='turn'){ var o=a.createOscillator(), og=a.createGain(); o.frequency.value=880; og.gain.setValueAtTime(.0001,t); og.gain.exponentialRampToValueAtTime(.12,t+.02); og.gain.exponentialRampToValueAtTime(.0001,t+.25); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t+.3); } }catch(e){} }
 
 // ---------- men\xFC gezintisi ----------
-var MODE='koz', ROUNDS=11;
+var MODE='koz', ROUNDS=11, LEVEL=LSg('batak_level')||'orta';
 function show(id){ ['scrHome','scrBatak','scrMode','scrWait','game'].forEach(function(k){ $(k).classList.toggle('hidden',k!==id); }); if(id==='scrBatak') checkResume(); if(id==='scrMode') lobbyConnect(); }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick=function(){ show(b.dataset.back); }; });
 document.querySelector('[data-go="batak"]').onclick=function(){ show('scrBatak'); history.replaceState(null,'','/iskambil#batak'); };
 document.querySelectorAll('[data-mode]').forEach(function(b){ b.onclick=function(){ MODE=b.dataset.mode; $('modeTitle').textContent=MODE==='koz'?'KOZ MA\xC7A':'\u0130HALEL\u0130'; show('scrMode'); }; });
 document.querySelectorAll('#roundSeg button').forEach(function(b){ if(+b.dataset.r===+(LSg('batak_rounds')||11)){ document.querySelectorAll('#roundSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); ROUNDS=+b.dataset.r; }
   b.onclick=function(){ document.querySelectorAll('#roundSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); ROUNDS=+b.dataset.r; LSs('batak_rounds',ROUNDS); }; });
+document.querySelectorAll('#lvSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.l===LEVEL);
+  b.onclick=function(){ document.querySelectorAll('#lvSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); LEVEL=b.dataset.l; LSs('batak_level',LEVEL); }; });
 function needName(cb){ if(myName()) return cb(); var n=(prompt('Ad\u0131n ne? (masada bu g\xF6r\xFCnecek)','')||'').trim().slice(0,20); if(!n) return; LSs('tb_name',n); cb(); }
-$('botBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS,bots:1}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
-$('netBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
+$('botBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS,bots:1,level:LEVEL}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
+$('netBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS,level:LEVEL}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
 $('rulesBtn').onclick=function(){ openSheet('<h2>Batak Kurallar\u0131</h2><div class="rules">'+
  '<h4>Ortak</h4><ul><li>4 ki\u015Fi, 52 kart; herkese 13 kart. Bir tur 13 el s\xFCrer.</li><li>Yerdeki renge uymak zorunludur. Ge\xE7ebiliyorsan b\xFCy\xFC\u011F\xFCn\xFC atmal\u0131s\u0131n.</li><li>Rengin yoksa koz atmal\u0131s\u0131n; masada koz varsa ge\xE7ebiliyorsan b\xFCy\xFCk koz atmal\u0131s\u0131n.</li><li>Koz k\u0131r\u0131lmadan (biri renk yoklu\u011Fundan koz atmadan) kozla el a\xE7\u0131lmaz; elinde yaln\u0131z koz kald\u0131ysa a\xE7abilirsin.</li></ul>'+
  '<h4>Koz Ma\xE7a</h4><ul><li>Koz her zaman ma\xE7ad\u0131r. Herkes s\u0131rayla ka\xE7 el alaca\u011F\u0131n\u0131 s\xF6yler (1\u201313).</li><li>S\xF6yledi\u011Fi kadar alan: s\xF6z \xD7 10, fazla her el +1. Alamayan: s\xF6z \xD7 10 eksi.</li></ul>'+
  '<h4>\u0130haleli</h4><ul><li>\u0130hale en az 5. Pas diyen ihaleden \xE7\u0131kar. Herkes pas derse ihale 4 ile da\u011F\u0131tana kal\u0131r.</li><li>\u0130haleyi alan kozu se\xE7er ve ilk kart\u0131 o atar.</li><li>\u0130haleyi alan tuttururse ald\u0131\u011F\u0131 el \xD7 10, tutturamazsa ihale \xD7 10 eksi. Di\u011Ferleri ald\u0131\u011F\u0131 el \xD7 10.</li></ul>'+
- '<h4>Oyun sonu</h4><ul><li>Se\xE7ilen tur say\u0131s\u0131 (5\u201311) bitince en \xE7ok puan\u0131 olan kazan\u0131r.</li></ul></div><button class="sbtn" onclick="document.getElementById(\\'modal\\').classList.add(\\'hidden\\')">Tamam</button>'); };
+ '<h4>Oyun sonu</h4><ul><li>Se\xE7ilen tur say\u0131s\u0131 (5\u201311) bitince en \xE7ok puan\u0131 olan kazan\u0131r.</li><li>Bilgisayara kar\u015F\u0131 kazan\u0131nca: Kolay +5, Orta +10, Zor +15 puan. Online kazan\u0131nca +20.</li></ul>'+'<h4>Zorluk</h4><ul><li>Kolay: bilgisayar \xE7o\u011Fu zaman rastgele oynar.</li><li>Orta: dengeli oynar.</li><li>Zor: \xE7\u0131kan kartlar\u0131 ve kimin hangi renkte kesik oldu\u011Funu hat\u0131rlar, kozlar\u0131 \xF6nce toplar, ihaleyi alan\u0131 bat\u0131rmaya \xE7al\u0131\u015F\u0131r.</li></ul></div><button class="sbtn" onclick="document.getElementById(\\'modal\\').classList.add(\\'hidden\\')">Tamam</button>'); };
 function openSheet(h){ $('sheet').innerHTML=h; $('modal').classList.remove('hidden'); }
 $('modal').onclick=function(e){ if(e.target===this && !this.dataset.lock) this.classList.add('hidden'); };
 if(window.AO_RANK) AO_RANK.chip('batak',$('rkChip'));
@@ -6936,7 +7033,7 @@ function renderLobby(list){ var el=$('tlist'); var L=(list||[]).filter(function(
 // devam et
 function checkResume(){ var id=LSg('batak_table'); $('resumeBox').classList.add('hidden'); if(!id) return;
   fetch('/api/batak/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:myPid(),name:myName()||'Oyuncu',id:id})}).then(function(r){ return r.json(); }).then(function(r){
-    if(r&&r.ok){ $('resumeTx').textContent=(r.mode==='ihale'?'\u0130haleli':'Koz Ma\xE7a')+' \xB7 Tur '+r.round+'/'+r.rounds+' \u2014 yar\u0131m kalan oyununa d\xF6n'; $('resumeBox').classList.remove('hidden'); $('resumeBtn').onclick=function(){ enter(id); }; } else LSs('batak_table',null); }).catch(function(){}); }
+    if(r&&r.ok){ $('resumeTx').textContent=(r.mode==='ihale'?'\u0130haleli':'Koz Ma\xE7a')+' \xB7 '+({kolay:'Kolay',orta:'Orta',zor:'Zor'}[r.level]||'Orta')+' \xB7 Tur '+r.round+'/'+r.rounds+' \u2014 yar\u0131m kalan oyununa d\xF6n'; $('resumeBox').classList.remove('hidden'); $('resumeBtn').onclick=function(){ enter(id); }; } else LSs('batak_table',null); }).catch(function(){}); }
 
 // ---------- masa ----------
 var ES=null, ST=null, TID=null, prevTrick=[], prevLast=null, prevTurn=null, lastSeqShown=0;
@@ -6970,13 +7067,12 @@ function onSnap(sn){
 function renderWait(sn){ $('waitTitle').textContent=sn.mode==='ihale'?'\u0130HALEL\u0130':'KOZ MA\xC7A'; var h='';
   sn.seats.forEach(function(x,i){ h+='<div class="wseat'+(i===sn.mySeat?' me':'')+'">'+(x?(x.bot?'\u{1F916} ':'\u{1F464} ')+esc(x.name)+(i===sn.mySeat?' (sen)':''):'\u23F3 Bo\u015F yer \u2014 bekleniyor')+'</div>'; });
   $('waitSeats').innerHTML=h; $('waitH').textContent=sn.rounds+' turluk masa'; $('waitStart').classList.toggle('hidden',!sn.host); }
-function seatPos(v){ var W=innerWidth, H=innerHeight, cw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw'))||62, hb=cw*1.42+30;
-  var port=H>W;
-  var cvb=document.body.classList.contains('cvb')&&port?60:0;
-  if(v===0) return {x:W/2, y:H-hb-(port?26:12)-cvb};
-  if(v===2) return {x:W/2, y:(port?70:58)};
-  if(v===1) return {x:W-8-(port?0:30), y:port?H*0.27:H*0.40, a:'r'};
-  return {x:8+(port?0:30), y:port?H*0.27:H*0.40, a:'l'}; }
+function safe(){ var e=document.getElementById('safeProbe'); if(!e){ e=document.createElement('div'); e.id='safeProbe'; e.style.cssText='position:fixed;visibility:hidden;pointer-events:none;top:var(--st);left:var(--sl);right:var(--sr);bottom:var(--sb)'; document.body.appendChild(e); } var r=e.getBoundingClientRect(); return {t:r.top,l:r.left,r:innerWidth-r.right,b:innerHeight-r.bottom}; }
+function seatPos(v){ var W=innerWidth, H=innerHeight, port=H>W, sa=safe();
+  if(v===0){ var hr=$('hand').getBoundingClientRect(); var top=hr.height?hr.top:H-140; return {x:W/2, y:top-(port?22:18)}; } /* her zaman kartlar\u0131n hemen \xFCst\xFCnde (\xE7entik ve alt \xE7ubuk pay\u0131 dahil) */
+  if(v===2) return {x:W/2, y:sa.t+(port?(W<=480?104:70):58)};
+  if(v===1) return {x:W-8-sa.r-(port?0:30), y:port?H*0.27:H*0.40, a:'r'};
+  return {x:8+sa.l+(port?0:30), y:port?H*0.27:H*0.40, a:'l'}; }
 function layout(){ var W=innerWidth, H=innerHeight; var n=Math.max(13,(ST&&ST.myHand.length)||13);
   var cw=Math.max(44,Math.min(86, H*0.16, (W-24)/(1+0.42*(n-1)) )); if(W>H) cw=Math.max(44,Math.min(cw, H*0.19, 86));
   document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');
@@ -6993,7 +7089,7 @@ function renderSeats(sn){ var tk=(window.CALL&&CALL.talking)?CALL.talking():[];
     e.classList.toggle('turn', sn.turn===s && ['bid','trump','play'].indexOf(sn.phase)>=0);
     e.classList.toggle('off', !x.online);
     e.classList.toggle('talk', tk.indexOf(v===0?'me':'n:'+x.name)>=0); } }
-function renderInfo(sn){ var t='<span>'+(sn.mode==='ihale'?'\u0130haleli':'Koz Ma\xE7a')+' \xB7 Tur '+sn.round+'/'+sn.rounds+'</span>';
+function renderInfo(sn){ var LVN={kolay:'Kolay',orta:'Orta',zor:'Zor'}; var t='<span>'+(sn.mode==='ihale'?'\u0130haleli':'Koz Ma\xE7a')+' \xB7 Tur '+sn.round+'/'+sn.rounds+(sn.seats.some(function(x){ return x&&x.bot; })?' \xB7 '+(LVN[sn.level]||'Orta'):'')+'</span>';
   if(sn.trump) t+=' \xB7 Koz <span class="tr" style="color:'+(sn.trump==='H'||sn.trump==='D'?'#ff6b7d':'#fff')+'">'+{S:'\u2660',H:'\u2665',D:'\u2666',C:'\u2663'}[sn.trump]+'</span>';
   if(sn.mode==='ihale'&&sn.bidder!=null&&sn.phase!=='bid') t+=' \xB7 '+esc(sn.seats[sn.bidder].name.split(' ').slice(-1)[0])+': '+sn.bid;
   $('info').innerHTML=t; }

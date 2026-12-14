@@ -116,7 +116,7 @@ button{font:inherit}
 .cele b{font-size:clamp(34px,8vw,80px);font-weight:900;background:linear-gradient(180deg,#fff6d0,#ffd36b 45%,#c98d22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a2400);animation:pop .5s ease-out}
 @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 @media (orientation:landscape) and (max-height:520px){ .info{font-size:12px;padding:4px 10px} .hb{padding:6px 8px;font-size:12px} .seat{padding:2px 8px 2px 2px}.seat .av{width:26px;height:26px}.seat b{font-size:12.5px}.seat small{font-size:10.5px} .panel{top:42%;padding:8px 12px}.grid button{padding:6px 0;font-size:15px} }
-@media (orientation:portrait) and (max-width:480px){ .hb .tx{display:none} }
+@media (orientation:portrait) and (max-width:480px){ .hb .tx{display:none} .info{top:calc(48px + var(--st));font-size:12.5px;max-width:94vw;overflow:hidden;text-overflow:ellipsis} }
 /* görüşme düğmeleri ve kendi görüntüm kartları örtmesin */
 body.cvb #hand{bottom:calc(66px + var(--sb))}
 #cvSelf{top:calc(50px + var(--st))!important;bottom:auto!important;left:calc(8px + var(--sl))!important}
@@ -154,7 +154,8 @@ body.cvb #hand{bottom:calc(66px + var(--sb))}
   <div class="mbody">
     <div class="opts">
       <div class="seg" id="roundSeg">Kaç tur? <button data-r="5">5</button><button data-r="7">7</button><button data-r="9">9</button><button data-r="11" class="on">11</button></div>
-      <button class="obtn go" id="botBtn"><span class="ic">🤖</span><span><b>Bilgisayara Karşı</b><small>Hemen başla — 3 bilgisayar oyuncusu</small></span></button>
+      <div class="seg" id="lvSeg">Zorluk: <button data-l="kolay">🙂 Kolay</button><button data-l="orta" class="on">😐 Orta</button><button data-l="zor">😈 Zor</button></div>
+      <button class="obtn go" id="botBtn"><span class="ic">🤖</span><span><b>Bilgisayara Karşı</b><small>Hemen başla — 3 bilgisayar oyuncusu (seçtiğin zorlukta)</small></span></button>
       <button class="obtn" id="netBtn"><span class="ic">🌐</span><span><b>Online Oyna</b><small>Masa aç, linki WhatsApp'tan gönder; boş yerlere bilgisayar oturur</small></span></button>
     </div>
     <div class="tlist" id="tlist"></div>
@@ -235,21 +236,23 @@ function snd(kind){ if(MUTED) return; var a=ac(); if(!a||a.state!=='running') re
   if(kind==='turn'){ var o=a.createOscillator(), og=a.createGain(); o.frequency.value=880; og.gain.setValueAtTime(.0001,t); og.gain.exponentialRampToValueAtTime(.12,t+.02); og.gain.exponentialRampToValueAtTime(.0001,t+.25); o.connect(og); og.connect(a.destination); o.start(t); o.stop(t+.3); } }catch(e){} }
 
 // ---------- menü gezintisi ----------
-var MODE='koz', ROUNDS=11;
+var MODE='koz', ROUNDS=11, LEVEL=LSg('batak_level')||'orta';
 function show(id){ ['scrHome','scrBatak','scrMode','scrWait','game'].forEach(function(k){ $(k).classList.toggle('hidden',k!==id); }); if(id==='scrBatak') checkResume(); if(id==='scrMode') lobbyConnect(); }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick=function(){ show(b.dataset.back); }; });
 document.querySelector('[data-go="batak"]').onclick=function(){ show('scrBatak'); history.replaceState(null,'','/iskambil#batak'); };
 document.querySelectorAll('[data-mode]').forEach(function(b){ b.onclick=function(){ MODE=b.dataset.mode; $('modeTitle').textContent=MODE==='koz'?'KOZ MAÇA':'İHALELİ'; show('scrMode'); }; });
 document.querySelectorAll('#roundSeg button').forEach(function(b){ if(+b.dataset.r===+(LSg('batak_rounds')||11)){ document.querySelectorAll('#roundSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); ROUNDS=+b.dataset.r; }
   b.onclick=function(){ document.querySelectorAll('#roundSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); ROUNDS=+b.dataset.r; LSs('batak_rounds',ROUNDS); }; });
+document.querySelectorAll('#lvSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.l===LEVEL);
+  b.onclick=function(){ document.querySelectorAll('#lvSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); LEVEL=b.dataset.l; LSs('batak_level',LEVEL); }; });
 function needName(cb){ if(myName()) return cb(); var n=(prompt('Adın ne? (masada bu görünecek)','')||'').trim().slice(0,20); if(!n) return; LSs('tb_name',n); cb(); }
-$('botBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS,bots:1}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
-$('netBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
+$('botBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS,bots:1,level:LEVEL}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
+$('netBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,rounds:ROUNDS,level:LEVEL}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
 $('rulesBtn').onclick=function(){ openSheet('<h2>Batak Kuralları</h2><div class="rules">'+
  '<h4>Ortak</h4><ul><li>4 kişi, 52 kart; herkese 13 kart. Bir tur 13 el sürer.</li><li>Yerdeki renge uymak zorunludur. Geçebiliyorsan büyüğünü atmalısın.</li><li>Rengin yoksa koz atmalısın; masada koz varsa geçebiliyorsan büyük koz atmalısın.</li><li>Koz kırılmadan (biri renk yokluğundan koz atmadan) kozla el açılmaz; elinde yalnız koz kaldıysa açabilirsin.</li></ul>'+
  '<h4>Koz Maça</h4><ul><li>Koz her zaman maçadır. Herkes sırayla kaç el alacağını söyler (1–13).</li><li>Söylediği kadar alan: söz × 10, fazla her el +1. Alamayan: söz × 10 eksi.</li></ul>'+
  '<h4>İhaleli</h4><ul><li>İhale en az 5. Pas diyen ihaleden çıkar. Herkes pas derse ihale 4 ile dağıtana kalır.</li><li>İhaleyi alan kozu seçer ve ilk kartı o atar.</li><li>İhaleyi alan tuttururse aldığı el × 10, tutturamazsa ihale × 10 eksi. Diğerleri aldığı el × 10.</li></ul>'+
- '<h4>Oyun sonu</h4><ul><li>Seçilen tur sayısı (5–11) bitince en çok puanı olan kazanır.</li></ul></div><button class="sbtn" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Tamam</button>'); };
+ '<h4>Oyun sonu</h4><ul><li>Seçilen tur sayısı (5–11) bitince en çok puanı olan kazanır.</li><li>Bilgisayara karşı kazanınca: Kolay +5, Orta +10, Zor +15 puan. Online kazanınca +20.</li></ul>'+'<h4>Zorluk</h4><ul><li>Kolay: bilgisayar çoğu zaman rastgele oynar.</li><li>Orta: dengeli oynar.</li><li>Zor: çıkan kartları ve kimin hangi renkte kesik olduğunu hatırlar, kozları önce toplar, ihaleyi alanı batırmaya çalışır.</li></ul></div><button class="sbtn" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Tamam</button>'); };
 function openSheet(h){ $('sheet').innerHTML=h; $('modal').classList.remove('hidden'); }
 $('modal').onclick=function(e){ if(e.target===this && !this.dataset.lock) this.classList.add('hidden'); };
 if(window.AO_RANK) AO_RANK.chip('batak',$('rkChip'));
@@ -265,7 +268,7 @@ function renderLobby(list){ var el=$('tlist'); var L=(list||[]).filter(function(
 // devam et
 function checkResume(){ var id=LSg('batak_table'); $('resumeBox').classList.add('hidden'); if(!id) return;
   fetch('/api/batak/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:myPid(),name:myName()||'Oyuncu',id:id})}).then(function(r){ return r.json(); }).then(function(r){
-    if(r&&r.ok){ $('resumeTx').textContent=(r.mode==='ihale'?'İhaleli':'Koz Maça')+' · Tur '+r.round+'/'+r.rounds+' — yarım kalan oyununa dön'; $('resumeBox').classList.remove('hidden'); $('resumeBtn').onclick=function(){ enter(id); }; } else LSs('batak_table',null); }).catch(function(){}); }
+    if(r&&r.ok){ $('resumeTx').textContent=(r.mode==='ihale'?'İhaleli':'Koz Maça')+' · '+({kolay:'Kolay',orta:'Orta',zor:'Zor'}[r.level]||'Orta')+' · Tur '+r.round+'/'+r.rounds+' — yarım kalan oyununa dön'; $('resumeBox').classList.remove('hidden'); $('resumeBtn').onclick=function(){ enter(id); }; } else LSs('batak_table',null); }).catch(function(){}); }
 
 // ---------- masa ----------
 var ES=null, ST=null, TID=null, prevTrick=[], prevLast=null, prevTurn=null, lastSeqShown=0;
@@ -299,13 +302,12 @@ function onSnap(sn){
 function renderWait(sn){ $('waitTitle').textContent=sn.mode==='ihale'?'İHALELİ':'KOZ MAÇA'; var h='';
   sn.seats.forEach(function(x,i){ h+='<div class="wseat'+(i===sn.mySeat?' me':'')+'">'+(x?(x.bot?'🤖 ':'👤 ')+esc(x.name)+(i===sn.mySeat?' (sen)':''):'⏳ Boş yer — bekleniyor')+'</div>'; });
   $('waitSeats').innerHTML=h; $('waitH').textContent=sn.rounds+' turluk masa'; $('waitStart').classList.toggle('hidden',!sn.host); }
-function seatPos(v){ var W=innerWidth, H=innerHeight, cw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw'))||62, hb=cw*1.42+30;
-  var port=H>W;
-  var cvb=document.body.classList.contains('cvb')&&port?60:0;
-  if(v===0) return {x:W/2, y:H-hb-(port?26:12)-cvb};
-  if(v===2) return {x:W/2, y:(port?70:58)};
-  if(v===1) return {x:W-8-(port?0:30), y:port?H*0.27:H*0.40, a:'r'};
-  return {x:8+(port?0:30), y:port?H*0.27:H*0.40, a:'l'}; }
+function safe(){ var e=document.getElementById('safeProbe'); if(!e){ e=document.createElement('div'); e.id='safeProbe'; e.style.cssText='position:fixed;visibility:hidden;pointer-events:none;top:var(--st);left:var(--sl);right:var(--sr);bottom:var(--sb)'; document.body.appendChild(e); } var r=e.getBoundingClientRect(); return {t:r.top,l:r.left,r:innerWidth-r.right,b:innerHeight-r.bottom}; }
+function seatPos(v){ var W=innerWidth, H=innerHeight, port=H>W, sa=safe();
+  if(v===0){ var hr=$('hand').getBoundingClientRect(); var top=hr.height?hr.top:H-140; return {x:W/2, y:top-(port?22:18)}; } /* her zaman kartların hemen üstünde (çentik ve alt çubuk payı dahil) */
+  if(v===2) return {x:W/2, y:sa.t+(port?(W<=480?104:70):58)};
+  if(v===1) return {x:W-8-sa.r-(port?0:30), y:port?H*0.27:H*0.40, a:'r'};
+  return {x:8+sa.l+(port?0:30), y:port?H*0.27:H*0.40, a:'l'}; }
 function layout(){ var W=innerWidth, H=innerHeight; var n=Math.max(13,(ST&&ST.myHand.length)||13);
   var cw=Math.max(44,Math.min(86, H*0.16, (W-24)/(1+0.42*(n-1)) )); if(W>H) cw=Math.max(44,Math.min(cw, H*0.19, 86));
   document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');
@@ -322,7 +324,7 @@ function renderSeats(sn){ var tk=(window.CALL&&CALL.talking)?CALL.talking():[];
     e.classList.toggle('turn', sn.turn===s && ['bid','trump','play'].indexOf(sn.phase)>=0);
     e.classList.toggle('off', !x.online);
     e.classList.toggle('talk', tk.indexOf(v===0?'me':'n:'+x.name)>=0); } }
-function renderInfo(sn){ var t='<span>'+(sn.mode==='ihale'?'İhaleli':'Koz Maça')+' · Tur '+sn.round+'/'+sn.rounds+'</span>';
+function renderInfo(sn){ var LVN={kolay:'Kolay',orta:'Orta',zor:'Zor'}; var t='<span>'+(sn.mode==='ihale'?'İhaleli':'Koz Maça')+' · Tur '+sn.round+'/'+sn.rounds+(sn.seats.some(function(x){ return x&&x.bot; })?' · '+(LVN[sn.level]||'Orta'):'')+'</span>';
   if(sn.trump) t+=' · Koz <span class="tr" style="color:'+(sn.trump==='H'||sn.trump==='D'?'#ff6b7d':'#fff')+'">'+{S:'♠',H:'♥',D:'♦',C:'♣'}[sn.trump]+'</span>';
   if(sn.mode==='ihale'&&sn.bidder!=null&&sn.phase!=='bid') t+=' · '+esc(sn.seats[sn.bidder].name.split(' ').slice(-1)[0])+': '+sn.bid;
   $('info').innerHTML=t; }

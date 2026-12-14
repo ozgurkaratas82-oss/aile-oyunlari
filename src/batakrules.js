@@ -102,10 +102,63 @@ function botPlay(st) {
   return low(nonT.length ? nonT : L);
 }
 
+// ---- zor bilgisayar: çıkan kartları ve kimin hangi renkte kesik olduğunu hatırlar ----
+// st: botPlay alanları + voids: [Set(renk) x4] (o renge uyamamış oyuncular), order: bu elde benden sonra oynayacaklar
+function botPlayZor(st) {
+  const L = legal(st.hand, st.trick, st.trump, st.broken);
+  if (L.length === 1) return L[0];
+  const played = new Set(st.played || []), T = st.trump, me = st.me, voids = st.voids || [new Set(), new Set(), new Set(), new Set()];
+  const outside = (su) => { let n = 0; for (let r = 2; r <= 14; r++) { const k = su + r; if (!played.has(k) && !st.hand.includes(k)) n++; } return n; };
+  const isTop = (c) => { for (let r = rank(c) + 1; r <= 14; r++) { const k = suit(c) + r; if (!played.has(k) && !st.hand.includes(k)) return false; } return true; };
+  const low = (a) => a.slice().sort((x, y) => (suit(x) === T) - (suit(y) === T) || rank(x) - rank(y))[0];
+  const high = (a) => a.slice().sort((x, y) => rank(y) - rank(x))[0];
+  const cnt = {}; st.hand.forEach((c) => { cnt[suit(c)] = (cnt[suit(c)] || 0) + 1; });
+  const others = [0, 1, 2, 3].filter((x) => x !== me);
+  const foes = st.bidder != null && st.bidder !== me ? [st.bidder] : others; // ihaleli: savunanlar için asıl rakip ihaleyi alan
+  const canRuff = (p, su) => su !== T && voids[p].has(su) && !voids[p].has(T) && outside(T) > 0;
+  const want = st.wantMore !== false;
+  const trick = st.trick;
+  if (!trick.length) {
+    // 1) koz çekme: kozların çoğu bendeyse ve kesin büyük kozum varsa önce kozları topla
+    const myT = st.hand.filter((c) => suit(c) === T);
+    if (want && st.broken && myT.length && myT.length >= outside(T) && L.some((c) => suit(c) === T && isTop(c))) return high(L.filter((c) => suit(c) === T));
+    // 2) kesin alan kartlar — rakip o rengi kesip kozlayamıyorsa
+    const sure = L.filter((c) => suit(c) !== T && isTop(c) && !others.some((p) => canRuff(p, suit(c))));
+    if (want && sure.length) return high(sure);
+    if (want && L.some((c) => suit(c) === T && isTop(c)) && st.broken) return high(L.filter((c) => suit(c) === T && isTop(c)));
+    // 3) rakibin kesik olduğu renkten açma; kısa rengimden küçük kart (sonra ben keseyim)
+    let pool = L.filter((c) => suit(c) !== T && !foes.some((p) => canRuff(p, suit(c))));
+    if (!pool.length) pool = L.filter((c) => suit(c) !== T);
+    if (!pool.length) pool = L;
+    return pool.slice().sort((a, b) => (cnt[suit(a)] - cnt[suit(b)]) || rank(a) - rank(b))[0];
+  }
+  const w = winning(trick, T);
+  const beats = L.filter((c) => winning(trick.concat([{ s: -1, c }]), T).c === c);
+  const rest = st.after || []; // bu elde benden sonra oynayacaklar
+  const led = suit(trick[0].c);
+  const stopBidder = st.bidder != null && st.bidder !== me && (w.s === st.bidder || rest.includes(st.bidder));
+  const goFor = want || stopBidder;
+  if (goFor && beats.length) {
+    if (!rest.length) return low(beats); // son oynayan: en küçük yeten kart
+    const threat = rest.some((p) => canRuff(p, led)) && suit(beats[0]) !== T;
+    const safe = beats.filter((c) => isTop(c) || (suit(c) === T && suit(w.c) !== T && !rest.some((p) => voids[p].has(led) && !voids[p].has(T))));
+    if (!threat && safe.length) return low(safe);
+    if (threat) { const tr = beats.filter((c) => suit(c) === T); if (tr.length) return high(tr); }
+    if (beats.every((c) => suit(c) === T)) return low(beats);
+    return high(beats);
+  }
+  // alamayacaksa: en kısa yan renkten küçük kart at (renk kesilsin, sonra kozlayayım); büyük kartları sakla
+  const nonT = L.filter((c) => suit(c) !== T);
+  const pool = nonT.length ? nonT : L;
+  return pool.slice().sort((a, b) => (isTop(a) - isTop(b)) || (cnt[suit(a)] - cnt[suit(b)]) || rank(a) - rank(b))[0];
+}
+// kolay bilgisayar: çoğu zaman rastgele geçerli kart
+function botPlayKolay(st, rnd) { rnd = rnd || Math.random; const L = legal(st.hand, st.trick, st.trump, st.broken); if (rnd() < 0.55) return L[Math.floor(rnd() * L.length)]; return botPlay(st); }
+
 // ---- puan ----
 // Koz Maça: sözü tutturan söz×10 + fazla her el 1; tutturamayan −söz×10
 function scoreKoz(soz, taken) { return taken >= soz ? soz * 10 + (taken - soz) : -soz * 10; }
 // İhaleli: ihaleyi alan tutturursa aldığı el×10, tutturamazsa −ihale×10; diğerleri aldığı el×10
 function scoreIhale(isBidder, bid, taken) { if (!isBidder) return taken * 10; return taken >= bid ? taken * 10 : -bid * 10; }
 
-module.exports = { SUITS, suit, rank, deck, shuffle, sortHand, winning, legal, estimate, bestTrump, botSoz, botIhaleMax, botPlay, scoreKoz, scoreIhale };
+module.exports = { botPlayZor, botPlayKolay, SUITS, suit, rank, deck, shuffle, sortHand, winning, legal, estimate, bestTrump, botSoz, botIhaleMax, botPlay, scoreKoz, scoreIhale };
