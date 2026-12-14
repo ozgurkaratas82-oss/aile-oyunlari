@@ -1,0 +1,453 @@
+diff --git a/pb/src/adminlog.js b/src/adminlog.js
+new file mode 100644
+index 0000000..eece20a
+--- /dev/null
++++ b/src/adminlog.js
+@@ -0,0 +1,5 @@
++// Yöneticiye oyun içindeyken giden bildirimler (yeni masa, katılan, izin cevabı…). Son 200 olay bellekte.
++const L = []; let seq = 0;
++function add(oyun, metin) { L.push({ id: ++seq, t: Date.now(), oyun, metin: String(metin).slice(0, 160) }); if (L.length > 200) L.shift(); }
++function since(id) { id = +id || 0; return { son: seq, olaylar: L.filter((e) => e.id > id) }; }
++module.exports = { add, since };
+diff --git a/pb/src/botnames.js b/src/botnames.js
+new file mode 100644
+index 0000000..4a31693
+--- /dev/null
++++ b/src/botnames.js
+@@ -0,0 +1,11 @@
++// Bilgisayar oyuncularına her masada farklı Türkçe isim (masadaki insanların adlarıyla çakışmaz)
++const POOL = ['Ahmet', 'Mehmet', 'Mustafa', 'Hasan', 'Hüseyin', 'İbrahim', 'Murat', 'Emre', 'Burak', 'Serkan', 'Kemal', 'Osman', 'Cem', 'Volkan', 'Tolga', 'Kerem', 'Selim', 'Barış', 'Onur', 'Yusuf', 'Ayşe', 'Fatma', 'Zeynep', 'Elif', 'Emine', 'Hatice', 'Merve', 'Esra', 'Derya', 'Gül', 'Selin', 'Büşra', 'Sevgi', 'Canan', 'Ebru', 'Filiz', 'Hülya', 'Pınar', 'Tuğba', 'Nur'];
++const low = (s) => String(s || '').toLocaleLowerCase('tr').trim();
++function pick(n, taken) {
++  const used = new Set((taken || []).map(low));
++  const pool = POOL.filter((x) => !used.has(low(x))); const out = [];
++  while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
++  while (out.length < n) out.push('Oyuncu ' + (out.length + 1));
++  return out;
++}
++module.exports = { pick, POOL };
+diff --git a/src/fs.js b/src/fs.js
+index 7e1df9e..982e5ce 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -109 +109,99 @@ window.AO_RANK = (function () {
+ })();
++// Yönetici "elini görebilir miyim?" diye sorunca oyuncuya oyundan çıkmadan sorulur; izin verirse üstte küçük bir şerit kalır, istediği an kapatabilir.
++window.AO_IZIN = (function () {
++  var cur = null, ans = null;
++  function css() { if (document.getElementById('aoIzinCss')) return; var s = document.createElement('style'); s.id = 'aoIzinCss';
++    s.textContent = '#aoIzinM{position:fixed;inset:0;z-index:99990;background:rgba(5,10,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}' +
++      '#aoIzinM .b{max-width:340px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}' +
++      '#aoIzinM h3{margin:0 0 6px;font-size:19px;color:#7b4421}#aoIzinM p{margin:0 0 12px;font-size:14px;line-height:1.4}' +
++      '#aoIzinM button{border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:16px;margin:4px;cursor:pointer}#aoIzinM .y{background:#1f9d55;color:#fff}#aoIzinM .n{background:#e9dfcc;color:#5a3a1a}' +
++      '#aoIzinP{position:fixed;z-index:99980;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));background:rgba(200,16,46,.92);color:#fff;font:800 12.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:5px 6px 5px 10px;display:flex;gap:8px;align-items:center;white-space:nowrap}' +
++      '#aoIzinP button{border:0;background:#fff;color:#c8102e;border-radius:10px;padding:3px 8px;font-weight:900;cursor:pointer}';
++    document.head.appendChild(s); }
++  function rm(id) { var e = document.getElementById(id); if (e) e.remove(); }
++  // durum: null | 'asked' | 'yes' ; cevap: function('yes'|'no')
++  function show(durum, cevap) { ans = cevap; if (durum === cur) return; cur = durum; css(); rm('aoIzinM'); rm('aoIzinP');
++    if (durum === 'asked') { var m = document.createElement('div'); m.id = 'aoIzinM';
++      m.innerHTML = '<div class="b"><h3>👁 Yönetici elini görmek istiyor</h3><p>İzin verirsen yönetici elindeki kartları/taşları görebilir. Oyundan çıkmana gerek yok, istediğin an izni kapatabilirsin.</p><button class="y">İzin ver</button><button class="n">Verme</button></div>';
++      m.querySelector('.y').onclick = function () { rm('aoIzinM'); if (ans) ans('yes'); }; m.querySelector('.n').onclick = function () { rm('aoIzinM'); cur = null; if (ans) ans('no'); };
++      document.body.appendChild(m); }
++    else if (durum === 'yes') { var p = document.createElement('div'); p.id = 'aoIzinP'; p.innerHTML = '👁 Yönetici elini görebiliyor <button>Kapat</button>';
++      p.querySelector('button').onclick = function () { rm('aoIzinP'); cur = null; if (ans) ans('no'); }; document.body.appendChild(p); } }
++  return { show: show };
++})();
++// İsim sahiplenme: bu cihaz bu ismin sahibi mi? Değilse kod ile bağla ya da başka isim seç.
++window.AO_ISIM = (function () {
++  var LS = { g: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } } };
++  var rawSet = null; try { rawSet = Storage.prototype.setItem; } catch (e) {}
++  function setRaw(k, v) { try { rawSet.call(localStorage, k, v); } catch (e) {} }
++  function ids() { var p = LS.g('ao_pid'); if (!p) { p = Math.random().toString(36).slice(2, 12); setRaw('ao_pid', p); }
++    var u = LS.g('ao_uid'); if (!u) { u = Math.random().toString(36).slice(2) + Date.now().toString(36); setRaw('ao_uid', u); } return [p, u]; }
++  function api(path, body) { body.ids = ids(); return fetch('/api/isim/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
++  var busy = false, lastChecked = '';
++  function check(name) { name = String(name || '').trim(); if (!name || name === lastChecked || busy) return; busy = true;
++    api('al', { ad: name }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis') modal(r.ad || name); }); }
++  function rm() { var e = document.getElementById('aoIsimM'); if (e) e.remove(); }
++  function modal(name) { rm(); var m = document.createElement('div'); m.id = 'aoIsimM';
++    m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(5,10,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
++    var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
++    m.innerHTML = '<div style="max-width:360px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
++      '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">“' + esc(name) + '” ismi başka bir cihaza ait</h3>' +
++      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;text-align:center">Aynı isimle iki kişi oynayınca puanlar karışmasın diye her isim tek kişiye ait.</p>' +
++      '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Diğer cihazında ana menüde unvanına dokun, orada 4 haneli kod yazar.</div>' +
++      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
++      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
++      '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
++    document.body.appendChild(m);
++    var err = function (t) { document.getElementById('aoIsimE').textContent = t; };
++    document.getElementById('aoIsimB').onclick = function () { var k = document.getElementById('aoIsimK').value.trim(); if (!/^\d{4}$/.test(k)) return err('4 haneli kodu yaz.');
++      api('bagla', { ad: name, kod: k }).then(function (r) { if (r && r.ok) { lastChecked = name; rm(); location.reload(); } else err((r && r.error) || 'Bağlantı hatası.'); }); };
++    document.getElementById('aoIsimS').onclick = function () { var n = document.getElementById('aoIsimN').value.trim().slice(0, 20); if (!n) return err('Bir isim yaz.');
++      api('al', { ad: n }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && r.error === 'alinmis' ? '“' + n + '” de başkasına ait, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
++  }
++  // isim herhangi bir sayfada değişince kontrol et
++  var t = null;
++  try { Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && k === 'tb_name') { clearTimeout(t); t = setTimeout(function () { check(v); }, 900); } }; } catch (e) {}
++  function start() { ids(); check(LS.g('tb_name')); }
++  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
++  return { check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { return r && r.ok ? r.kod : null; }); }, ids: ids };
++})();
++// Yönetici bu cihazda giriş yaptıysa: oyundayken sol kenarda 🛠️ düğmesi (panel oyunun üstünde açılır, oyun sürer) + yeni olay bildirimleri.
++(function () {
++  var pw = null; try { pw = localStorage.getItem('ao_admin'); } catch (e) {}
++  if (!pw || /^\/yonetim/.test(location.pathname) || window !== window.top) return;
++  var son = 0, unread = 0, first = true, btn, badge, timer = null;
++  function css() { var s = document.createElement('style');
++    s.textContent = '#aoAdmB{position:fixed;z-index:99970;left:calc(2px + env(safe-area-inset-left,0px));top:22%;width:40px;height:40px;touch-action:none;opacity:.88;border-radius:50%;border:2px solid #f2bf4a;background:rgba(30,20,8,.82);color:#fff;font-size:20px;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +
++      '#aoAdmB i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#c8102e;color:#fff;font:800 11px/18px Arial;font-style:normal;text-align:center;padding:0 4px;display:none}' +
++      '#aoAdmT{position:fixed;z-index:99975;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}' +
++      '#aoAdmT div{background:#fff3c9;color:#4f3305;border:2px solid #e2a93b;border-radius:12px;padding:7px 12px;font:700 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:88vw;pointer-events:auto;cursor:pointer;transition:opacity .4s}' +
++      '#aoAdmO{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,.45);display:flex;align-items:stretch;justify-content:center;padding:calc(6px + env(safe-area-inset-top,0px)) 6px calc(6px + env(safe-area-inset-bottom,0px))}' +
++      '#aoAdmO .w{position:relative;width:100%;max-width:900px;background:#f4efe6;border-radius:16px;overflow:hidden}#aoAdmO iframe{width:100%;height:100%;border:0}' +
++      '#aoAdmO .x{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:10px;background:#2e2418;color:#fff;font-weight:900;padding:8px 12px;cursor:pointer}';
++    document.head.appendChild(s); }
++  function setBadge() { badge.textContent = unread > 9 ? '9+' : unread; badge.style.display = unread ? 'block' : 'none'; }
++  function toast(t) { var box = document.getElementById('aoAdmT'); if (!box) { box = document.createElement('div'); box.id = 'aoAdmT'; document.body.appendChild(box); }
++    var d = document.createElement('div'); d.textContent = '🛠️ ' + t; d.onclick = open; box.appendChild(d); while (box.children.length > 3) box.firstChild.remove();
++    setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, 5000); }
++  function open() { unread = 0; setBadge(); if (document.getElementById('aoAdmO')) return; var o = document.createElement('div'); o.id = 'aoAdmO';
++    o.innerHTML = '<div class="w"><button class="x">✕ Oyuna dön</button><iframe src="/yonetim?embed=1"></iframe></div>'; o.querySelector('.x').onclick = function () { o.remove(); };
++    o.onclick = function (e) { if (e.target === o) o.remove(); }; document.body.appendChild(o); }
++  function poll() { clearTimeout(timer); if (document.hidden) return;
++    fetch('/api/yonetim/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: pw, son: son }) }).then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); })
++      .then(function (r) { if (r.__s === 403 || r.__s === 503) { try { localStorage.removeItem('ao_admin'); } catch (e) {} if (btn) btn.remove(); return; }
++        if (r.ok) { var ev = r.olaylar || []; if (!first) { ev.forEach(function (e) { toast(e.metin); }); unread += ev.length; setBadge(); } son = r.son; first = false; btn.title = 'Yönetici paneli · açık masa: ' + r.masa; }
++        timer = setTimeout(poll, 8000); }).catch(function () { timer = setTimeout(poll, 15000); }); }
++  function drag() { // düğme oyunun bir yerini kapatırsa parmakla sürüklenip başka yere konabilir; yeri hatırlanır
++    var pos = null; try { pos = JSON.parse(localStorage.getItem('ao_admbtn') || 'null'); } catch (e) {}
++    function place(x, y) { x = Math.max(2, Math.min(innerWidth - 42, x)); y = Math.max(2, Math.min(innerHeight - 42, y)); btn.style.left = x + 'px'; btn.style.top = y + 'px'; btn.style.transform = 'none'; return { x: x / innerWidth, y: y / innerHeight }; }
++    if (pos) place(pos.x * innerWidth, pos.y * innerHeight);
++    var sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
++    btn.addEventListener('pointerdown', function (e) { down = true; moved = false; sx = e.clientX; sy = e.clientY; var r = btn.getBoundingClientRect(); ox = r.left; oy = r.top; try { btn.setPointerCapture(e.pointerId); } catch (x) {} });
++    btn.addEventListener('pointermove', function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return; moved = true; pos = place(ox + dx, oy + dy); e.preventDefault(); });
++    btn.addEventListener('pointerup', function () { down = false; if (moved) { try { localStorage.setItem('ao_admbtn', JSON.stringify(pos)); } catch (x) {} } });
++    btn.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
++    addEventListener('resize', function () { if (pos) place(pos.x * innerWidth, pos.y * innerHeight); }); }
++  function start() { css(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll();
++    document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); else clearTimeout(timer); }); }
++  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
++})();
+diff --git a/src/fs.txt b/src/fs.txt
+index 7e1df9e..982e5ce 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -109 +109,99 @@ window.AO_RANK = (function () {
+ })();
++// Yönetici "elini görebilir miyim?" diye sorunca oyuncuya oyundan çıkmadan sorulur; izin verirse üstte küçük bir şerit kalır, istediği an kapatabilir.
++window.AO_IZIN = (function () {
++  var cur = null, ans = null;
++  function css() { if (document.getElementById('aoIzinCss')) return; var s = document.createElement('style'); s.id = 'aoIzinCss';
++    s.textContent = '#aoIzinM{position:fixed;inset:0;z-index:99990;background:rgba(5,10,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}' +
++      '#aoIzinM .b{max-width:340px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}' +
++      '#aoIzinM h3{margin:0 0 6px;font-size:19px;color:#7b4421}#aoIzinM p{margin:0 0 12px;font-size:14px;line-height:1.4}' +
++      '#aoIzinM button{border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:16px;margin:4px;cursor:pointer}#aoIzinM .y{background:#1f9d55;color:#fff}#aoIzinM .n{background:#e9dfcc;color:#5a3a1a}' +
++      '#aoIzinP{position:fixed;z-index:99980;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));background:rgba(200,16,46,.92);color:#fff;font:800 12.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:5px 6px 5px 10px;display:flex;gap:8px;align-items:center;white-space:nowrap}' +
++      '#aoIzinP button{border:0;background:#fff;color:#c8102e;border-radius:10px;padding:3px 8px;font-weight:900;cursor:pointer}';
++    document.head.appendChild(s); }
++  function rm(id) { var e = document.getElementById(id); if (e) e.remove(); }
++  // durum: null | 'asked' | 'yes' ; cevap: function('yes'|'no')
++  function show(durum, cevap) { ans = cevap; if (durum === cur) return; cur = durum; css(); rm('aoIzinM'); rm('aoIzinP');
++    if (durum === 'asked') { var m = document.createElement('div'); m.id = 'aoIzinM';
++      m.innerHTML = '<div class="b"><h3>👁 Yönetici elini görmek istiyor</h3><p>İzin verirsen yönetici elindeki kartları/taşları görebilir. Oyundan çıkmana gerek yok, istediğin an izni kapatabilirsin.</p><button class="y">İzin ver</button><button class="n">Verme</button></div>';
++      m.querySelector('.y').onclick = function () { rm('aoIzinM'); if (ans) ans('yes'); }; m.querySelector('.n').onclick = function () { rm('aoIzinM'); cur = null; if (ans) ans('no'); };
++      document.body.appendChild(m); }
++    else if (durum === 'yes') { var p = document.createElement('div'); p.id = 'aoIzinP'; p.innerHTML = '👁 Yönetici elini görebiliyor <button>Kapat</button>';
++      p.querySelector('button').onclick = function () { rm('aoIzinP'); cur = null; if (ans) ans('no'); }; document.body.appendChild(p); } }
++  return { show: show };
++})();
++// İsim sahiplenme: bu cihaz bu ismin sahibi mi? Değilse kod ile bağla ya da başka isim seç.
++window.AO_ISIM = (function () {
++  var LS = { g: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } } };
++  var rawSet = null; try { rawSet = Storage.prototype.setItem; } catch (e) {}
++  function setRaw(k, v) { try { rawSet.call(localStorage, k, v); } catch (e) {} }
++  function ids() { var p = LS.g('ao_pid'); if (!p) { p = Math.random().toString(36).slice(2, 12); setRaw('ao_pid', p); }
++    var u = LS.g('ao_uid'); if (!u) { u = Math.random().toString(36).slice(2) + Date.now().toString(36); setRaw('ao_uid', u); } return [p, u]; }
++  function api(path, body) { body.ids = ids(); return fetch('/api/isim/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
++  var busy = false, lastChecked = '';
++  function check(name) { name = String(name || '').trim(); if (!name || name === lastChecked || busy) return; busy = true;
++    api('al', { ad: name }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis') modal(r.ad || name); }); }
++  function rm() { var e = document.getElementById('aoIsimM'); if (e) e.remove(); }
++  function modal(name) { rm(); var m = document.createElement('div'); m.id = 'aoIsimM';
++    m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(5,10,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
++    var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
++    m.innerHTML = '<div style="max-width:360px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
++      '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">“' + esc(name) + '” ismi başka bir cihaza ait</h3>' +
++      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;text-align:center">Aynı isimle iki kişi oynayınca puanlar karışmasın diye her isim tek kişiye ait.</p>' +
++      '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Diğer cihazında ana menüde unvanına dokun, orada 4 haneli kod yazar.</div>' +
++      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
++      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
++      '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
++    document.body.appendChild(m);
++    var err = function (t) { document.getElementById('aoIsimE').textContent = t; };
++    document.getElementById('aoIsimB').onclick = function () { var k = document.getElementById('aoIsimK').value.trim(); if (!/^\d{4}$/.test(k)) return err('4 haneli kodu yaz.');
++      api('bagla', { ad: name, kod: k }).then(function (r) { if (r && r.ok) { lastChecked = name; rm(); location.reload(); } else err((r && r.error) || 'Bağlantı hatası.'); }); };
++    document.getElementById('aoIsimS').onclick = function () { var n = document.getElementById('aoIsimN').value.trim().slice(0, 20); if (!n) return err('Bir isim yaz.');
++      api('al', { ad: n }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && r.error === 'alinmis' ? '“' + n + '” de başkasına ait, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
++  }
++  // isim herhangi bir sayfada değişince kontrol et
++  var t = null;
++  try { Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && k === 'tb_name') { clearTimeout(t); t = setTimeout(function () { check(v); }, 900); } }; } catch (e) {}
++  function start() { ids(); check(LS.g('tb_name')); }
++  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
++  return { check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { return r && r.ok ? r.kod : null; }); }, ids: ids };
++})();
++// Yönetici bu cihazda giriş yaptıysa: oyundayken sol kenarda 🛠️ düğmesi (panel oyunun üstünde açılır, oyun sürer) + yeni olay bildirimleri.
++(function () {
++  var pw = null; try { pw = localStorage.getItem('ao_admin'); } catch (e) {}
++  if (!pw || /^\/yonetim/.test(location.pathname) || window !== window.top) return;
++  var son = 0, unread = 0, first = true, btn, badge, timer = null;
++  function css() { var s = document.createElement('style');
++    s.textContent = '#aoAdmB{position:fixed;z-index:99970;left:calc(2px + env(safe-area-inset-left,0px));top:22%;width:40px;height:40px;touch-action:none;opacity:.88;border-radius:50%;border:2px solid #f2bf4a;background:rgba(30,20,8,.82);color:#fff;font-size:20px;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +
++      '#aoAdmB i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#c8102e;color:#fff;font:800 11px/18px Arial;font-style:normal;text-align:center;padding:0 4px;display:none}' +
++      '#aoAdmT{position:fixed;z-index:99975;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}' +
++      '#aoAdmT div{background:#fff3c9;color:#4f3305;border:2px solid #e2a93b;border-radius:12px;padding:7px 12px;font:700 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:88vw;pointer-events:auto;cursor:pointer;transition:opacity .4s}' +
++      '#aoAdmO{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,.45);display:flex;align-items:stretch;justify-content:center;padding:calc(6px + env(safe-area-inset-top,0px)) 6px calc(6px + env(safe-area-inset-bottom,0px))}' +
++      '#aoAdmO .w{position:relative;width:100%;max-width:900px;background:#f4efe6;border-radius:16px;overflow:hidden}#aoAdmO iframe{width:100%;height:100%;border:0}' +
++      '#aoAdmO .x{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:10px;background:#2e2418;color:#fff;font-weight:900;padding:8px 12px;cursor:pointer}';
++    document.head.appendChild(s); }
++  function setBadge() { badge.textContent = unread > 9 ? '9+' : unread; badge.style.display = unread ? 'block' : 'none'; }
++  function toast(t) { var box = document.getElementById('aoAdmT'); if (!box) { box = document.createElement('div'); box.id = 'aoAdmT'; document.body.appendChild(box); }
++    var d = document.createElement('div'); d.textContent = '🛠️ ' + t; d.onclick = open; box.appendChild(d); while (box.children.length > 3) box.firstChild.remove();
++    setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, 5000); }
++  function open() { unread = 0; setBadge(); if (document.getElementById('aoAdmO')) return; var o = document.createElement('div'); o.id = 'aoAdmO';
++    o.innerHTML = '<div class="w"><button class="x">✕ Oyuna dön</button><iframe src="/yonetim?embed=1"></iframe></div>'; o.querySelector('.x').onclick = function () { o.remove(); };
++    o.onclick = function (e) { if (e.target === o) o.remove(); }; document.body.appendChild(o); }
++  function poll() { clearTimeout(timer); if (document.hidden) return;
++    fetch('/api/yonetim/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: pw, son: son }) }).then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); })
++      .then(function (r) { if (r.__s === 403 || r.__s === 503) { try { localStorage.removeItem('ao_admin'); } catch (e) {} if (btn) btn.remove(); return; }
++        if (r.ok) { var ev = r.olaylar || []; if (!first) { ev.forEach(function (e) { toast(e.metin); }); unread += ev.length; setBadge(); } son = r.son; first = false; btn.title = 'Yönetici paneli · açık masa: ' + r.masa; }
++        timer = setTimeout(poll, 8000); }).catch(function () { timer = setTimeout(poll, 15000); }); }
++  function drag() { // düğme oyunun bir yerini kapatırsa parmakla sürüklenip başka yere konabilir; yeri hatırlanır
++    var pos = null; try { pos = JSON.parse(localStorage.getItem('ao_admbtn') || 'null'); } catch (e) {}
++    function place(x, y) { x = Math.max(2, Math.min(innerWidth - 42, x)); y = Math.max(2, Math.min(innerHeight - 42, y)); btn.style.left = x + 'px'; btn.style.top = y + 'px'; btn.style.transform = 'none'; return { x: x / innerWidth, y: y / innerHeight }; }
++    if (pos) place(pos.x * innerWidth, pos.y * innerHeight);
++    var sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
++    btn.addEventListener('pointerdown', function (e) { down = true; moved = false; sx = e.clientX; sy = e.clientY; var r = btn.getBoundingClientRect(); ox = r.left; oy = r.top; try { btn.setPointerCapture(e.pointerId); } catch (x) {} });
++    btn.addEventListener('pointermove', function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return; moved = true; pos = place(ox + dx, oy + dy); e.preventDefault(); });
++    btn.addEventListener('pointerup', function () { down = false; if (moved) { try { localStorage.setItem('ao_admbtn', JSON.stringify(pos)); } catch (x) {} } });
++    btn.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
++    addEventListener('resize', function () { if (pos) place(pos.x * innerWidth, pos.y * innerHeight); }); }
++  function start() { css(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll();
++    document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); else clearTimeout(timer); }); }
++  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
++})();
+diff --git a/pb/src/names.js b/src/names.js
+new file mode 100644
+index 0000000..a9a46a1
+--- /dev/null
++++ b/src/names.js
+@@ -0,0 +1,42 @@
++// İsim sahiplenme: bir ismi ilk alan cihaz sahibidir. Aynı kişi başka cihazda oynamak isterse 4 haneli kodla bağlar.
++// Kayıt Upstash'te kalıcı (anahtar: aile-isim). Kod ve cihaz kimlikleri kimseye gösterilmez; kodu yalnız sahibi görür.
++const crypto = require('crypto');
++const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
++const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
++const KEY = 'aile-isim';
++let R = {}; // anahtar -> { ad, ids: [], kod, t }
++const key = (n) => String(n || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
++const has = (rec, ids) => (ids || []).some((x) => x && rec.ids.includes(String(x)));
++function up(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
++const useUp = () => UP && UPT && typeof fetch === 'function';
++const ready = useUp() ? up(['GET', KEY]).then((r) => { try { const d = JSON.parse(r.result || '{}'); for (const k of Object.keys(d)) { if (!R[k]) R[k] = d[k]; else { R[k].ids = [...new Set(R[k].ids.concat(d[k].ids || []))]; } } } catch (e) {} }).catch(() => {}) : Promise.resolve();
++let saveT = null;
++function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (useUp()) up(['SET', KEY, JSON.stringify(R)]).catch(() => {}); }, 1500); }
++const kod4 = () => String(crypto.randomInt(1000, 10000));
++const fails = {}; // yanlış kod denemesi sınırı
++function clean_ids(ids) { return [...new Set((Array.isArray(ids) ? ids : [ids]).map((x) => String(x || '').slice(0, 64)).filter((x) => x.length >= 6))]; }
++// ismi al (ilk kez) ya da sahibi olduğunu doğrula
++async function al(ad, ids) {
++  await ready; ad = String(ad || '').trim().slice(0, 20); ids = clean_ids(ids); const k = key(ad);
++  if (!ad || !ids.length) return { error: 'İsim ya da cihaz kimliği yok.' };
++  const r = R[k];
++  if (!r) { R[k] = { ad, ids, kod: kod4(), t: Date.now() }; save(); return { ok: true, yeni: true }; }
++  if (has(r, ids)) { let ch = false; ids.forEach((x) => { if (!r.ids.includes(x)) { r.ids.push(x); ch = true; } }); if (ch) save(); return { ok: true }; }
++  return { error: 'alinmis', ad: r.ad };
++}
++async function bagla(ad, kod, ids) {
++  await ready; ids = clean_ids(ids); const k = key(ad), r = R[k];
++  if (!r) return al(ad, ids);
++  const f = fails[k] || (fails[k] = { n: 0, t: 0 });
++  if (f.n >= 5 && Date.now() - f.t < 10 * 60e3) return { error: 'Çok fazla yanlış deneme. 10 dakika sonra tekrar dene.' };
++  if (String(kod || '').trim() !== r.kod) { f.n++; f.t = Date.now(); return { error: 'Kod yanlış.' }; }
++  f.n = 0; ids.forEach((x) => { if (!r.ids.includes(x)) r.ids.push(x); }); save(); return { ok: true, ad: r.ad };
++}
++async function kod(ad, ids) { await ready; const r = R[key(ad)]; if (!r || !has(r, clean_ids(ids))) return { error: 'Bu isim bu cihaza ait değil.' }; return { ok: true, kod: r.kod }; }
++// oyun sunucuları için: bu kimlik bu ismi kullanabilir mi? (kayıtsız isim serbest)
++function ok(ad, id) { const r = R[key(ad)]; return !r || r.ids.includes(String(id || '')); }
++const MSG = 'Bu isim başka bir cihaza ait. Ana menüde farklı bir isim seç ya da diğer cihazındaki kodla bağla.';
++// yönetici: isim listesi ve serbest bırakma
++function liste() { return Object.values(R).map((r) => ({ ad: r.ad, cihaz: Math.max(1, Math.ceil(r.ids.length / 2)), t: r.t })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
++async function birak(ad) { await ready; const k = key(ad); if (!R[k]) return { error: 'İsim bulunamadı.' }; delete R[k]; save(); return { ok: true }; }
++module.exports = { al, bagla, kod, ok, MSG, liste, birak, ready };
+diff --git a/pb/src/stats.js b/src/stats.js
+new file mode 100644
+index 0000000..a8effb3
+--- /dev/null
++++ b/src/stats.js
+@@ -0,0 +1,22 @@
++// Yönetici istatistiği: hangi oyunda günde kaç masa açıldı (Türkiye saatine göre). Upstash varsa orada kalıcı.
++const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
++const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
++const KEY = 'aile-istatistik';
++let D = {}; // 'YYYY-MM-DD' -> { 'okey:online': 3, 'batak:bot': 5, ... }
++function up(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
++const ready = (UP && UPT && typeof fetch === 'function') ? up(['GET', KEY]).then((r) => { try { const d = JSON.parse(r.result || '{}'); for (const day of Object.keys(d)) { D[day] = D[day] || {}; for (const k of Object.keys(d[day])) D[day][k] = Math.max(D[day][k] || 0, d[day][k]); } } catch (e) {} }).catch(() => {}) : Promise.resolve();
++function today(off) { return new Date(Date.now() + 3 * 3600e3 - (off || 0) * 864e5).toISOString().slice(0, 10); }
++let saveT = null;
++function save() { clearTimeout(saveT); saveT = setTimeout(() => {
++  const keep = new Set([...Array(31)].map((_, i) => today(i))); for (const k of Object.keys(D)) if (!keep.has(k)) delete D[k];
++  if (UP && UPT && typeof fetch === 'function') up(['SET', KEY, JSON.stringify(D)]).catch(() => {});
++}, 3000); }
++// oyun: tombala | tavla | okey | batak ; tür: online | bot
++function hit(game, kind) { ready.then(() => { const d = today(); D[d] = D[d] || {}; const k = game + ':' + (kind === 'bot' ? 'bot' : 'online'); D[d][k] = (D[d][k] || 0) + 1; save(); }); }
++function summary() {
++  const games = ['tombala', 'tavla', 'okey', 'batak'], kinds = ['online', 'bot'];
++  const sum = (days) => { const o = {}; games.forEach((g) => kinds.forEach((k) => { o[g + ':' + k] = days.reduce((a, d) => a + ((D[d] || {})[g + ':' + k] || 0), 0); })); return o; };
++  const d7 = [...Array(7)].map((_, i) => today(i)), d30 = [...Array(30)].map((_, i) => today(i));
++  return { bugun: sum([today()]), dun: sum([today(1)]), hafta: sum(d7), ay: sum(d30), gunler: d7.map((d) => ({ gun: d, say: sum([d]) })) };
++}
++module.exports = { hit, summary };
+diff --git a/pb/src/yonetim.html b/src/yonetim.html
+new file mode 100644
+index 0000000..f72c733
+--- /dev/null
++++ b/src/yonetim.html
+@@ -0,0 +1,135 @@
++<!DOCTYPE html>
++<html lang="tr">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
++<meta name="robots" content="noindex">
++<title>Yönetici Paneli — Aile Oyunları</title>
++<style>
++*{box-sizing:border-box}
++body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f4efe6;color:#2e2418;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 30px}
++.wrap{max-width:900px;margin:0 auto}
++h1{margin:0;font-size:22px;color:#7b4421}
++.top{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
++.top .sp{flex:1}
++.btn{border:0;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13.5px;cursor:pointer;background:#e9dfcc;color:#4a3420}
++.btn.red{background:#c8102e;color:#fff}.btn.grn{background:#1f9d55;color:#fff}.btn.blu{background:#2b6cb0;color:#fff}.btn.ylw{background:#f2bf4a;color:#4f3305}
++.btn:disabled{opacity:.5}
++.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
++.card h2{margin:0 0 8px;font-size:16px;color:#7b4421}
++.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
++.sum div{background:#fbf6ec;border-radius:12px;padding:10px;text-align:center}.sum b{display:block;font-size:24px}.sum small{color:#7d6655;font-weight:700}
++@media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
++table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:6px 4px;border-bottom:1px solid #eee3d0;text-align:center}th{font-size:11.5px;color:#9c6f1c}td:first-child,th:first-child{text-align:left}
++.tbl{border:1px solid #eadfcc;border-radius:12px;padding:10px;margin-top:8px}
++.tbl .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tbl .hd b{font-size:15px}.tbl .hd .sp{flex:1}
++.meta{font-size:12px;color:#7d6655}
++.seat{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed #eee3d0;flex-wrap:wrap}
++.seat .nm{flex:1;min-width:120px;font-weight:700}
++.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.dot.on{background:#1fbf5a}
++.pill{font-size:11.5px;font-weight:800;border-radius:8px;padding:2px 7px;background:#f6ecd6}.pill.yes{background:#d9f5e3;color:#13733d}.pill.ask{background:#fff1c9;color:#8a5a00}
++.empty{color:#7d6655;font-size:14px;padding:6px 0}
++#login{max-width:340px;margin:12vh auto 0}#login input{width:100%;font-size:17px;padding:11px;border-radius:12px;border:2px solid #d9b56a;margin:8px 0}
++#err{color:#c8102e;font-weight:800;min-height:18px}
++.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px;z-index:50}
++.modal .in{background:#fff;border-radius:16px;padding:14px;max-width:600px;width:100%;max-height:90vh;overflow:auto}
++.cards{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
++.c{min-width:38px;padding:6px 5px;border-radius:7px;border:1px solid #bba;background:#fffdf6;text-align:center;font-weight:800;font-size:15px}
++.c.red{color:#c8102e}.c.r{color:#c8102e}.c.b{color:#1f4fbf}.c.k{color:#111}.c.y{color:#c98a00}.c.j{color:#6b2fbf}
++.embed body{padding-top:52px}
++.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2e2418;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
++</style>
++</head>
++<body>
++<div class="wrap">
++  <div id="login" class="card">
++    <h1>🔐 Yönetici Paneli</h1>
++    <p class="meta">Bu sayfa sadece yönetici içindir. Render'da ayarladığın yönetici şifresini gir. Giriş yaptığın cihaz hatırlanır: oyunlardayken sol kenarda 🛠️ düğmesi çıkar, yeni masa ve izin cevapları bildirim olarak gelir.</p>
++    <input id="pw" type="password" placeholder="Yönetici şifresi" autocomplete="current-password">
++    <button class="btn grn" id="go" style="width:100%;padding:12px;font-size:16px">Giriş</button>
++    <div id="err"></div>
++  </div>
++
++  <div id="panel" style="display:none">
++    <div class="top"><h1>🛠️ Yönetici Paneli</h1><span class="sp"></span><span class="meta" id="upd"></span><button class="btn" id="ref">🔄 Yenile</button><button class="btn" id="out">Çıkış</button></div>
++    <div class="card"><h2>Şu an açık masalar</h2><div class="sum" id="sum"></div></div>
++    <div class="card"><h2>Açılan masa sayısı</h2><div id="stat"></div></div>
++    <div class="card"><h2>Masalar</h2><div class="meta">👤 insan · 🤖 bilgisayar · <span class="dot on"></span>bağlı. Elini görmek için önce oyuncudan izin iste; oyuncu oyundan çıkmadan "İzin ver / Verme" der.</div><div id="tables"></div></div>
++    <div class="card"><h2>🎱 Tombala oyuncuları</h2><div id="tomb"></div></div>
++    <div class="card"><h2>🏷️ Kayıtlı isimler</h2><div class="meta">Her isim tek kişiye ait. Biri kodunu unutursa ismini serbest bırakabilirsin; ilk giren tekrar sahiplenir.</div><div id="names"></div></div>
++  </div>
++</div>
++<div class="toast" id="toast"></div>
++<script>
++(function(){
++'use strict';
++function $(i){ return document.getElementById(i); }
++function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]; }); }
++var PW=''; try{ PW=localStorage.getItem('ao_admin')||''; }catch(e){}
++var EMBED=/[?&]embed=1/.test(location.search); if(EMBED) document.documentElement.classList.add('embed');
++var tT; function toast(t){ var e=$('toast'); e.textContent=t; e.style.opacity='1'; clearTimeout(tT); tT=setTimeout(function(){ e.style.opacity='0'; },2500); }
++function api(path,body){ body=body||{}; body.sifre=PW; return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json().then(function(j){ j.__s=r.status; return j; }); }).catch(function(){ return {error:'Bağlantı hatası.'}; }); }
++function ago(t){ if(!t) return '—'; var s=Math.round((Date.now()-t)/1000); if(s<60) return s+' sn önce'; if(s<3600) return Math.round(s/60)+' dk önce'; return Math.round(s/3600)+' sa önce'; }
++function hm(t){ if(!t) return '—'; var d=new Date(t); return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}); }
++var GN={tavla:'🎲 Tavla',okey:'🀄 Okey',batak:'🃏 Batak',tombala:'🎱 Tombala'};
++
++function login(){ PW=$('pw').value.trim(); if(!PW){ $('err').textContent='Şifreyi yaz.'; return; } $('go').disabled=true; load(true); }
++$('go').onclick=login; $('pw').addEventListener('keydown',function(e){ if(e.key==='Enter') login(); });
++$('out').onclick=function(){ if(!confirm('Bu cihazda yönetici girişi kapatılsın mı? Oyunlardaki 🛠️ düğmesi ve bildirimler de kapanır.')) return; try{ localStorage.removeItem('ao_admin'); }catch(e){} PW=''; if(EMBED&&parent!==window){ try{ parent.location.reload(); }catch(e){} } location.reload(); };
++$('ref').onclick=function(){ load(); };
++
++var timer=null;
++function load(first){ api('/api/yonetim').then(function(r){ $('go').disabled=false;
++  if(!r.ok){ if(first||r.__s===403||r.__s===503){ $('panel').style.display='none'; $('login').style.display=''; $('err').textContent=r.error||'Giriş yapılamadı.'; } return; }
++  try{ localStorage.setItem('ao_admin',PW); }catch(e){}
++  $('login').style.display='none'; $('panel').style.display=''; render(r); $('upd').textContent='Güncellendi '+hm(r.saat);
++  clearTimeout(timer); timer=setTimeout(load,10000); }); }
++
++function render(r){
++  var M=r.masalar||[], by={tavla:0,okey:0,batak:0}; M.forEach(function(t){ by[t.oyun]=(by[t.oyun]||0)+1; });
++  $('sum').innerHTML='<div><b>'+by.tavla+'</b><small>🎲 Tavla</small></div><div><b>'+by.okey+'</b><small>🀄 Okey (online)</small></div><div><b>'+by.batak+'</b><small>🃏 Batak</small></div><div><b>'+r.tombala.oyuncu+'</b><small>🎱 Tombala oyuncu ('+r.tombala.cevrimici+' bağlı)</small></div>';
++  var S=r.istatistik, games=['tombala','tavla','okey','batak'];
++  var row=function(lbl,o){ return '<tr><td>'+lbl+'</td>'+games.map(function(g){ var on=o[g+':online']||0, bt=o[g+':bot']||0; return '<td>'+(on+bt)+(g==='tombala'?'':' <small style="color:#7d6655">('+on+' online · '+bt+' 🤖)</small>')+'</td>'; }).join('')+'</tr>'; };
++  $('stat').innerHTML='<table><tr><th></th>'+games.map(function(g){ return '<th>'+GN[g]+'</th>'; }).join('')+'</tr>'+row('Bugün',S.bugun)+row('Dün',S.dun)+row('Son 7 gün',S.hafta)+row('Son 30 gün',S.ay)+'</table><div class="meta" style="margin-top:6px">Tombala\'da sayılan: yeni oyun başlatma. Okey bilgisayara karşı oyunlar telefonda oynandığı için oyun başlayınca sayılır.</div>';
++  var el=$('tables'); el.innerHTML=''; if(!M.length) el.innerHTML='<div class="empty">Şu an açık masa yok.</div>';
++  M.sort(function(a,b){ return (b.son||0)-(a.son||0); }).forEach(function(t){
++    var d=document.createElement('div'); d.className='tbl';
++    var h='<div class="hd"><b>'+GN[t.oyun]+'</b><span class="pill">'+esc(t.tur)+'</span><span class="meta">'+esc(t.durum)+' · açıldı '+hm(t.acilis)+' · son hareket '+ago(t.son)+'</span><span class="sp"></span><button class="btn red" data-a="kapat">✖ Masayı kapat</button></div>';
++    (t.oyuncular||[]).forEach(function(p,k){ if(!p) { h+='<div class="seat"><span class="nm" style="color:#aaa">○ boş</span></div>'; return; }
++      h+='<div class="seat"><span class="nm">'+(p.bot?'🤖 ':'👤 ')+(p.cevrimici?'<span class="dot on"></span>':(p.bot?'':'<span class="dot"></span>'))+esc(p.ad)+'</span>';
++      if(!p.bot && t.oyun!=='tavla'){
++        if(p.izin==='yes') h+='<span class="pill yes">izin verdi</span><button class="btn blu" data-a="el" data-k="'+k+'">👁 Elini gör</button>';
++        else if(p.izin==='asked') h+='<span class="pill ask">izin soruldu, cevap bekleniyor</span>';
++        else h+='<button class="btn ylw" data-a="izin" data-k="'+k+'">👁 İzin iste</button>';
++        h+='<button class="btn red" data-a="at" data-k="'+k+'">🚫 Masadan at</button>'; }
++      h+='</div>'; });
++    d.innerHTML=h;
++    [].slice.call(d.querySelectorAll('button[data-a]')).forEach(function(b){ b.onclick=function(){ act(t,b.dataset.a,b.dataset.k); }; });
++    el.appendChild(d); });
++  var tb=r.tombala, L=tb.liste||[];
++  $('tomb').innerHTML='<div class="meta">'+tb.cekilen+' sayı çekildi'+(tb.bitti?' · oyun bitti':'')+(tb.yonetici?' · masa yöneticisi: '+esc(tb.yonetici):'')+'</div>'+(L.length?'':'<div class="empty">Oyuncu yok.</div>');
++  L.forEach(function(p){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm">👤 '+(p.cevrimici?'<span class="dot on"></span>':'<span class="dot"></span>')+esc(p.ad)+(p.izleyici?' <small>(izleyici)</small>':'')+'</span><button class="btn red">🚫 Oyundan çıkar</button>';
++    d.querySelector('button').onclick=function(){ if(!confirm(p.ad+' Tombala\'dan çıkarılsın mı?')) return; api('/api/yonetim/islem',{oyun:'tombala',islem:'at',id:p.id}).then(done); }; $('tomb').appendChild(d); });
++  var N=r.isimler||[]; $('names').innerHTML=N.length?'':'<div class="empty">Henüz kayıtlı isim yok.</div>';
++  N.forEach(function(n){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm">🏷️ '+esc(n.ad)+' <small class="meta">· '+n.cihaz+' cihaz</small></span><button class="btn">Serbest bırak</button>';
++    d.querySelector('button').onclick=function(){ if(!confirm('“'+n.ad+'” ismi serbest bırakılsın mı? İlk giren cihaz yeniden sahiplenir. Puanları silinmez.')) return; api('/api/yonetim/islem',{islem:'isim-birak',ad:n.ad}).then(done); }; $('names').appendChild(d); });
++}
++function done(r){ if(r&&r.ok) toast('Tamam.'); else toast((r&&r.error)||'Olmadı.'); load(); }
++function act(t,a,k){ var p=k!=null?t.oyuncular[k]:null;
++  if(a==='kapat'){ if(!confirm(GN[t.oyun]+' masası kapatılsın mı? Masadaki herkes menüye döner.')) return; }
++  if(a==='at'){ if(!confirm(p.ad+' masadan atılsın mı? Yerine bilgisayar oturur ve bu masaya geri giremez.')) return; }
++  api('/api/yonetim/islem',{oyun:t.oyun,islem:a,id:t.id,koltuk:k}).then(function(r){
++    if(a==='el'&&r.ok){ showHand(t,p,r); return; }
++    if(a==='izin'&&r.ok){ toast(p.ad+'\'a soruldu. Oyuncu oyundan çıkmadan cevap verecek.'); load(); return; }
++    done(r); }); }
++function showHand(t,p,r){ var h='<h2 style="margin:0;color:#7b4421">👁 '+esc(p.ad)+' — eli</h2><div class="meta">'+GN[t.oyun]+' · '+esc(t.tur)+(r.koz?' · Koz '+({S:'♠',H:'♥',D:'♦',C:'♣'}[r.koz]||''):'')+'</div><div class="cards">';
++  (r.el||[]).forEach(function(c){
++    if(r.oyun==='batak'){ var s=c[0], n=+c.slice(1); h+='<span class="c'+(s==='H'||s==='D'?' red':'')+'">'+({11:'J',12:'Q',13:'K',14:'A'}[n]||n)+({S:'♠',H:'♥',D:'♦',C:'♣'}[s])+'</span>'; }
++    else { if(c==='joker'){ h+='<span class="c j">★</span>'; } else { h+='<span class="c '+c[0]+'">'+c.slice(1)+(c===r.okey?'<small>(okey)</small>':'')+'</span>'; } } });
++  h+='</div>'+(r.el&&r.el.length?'':'<div class="empty">Henüz dağıtılmadı ya da elinde kart/taş yok.</div>')+'<button class="btn" style="width:100%;margin-top:8px" id="mx">Kapat</button>';
++  var m=document.createElement('div'); m.className='modal'; m.innerHTML='<div class="in">'+h+'</div>'; document.body.appendChild(m); m.onclick=function(e){ if(e.target===m) m.remove(); }; m.querySelector('#mx').onclick=function(){ m.remove(); }; }
++if(PW){ $('pw').value=PW; load(true); }
++})();
++</script>
++</body>
++</html>
