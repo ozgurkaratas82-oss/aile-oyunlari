@@ -153,6 +153,7 @@ body.cvb #hand{bottom:calc(66px + var(--sb))}
   <div class="mtop"><button class="back" data-back="scrBatak">‹ Geri</button><h1 id="modeTitle">KOZ MAÇA</h1><span style="width:60px"></span></div>
   <div class="mbody">
     <div class="opts">
+      <div class="hidden" id="modeResume"><button class="obtn go" id="modeResumeBtn"><span class="ic">▶</span><span><b>Devam Et</b><small id="modeResumeTx"></small></span></button><div class="note" style="margin:4px 0 2px">Yeni oyun başlatırsan bu türdeki yarım oyunun biter.</div></div>
       <div class="seg" id="roundSeg">Kaç tur? <button data-r="5">5</button><button data-r="7">7</button><button data-r="9">9</button><button data-r="11" class="on">11</button></div>
       <div class="seg" id="lvSeg">Zorluk: <button data-l="kolay">🙂 Kolay</button><button data-l="orta" class="on">😐 Orta</button><button data-l="zor">😈 Zor</button></div>
       <button class="obtn go" id="botBtn"><span class="ic">🤖</span><span><b>Bilgisayara Karşı</b><small>Hemen başla — 3 bilgisayar oyuncusu (seçtiğin zorlukta)</small></span></button>
@@ -237,7 +238,7 @@ function snd(kind){ if(MUTED) return; var a=ac(); if(!a||a.state!=='running') re
 
 // ---------- menü gezintisi ----------
 var MODE='koz', ROUNDS=11, LEVEL=LSg('batak_level')||'orta';
-function show(id){ ['scrHome','scrBatak','scrMode','scrWait','game'].forEach(function(k){ $(k).classList.toggle('hidden',k!==id); }); if(id==='scrBatak') checkResume(); if(id==='scrMode') lobbyConnect(); }
+function show(id){ ['scrHome','scrBatak','scrMode','scrWait','game'].forEach(function(k){ $(k).classList.toggle('hidden',k!==id); }); if(id==='scrBatak') checkResume(); if(id==='scrMode'){ lobbyConnect(); checkModeResume(); } }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick=function(){ show(b.dataset.back); }; });
 document.querySelector('[data-go="batak"]').onclick=function(){ show('scrBatak'); history.replaceState(null,'','/iskambil#batak'); };
 document.querySelectorAll('[data-mode]').forEach(function(b){ b.onclick=function(){ MODE=b.dataset.mode; $('modeTitle').textContent=MODE==='koz'?'KOZ MAÇA':'İHALELİ'; show('scrMode'); }; });
@@ -266,20 +267,31 @@ function renderLobby(list){ var el=$('tlist'); var L=(list||[]).filter(function(
   L.forEach(function(t){ var d=document.createElement('div'); d.className='trow'; d.innerHTML='<span>🃏 '+esc(t.host)+' masası · '+t.seats.filter(function(x){ return x&&!x.bot; }).length+'/4 kişi'+(t.phase!=='wait'?' · oyunda':'')+'</span><button>Katıl</button>'; d.querySelector('button').onclick=function(){ needName(function(){ post('join',{id:t.id}).then(function(r){ if(r&&r.ok) enter(t.id); }); }); }; el.appendChild(d); }); }
 
 // devam et
-function checkResume(){ var id=LSg('batak_table'); $('resumeBox').classList.add('hidden'); if(!id) return;
+function TK(m){ return 'batak_table_'+m; } // her türün (Koz Maça / İhaleli) kendi Devam Et kaydı
+(function(){ var o=LSg('batak_table'); if(!o) return; LSs('batak_table',null); // eski tek kayıt → türüne göre taşı
+  fetch('/api/batak/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:myPid(),name:myName()||'Oyuncu',id:o})}).then(function(r){ return r.json(); }).then(function(r){ if(r&&r.ok&&r.mode) LSs(TK(r.mode),o); }).catch(function(){}); })();
+function statusOf(m,cb){ var id=LSg(TK(m)); if(!id) return cb(null);
   fetch('/api/batak/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:myPid(),name:myName()||'Oyuncu',id:id})}).then(function(r){ return r.json(); }).then(function(r){
-    if(r&&r.ok){ $('resumeTx').textContent=(r.mode==='ihale'?'İhaleli':'Koz Maça')+' · '+({kolay:'Kolay',orta:'Orta',zor:'Zor'}[r.level]||'Orta')+' · Tur '+r.round+'/'+r.rounds+' — yarım kalan oyununa dön'; $('resumeBox').classList.remove('hidden'); $('resumeBtn').onclick=function(){ enter(id); }; } else LSs('batak_table',null); }).catch(function(){}); }
+    if(r&&r.ok&&r.mode===m) cb({id:id,r:r}); else { LSs(TK(m),null); cb(null); } }).catch(function(){ cb(null); }); }
+function checkResume(){ // Batak ekranı: her türün kartında ayrı "yarım oyun" işareti
+  ['koz','ihale'].forEach(function(m){ var card=document.querySelector('[data-mode="'+m+'"] .gs'); if(!card) return; if(!card.dataset.t) card.dataset.t=card.textContent; card.textContent=card.dataset.t;
+    statusOf(m,function(x){ if(x) card.innerHTML='▶ <b>Yarım oyun var</b> · Tur '+x.r.round+'/'+x.r.rounds; }); });
+  $('resumeBox').classList.add('hidden'); }
+function checkModeResume(){ // seçilen türün ekranı: sadece o türün Devam Et'i
+  $('modeResume').classList.add('hidden'); statusOf(MODE,function(x){ if(!x) return;
+    $('modeResumeTx').textContent=(MODE==='ihale'?'İhaleli':'Koz Maça')+' · '+({kolay:'Kolay',orta:'Orta',zor:'Zor'}[x.r.level]||'Orta')+' · Tur '+x.r.round+'/'+x.r.rounds+' — kaldığın yerden';
+    $('modeResume').classList.remove('hidden'); $('modeResumeBtn').onclick=function(){ enter(x.id); }; }); }
 
 // ---------- masa ----------
 var ES=null, ST=null, TID=null, prevTrick=[], prevLast=null, prevTurn=null, lastSeqShown=0;
-function enter(id){ TID=id; LSs('batak_table',id); lobbyClose(); history.replaceState(null,'','/iskambil?m='+id);
+function enter(id){ TID=id; lobbyClose(); history.replaceState(null,'','/iskambil?m='+id);
   if(ES) ES.close(); ES=new EventSource('/batak/events?pid='+encodeURIComponent(myPid())+'&table='+encodeURIComponent(id));
   ES.addEventListener('table',function(e){ try{ onSnap(JSON.parse(e.data)); }catch(x){ console.log(x); } });
   ES.addEventListener('gone',function(){ toast('Masa kapandı.'); leaveLocal(); });
   ES.addEventListener('kicked',function(){ toast('Yönetici seni masadan çıkardı.'); leaveLocal(); });
   ES.addEventListener('lobby',function(){ /* masada değilim: katıl */ post('join',{id:id}).then(function(r){ if(!r||!r.ok){ leaveLocal(); } }); });
 }
-function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } ST=null; TID=null; LSs('batak_table',null); $('modal').classList.add('hidden'); history.replaceState(null,'','/iskambil#batak'); show('scrBatak'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
+function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } if(ST&&ST.mode) LSs(TK(ST.mode),null); ST=null; TID=null; $('modal').classList.add('hidden'); history.replaceState(null,'','/iskambil#batak'); show('scrBatak'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
 $('exitBtn').onclick=function(){ if(ST && ST.phase!=='over' && ST.phase!=='wait' && !confirm('Oyundan çıkmak istiyor musun? Yerine bilgisayar oynar; sonra Devam Et ile dönebilirsin.')) return; if(ES){ ES.close(); ES=null; } show('scrBatak'); };
 $('waitLeave').onclick=function(){ post('leave',{id:TID}); leaveLocal(); };
 $('waitStart').onclick=function(){ post('start',{id:TID}); };
@@ -291,6 +303,7 @@ var V=function(s){ return ST?(s-ST.mySeat+4)%4:s; }; // ekrandaki yer: 0 alt (be
 function onSnap(sn){
   var first=!ST; var old=ST; ST=sn;
   if(sn.mySeat<0){ post('join',{id:sn.id}); return; }
+  if(sn.mode) LSs(TK(sn.mode),sn.id); // bu türün Devam Et kaydı
   if(window.AO_IZIN) AO_IZIN.show(sn.izin, function(v){ post('izin',{id:TID,v:v}); });
   if(sn.phase==='wait'){ show('scrWait'); renderWait(sn); return; }
   if($('game').classList.contains('hidden')) show('game');
@@ -417,7 +430,7 @@ function setupCall(sn){ if(!window.CALL) return; var humans=sn.seats.filter(func
 
 // ---------- açılış ----------
 var q=new URLSearchParams(location.search), M=q.get('m');
-if(M){ needName(function(){ post('join',{id:M}).then(function(r){ if(r&&r.ok) enter(M); else { LSs('batak_table',null); show('scrBatak'); } }); }); }
+if(M){ needName(function(){ post('join',{id:M}).then(function(r){ if(r&&r.ok) enter(M); else { show('scrBatak'); } }); }); }
 else if(location.hash==='#batak' || location.pathname==='/batak') show('scrBatak');
 else show('scrHome');
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && TID && (!ES || ES.readyState===2)) enter(TID); });

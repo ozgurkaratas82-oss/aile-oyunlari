@@ -118,16 +118,27 @@ function done(r){ if(r&&r.ok) toast('Tamam.'); else toast((r&&r.error)||'Olmadı
 function act(t,a,k){ var p=k!=null?t.oyuncular[k]:null;
   if(a==='kapat'){ if(!confirm(GN[t.oyun]+' masası kapatılsın mı? Masadaki herkes menüye döner.')) return; }
   if(a==='at'){ if(!confirm(p.ad+' masadan atılsın mı? Yerine bilgisayar oturur ve bu masaya geri giremez.')) return; }
+  if(a==='el'){ showHand(t,p,k); return; }
   api('/api/yonetim/islem',{oyun:t.oyun,islem:a,id:t.id,koltuk:k}).then(function(r){
-    if(a==='el'&&r.ok){ showHand(t,p,r); return; }
     if(a==='izin'&&r.ok){ toast(p.ad+'\'a soruldu. Oyuncu oyundan çıkmadan cevap verecek.'); load(); return; }
     done(r); }); }
-function showHand(t,p,r){ var h='<h2 style="margin:0;color:#7b4421">👁 '+esc(p.ad)+' — eli</h2><div class="meta">'+GN[t.oyun]+' · '+esc(t.tur)+(r.koz?' · Koz '+({S:'♠',H:'♥',D:'♦',C:'♣'}[r.koz]||''):'')+'</div><div class="cards">';
-  (r.el||[]).forEach(function(c){
-    if(r.oyun==='batak'){ var s=c[0], n=+c.slice(1); h+='<span class="c'+(s==='H'||s==='D'?' red':'')+'">'+({11:'J',12:'Q',13:'K',14:'A'}[n]||n)+({S:'♠',H:'♥',D:'♦',C:'♣'}[s])+'</span>'; }
-    else { if(c==='joker'){ h+='<span class="c j">★</span>'; } else { h+='<span class="c '+c[0]+'">'+c.slice(1)+(c===r.okey?'<small>(okey)</small>':'')+'</span>'; } } });
-  h+='</div>'+(r.el&&r.el.length?'':'<div class="empty">Henüz dağıtılmadı ya da elinde kart/taş yok.</div>')+'<button class="btn" style="width:100%;margin-top:8px" id="mx">Kapat</button>';
-  var m=document.createElement('div'); m.className='modal'; m.innerHTML='<div class="in">'+h+'</div>'; document.body.appendChild(m); m.onclick=function(e){ if(e.target===m) m.remove(); }; m.querySelector('#mx').onclick=function(){ m.remove(); }; }
+var SUIT={S:'♠',H:'♥',D:'♦',C:'♣'}, RN={11:'J',12:'Q',13:'K',14:'A'};
+function bk(c,cls){ var s=c[0], n=+c.slice(1); return '<span class="c'+(s==='H'||s==='D'?' red':'')+(cls||'')+'">'+(RN[n]||n)+SUIT[s]+'</span>'; }
+function ok1(c,okey){ if(c==='joker') return '<span class="c j">★</span>'; return '<span class="c '+c[0]+'">'+c.slice(1)+(c===okey?'<small>(okey)</small>':'')+'</span>'; }
+// El penceresi açık kaldıkça 2 sn'de bir kendini yeniler: oyuncu kart attıkça burada da eksilir
+function showHand(t,p,k){ var m=document.createElement('div'); m.className='modal'; m.innerHTML='<div class="in" id="hin">Yükleniyor…</div>'; document.body.appendChild(m);
+  var alive=true, tm=null; var close=function(){ alive=false; clearTimeout(tm); m.remove(); }; m.onclick=function(e){ if(e.target===m) close(); };
+  (function tick(){ if(!alive) return; api('/api/yonetim/islem',{oyun:t.oyun,islem:'el',id:t.id,koltuk:k}).then(function(r){ if(!alive) return; var box=document.getElementById('hin');
+    if(!r.ok){ box.innerHTML='<h2 style="margin:0;color:#7b4421">👁 '+esc(p.ad)+'</h2><div class="empty" style="margin:10px 0">'+esc(r.error||'Görülemiyor.')+'</div><button class="btn" style="width:100%" id="mx">Kapat</button>'; box.querySelector('#mx').onclick=close; return; }
+    var h='<h2 style="margin:0;color:#7b4421">👁 '+esc(p.ad)+' — eli <small class="meta">● canlı</small></h2><div class="meta">'+GN[t.oyun]+' · '+esc(t.tur)+(r.koz?' · Koz '+SUIT[r.koz]:'')+(r.durum?' · '+esc(r.durum):'')+'</div>';
+    if(r.oyun==='batak'){ h+='<div class="meta" style="margin-top:4px">'+(r.soz!=null?(t.tur.indexOf('İhaleli')===0?'İhale ':'Söz ')+r.soz+' · ':'')+(r.ihaleci&&r.soz==null?'İhaleyi alan: '+esc(r.ihaleci)+' · ':'')+'Aldı '+r.aldi+' el · Sıra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'—'))+'</div>';
+      if(r.masa&&r.masa.length){ h+='<div class="meta" style="margin-top:6px">Masadaki kartlar:</div><div class="cards">'+r.masa.map(function(x){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:11px">'+bk(x.c)+esc(x.ad)+'</span>'; }).join('')+'</div>'; }
+      h+='<div class="meta" style="margin-top:6px">Elindeki kartlar ('+r.el.length+'):</div><div class="cards">'+r.el.map(function(c){ return bk(c); }).join('')+'</div>'; }
+    else { h+='<div class="meta" style="margin-top:4px">Sıra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'—'))+' · Destede '+r.deste+' taş'+(r.yerdeki?' · Solundan atılan: ':'')+'</div>'+(r.yerdeki?'<div class="cards">'+ok1(r.yerdeki,r.okey)+'</div>':'');
+      h+='<div class="meta" style="margin-top:6px">Istakadaki taşlar ('+r.el.length+'):</div><div class="cards">'+r.el.map(function(c){ return ok1(c,r.okey); }).join('')+'</div>'; }
+    if(!r.el.length) h+='<div class="empty">Henüz dağıtılmadı ya da elinde kart/taş yok.</div>';
+    h+='<button class="btn" style="width:100%;margin-top:8px" id="mx">Kapat</button>'; box.innerHTML=h; box.querySelector('#mx').onclick=close;
+    tm=setTimeout(tick,2000); }); })(); }
 if(PW){ $('pw').value=PW; load(true); }
 })();
 </script>

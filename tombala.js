@@ -6300,7 +6300,19 @@ data: ${JSON.stringify(data)}
       }
       if (islem === "el") {
         if (!t.izin || t.izin[x.pid] !== "yes" || !online(x.pid)) return { error: "Oyuncu izin vermedi ya da oyunda de\u011Fil." };
-        return { ok: true, el: t.hands ? t.hands[k].filter(Boolean) : [], okey: t.okey, oyun: "okey" };
+        const nm = (i) => t.seats[i] ? t.seats[i].name : "";
+        const dk = t.disc ? t.disc[(k + 3) % 4] : [];
+        return {
+          ok: true,
+          el: t.hands ? t.hands[k].filter(Boolean) : [],
+          okey: t.okey,
+          oyun: "okey",
+          sira: Number.isInteger(t.turn) && t.turn >= 0 ? nm(t.turn) : "",
+          siraSende: t.turn === k,
+          yerdeki: dk && dk.length ? dk[dk.length - 1] : null,
+          deste: t.deck ? t.deck.length : 0,
+          durum: t.phase === "play" ? "oyun" : t.phase
+        };
       }
       return { error: "Bilinmeyen i\u015Flem." };
     }
@@ -6581,7 +6593,8 @@ data: ${JSON.stringify(data)}
       return crypto2.createHash("sha1").update(String(pid)).digest("hex").slice(0, 10);
     }
     function lobbyList() {
-      return Object.values(tables).filter((t) => t.seats.some((x) => x && !x.bot)).map((t) => ({
+      return Object.values(tables).filter((t) => !t.botGame && t.seats.some((x) => x && !x.bot)).map((t) => ({
+        // bilgisayara karşı oyunlar listede görünmez
         id: t.id,
         mode: t.mode,
         phase: t.phase,
@@ -6630,6 +6643,7 @@ data: ${JSON.stringify(data)}
     function push(t) {
       t.seq = (t.seq || 0) + 1;
       t.touched = Date.now();
+      persist();
       for (const c of bkClients) {
         if (c.table === t.id) send2(c, "table", snap(t, c.pid));
         else if (!c.table) send2(c, "lobby", lobbyList());
@@ -6892,9 +6906,10 @@ data: ${JSON.stringify(data)}
       if (!pid) return json2(res, 400, { error: "Kimlik yok." });
       if ((act === "create" || act === "join") && !NM2.ok(name, pid)) return json2(res, 403, { error: NM2.MSG });
       if (act === "create") {
+        const mode0 = b.mode === "ihale" ? "ihale" : "koz";
         for (const t3 of Object.values(tables)) {
           const s2 = seatOf(t3, pid);
-          if (s2 >= 0) leave(t3, pid);
+          if (s2 >= 0 && t3.mode === mode0) leave(t3, pid);
         }
         const id = crypto2.randomBytes(3).toString("hex");
         const rounds = [5, 7, 9, 11].includes(+b.rounds) ? +b.rounds : 11;
@@ -6902,6 +6917,7 @@ data: ${JSON.stringify(data)}
         tables[id] = t2;
         t2.created = Date.now();
         t2.touched = Date.now();
+        if (b.bots) t2.botGame = true;
         STAT2.hit("batak", b.bots ? "bot" : "online");
         AL2.add("batak", (b.bots ? "\u{1F916} " : "\u{1F310} ") + name + " " + (t2.mode === "ihale" ? "\u0130haleli" : "Koz Ma\xE7a") + " masas\u0131 a\xE7t\u0131" + (b.bots ? " (bilgisayara kar\u015F\u0131)" : ""));
         if (b.bots) {
@@ -7015,6 +7031,7 @@ data: ${JSON.stringify(data)}
       pushLobby();
     }
     function kill(t) {
+      setTimeout(persist, 0);
       clearTimeout(t.botTimer);
       clearTimeout(t.nextTO);
       clearTimeout(t.collectTO);
@@ -7073,7 +7090,7 @@ data: ${JSON.stringify(data)}
           t.emptySince = now;
           continue;
         }
-        if (now - t.emptySince > 20 * 6e4) kill(t);
+        if (now - t.emptySince > 48 * 36e5) kill(t);
       }
     }, 6e4);
     function adminAct(islem, id, k) {
@@ -7116,7 +7133,20 @@ data: ${JSON.stringify(data)}
       }
       if (islem === "el") {
         if (!t.izin || t.izin[x.pid] !== "yes" || !online(x.pid)) return { error: "Oyuncu izin vermedi ya da oyunda de\u011Fil." };
-        return { ok: true, el: t.hands ? B.sortHand(t.hands[k], t.trump) : [], koz: t.trump, oyun: "batak" };
+        const nm = (i) => t.seats[i] ? t.seats[i].name : "";
+        return {
+          ok: true,
+          el: t.hands ? B.sortHand(t.hands[k], t.trump) : [],
+          koz: t.trump,
+          oyun: "batak",
+          masa: (t.trick || []).map((x2) => ({ ad: nm(x2.s), c: x2.c })),
+          soz: t.mode === "koz" ? t.bids && t.bids[k] : t.bidder === k ? t.bid : null,
+          ihaleci: t.mode === "ihale" && t.bidder != null ? nm(t.bidder) + " " + t.bid : null,
+          aldi: t.taken ? t.taken[k] : 0,
+          sira: t.turn >= 0 ? nm(t.turn) : "",
+          siraSende: t.turn === k,
+          durum: t.phase === "bid" ? t.mode === "ihale" ? "ihale" : "s\xF6z s\xF6yleniyor" : t.phase === "trump" ? "koz se\xE7iliyor" : t.phase === "play" ? "oyun" : t.phase === "end" ? "tur bitti" : t.phase
+        };
       }
       return { error: "Bilinmeyen i\u015Flem." };
     }
@@ -7131,6 +7161,55 @@ data: ${JSON.stringify(data)}
         oyuncular: t.seats.map((x) => x ? { ad: x.name, bot: !!x.bot, cevrimici: x.bot ? false : online(x.pid), izin: x.bot ? null : (t.izin || {})[x.pid] || null } : null)
       }));
     }
+    var UP = process.env.UPSTASH_REDIS_REST_URL;
+    var UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
+    var clean = (v) => String(v || "").trim().replace(/^["']|["']$/g, "");
+    var useUp = () => UP && UPT && typeof fetch === "function";
+    function upc(cmd) {
+      return fetch(clean(UP), { method: "POST", headers: { Authorization: "Bearer " + clean(UPT), "Content-Type": "application/json" }, body: JSON.stringify(cmd) }).then((r) => r.json());
+    }
+    var pT = null;
+    var loaded = !useUp();
+    function persist() {
+      if (!loaded) return;
+      clearTimeout(pT);
+      pT = setTimeout(() => {
+        const keep = {};
+        for (const [id, t] of Object.entries(tables)) if (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back)) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => /TO$|Timer$/.test(k) ? void 0 : v));
+        if (useUp()) upc(["SET", "aile-batak", JSON.stringify(keep)]).catch(() => {
+        });
+      }, 5e3);
+    }
+    if (useUp()) upc(["GET", "aile-batak"]).then((r) => {
+      try {
+        const d = JSON.parse(r.result || "{}");
+        for (const [id, t] of Object.entries(d)) {
+          if (tables[id] || Date.now() - (t.touched || 0) > 48 * 36e5) continue;
+          t.izin = {};
+          tables[id] = t;
+          if (t.trick && t.trick.length === 4) {
+            const w = B.winning(t.trick, t.trump).s;
+            t.last = { cards: t.trick, w };
+            t.trick = [];
+            t.turn = w;
+            t.turnAt = Date.now();
+            if (!t.hands[0].length) {
+              endRound(t);
+              continue;
+            }
+          }
+          if (t.phase === "end" || t.phase === "over") {
+            t.nextTO = setTimeout(() => nextRound(t), 2e4);
+          }
+          if (t.turnAt) t.turnAt = Date.now();
+          schedule(t);
+        }
+      } catch (e) {
+      }
+    }).catch(() => {
+    }).then(() => {
+      loaded = true;
+    });
     module2.exports = { adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound } };
   }
 });
@@ -7293,6 +7372,7 @@ body.cvb #hand{bottom:calc(66px + var(--sb))}
   <div class="mtop"><button class="back" data-back="scrBatak">\u2039 Geri</button><h1 id="modeTitle">KOZ MA\xC7A</h1><span style="width:60px"></span></div>
   <div class="mbody">
     <div class="opts">
+      <div class="hidden" id="modeResume"><button class="obtn go" id="modeResumeBtn"><span class="ic">\u25B6</span><span><b>Devam Et</b><small id="modeResumeTx"></small></span></button><div class="note" style="margin:4px 0 2px">Yeni oyun ba\u015Flat\u0131rsan bu t\xFCrdeki yar\u0131m oyunun biter.</div></div>
       <div class="seg" id="roundSeg">Ka\xE7 tur? <button data-r="5">5</button><button data-r="7">7</button><button data-r="9">9</button><button data-r="11" class="on">11</button></div>
       <div class="seg" id="lvSeg">Zorluk: <button data-l="kolay">\u{1F642} Kolay</button><button data-l="orta" class="on">\u{1F610} Orta</button><button data-l="zor">\u{1F608} Zor</button></div>
       <button class="obtn go" id="botBtn"><span class="ic">\u{1F916}</span><span><b>Bilgisayara Kar\u015F\u0131</b><small>Hemen ba\u015Fla \u2014 3 bilgisayar oyuncusu (se\xE7ti\u011Fin zorlukta)</small></span></button>
@@ -7377,7 +7457,7 @@ function snd(kind){ if(MUTED) return; var a=ac(); if(!a||a.state!=='running') re
 
 // ---------- men\xFC gezintisi ----------
 var MODE='koz', ROUNDS=11, LEVEL=LSg('batak_level')||'orta';
-function show(id){ ['scrHome','scrBatak','scrMode','scrWait','game'].forEach(function(k){ $(k).classList.toggle('hidden',k!==id); }); if(id==='scrBatak') checkResume(); if(id==='scrMode') lobbyConnect(); }
+function show(id){ ['scrHome','scrBatak','scrMode','scrWait','game'].forEach(function(k){ $(k).classList.toggle('hidden',k!==id); }); if(id==='scrBatak') checkResume(); if(id==='scrMode'){ lobbyConnect(); checkModeResume(); } }
 document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick=function(){ show(b.dataset.back); }; });
 document.querySelector('[data-go="batak"]').onclick=function(){ show('scrBatak'); history.replaceState(null,'','/iskambil#batak'); };
 document.querySelectorAll('[data-mode]').forEach(function(b){ b.onclick=function(){ MODE=b.dataset.mode; $('modeTitle').textContent=MODE==='koz'?'KOZ MA\xC7A':'\u0130HALEL\u0130'; show('scrMode'); }; });
@@ -7406,20 +7486,31 @@ function renderLobby(list){ var el=$('tlist'); var L=(list||[]).filter(function(
   L.forEach(function(t){ var d=document.createElement('div'); d.className='trow'; d.innerHTML='<span>\u{1F0CF} '+esc(t.host)+' masas\u0131 \xB7 '+t.seats.filter(function(x){ return x&&!x.bot; }).length+'/4 ki\u015Fi'+(t.phase!=='wait'?' \xB7 oyunda':'')+'</span><button>Kat\u0131l</button>'; d.querySelector('button').onclick=function(){ needName(function(){ post('join',{id:t.id}).then(function(r){ if(r&&r.ok) enter(t.id); }); }); }; el.appendChild(d); }); }
 
 // devam et
-function checkResume(){ var id=LSg('batak_table'); $('resumeBox').classList.add('hidden'); if(!id) return;
+function TK(m){ return 'batak_table_'+m; } // her t\xFCr\xFCn (Koz Ma\xE7a / \u0130haleli) kendi Devam Et kayd\u0131
+(function(){ var o=LSg('batak_table'); if(!o) return; LSs('batak_table',null); // eski tek kay\u0131t \u2192 t\xFCr\xFCne g\xF6re ta\u015F\u0131
+  fetch('/api/batak/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:myPid(),name:myName()||'Oyuncu',id:o})}).then(function(r){ return r.json(); }).then(function(r){ if(r&&r.ok&&r.mode) LSs(TK(r.mode),o); }).catch(function(){}); })();
+function statusOf(m,cb){ var id=LSg(TK(m)); if(!id) return cb(null);
   fetch('/api/batak/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:myPid(),name:myName()||'Oyuncu',id:id})}).then(function(r){ return r.json(); }).then(function(r){
-    if(r&&r.ok){ $('resumeTx').textContent=(r.mode==='ihale'?'\u0130haleli':'Koz Ma\xE7a')+' \xB7 '+({kolay:'Kolay',orta:'Orta',zor:'Zor'}[r.level]||'Orta')+' \xB7 Tur '+r.round+'/'+r.rounds+' \u2014 yar\u0131m kalan oyununa d\xF6n'; $('resumeBox').classList.remove('hidden'); $('resumeBtn').onclick=function(){ enter(id); }; } else LSs('batak_table',null); }).catch(function(){}); }
+    if(r&&r.ok&&r.mode===m) cb({id:id,r:r}); else { LSs(TK(m),null); cb(null); } }).catch(function(){ cb(null); }); }
+function checkResume(){ // Batak ekran\u0131: her t\xFCr\xFCn kart\u0131nda ayr\u0131 "yar\u0131m oyun" i\u015Fareti
+  ['koz','ihale'].forEach(function(m){ var card=document.querySelector('[data-mode="'+m+'"] .gs'); if(!card) return; if(!card.dataset.t) card.dataset.t=card.textContent; card.textContent=card.dataset.t;
+    statusOf(m,function(x){ if(x) card.innerHTML='\u25B6 <b>Yar\u0131m oyun var</b> \xB7 Tur '+x.r.round+'/'+x.r.rounds; }); });
+  $('resumeBox').classList.add('hidden'); }
+function checkModeResume(){ // se\xE7ilen t\xFCr\xFCn ekran\u0131: sadece o t\xFCr\xFCn Devam Et'i
+  $('modeResume').classList.add('hidden'); statusOf(MODE,function(x){ if(!x) return;
+    $('modeResumeTx').textContent=(MODE==='ihale'?'\u0130haleli':'Koz Ma\xE7a')+' \xB7 '+({kolay:'Kolay',orta:'Orta',zor:'Zor'}[x.r.level]||'Orta')+' \xB7 Tur '+x.r.round+'/'+x.r.rounds+' \u2014 kald\u0131\u011F\u0131n yerden';
+    $('modeResume').classList.remove('hidden'); $('modeResumeBtn').onclick=function(){ enter(x.id); }; }); }
 
 // ---------- masa ----------
 var ES=null, ST=null, TID=null, prevTrick=[], prevLast=null, prevTurn=null, lastSeqShown=0;
-function enter(id){ TID=id; LSs('batak_table',id); lobbyClose(); history.replaceState(null,'','/iskambil?m='+id);
+function enter(id){ TID=id; lobbyClose(); history.replaceState(null,'','/iskambil?m='+id);
   if(ES) ES.close(); ES=new EventSource('/batak/events?pid='+encodeURIComponent(myPid())+'&table='+encodeURIComponent(id));
   ES.addEventListener('table',function(e){ try{ onSnap(JSON.parse(e.data)); }catch(x){ console.log(x); } });
   ES.addEventListener('gone',function(){ toast('Masa kapand\u0131.'); leaveLocal(); });
   ES.addEventListener('kicked',function(){ toast('Y\xF6netici seni masadan \xE7\u0131kard\u0131.'); leaveLocal(); });
   ES.addEventListener('lobby',function(){ /* masada de\u011Filim: kat\u0131l */ post('join',{id:id}).then(function(r){ if(!r||!r.ok){ leaveLocal(); } }); });
 }
-function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } ST=null; TID=null; LSs('batak_table',null); $('modal').classList.add('hidden'); history.replaceState(null,'','/iskambil#batak'); show('scrBatak'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
+function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } if(ST&&ST.mode) LSs(TK(ST.mode),null); ST=null; TID=null; $('modal').classList.add('hidden'); history.replaceState(null,'','/iskambil#batak'); show('scrBatak'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
 $('exitBtn').onclick=function(){ if(ST && ST.phase!=='over' && ST.phase!=='wait' && !confirm('Oyundan \xE7\u0131kmak istiyor musun? Yerine bilgisayar oynar; sonra Devam Et ile d\xF6nebilirsin.')) return; if(ES){ ES.close(); ES=null; } show('scrBatak'); };
 $('waitLeave').onclick=function(){ post('leave',{id:TID}); leaveLocal(); };
 $('waitStart').onclick=function(){ post('start',{id:TID}); };
@@ -7431,6 +7522,7 @@ var V=function(s){ return ST?(s-ST.mySeat+4)%4:s; }; // ekrandaki yer: 0 alt (be
 function onSnap(sn){
   var first=!ST; var old=ST; ST=sn;
   if(sn.mySeat<0){ post('join',{id:sn.id}); return; }
+  if(sn.mode) LSs(TK(sn.mode),sn.id); // bu t\xFCr\xFCn Devam Et kayd\u0131
   if(window.AO_IZIN) AO_IZIN.show(sn.izin, function(v){ post('izin',{id:TID,v:v}); });
   if(sn.phase==='wait'){ show('scrWait'); renderWait(sn); return; }
   if($('game').classList.contains('hidden')) show('game');
@@ -7557,7 +7649,7 @@ function setupCall(sn){ if(!window.CALL) return; var humans=sn.seats.filter(func
 
 // ---------- a\xE7\u0131l\u0131\u015F ----------
 var q=new URLSearchParams(location.search), M=q.get('m');
-if(M){ needName(function(){ post('join',{id:M}).then(function(r){ if(r&&r.ok) enter(M); else { LSs('batak_table',null); show('scrBatak'); } }); }); }
+if(M){ needName(function(){ post('join',{id:M}).then(function(r){ if(r&&r.ok) enter(M); else { show('scrBatak'); } }); }); }
 else if(location.hash==='#batak' || location.pathname==='/batak') show('scrBatak');
 else show('scrHome');
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && TID && (!ES || ES.readyState===2)) enter(TID); });
@@ -7693,16 +7785,27 @@ function done(r){ if(r&&r.ok) toast('Tamam.'); else toast((r&&r.error)||'Olmad\u
 function act(t,a,k){ var p=k!=null?t.oyuncular[k]:null;
   if(a==='kapat'){ if(!confirm(GN[t.oyun]+' masas\u0131 kapat\u0131ls\u0131n m\u0131? Masadaki herkes men\xFCye d\xF6ner.')) return; }
   if(a==='at'){ if(!confirm(p.ad+' masadan at\u0131ls\u0131n m\u0131? Yerine bilgisayar oturur ve bu masaya geri giremez.')) return; }
+  if(a==='el'){ showHand(t,p,k); return; }
   api('/api/yonetim/islem',{oyun:t.oyun,islem:a,id:t.id,koltuk:k}).then(function(r){
-    if(a==='el'&&r.ok){ showHand(t,p,r); return; }
     if(a==='izin'&&r.ok){ toast(p.ad+'\\'a soruldu. Oyuncu oyundan \xE7\u0131kmadan cevap verecek.'); load(); return; }
     done(r); }); }
-function showHand(t,p,r){ var h='<h2 style="margin:0;color:#7b4421">\u{1F441} '+esc(p.ad)+' \u2014 eli</h2><div class="meta">'+GN[t.oyun]+' \xB7 '+esc(t.tur)+(r.koz?' \xB7 Koz '+({S:'\u2660',H:'\u2665',D:'\u2666',C:'\u2663'}[r.koz]||''):'')+'</div><div class="cards">';
-  (r.el||[]).forEach(function(c){
-    if(r.oyun==='batak'){ var s=c[0], n=+c.slice(1); h+='<span class="c'+(s==='H'||s==='D'?' red':'')+'">'+({11:'J',12:'Q',13:'K',14:'A'}[n]||n)+({S:'\u2660',H:'\u2665',D:'\u2666',C:'\u2663'}[s])+'</span>'; }
-    else { if(c==='joker'){ h+='<span class="c j">\u2605</span>'; } else { h+='<span class="c '+c[0]+'">'+c.slice(1)+(c===r.okey?'<small>(okey)</small>':'')+'</span>'; } } });
-  h+='</div>'+(r.el&&r.el.length?'':'<div class="empty">Hen\xFCz da\u011F\u0131t\u0131lmad\u0131 ya da elinde kart/ta\u015F yok.</div>')+'<button class="btn" style="width:100%;margin-top:8px" id="mx">Kapat</button>';
-  var m=document.createElement('div'); m.className='modal'; m.innerHTML='<div class="in">'+h+'</div>'; document.body.appendChild(m); m.onclick=function(e){ if(e.target===m) m.remove(); }; m.querySelector('#mx').onclick=function(){ m.remove(); }; }
+var SUIT={S:'\u2660',H:'\u2665',D:'\u2666',C:'\u2663'}, RN={11:'J',12:'Q',13:'K',14:'A'};
+function bk(c,cls){ var s=c[0], n=+c.slice(1); return '<span class="c'+(s==='H'||s==='D'?' red':'')+(cls||'')+'">'+(RN[n]||n)+SUIT[s]+'</span>'; }
+function ok1(c,okey){ if(c==='joker') return '<span class="c j">\u2605</span>'; return '<span class="c '+c[0]+'">'+c.slice(1)+(c===okey?'<small>(okey)</small>':'')+'</span>'; }
+// El penceresi a\xE7\u0131k kald\u0131k\xE7a 2 sn'de bir kendini yeniler: oyuncu kart att\u0131k\xE7a burada da eksilir
+function showHand(t,p,k){ var m=document.createElement('div'); m.className='modal'; m.innerHTML='<div class="in" id="hin">Y\xFCkleniyor\u2026</div>'; document.body.appendChild(m);
+  var alive=true, tm=null; var close=function(){ alive=false; clearTimeout(tm); m.remove(); }; m.onclick=function(e){ if(e.target===m) close(); };
+  (function tick(){ if(!alive) return; api('/api/yonetim/islem',{oyun:t.oyun,islem:'el',id:t.id,koltuk:k}).then(function(r){ if(!alive) return; var box=document.getElementById('hin');
+    if(!r.ok){ box.innerHTML='<h2 style="margin:0;color:#7b4421">\u{1F441} '+esc(p.ad)+'</h2><div class="empty" style="margin:10px 0">'+esc(r.error||'G\xF6r\xFClemiyor.')+'</div><button class="btn" style="width:100%" id="mx">Kapat</button>'; box.querySelector('#mx').onclick=close; return; }
+    var h='<h2 style="margin:0;color:#7b4421">\u{1F441} '+esc(p.ad)+' \u2014 eli <small class="meta">\u25CF canl\u0131</small></h2><div class="meta">'+GN[t.oyun]+' \xB7 '+esc(t.tur)+(r.koz?' \xB7 Koz '+SUIT[r.koz]:'')+(r.durum?' \xB7 '+esc(r.durum):'')+'</div>';
+    if(r.oyun==='batak'){ h+='<div class="meta" style="margin-top:4px">'+(r.soz!=null?(t.tur.indexOf('\u0130haleli')===0?'\u0130hale ':'S\xF6z ')+r.soz+' \xB7 ':'')+(r.ihaleci&&r.soz==null?'\u0130haleyi alan: '+esc(r.ihaleci)+' \xB7 ':'')+'Ald\u0131 '+r.aldi+' el \xB7 S\u0131ra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'\u2014'))+'</div>';
+      if(r.masa&&r.masa.length){ h+='<div class="meta" style="margin-top:6px">Masadaki kartlar:</div><div class="cards">'+r.masa.map(function(x){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:11px">'+bk(x.c)+esc(x.ad)+'</span>'; }).join('')+'</div>'; }
+      h+='<div class="meta" style="margin-top:6px">Elindeki kartlar ('+r.el.length+'):</div><div class="cards">'+r.el.map(function(c){ return bk(c); }).join('')+'</div>'; }
+    else { h+='<div class="meta" style="margin-top:4px">S\u0131ra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'\u2014'))+' \xB7 Destede '+r.deste+' ta\u015F'+(r.yerdeki?' \xB7 Solundan at\u0131lan: ':'')+'</div>'+(r.yerdeki?'<div class="cards">'+ok1(r.yerdeki,r.okey)+'</div>':'');
+      h+='<div class="meta" style="margin-top:6px">Istakadaki ta\u015Flar ('+r.el.length+'):</div><div class="cards">'+r.el.map(function(c){ return ok1(c,r.okey); }).join('')+'</div>'; }
+    if(!r.el.length) h+='<div class="empty">Hen\xFCz da\u011F\u0131t\u0131lmad\u0131 ya da elinde kart/ta\u015F yok.</div>';
+    h+='<button class="btn" style="width:100%;margin-top:8px" id="mx">Kapat</button>'; box.innerHTML=h; box.querySelector('#mx').onclick=close;
+    tm=setTimeout(tick,2000); }); })(); }
 if(PW){ $('pw').value=PW; load(true); }
 })();
 </script>

@@ -411,7 +411,9 @@ function adminAct(islem, id, k) {
     return { ok: true };
   }
   if (islem === 'izin') { t.izin = t.izin || {}; if (t.izin[x.pid] !== 'yes') t.izin[x.pid] = 'asked'; push(t); return { ok: true }; }
-  if (islem === 'el') { if (!t.izin || t.izin[x.pid] !== 'yes' || !online(x.pid)) return { error: 'Oyuncu izin vermedi ya da oyunda değil.' }; return { ok: true, el: t.hands ? t.hands[k].filter(Boolean) : [], okey: t.okey, oyun: 'okey' }; }
+  if (islem === 'el') { if (!t.izin || t.izin[x.pid] !== 'yes' || !online(x.pid)) return { error: 'Oyuncu izin vermedi ya da oyunda değil.' }; const nm = (i) => (t.seats[i] ? t.seats[i].name : ''); const dk = t.disc ? t.disc[(k + 3) % 4] : [];
+    return { ok: true, el: t.hands ? t.hands[k].filter(Boolean) : [], okey: t.okey, oyun: 'okey', sira: Number.isInteger(t.turn) && t.turn >= 0 ? nm(t.turn) : '', siraSende: t.turn === k,
+      yerdeki: dk && dk.length ? dk[dk.length - 1] : null, deste: t.deck ? t.deck.length : 0, durum: t.phase === 'play' ? 'oyun' : t.phase }; }
   return { error: 'Bilinmeyen işlem.' };
 }
 function adminList() { return Object.values(tables).map((t) => ({ oyun: 'okey', id: t.id, tur: { klasik: 'Klasik', renkli: 'Renkli', '101': '101', '101k': '101 Katlamalı' }[t.mode] || t.mode, durum: t.phase === 'lobby' ? 'bekliyor' : t.phase === 'over' ? 'el bitti' : 'el ' + (t.hand || 1), acilis: t.created || null, son: t.touched || null,
