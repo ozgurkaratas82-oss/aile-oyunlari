@@ -39,6 +39,25 @@
   }
 })();
 
+// Pil: oyundan çıkınca / ekran kilitlenince bütün ses motorları (AudioContext) durdurulur.
+// Ses motoru açık kalırsa iPhone sayfayı arkada çalışır tutuyor (kilit ekranında çalar kutusu, pil tüketimi).
+// Dönüşte ilk dokunuşta oyunların kendi kodu sesi yeniden açar.
+(function () {
+  var C = window.AudioContext || window.webkitAudioContext; if (!C || !window.Reflect || !Reflect.construct) return;
+  var all = [];
+  function W() { var c = Reflect.construct(C, arguments, W); all.push(c); return c; }
+  W.prototype = C.prototype; try { Object.setPrototypeOf(W, C); } catch (e) {}
+  window.AudioContext = W; if (window.webkitAudioContext) window.webkitAudioContext = W;
+  window.__acAll = all;
+  function inCall() { return !!document.getElementById('cvBar'); }
+  function sleepAll() { if (inCall()) return; for (var i = all.length - 1; i >= 0; i--) { var c = all[i]; if (c.state === 'closed') { all.splice(i, 1); continue; } try { if (c.state !== 'suspended') { var p = c.suspend(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} } }
+  function wakeAll() { for (var i = 0; i < all.length; i++) { try { if (all[i].state !== 'running' && all[i].state !== 'closed') { var p = all[i].resume(); if (p && p.catch) p.catch(function () {}); } } catch (e) {} } }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sleepAll(); else wakeAll(); }, true);
+  ['pointerdown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, wakeAll, true); });
+  window.addEventListener('pagehide', sleepAll, true);
+  window.addEventListener('blur', function () { setTimeout(function () { if (document.hidden) sleepAll(); }, 300); });
+})();
+
 // iPhone sessiz düğmesi açıkken de oyun sesleri (zar, taş, alkış, kahkaha) duyulsun
 (function () {
   var D = document, done = false, el = null;

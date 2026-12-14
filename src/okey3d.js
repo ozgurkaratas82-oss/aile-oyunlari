@@ -17,14 +17,14 @@ let AC = null;
    iOS kilitten sonra ses motorunu 'interrupted' bırakır ya da 'running' görünüp sessiz kalır: bu yüzden dönüşte
    ses motoru yenilenir; tarayıcı dokunuş isterse ilk dokunuşta (taş çekme, sürükleme…) yeniden açılır. */
 let AC_STALE = false;
-function freshAC() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (AC) { try { AC.close(); } catch (e) {} } AC = new C(); AC_STALE = false;
+function freshAC() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (AC) { try { const q = AC.close(); if (q && q.catch) q.catch(() => {}); } catch (e) {} } AC = new C(); AC_STALE = false;
   const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); if (AC.state !== 'running') AC.resume(); } catch (e) {} }
-function unlock() { try { if (!AC || AC_STALE) { freshAC(); return; } if (AC.state !== 'running') AC.resume(); } catch (e) {} }
+function unlock() { try { if (!AC || AC_STALE) { freshAC(); return; } if (AC.state !== 'running') AC.resume().catch(() => {}); } catch (e) {} }
 document.addEventListener('pointerdown', unlock, true);
 document.addEventListener('touchend', unlock, true);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') { if (AC) AC_STALE = true; return; }
-  try { if (AC) { const p = AC.resume(); AC_STALE = true; if (p && p.then) p.then(() => { if (AC.state === 'running') freshAC(); }).catch(() => {}); } } catch (e) {} /* dokunuşsuz açılabiliyorsa hemen yenile */
+  try { if (AC) { const a0 = AC, p = a0.resume(); AC_STALE = true; if (p && p.then) p.then(() => { if (AC === a0 && a0.state === 'running') freshAC(); }).catch(() => {}); } } catch (e) {} /* dokunuşsuz açılabiliyorsa hemen yenile */
 });
 window.addEventListener('pageshow', () => { if (AC) AC_STALE = true; });
 function noise(t0, dur, vol, freq) {
@@ -1548,7 +1548,7 @@ function loop(now) {
   /* ısınma önlemi: en çok 30 kare/sn; hareket yokken 12 kare/sn */
   const busy = anims.length || drag || now - lastAct < 1500 || G.busy || CAMT.moving || dice.some((d) => !d.finished); /* zar dönerken tam hız (yoksa zarlar ağır çekim gibi yavaşlar) */
   const deep = !busy && now - lastAct > 4000 && now - (NET._bz || 0) > 4000; if (busy) NET._bz = now; /* uzun süre dokunulmazsa 5 kare/sn: şarj ve ısınma */
-  const gap = busy ? 31 : (deep ? 400 : 100); /* pil: dokunulmadan 4 sn sonra saniyede 2-3 kare */
+  const gap = busy ? 31 : (deep ? 1500 : 120); /* pil: dokunulmadan 4 sn sonra ekran neredeyse hiç yeniden çizilmez (saniyede ~1 kare) */
   if (now - lastDraw < gap) { requestAnimationFrame(loop); return; }
   lastDraw = now;
   if (busy || (!deep && now - (NET._sh || 0) > 3000)) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
