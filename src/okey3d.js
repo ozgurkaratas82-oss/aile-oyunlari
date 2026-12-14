@@ -2614,14 +2614,14 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
   const gn = grid((mode) => { netPost('create', { mode }).then((r) => { if (r && r.ok) { NET.id = r.id; LSs('okey_table', r.id); netConnect(r.id); } }); });
   const nb = $('smNetBack'); nb.parentNode.insertBefore(gn, nb); nb.style.display = 'none';
   // üst seçim
-  const seg = document.createElement('div'); seg.className = 'mseg'; seg.innerHTML = '<button data-s="l" class="on"><span class="si"><img class="boti" src="' + BOT_ICON + '" alt=""></span><b>Bilgisayara Karşı</b><small>Tek başına oyna</small></button><button data-s="n"><span class="si">👥</span><b>Davetlilerle</b><small>Ailenle, arkadaşlarınla</small></button>';
+  const seg = document.createElement('div'); seg.className = 'mseg'; seg.innerHTML = '<button data-s="l" class="on"><span class="si"><img class="boti" src="' + BOT_ICON + '" alt=""></span><b>Bilgisayara Karşı</b><small>Tek başına oyna</small></button><button data-s="n"><span class="si">👥</span><b>Online Oyna</b><small>Davet et ya da masaya katıl</small></button>';
   const mk = (n, t) => { const d = document.createElement('div'); d.className = 'mstep'; d.innerHTML = '<span>' + n + '</span>' + t; return d; };
   { const m1 = mk(1, 'Kiminle oynayacaksın?'); m1.id = 'mstep1'; $('smMain').parentNode.insertBefore(m1, $('smMain')); }
   $('smMain').parentNode.insertBefore(seg, $('smMain'));
   $('smMain').insertBefore(mk(2, 'Oyun türünü seç'), gl);
   gn.parentNode.insertBefore(mk(2, 'Yeni masa aç — oyun türünü seç'), gn);
   const hm = document.createElement('a'); hm.className = 'mhome'; hm.href = '/'; hm.textContent = '‹ Ana Menü'; $('startMenu').querySelector('.sheet').prepend(hm);
-  const setSeg = (w) => { seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.s === w)); $('smMain').classList.toggle('hidden', w !== 'l'); $('smNet').classList.toggle('hidden', w !== 'n'); $('smModes').classList.add('hidden'); if ($('smSub')) $('smSub').textContent = w === 'l' ? 'Bilgisayara karşı tek kişilik' : 'Evdekiler ya da internetten gelenlerle'; gl._reset(); gn._reset(); if (w === 'n') netConnect(null); };
+  const setSeg = (w) => { seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x.dataset.s === w)); $('smMain').classList.toggle('hidden', w !== 'l'); $('smNet').classList.toggle('hidden', w !== 'n'); $('smModes').classList.add('hidden'); if ($('smSub')) $('smSub').textContent = w === 'l' ? 'Bilgisayara karşı tek kişilik' : 'Online: davet ettiklerinle ya da açık masalarda'; gl._reset(); gn._reset(); if (w === 'n') netConnect(null); };
   seg.querySelectorAll('button').forEach((x) => x.onclick = () => { unlock(); setSeg(x.dataset.s); });
   window.__menuSeg = setSeg; window.__menuEl = seg;
 })();

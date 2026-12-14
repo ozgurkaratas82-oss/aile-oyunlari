@@ -20,6 +20,8 @@ const ICONS = require('./icons.js');
 const IMGS = Object.assign({}, require('./imgs.js'), require('./imgs2.js'));
 const TILES = require('./tiles.js');
 const OK = require('./okeyserver.js');
+const BK = require('./batakserver.js');
+const BATAK_PAGE = require('./batak.html');
 const RK = require('./ranks.js');
 const CALL = require('./callserver.js');
 const CALLJS = require('./call.js.txt');
@@ -345,8 +347,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
-    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/yonetici')) {
-      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : PAGE);
+    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/yonetici')) {
+      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : PAGE);
     }
     const icon = /^\/icon-(180|192|512)\.png$/.exec(p);
     if (req.method === 'GET' && icon) {
@@ -399,6 +401,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }));
     }
     if (req.method === 'GET' && p === '/okey/events') return OK.events(req, res, url);
+    if (req.method === 'GET' && p === '/batak/events') return BK.events(req, res, url);
     if (req.method === 'GET' && p === '/api/net/url') return json(res, 200, { url: TUN.status === 'on' && TUN.url ? TUN.url : null, lan: (lanUrls()[0] || null) });
     if (req.method === 'GET' && p === '/call/events') return CALL.events(req, res, url);
     if (req.method === 'GET' && p === '/call/watch') return CALL.watch(req, res, url);
@@ -469,6 +472,7 @@ const server = http.createServer(async (req, res) => {
     // ---- Tavla ----
     if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
     if (p.startsWith('/api/okey/')) return OK.api(p.slice(10), b, res, json);
+    if (p.startsWith('/api/batak/')) return BK.api(p.slice(11), b, res, json);
     if (p.startsWith('/api/call/')) return CALL.api(p.slice(10), b, res, json);
 
     // ---- İnternetten davet ----
