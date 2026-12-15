@@ -39,4 +39,5 @@ const MSG = 'Bu isim başka bir cihaza ait. Ana menüde farklı bir isim seç ya
 // yönetici: isim listesi ve serbest bırakma
 function liste() { return Object.values(R).map((r) => ({ ad: r.ad, cihaz: Math.max(1, Math.ceil(r.ids.length / 2)), t: r.t })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 async function birak(ad) { await ready; const k = key(ad); if (!R[k]) return { error: 'İsim bulunamadı.' }; delete R[k]; save(); return { ok: true }; }
-module.exports = { al, bagla, kod, ok, MSG, liste, birak, ready };
+function idsOf(ad) { const r = R[key(ad)]; return r ? r.ids.slice() : []; }
+module.exports = { idsOf, al, bagla, kod, ok, MSG, liste, birak, ready };

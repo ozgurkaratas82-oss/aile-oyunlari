@@ -99,7 +99,7 @@ window.AO_RANK = (function () {
     if (!a) return b; if (!b) return a; var o = JSON.parse(JSON.stringify(b)); o.g = o.g || {};
     var ga = a.g || {}; Object.keys(ga).forEach(function (g) { var x = ga[g] || {}, y = o.g[g] || (o.g[g] = {}); F.forEach(function (f) { if ((x[f] || 0) > (y[f] || 0)) y[f] = x[f]; }); });
     if (!a.g && (a.pts || 0) > (o.pts || 0)) { o.pts = a.pts; } return o; }
-  function save(nm, rec) { if (!nm || !rec) return; var c = get(); var m = c && same(c.name, nm) ? merge(c.rec, rec) : rec; try { localStorage.setItem('ao_rank', JSON.stringify({ name: nm, rec: m })); } catch (e) {} }
+  function save(nm, rec) { if (!nm || !rec) return; var c = get(); var newer = c && c.rec && (+rec.v || 0) > (+c.rec.v || 0); /* yönetici puanı düzelttiyse sunucudaki geçerli */ var m = c && same(c.name, nm) && !newer ? merge(c.rec, rec) : rec; try { localStorage.setItem('ao_rank', JSON.stringify({ name: nm, rec: m })); } catch (e) {} }
   function restore(nm) { var c = get(); if (!c || !c.rec || !same(c.name, nm)) return Promise.resolve(); return fetch('/api/rank/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nm, rec: c.rec }) }).catch(function () {}); }
   /* oyunun içinde o oyunun unvanı ve puanı (ör. "⭐ Kalfa · 160") */
   function chip(game, el) { var nm = ''; try { nm = localStorage.getItem('tb_name') || ''; } catch (e) {} if (!nm || !el) return;
@@ -189,17 +189,30 @@ window.AO_ISIM = (function () {
       '#aoAdmB i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#c8102e;color:#fff;font:800 11px/18px Arial;font-style:normal;text-align:center;padding:0 4px;display:none}' +
       '#aoAdmT{position:fixed;z-index:99975;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}' +
       '#aoAdmT div{background:#fff3c9;color:#4f3305;border:2px solid #e2a93b;border-radius:12px;padding:7px 12px;font:700 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:88vw;pointer-events:auto;cursor:pointer;transition:opacity .4s}' +
-      '#aoAdmO{position:fixed;inset:0;z-index:99985;background:rgba(0,0,0,.45);display:flex;align-items:stretch;justify-content:center;padding:calc(6px + env(safe-area-inset-top,0px)) 6px calc(6px + env(safe-area-inset-bottom,0px))}' +
-      '#aoAdmO .w{position:relative;width:100%;max-width:900px;background:#f4efe6;border-radius:16px;overflow:hidden}#aoAdmO iframe{width:100%;height:100%;border:0}' +
-      '#aoAdmO .x{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:10px;background:#2e2418;color:#fff;font-weight:900;padding:8px 12px;cursor:pointer}';
+      '#aoAdmO{position:fixed;z-index:99985;right:0;top:0;bottom:0;width:min(430px,44vw);display:flex;flex-direction:column;background:#f4efe6;box-shadow:-8px 0 24px rgba(0,0,0,.35);border-left:3px solid #c99a3e;transition:transform .25s ease;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
+      '@media (orientation:portrait){#aoAdmO{left:0;right:0;width:auto;bottom:auto;height:44vh;border-left:0;border-bottom:3px solid #c99a3e;box-shadow:0 8px 24px rgba(0,0,0,.35)}}' +
+      '#aoAdmO.full{left:0;right:0;width:auto;height:auto;bottom:0}' +
+      '#aoAdmO .hd{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#2e2418;color:#fff;font:800 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif}#aoAdmO .hd span{flex:1}#aoAdmO .hd button{border:0;border-radius:9px;padding:6px 10px;font-weight:900;background:#f2bf4a;color:#4f3305;cursor:pointer}' +
+      '#aoAdmO iframe{flex:1;width:100%;border:0;background:#f4efe6}' +
+      '#aoAdmO.mini{transform:translateX(calc(100% - 0px));pointer-events:none}@media (orientation:portrait){#aoAdmO.mini{transform:translateY(-100%)}}' +
+      '#aoAdmTab{position:fixed;z-index:99986;right:0;top:40%;background:#2e2418;color:#fff;border:2px solid #f2bf4a;border-right:0;border-radius:12px 0 0 12px;padding:8px 6px;font:800 12px Arial;cursor:pointer;writing-mode:vertical-rl;display:none}@media (orientation:portrait){#aoAdmTab{top:0;right:auto;left:50%;transform:translateX(-50%);writing-mode:horizontal-tb;border:2px solid #f2bf4a;border-top:0;border-radius:0 0 12px 12px;padding:4px 12px}}';
     document.head.appendChild(s); }
   function setBadge() { badge.textContent = unread > 9 ? '9+' : unread; badge.style.display = unread ? 'block' : 'none'; }
   function toast(t) { var box = document.getElementById('aoAdmT'); if (!box) { box = document.createElement('div'); box.id = 'aoAdmT'; document.body.appendChild(box); }
     var d = document.createElement('div'); d.textContent = '🛠️ ' + t; d.onclick = open; box.appendChild(d); while (box.children.length > 3) box.firstChild.remove();
     setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, 5000); }
-  function open() { unread = 0; setBadge(); if (document.getElementById('aoAdmO')) return; var o = document.createElement('div'); o.id = 'aoAdmO';
-    o.innerHTML = '<div class="w"><button class="x">✕ Oyuna dön</button><iframe src="/yonetim?embed=1"></iframe></div>'; o.querySelector('.x').onclick = function () { o.remove(); };
-    o.onclick = function (e) { if (e.target === o) o.remove(); }; document.body.appendChild(o); }
+  // Panel yan çekmecede açılır: oyun görünür ve oynanabilir kalır. Sıra sana gelince çekmece küçülür, sıra geçince yeniden büyür (uyarı yok).
+  var userClosed = false, miniT = null;
+  function open() { unread = 0; setBadge(); userClosed = false; var o = document.getElementById('aoAdmO'); if (o) { o.classList.remove('mini'); return; }
+    o = document.createElement('div'); o.id = 'aoAdmO'; o.innerHTML = '<div class="hd"><span>🛠️ Yönetici</span><button class="fx" title="Tam ekran / küçük">⤢</button><button class="x">✕ Kapat</button></div><iframe src="/yonetim?embed=1"></iframe>';
+    o.querySelector('.x').onclick = function () { userClosed = true; o.remove(); var t = document.getElementById('aoAdmTab'); if (t) t.style.display = 'none'; clearInterval(miniT); };
+    o.querySelector('.fx').onclick = function () { o.classList.toggle('full'); };
+    document.body.appendChild(o);
+    var tab = document.getElementById('aoAdmTab'); if (!tab) { tab = document.createElement('div'); tab.id = 'aoAdmTab'; tab.textContent = '🛠️ Panel'; tab.onclick = function () { var x = document.getElementById('aoAdmO'); if (x) { x.classList.remove('mini'); tab.style.display = 'none'; x.dataset.manual = '1'; } }; document.body.appendChild(tab); }
+    clearInterval(miniT); miniT = setInterval(function () { var x = document.getElementById('aoAdmO'); if (!x) return clearInterval(miniT);
+      var sira = false; try { sira = !!(window.AO_SIRA && window.AO_SIRA()); } catch (e) {}
+      if (sira && !x.dataset.manual) { x.classList.add('mini'); tab.style.display = 'block'; }
+      else if (!sira) { x.dataset.manual = ''; if (x.classList.contains('mini')) { x.classList.remove('mini'); tab.style.display = 'none'; } } }, 400); }
   function poll() { clearTimeout(timer); if (document.hidden) return;
     fetch('/api/yonetim/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: pw, son: son }) }).then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); })
       .then(function (r) { if (r.__s === 403 || r.__s === 503) { try { localStorage.removeItem('ao_admin'); } catch (e) {} if (btn) btn.remove(); return; }
@@ -217,5 +230,80 @@ window.AO_ISIM = (function () {
     addEventListener('resize', function () { if (pos) place(pos.x * innerWidth, pos.y * innerHeight); }); }
   function start() { css(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); else clearTimeout(timer); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+// Oyuncu → Yönetici: 📩 Bildir (İstek / Şikâyet / Sorun), yöneticinin cevapları, duyurular ve engel ekranı. 30 sn'de bir sessizce sorar (ekran açıkken).
+(function () {
+  if (/^\/yonetim/.test(location.pathname) || window !== window.top) return;
+  var LS = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
+  var isAdmin = !!LS('ao_admin');
+  var ids = function () { try { return window.AO_ISIM ? AO_ISIM.ids() : [LS('ao_pid'), LS('ao_uid')]; } catch (e) { return []; } };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
+  var post = function (p, b) { b.ad = LS('tb_name') || ''; b.ids = ids(); return fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return { error: 'Bağlantı sorunu, tekrar dene.' }; }); };
+  var unread = 0, btn, badge, timer = null;
+  function css() { var s = document.createElement('style');
+    s.textContent = '#aoBdB{position:fixed;z-index:99960;right:calc(2px + env(safe-area-inset-right,0px));top:24%;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:rgba(43,108,176,.88);color:#fff;font-size:18px;cursor:pointer;padding:0;touch-action:none;box-shadow:0 4px 12px rgba(0,0,0,.35)}' +
+      '#aoBdB i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#c8102e;color:#fff;font:800 11px/18px Arial;font-style:normal;text-align:center;padding:0 4px;display:none}' +
+      '#aoBdM{position:fixed;inset:0;z-index:99992;background:rgba(5,10,20,.55);display:flex;align-items:center;justify-content:center;padding:12px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}' +
+      '#aoBdM .b{width:100%;max-width:400px;max-height:92vh;overflow:auto;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:14px}' +
+      '#aoBdM h3{margin:0 0 8px;color:#7b4421;font-size:19px;text-align:center}#aoBdM .t{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}' +
+      '#aoBdM .t button{border:2px solid #e2d3b4;background:#fbf6ec;border-radius:12px;padding:9px 4px;font-weight:900;font-size:14px;cursor:pointer;color:#3b2a1d}#aoBdM .t button.on{border-color:#2b6cb0;background:#e6f0fb}' +
+      '#aoBdM .t button.on.s{border-color:#c8102e;background:#fde8eb}#aoBdM textarea{width:100%;box-sizing:border-box;min-height:80px;font-size:15px;padding:8px;border-radius:10px;border:2px solid #d9b56a;font-family:inherit}' +
+      '#aoBdM .who{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}#aoBdM .who button{border:2px solid #e2d3b4;background:#fff;border-radius:20px;padding:6px 11px;font-weight:800;cursor:pointer}#aoBdM .who button.on{border-color:#c8102e;background:#fde8eb;color:#a10d25}' +
+      '#aoBdM .go{width:100%;border:0;border-radius:12px;padding:12px;font-weight:900;font-size:16px;background:#2b6cb0;color:#fff;margin-top:8px;cursor:pointer}#aoBdM .cl{width:100%;border:0;border-radius:12px;padding:10px;font-weight:800;background:#e9dfcc;color:#5a3a1a;margin-top:6px;cursor:pointer}' +
+      '#aoBdM .ms{border-top:1px dashed #e2d3b4;margin-top:10px;padding-top:8px;font-size:13px}#aoBdM .m{background:#fbf6ec;border-radius:10px;padding:7px 9px;margin-top:6px}#aoBdM .m .c{background:#e6f6ec;border-radius:8px;padding:6px 8px;margin-top:5px;color:#13582f;font-weight:700}' +
+      '#aoBdE{color:#c8102e;font-weight:800;min-height:16px;font-size:13px;margin-top:6px;text-align:center}' +
+      '#aoDuy{position:fixed;z-index:99950;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));max-width:94vw;background:#2b6cb0;color:#fff;border-radius:14px;padding:7px 8px 7px 12px;font:800 13.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}#aoDuy.bk{background:#d97706}#aoDuy button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:9px;padding:3px 8px;font-weight:900;cursor:pointer}' +
+      '#aoCvT{position:fixed;z-index:99955;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:92vw;background:#13582f;color:#fff;border-radius:14px;padding:10px 14px;font:700 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer}' +
+      '#aoEngel{position:fixed;inset:0;z-index:99999;background:#1b1410;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:700 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}';
+    document.head.appendChild(s); }
+  var TUR = { istek: '🙋 İstek', sikayet: '🚩 Şikâyet', sorun: '🐞 Sorun bildir' }, DUR = { yeni: '⏳ Gönderildi', okundu: '👀 Okundu', cevap: '✅ Cevaplandı' };
+  function form(tur0, kisi0) { if (document.getElementById('aoBdM')) return; unread = 0; setBadge();
+    var masa = {}; try { masa = (window.AO_MASA && window.AO_MASA()) || {}; } catch (e) {} var kisiler = masa.kisiler || [];
+    var m = document.createElement('div'); m.id = 'aoBdM'; var tur = tur0 || 'istek', kim = kisi0 || '';
+    function render() {
+      var h = '<div class="b"><h3>📩 Yöneticiye Bildir</h3><div class="t">' + ['istek', 'sikayet', 'sorun'].map(function (k) { return '<button data-t="' + k + '" class="' + (k === tur ? 'on' : '') + (k === 'sikayet' ? ' s' : '') + '">' + TUR[k] + '</button>'; }).join('') + '</div>';
+      if (tur === 'sikayet') { h += '<div style="font-weight:800;font-size:14px">Kimi şikâyet ediyorsun?</div><div class="who">' + kisiler.map(function (n) { return '<button data-k="' + esc(n) + '" class="' + (n === kim ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
+          '<input id="aoBdK" placeholder="' + (kisiler.length ? 'Listede yoksa adını yaz' : 'Kişinin adını yaz') + '" value="' + (kisiler.indexOf(kim) < 0 ? esc(kim) : '') + '" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border-radius:10px;border:2px solid #d9b56a;margin-bottom:6px">'; }
+      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' +
+        '<div style="font-size:12px;color:#7d6655;margin-top:4px">' + esc(masa.oyun || 'Ana menü') + ' · saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' bilgisi kendiliğinden eklenir. Sadece yönetici görür.</div>' +
+        '<div id="aoBdE"></div><button class="go">Gönder</button><button class="cl">Kapat</button><div class="ms" id="aoBdL">Mesajların yükleniyor…</div></div>';
+      var keep = (m.querySelector('#aoBdT') || {}).value || ''; m.innerHTML = h; m.querySelector('#aoBdT').value = keep;
+      [].slice.call(m.querySelectorAll('[data-t]')).forEach(function (x) { x.onclick = function () { tur = x.dataset.t; render(); }; });
+      [].slice.call(m.querySelectorAll('[data-k]')).forEach(function (x) { x.onclick = function () { kim = x.dataset.k; render(); }; });
+      m.querySelector('.cl').onclick = function () { m.remove(); };
+      m.querySelector('.go').onclick = function () { var g = this; var kk = tur === 'sikayet' ? ((document.getElementById('aoBdK') || {}).value || '').trim() || kim : '';
+        g.disabled = true; post('/api/bildir', { tur: tur, hakkinda: kk, metin: document.getElementById('aoBdT').value, oyun: masa.oyun || 'Ana menü', masa: masa.masa || '' }).then(function (r) { g.disabled = false;
+          if (r && r.ok) { document.getElementById('aoBdT').value = ''; var e = document.getElementById('aoBdE'); e.style.color = '#13733d'; e.textContent = '✅ Gönderildi. Yönetici görünce cevap burada ve ekranında çıkar.'; liste(); }
+          else { var e2 = document.getElementById('aoBdE'); e2.style.color = '#c8102e'; e2.textContent = (r && r.error) || 'Gönderilemedi.'; } }); };
+      liste(); }
+    function liste() { post('/api/mesajlarim', {}).then(function (r) { var el = document.getElementById('aoBdL'); if (!el) return; var L = (r && r.liste) || [];
+      el.innerHTML = '<b>Mesajların</b>' + (L.length ? '' : '<div style="color:#7d6655;margin-top:4px">Henüz mesaj yok.</div>') + L.map(function (x) {
+        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '🛠️ Yöneticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' · ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + (x.cevap ? '<div class="c">💬 ' + esc(x.cevap) + '</div>' : '') + '</div>'; }).join(''); }); }
+    render(); m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+  function setBadge() { if (!badge) return; badge.textContent = unread; badge.style.display = unread ? 'block' : 'none'; }
+  function duyuru(d) { var el = document.getElementById('aoDuy'); if (!d || LS('ao_duy_kapat') === String(d.id)) { if (el) el.remove(); return; }
+    if (el && el.dataset.id === String(d.id)) return; if (el) el.remove(); el = document.createElement('div'); el.id = 'aoDuy'; el.dataset.id = d.id; if (d.bakim) el.className = 'bk';
+    el.innerHTML = '<span>' + (d.bakim ? '🛠️ ' : '📢 ') + esc(d.metin) + '</span><button>✕</button>'; el.querySelector('button').onclick = function () { LS('ao_duy_kapat', String(d.id)); el.remove(); }; document.body.appendChild(el); }
+  function cevapGoster(c) { var t = document.getElementById('aoCvT'); if (t) t.remove(); t = document.createElement('div'); t.id = 'aoCvT'; t.textContent = '💬 Yönetici: ' + c.cevap; t.onclick = function () { t.remove(); form(); }; document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 9000); }
+  function engel(msg) { if (document.getElementById('aoEngel')) return; var e = document.createElement('div'); e.id = 'aoEngel'; e.innerHTML = '<div>⛔<br>' + esc(msg) + '</div>'; document.body.appendChild(e); }
+  function nabiz() { clearTimeout(timer); if (document.hidden) return; if (!LS('tb_name')) { timer = setTimeout(nabiz, 30000); return; }
+    if (!LS('ao_soncevap')) LS('ao_soncevap', String(Date.now() - 5000)); // ilk açılış: bundan sonra gelen cevaplar gösterilir
+    post('/api/nabiz', { yer: location.pathname, sonCevap: +LS('ao_soncevap') || 0 }).then(function (r) { if (r && r.ok) {
+      duyuru(r.duyuru); if (r.engel) engel(r.engel); else { var e = document.getElementById('aoEngel'); if (e) e.remove(); }
+      var L = r.cevaplar || []; if (L.length) { var mx = Math.max.apply(null, L.map(function (x) { return x.ct; })); cevapGoster(L[0]); unread += L.length; setBadge(); LS('ao_soncevap', String(mx)); } }
+      timer = setTimeout(nabiz, 30000); }); }
+  function drag() { var pos = null; try { pos = JSON.parse(LS('ao_bdbtn') || 'null'); } catch (e) {}
+    function place(x, y) { x = Math.max(2, Math.min(innerWidth - 40, x)); y = Math.max(2, Math.min(innerHeight - 40, y)); btn.style.left = x + 'px'; btn.style.top = y + 'px'; btn.style.right = 'auto'; return { x: x / innerWidth, y: y / innerHeight }; }
+    if (pos) place(pos.x * innerWidth, pos.y * innerHeight);
+    var sx, sy, ox, oy, moved = false, down = false;
+    btn.addEventListener('pointerdown', function (e) { down = true; moved = false; sx = e.clientX; sy = e.clientY; var r = btn.getBoundingClientRect(); ox = r.left; oy = r.top; try { btn.setPointerCapture(e.pointerId); } catch (x) {} });
+    btn.addEventListener('pointermove', function (e) { if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return; moved = true; pos = place(ox + dx, oy + dy); });
+    btn.addEventListener('pointerup', function () { down = false; if (moved) LS('ao_bdbtn', JSON.stringify(pos)); });
+    btn.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true); }
+  function start() { css();
+    if (!isAdmin) { btn = document.createElement('button'); btn.id = 'aoBdB'; btn.textContent = '📩'; btn.title = 'Yöneticiye bildir: istek, şikâyet, sorun (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = function () { form(); }; document.body.appendChild(btn); drag(); }
+    nabiz(); document.addEventListener('visibilitychange', function () { if (!document.hidden) nabiz(); else clearTimeout(timer); }); }
+  window.AO_BILDIR = { ac: form };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -1,0 +1,77 @@
+// Yönetim merkezi: oyuncu bildirimleri (istek / şikâyet / sorun), duyuru, engelleme, çevrimiçi oyuncular, işlem geçmişi.
+// Kalıcı kısımlar Upstash'te (anahtar: aile-yonetim). Çevrimiçi bilgisi bellekte (nabızla güncellenir).
+const crypto = require('crypto');
+const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
+const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
+const useUp = () => UP && UPT && typeof fetch === 'function';
+function up(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
+const KEY = 'aile-yonetim';
+let D = { msgs: [], bans: {}, log: [], duyuru: null, seq: 0 };
+const key = (n) => String(n || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' ');
+const ready = useUp() ? up(['GET', KEY]).then((r) => { try { const d = JSON.parse(r.result || '{}'); D = Object.assign(D, d); D.msgs = D.msgs || []; D.bans = D.bans || {}; D.log = D.log || []; } catch (e) {} }).catch(() => {}) : Promise.resolve();
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (useUp()) up(['SET', KEY, JSON.stringify(D)]).catch(() => {}); }, 1500); }
+const txt = (s, n) => String(s || '').replace(/[\u0000-\u0008\u000b-\u001f<>]/g, '').trim().slice(0, n || 300);
+
+// ---- işlem geçmişi ----
+function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if (D.log.length > 500) D.log.splice(0, D.log.length - 500); save(); }
+
+// ---- çevrimiçi oyuncular (nabız) ----
+const ON = {}; // anahtar -> { ad, yer, t, ids }
+const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak' };
+function nabiz(ad, ids, yer) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String) }; }
+function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
+function sonGorulen() { return Object.values(ON).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t })).sort((a, b) => b.t - a.t).slice(0, 60); }
+
+// ---- engelleme (bütün oyunlar) ----
+function engelli(ad, id) { // isim ya da cihaz kimliği engelliyse { ad, until, sebep } döner
+  const now = Date.now();
+  for (const [k, b] of Object.entries(D.bans)) { if (b.until && b.until < now) { delete D.bans[k]; save(); continue; }
+    if (k === key(ad) || (id && (b.ids || []).includes(String(id)))) return b; }
+  return null; }
+function engelle(ad, sure, sebep, ids) { // sure: dakika (0 = süresiz)
+  const k = key(ad); if (!k) return { error: 'İsim yok.' };
+  const until = sure ? Date.now() + sure * 60e3 : 0;
+  D.bans[k] = { ad: txt(ad, 20), until, sebep: txt(sebep, 120), t: Date.now(), ids: [...new Set([...(ids || []), ...((ON[k] && ON[k].ids) || [])])].slice(0, 8) };
+  log('⛔ ' + D.bans[k].ad + ' engellendi (' + (sure ? (sure >= 1440 ? sure / 1440 + ' gün' : sure >= 60 ? sure / 60 + ' saat' : sure + ' dk') : 'süresiz') + ')' + (sebep ? ' — ' + txt(sebep, 80) : ''));
+  save(); return { ok: true }; }
+function engelKaldir(ad) { const k = key(ad); if (!D.bans[k]) return { error: 'Engel bulunamadı.' }; const n = D.bans[k].ad; delete D.bans[k]; log('✅ ' + n + ' engeli kaldırıldı'); save(); return { ok: true }; }
+function engeller() { engelli(''); return Object.values(D.bans).map((b) => ({ ad: b.ad, until: b.until, sebep: b.sebep, t: b.t })); }
+const ENGEL_MSG = (b) => 'Yönetici seni ' + (b.until ? new Date(b.until + 3 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + ' saatine kadar' : 'süresiz') + ' engelledi.' + (b.sebep ? ' Sebep: ' + b.sebep : '');
+
+// ---- oyuncu bildirimleri: İstek / Şikâyet / Sorun ----
+const sinir = {}; // kişi başı: dakikada 1, günde 10
+function bildir(b) {
+  const ad = txt(b.ad, 20), tur = ['istek', 'sikayet', 'sorun'].includes(b.tur) ? b.tur : 'istek', metin = txt(b.metin, 500);
+  if (!ad) return { error: 'Önce bir isim seç.' };
+  if (tur === 'sikayet' && !txt(b.hakkinda, 20) && !metin) return { error: 'Kimi şikâyet ettiğini seç ya da yaz.' };
+  if (tur !== 'sikayet' && metin.length < 3) return { error: 'Kısa da olsa bir şey yaz.' };
+  const s = sinir[key(ad)] || (sinir[key(ad)] = []); const now = Date.now(); while (s.length && now - s[0] > 864e5) s.shift();
+  if (s.length && now - s[s.length - 1] < 60e3) return { error: 'Bir dakika sonra tekrar gönderebilirsin.' };
+  if (s.length >= 10) return { error: 'Bugün en fazla 10 bildirim gönderebilirsin.' };
+  s.push(now);
+  const m = { id: ++D.seq, t: now, tur, ad, ids: (b.ids || []).slice(0, 3).map(String), hakkinda: txt(b.hakkinda, 20), oyun: txt(b.oyun, 30), masa: txt(b.masa, 20), metin, durum: 'yeni', cevap: '', ct: 0 };
+  D.msgs.push(m); if (D.msgs.length > 300) D.msgs.splice(0, D.msgs.length - 300); save();
+  return { ok: true, id: m.id, m }; }
+function mesajlarim(ad, ids) { const k = key(ad); return D.msgs.filter((m) => key(m.ad) === k && (!m.ids.length || (ids || []).some((x) => m.ids.includes(String(x))))).slice(-20).reverse()
+  .map((m) => ({ id: m.id, t: m.t, tur: m.tur, hakkinda: m.hakkinda, metin: m.metin, durum: m.durum, cevap: m.cevap, ct: m.ct })); }
+function mesajlar() { return D.msgs.slice().reverse(); }
+function okundu(id) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; if (m.durum === 'yeni') { m.durum = 'okundu'; save(); } return { ok: true }; }
+function cevapla(id, cevap) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; m.cevap = txt(cevap, 300); m.durum = 'cevap'; m.ct = Date.now(); log('💬 Cevap (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
+function ozelMesaj(ad, metin) { // yöneticiden oyuncuya (oyuncunun bildirimi olmadan)
+  const m = { id: ++D.seq, t: Date.now(), tur: 'yonetici', ad: txt(ad, 20), ids: [], hakkinda: '', oyun: '', masa: '', metin: '', durum: 'cevap', cevap: txt(metin, 300), ct: Date.now() };
+  D.msgs.push(m); log('💬 Mesaj (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
+
+// ---- duyuru (bakım duyurusu dahil) ----
+function duyur(metin, dk, bakim) { metin = txt(metin, 200); if (!metin) { D.duyuru = null; log('📢 Duyuru kaldırıldı'); save(); return { ok: true }; }
+  D.duyuru = { id: crypto.randomInt(1, 1e9), metin, t: Date.now(), until: Date.now() + (dk || 60) * 60e3, bakim: !!bakim }; log((bakim ? '🛠️ Bakım duyurusu: ' : '📢 Duyuru: ') + metin); save(); return { ok: true }; }
+function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = null; save(); } return D.duyuru; }
+
+// ---- oyuncunun 30 sn'de bir sorduğu: duyuru, cevaplar, engel ----
+function nabizCevap(b, yer) {
+  const ad = txt(b.ad, 20), ids = Array.isArray(b.ids) ? b.ids.slice(0, 3).map(String) : [];
+  if (ad) nabiz(ad, ids, yer);
+  const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
+  const yeni = mesajlarim(ad, ids).filter((m) => m.durum === 'cevap' && m.ct > (+b.sonCevap || 0));
+  return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
+module.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
