@@ -3049,7 +3049,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
       }).catch(function(){ $('nameHint').textContent='Oyunlarda g\xF6r\xFCnecek ad\u0131n\u0131 yaz:'; });
     } else $('nameHint').textContent='Oyunlarda g\xF6r\xFCnecek ad\u0131n bu mu?';
   }
-  $('nameOk').onclick=function(){ var v=$('nameInp').value.trim(); if(!v){ $('nameInp').focus(); return; } nm=v.slice(0,20); LSs('tb_name',nm); SSs('ao_named','1'); showName(); $('nameModal').classList.add('hidden'); };
+  $('nameOk').onclick=function(){ var v=$('nameInp').value.trim(); if(!v){ $('nameInp').focus(); return; } nm=v.slice(0,20); LSs('tb_name',nm); SSs('ao_named','1'); LSs('ao_named','1'); showName(); $('nameModal').classList.add('hidden'); };
   $('nameInp').addEventListener('keydown',function(e){ if(e.key==='Enter') $('nameOk').click(); });
   $('avatar').onclick=$('pname').onclick=openModal;
   // beceri puan\u0131 ve unvan (Acemi \u2192 Usta)
@@ -3070,7 +3070,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
     d.innerHTML=h; d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(10,8,5,.6);display:flex;align-items:center;justify-content:center;padding:16px';
   };
   var _so=showName; showName=function(){ _so(); loadRank(); };
-  showName(); if(!SSg('ao_named')) openModal();
+  showName(); if(!SSg('ao_named') && !(LSg('ao_named') || (LSg('tb_name') && LSg('ao_pid')))) openModal(); /* sadece ilk kez (ya da telefonda isim yoksa) sorulur */
 })();
   /* Okey ayr\u0131 sekmede a\xE7\u0131ls\u0131n: oyundaki \xC7\u0131k tu\u015Fu o sekmeyi tamamen kapatabilsin (taray\u0131c\u0131 yaln\u0131zca kendi a\xE7t\u0131\u011F\u0131 sekmeyi kapat\u0131r) */
   document.querySelectorAll('a[href="/okey"]').forEach(function(a){ a.addEventListener('click', function(e){
