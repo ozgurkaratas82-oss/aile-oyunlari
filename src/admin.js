@@ -54,13 +54,26 @@ function bildir(b) {
   D.msgs.push(m); if (D.msgs.length > 300) D.msgs.splice(0, D.msgs.length - 300); save();
   return { ok: true, id: m.id, m }; }
 function mesajlarim(ad, ids) { const k = key(ad); return D.msgs.filter((m) => key(m.ad) === k && (!m.ids.length || (ids || []).some((x) => m.ids.includes(String(x))))).slice(-20).reverse()
-  .map((m) => ({ id: m.id, t: m.t, tur: m.tur, hakkinda: m.hakkinda, metin: m.metin, durum: m.durum, cevap: m.cevap, ct: m.ct })); }
+  .map((m) => ({ id: m.id, t: m.t, tur: m.tur, hakkinda: m.hakkinda, metin: m.metin, durum: m.durum, cevap: m.cevap, ct: m.ct, kon: m.kon || [] })); }
 function mesajlar() { return D.msgs.slice().reverse(); }
 function okundu(id) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; if (m.durum === 'yeni') { m.durum = 'okundu'; save(); } return { ok: true }; }
-function cevapla(id, cevap) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; m.cevap = txt(cevap, 300); m.durum = 'cevap'; m.ct = Date.now(); log('💬 Cevap (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
+function cevapla(id, cevap) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; m.cevap = txt(cevap, 300); m.durum = m.tur === 'yonetici' ? 'gonderildi' : 'cevap'; m.ct = Date.now(); (m.kon = m.kon || []).push({ k: 'y', t: m.ct, metin: m.cevap }); log('💬 Cevap (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
 function ozelMesaj(ad, metin) { // yöneticiden oyuncuya (oyuncunun bildirimi olmadan)
-  const m = { id: ++D.seq, t: Date.now(), tur: 'yonetici', ad: txt(ad, 20), ids: [], hakkinda: '', oyun: '', masa: '', metin: '', durum: 'cevap', cevap: txt(metin, 300), ct: Date.now() };
+  const m = { id: ++D.seq, t: Date.now(), tur: 'yonetici', ad: txt(ad, 20), ids: [], hakkinda: '', oyun: '', masa: '', metin: '', durum: 'gonderildi', cevap: txt(metin, 300), ct: Date.now() };
+  m.kon = [{ k: 'y', t: m.ct, metin: m.cevap }];
   D.msgs.push(m); log('💬 Mesaj (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
+
+// oyuncu, yöneticinin mesajına/cevabına cevap yazar (karşılıklı konuşma)
+const csinir = {};
+function oyuncuCevap(b) {
+  const ad = txt(b.ad, 20), metin = txt(b.metin, 300), ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
+  const m = D.msgs.find((x) => x.id === +b.id); if (!m || !ad || key(m.ad) !== key(ad) || (m.ids.length && !ids.some((x) => m.ids.includes(x)))) return { error: 'Mesaj bulunamadı.' };
+  if (metin.length < 1) return { error: 'Bir şey yaz.' };
+  const s = csinir[key(ad)] || (csinir[key(ad)] = []); const now = Date.now(); while (s.length && now - s[0] > 864e5) s.shift();
+  if (s.length && now - s[s.length - 1] < 5e3) return { error: 'Biraz bekle, sonra tekrar gönder.' };
+  if (s.length >= 40) return { error: 'Bugün daha fazla cevap gönderemezsin.' };
+  s.push(now); (m.kon = m.kon || []).push({ k: 'o', t: now, metin }); m.durum = 'yeni'; m.ot = now; save();
+  return { ok: true, m }; }
 
 // ---- duyuru (bakım duyurusu dahil) ----
 function duyur(metin, dk, bakim) { metin = txt(metin, 200); if (!metin) { D.duyuru = null; log('📢 Duyuru kaldırıldı'); save(); return { ok: true }; }
@@ -72,6 +85,6 @@ function nabizCevap(b, yer) {
   const ad = txt(b.ad, 20), ids = Array.isArray(b.ids) ? b.ids.slice(0, 3).map(String) : [];
   if (ad) nabiz(ad, ids, yer);
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
-  const yeni = mesajlarim(ad, ids).filter((m) => m.durum === 'cevap' && m.ct > (+b.sonCevap || 0));
+  const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
-module.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
+module.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };

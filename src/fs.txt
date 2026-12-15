@@ -144,12 +144,12 @@ window.AO_ISIM = (function () {
   function modal(name) { rm(); var m = document.createElement('div'); m.id = 'aoIsimM';
     m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(5,10,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
     var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
-    m.innerHTML = '<div style="max-width:360px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
+    m.innerHTML = '<div style="max-width:360px;width:100%;box-sizing:border-box;max-height:calc(100% - 8px);overflow:auto;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
       '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">“' + esc(name) + '” ismi başka bir cihaza ait</h3>' +
       '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;text-align:center">Aynı isimle iki kişi oynayınca puanlar karışmasın diye her isim tek kişiye ait.</p>' +
       '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Diğer cihazında ana menüde unvanına dokun, orada 4 haneli kod yazar.</div>' +
-      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
-      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
+      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
+      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
       '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
     document.body.appendChild(m);
     var err = function (t) { document.getElementById('aoIsimE').textContent = t; };
@@ -311,7 +311,7 @@ window.AO_ISIM = (function () {
       var h = '<div class="b"><h3>📩 Yöneticiye Bildir</h3><div class="t">' + ['istek', 'sikayet', 'sorun'].map(function (k) { return '<button data-t="' + k + '" class="' + (k === tur ? 'on' : '') + (k === 'sikayet' ? ' s' : '') + '">' + TUR[k] + '</button>'; }).join('') + '</div>';
       if (tur === 'sikayet') { h += '<div style="font-weight:800;font-size:14px">Kimi şikâyet ediyorsun?</div><div class="who">' + kisiler.map(function (n) { return '<button data-k="' + esc(n) + '" class="' + (n === kim ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
           '<input id="aoBdK" placeholder="' + (kisiler.length ? 'Listede yoksa adını yaz' : 'Kişinin adını yaz') + '" value="' + (kisiler.indexOf(kim) < 0 ? esc(kim) : '') + '" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border-radius:10px;border:2px solid #d9b56a;margin-bottom:6px">'; }
-      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' +
+      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' + ejBar('#aoBdT') +
         '<div style="font-size:12px;color:#7d6655;margin-top:4px">' + esc(masa.oyun || 'Ana menü') + ' · saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' bilgisi kendiliğinden eklenir. Sadece yönetici görür.</div>' +
         '<div id="aoBdE"></div><button class="go">Gönder</button><button class="cl">Kapat</button><div class="ms" id="aoBdL">Mesajların yükleniyor…</div></div>';
       var keep = (m.querySelector('#aoBdT') || {}).value || ''; m.innerHTML = h; m.querySelector('#aoBdT').value = keep;
@@ -322,15 +322,24 @@ window.AO_ISIM = (function () {
         g.disabled = true; post('/api/bildir', { tur: tur, hakkinda: kk, metin: document.getElementById('aoBdT').value, oyun: masa.oyun || 'Ana menü', masa: masa.masa || '' }).then(function (r) { g.disabled = false;
           if (r && r.ok) { document.getElementById('aoBdT').value = ''; var e = document.getElementById('aoBdE'); e.style.color = '#13733d'; e.textContent = '✅ Gönderildi. Yönetici görünce cevap burada ve ekranında çıkar.'; liste(); }
           else { var e2 = document.getElementById('aoBdE'); e2.style.color = '#c8102e'; e2.textContent = (r && r.error) || 'Gönderilemedi.'; } }); };
-      liste(); }
+      ejBagla(m); liste(); }
     function liste() { post('/api/mesajlarim', {}).then(function (r) { var el = document.getElementById('aoBdL'); if (!el) return; var L = (r && r.liste) || [];
       el.innerHTML = '<b>Mesajların</b>' + (L.length ? '' : '<div style="color:#7d6655;margin-top:4px">Henüz mesaj yok.</div>') + L.map(function (x) {
-        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '🛠️ Yöneticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' · ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + (x.cevap ? '<div class="c">💬 ' + esc(x.cevap) + '</div>' : '') + '</div>'; }).join(''); }); }
+        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '🛠️ Yöneticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' · ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + ((x.kon && x.kon.length) ? x.kon.map(function (k) { return k.k === 'y' ? '<div class="c">💬 Yönetici: ' + esc(k.metin) + '</div>' : '<div class="c" style="background:#fff3d6">🗨️ Sen: ' + esc(k.metin) + '</div>'; }).join('') : (x.cevap ? '<div class="c">💬 ' + esc(x.cevap) + '</div>' : ''))
+          + (x.cevap ? ejBar('#aoCv' + x.id) + '<div style="display:flex;gap:6px"><input id="aoCv' + x.id + '" data-cid="' + x.id + '" maxlength="300" placeholder="Yöneticiye cevap yaz…" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:15px;padding:7px;border-radius:9px;border:2px solid #d9b56a"><button data-cg="' + x.id + '" style="flex:none;border:0;border-radius:9px;padding:7px 12px;font-weight:900;background:#1f9d55;color:#fff">Gönder</button></div>' : '') + '</div>'; }).join('');
+        ejBagla(el);
+        [].slice.call(el.querySelectorAll('[data-cg]')).forEach(function (g) { g.onclick = function () { var i = el.querySelector('[data-cid="' + g.dataset.cg + '"]'), t = (i.value || '').trim(); if (!t) return; g.disabled = true;
+          post('/api/bildir/cevap', { id: +g.dataset.cg, metin: t }).then(function (r) { g.disabled = false; if (r && r.ok) liste(); else { i.value = t; var e3 = document.getElementById('aoBdE'); if (e3) { e3.style.color = '#c8102e'; e3.textContent = (r && r.error) || 'Gönderilemedi.'; } } }); }; }); }); }
     render(); m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
   function setBadge() { if (!badge) return; badge.textContent = unread; badge.style.display = unread ? 'block' : 'none'; }
   function duyuru(d) { var el = document.getElementById('aoDuy'); if (!d || LS('ao_duy_kapat') === String(d.id)) { if (el) el.remove(); return; }
     if (el && el.dataset.id === String(d.id)) return; if (el) el.remove(); el = document.createElement('div'); el.id = 'aoDuy'; el.dataset.id = d.id; if (d.bakim) el.className = 'bk';
     el.innerHTML = '<span>' + (d.bakim ? '🛠️ ' : '📢 ') + esc(d.metin) + '</span><button>✕</button>'; el.querySelector('button').onclick = function () { LS('ao_duy_kapat', String(d.id)); el.remove(); }; document.body.appendChild(el); }
+  var EJ = ['👍', '😊', '😂', '❤️', '🙏', '👋', '🎉', '👏', '😉', '😮', '😢', '🔥'];
+  function ejBar(sec) { return '<div class="ej" data-ej="' + sec + '" style="display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:4px;margin:6px 0 4px;padding-bottom:2px">' + EJ.map(function (e) { return '<button type="button" style="border:0;background:#f3ead8;border-radius:8px;font-size:19px;line-height:1;padding:5px 6px;cursor:pointer;flex:none">' + e + '</button>'; }).join('') + '</div>'; }
+  function ejBagla(kok) { [].slice.call(kok.querySelectorAll('[data-ej]')).forEach(function (bar) { var hedef = kok.querySelector(bar.dataset.ej); if (!hedef) return;
+    [].slice.call(bar.querySelectorAll('button')).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { var v = hedef.value, a = hedef.selectionStart == null ? v.length : hedef.selectionStart, z = hedef.selectionEnd == null ? v.length : hedef.selectionEnd;
+      var yeni = v.slice(0, a) + b.textContent + v.slice(z); if (yeni.length > (+hedef.maxLength > 0 ? +hedef.maxLength : 500)) return; hedef.value = yeni; var p = a + b.textContent.length; try { hedef.setSelectionRange(p, p); } catch (x) {} }; }); }); }
   function cevapGoster(c) { var t = document.getElementById('aoCvT'); if (t) t.remove(); t = document.createElement('div'); t.id = 'aoCvT'; t.textContent = '💬 Yönetici: ' + c.cevap; t.onclick = function () { t.remove(); form(); }; document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 9000); }
   function engel(msg) { if (document.getElementById('aoEngel')) return; var e = document.createElement('div'); e.id = 'aoEngel'; e.innerHTML = '<div>⛔<br>' + esc(msg) + '</div>'; document.body.appendChild(e); }
   function nabiz() { clearTimeout(timer); if (document.hidden) return; if (!LS('tb_name')) { timer = setTimeout(nabiz, 30000); return; }
@@ -457,4 +466,22 @@ window.AO_PUAN = (function () {
   var ios = /iPhone|iPod/.test(navigator.userAgent);
   var sa = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
   if (ios && sa) document.documentElement.classList.add('ao-iosapp');
+})();
+// Açılır pencereler her telefonda tam sığsın: saatin ve alttaki çizginin altına girmesin, uzunsa içi kaydırılsın.
+// iPhone'da "vh" görünen alandan büyük hesaplanıyor; bu yüzden görünen yükseklik (--ao-h) burada ölçülür.
+(function () {
+  if (window !== window.top) return;
+  var D = document;
+  function olc() { var h = D.documentElement.classList.contains('frot') && D.body ? D.body.offsetHeight : (window.visualViewport ? Math.round(visualViewport.height) : innerHeight);
+    if (h > 100) D.documentElement.style.setProperty('--ao-h', h + 'px'); }
+  var ST = 'var(--sa_top,env(safe-area-inset-top,0px))', SB = 'var(--sa_bottom,env(safe-area-inset-bottom,0px))';
+  var KAP = '.modal,#temaPick,#aoIzinM,#aoBdM,#aoGunM,#aoIsimM';
+  var KUTU = '.modal>.sheet,.modal>.box,.modal>.card,.modal>div:only-child,#temaPick .box,#aoIzinM .b,#aoBdM .b,#aoGunM .b,#aoIsimM>div';
+  var s = D.createElement('style'); s.id = 'aoSigdir';
+  s.textContent = KAP.split(',').map(function (k) { return k + '{padding-top:calc(' + ST + ' + 10px)!important;padding-bottom:calc(' + SB + ' + 10px)!important;box-sizing:border-box!important}'; }).join('') +
+    KUTU.split(',').join(',') + '{max-height:calc(var(--ao-h,100dvh) - ' + ST + ' - ' + SB + ' - 20px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box}';
+  function kur() { (D.head || D.documentElement).appendChild(s); olc(); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', kur); else kur();
+  addEventListener('resize', function () { setTimeout(olc, 60); }); addEventListener('orientationchange', function () { setTimeout(olc, 300); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', olc);
 })();

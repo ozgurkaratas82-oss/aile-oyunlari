@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 4px;b
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.dot.on{background:#1fbf5a}
 .pill{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;background:#f6ecd6}.pill.yes{background:#d9f5e3;color:#13733d}.pill.ask{background:#fff1c9;color:#8a5a00}.pill.red{background:#fde8eb;color:#a10d25}.pill.blu{background:#e6f0fb;color:#1d4f8a}
 .empty{color:#7d6655;font-size:14px;padding:6px 0}
-.msg{border:1px solid #eadfcc;border-radius:12px;padding:9px;margin-top:8px}.msg.yeni{border:2px solid #c8102e;background:#fff8f8}.msg .tx{margin:5px 0;font-size:14px;white-space:pre-wrap}.msg .cv{background:#e6f6ec;border-radius:8px;padding:6px 8px;color:#13582f;font-weight:700;font-size:13px;margin:4px 0}
+.msg{border:1px solid #eadfcc;border-radius:12px;padding:9px;margin-top:8px}.msg.yeni{border:2px solid #c8102e;background:#fff8f8}.msg .tx{margin:5px 0;font-size:14px;white-space:pre-wrap}.msg .tx.oc{background:#fff3d6;border-radius:9px;padding:6px 8px}.msg .cv{background:#e6f6ec;border-radius:8px;padding:6px 8px;color:#13582f;font-weight:700;font-size:13px;margin:4px 0}
 input,select,textarea{font:inherit;font-size:14px;padding:7px;border-radius:10px;border:2px solid #e2d3b4;background:#fff}
 textarea{width:100%;min-height:60px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -121,8 +121,11 @@ function render(r){
   // --- bildirimler
   var el=$('msgs'); el.innerHTML=M.length?'':'<div class="empty">Henüz bildirim yok.</div>';
   M.slice(0,60).forEach(function(m){ var d=document.createElement('div'); d.className='msg'+(m.durum==='yeni'?' yeni':'');
-    var h='<div><b>'+TUR[m.tur]+'</b> · <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' → <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">· '+(m.oyun?esc(m.oyun)+' · ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">YENİ</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':'<span class="pill yes">cevaplandı</span>')+'</div>';
-    if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>'; if(m.cevap) h+='<div class="cv">💬 '+esc(m.cevap)+'</div>';
+    var h='<div><b>'+TUR[m.tur]+'</b> · <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' → <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">· '+(m.oyun?esc(m.oyun)+' · ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">'+(m.ot?'YENİ CEVAP':'YENİ')+'</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':(m.durum==='gonderildi'||(m.tur==='yonetici'&&m.durum==='cevap'))?'<span class="pill">gönderildi</span>':'<span class="pill yes">cevaplandı</span>')+'</div>';
+    if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>';
+    if(m.kon&&m.kon.length){ m.kon.forEach(function(x){ h+=x.k==='y'?'<div class="cv">💬 Sen: '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>':'<div class="tx oc">🗨️ <b>'+esc(m.ad)+':</b> '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>'; }); }
+    else if(m.cevap) h+='<div class="cv">💬 '+esc(m.cevap)+'</div>';
+    if(m.tur==='yonetici'){ h+='<div class="row"><button class="btn blu" data-a="yaz">✍️ Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">👀 Okundu</button>':'')+'</div>'; }
     if(m.tur!=='yonetici'){ h+='<div class="row">'+['Tamam, bakıyorum 👍','Çözüldü ✅','Teşekkürler 🙏'].map(function(q){ return '<button class="btn grn" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'<button class="btn blu" data-a="yaz">✍️ Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">👀 Okundu</button>':'')+'</div>';
       if(m.tur==='sikayet'&&m.hakkinda){ var tb=findSeat(m.hakkinda); h+='<div class="row"><span class="meta">'+esc(m.hakkinda)+' için:</span>'+(tb?'<button class="btn red" data-a="at">🚫 Masadan at</button><button class="btn" data-a="izle">👁 Masayı izle</button>':'<span class="meta">şu an masada değil</span>')+'<button class="btn red" data-a="engel">⛔ Engelle</button></div>'; } }
     d.innerHTML=h;

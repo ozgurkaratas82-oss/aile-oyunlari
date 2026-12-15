@@ -5666,7 +5666,7 @@ var require_admin = __commonJS({
     }
     function mesajlarim(ad, ids) {
       const k = key(ad);
-      return D.msgs.filter((m) => key(m.ad) === k && (!m.ids.length || (ids || []).some((x) => m.ids.includes(String(x))))).slice(-20).reverse().map((m) => ({ id: m.id, t: m.t, tur: m.tur, hakkinda: m.hakkinda, metin: m.metin, durum: m.durum, cevap: m.cevap, ct: m.ct }));
+      return D.msgs.filter((m) => key(m.ad) === k && (!m.ids.length || (ids || []).some((x) => m.ids.includes(String(x))))).slice(-20).reverse().map((m) => ({ id: m.id, t: m.t, tur: m.tur, hakkinda: m.hakkinda, metin: m.metin, durum: m.durum, cevap: m.cevap, ct: m.ct, kon: m.kon || [] }));
     }
     function mesajlar() {
       return D.msgs.slice().reverse();
@@ -5684,18 +5684,38 @@ var require_admin = __commonJS({
       const m = D.msgs.find((x) => x.id === +id);
       if (!m) return { error: "Mesaj yok." };
       m.cevap = txt(cevap, 300);
-      m.durum = "cevap";
+      m.durum = m.tur === "yonetici" ? "gonderildi" : "cevap";
       m.ct = Date.now();
+      (m.kon = m.kon || []).push({ k: "y", t: m.ct, metin: m.cevap });
       log("\u{1F4AC} Cevap (" + m.ad + "): " + m.cevap);
       save2();
       return { ok: true };
     }
     function ozelMesaj(ad, metin) {
-      const m = { id: ++D.seq, t: Date.now(), tur: "yonetici", ad: txt(ad, 20), ids: [], hakkinda: "", oyun: "", masa: "", metin: "", durum: "cevap", cevap: txt(metin, 300), ct: Date.now() };
+      const m = { id: ++D.seq, t: Date.now(), tur: "yonetici", ad: txt(ad, 20), ids: [], hakkinda: "", oyun: "", masa: "", metin: "", durum: "gonderildi", cevap: txt(metin, 300), ct: Date.now() };
+      m.kon = [{ k: "y", t: m.ct, metin: m.cevap }];
       D.msgs.push(m);
       log("\u{1F4AC} Mesaj (" + m.ad + "): " + m.cevap);
       save2();
       return { ok: true };
+    }
+    var csinir = {};
+    function oyuncuCevap(b) {
+      const ad = txt(b.ad, 20), metin = txt(b.metin, 300), ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
+      const m = D.msgs.find((x) => x.id === +b.id);
+      if (!m || !ad || key(m.ad) !== key(ad) || m.ids.length && !ids.some((x) => m.ids.includes(x))) return { error: "Mesaj bulunamad\u0131." };
+      if (metin.length < 1) return { error: "Bir \u015Fey yaz." };
+      const s = csinir[key(ad)] || (csinir[key(ad)] = []);
+      const now = Date.now();
+      while (s.length && now - s[0] > 864e5) s.shift();
+      if (s.length && now - s[s.length - 1] < 5e3) return { error: "Biraz bekle, sonra tekrar g\xF6nder." };
+      if (s.length >= 40) return { error: "Bug\xFCn daha fazla cevap g\xF6nderemezsin." };
+      s.push(now);
+      (m.kon = m.kon || []).push({ k: "o", t: now, metin });
+      m.durum = "yeni";
+      m.ot = now;
+      save2();
+      return { ok: true, m };
     }
     function duyur(metin, dk, bakim) {
       metin = txt(metin, 200);
@@ -5721,10 +5741,10 @@ var require_admin = __commonJS({
       const ad = txt(b.ad, 20), ids = Array.isArray(b.ids) ? b.ids.slice(0, 3).map(String) : [];
       if (ad) nabiz(ad, ids, yer);
       const e = engelli(ad, ids[0]) || ids[1] && engelli("", ids[1]);
-      const yeni = mesajlarim(ad, ids).filter((m) => m.durum === "cevap" && m.ct > (+b.sonCevap || 0));
+      const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0));
       return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null };
     }
-    module2.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
+    module2.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
   }
 });
 
@@ -8052,7 +8072,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 4px;b
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;margin-right:4px}.dot.on{background:#1fbf5a}
 .pill{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;background:#f6ecd6}.pill.yes{background:#d9f5e3;color:#13733d}.pill.ask{background:#fff1c9;color:#8a5a00}.pill.red{background:#fde8eb;color:#a10d25}.pill.blu{background:#e6f0fb;color:#1d4f8a}
 .empty{color:#7d6655;font-size:14px;padding:6px 0}
-.msg{border:1px solid #eadfcc;border-radius:12px;padding:9px;margin-top:8px}.msg.yeni{border:2px solid #c8102e;background:#fff8f8}.msg .tx{margin:5px 0;font-size:14px;white-space:pre-wrap}.msg .cv{background:#e6f6ec;border-radius:8px;padding:6px 8px;color:#13582f;font-weight:700;font-size:13px;margin:4px 0}
+.msg{border:1px solid #eadfcc;border-radius:12px;padding:9px;margin-top:8px}.msg.yeni{border:2px solid #c8102e;background:#fff8f8}.msg .tx{margin:5px 0;font-size:14px;white-space:pre-wrap}.msg .tx.oc{background:#fff3d6;border-radius:9px;padding:6px 8px}.msg .cv{background:#e6f6ec;border-radius:8px;padding:6px 8px;color:#13582f;font-weight:700;font-size:13px;margin:4px 0}
 input,select,textarea{font:inherit;font-size:14px;padding:7px;border-radius:10px;border:2px solid #e2d3b4;background:#fff}
 textarea{width:100%;min-height:60px}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
@@ -8142,8 +8162,11 @@ function render(r){
   // --- bildirimler
   var el=$('msgs'); el.innerHTML=M.length?'':'<div class="empty">Hen\xFCz bildirim yok.</div>';
   M.slice(0,60).forEach(function(m){ var d=document.createElement('div'); d.className='msg'+(m.durum==='yeni'?' yeni':'');
-    var h='<div><b>'+TUR[m.tur]+'</b> \xB7 <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' \u2192 <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">\xB7 '+(m.oyun?esc(m.oyun)+' \xB7 ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">YEN\u0130</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':'<span class="pill yes">cevapland\u0131</span>')+'</div>';
-    if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>'; if(m.cevap) h+='<div class="cv">\u{1F4AC} '+esc(m.cevap)+'</div>';
+    var h='<div><b>'+TUR[m.tur]+'</b> \xB7 <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' \u2192 <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">\xB7 '+(m.oyun?esc(m.oyun)+' \xB7 ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">'+(m.ot?'YEN\u0130 CEVAP':'YEN\u0130')+'</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':(m.durum==='gonderildi'||(m.tur==='yonetici'&&m.durum==='cevap'))?'<span class="pill">g\xF6nderildi</span>':'<span class="pill yes">cevapland\u0131</span>')+'</div>';
+    if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>';
+    if(m.kon&&m.kon.length){ m.kon.forEach(function(x){ h+=x.k==='y'?'<div class="cv">\u{1F4AC} Sen: '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>':'<div class="tx oc">\u{1F5E8}\uFE0F <b>'+esc(m.ad)+':</b> '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>'; }); }
+    else if(m.cevap) h+='<div class="cv">\u{1F4AC} '+esc(m.cevap)+'</div>';
+    if(m.tur==='yonetici'){ h+='<div class="row"><button class="btn blu" data-a="yaz">\u270D\uFE0F Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">\u{1F440} Okundu</button>':'')+'</div>'; }
     if(m.tur!=='yonetici'){ h+='<div class="row">'+['Tamam, bak\u0131yorum \u{1F44D}','\xC7\xF6z\xFCld\xFC \u2705','Te\u015Fekk\xFCrler \u{1F64F}'].map(function(q){ return '<button class="btn grn" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'<button class="btn blu" data-a="yaz">\u270D\uFE0F Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">\u{1F440} Okundu</button>':'')+'</div>';
       if(m.tur==='sikayet'&&m.hakkinda){ var tb=findSeat(m.hakkinda); h+='<div class="row"><span class="meta">'+esc(m.hakkinda)+' i\xE7in:</span>'+(tb?'<button class="btn red" data-a="at">\u{1F6AB} Masadan at</button><button class="btn" data-a="izle">\u{1F441} Masay\u0131 izle</button>':'<span class="meta">\u015Fu an masada de\u011Fil</span>')+'<button class="btn red" data-a="engel">\u26D4 Engelle</button></div>'; } }
     d.innerHTML=h;
@@ -8560,12 +8583,12 @@ window.AO_ISIM = (function () {
   function modal(name) { rm(); var m = document.createElement('div'); m.id = 'aoIsimM';
     m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(5,10,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
     var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
-    m.innerHTML = '<div style="max-width:360px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
+    m.innerHTML = '<div style="max-width:360px;width:100%;box-sizing:border-box;max-height:calc(100% - 8px);overflow:auto;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
       '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">\u201C' + esc(name) + '\u201D ismi ba\u015Fka bir cihaza ait</h3>' +
       '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;text-align:center">Ayn\u0131 isimle iki ki\u015Fi oynay\u0131nca puanlar kar\u0131\u015Fmas\u0131n diye her isim tek ki\u015Fiye ait.</p>' +
       '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Di\u011Fer cihaz\u0131nda ana men\xFCde unvan\u0131na dokun, orada 4 haneli kod yazar.</div>' +
-      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Ba\u011Fla</button></div></div>' +
-      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farkl\u0131 bir isim se\xE7</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="\xD6rn. ' + esc(name) + ' K." style="flex:1;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
+      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Ba\u011Fla</button></div></div>' +
+      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farkl\u0131 bir isim se\xE7</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="\xD6rn. ' + esc(name) + ' K." style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
       '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
     document.body.appendChild(m);
     var err = function (t) { document.getElementById('aoIsimE').textContent = t; };
@@ -8727,7 +8750,7 @@ window.AO_ISIM = (function () {
       var h = '<div class="b"><h3>\u{1F4E9} Y\xF6neticiye Bildir</h3><div class="t">' + ['istek', 'sikayet', 'sorun'].map(function (k) { return '<button data-t="' + k + '" class="' + (k === tur ? 'on' : '') + (k === 'sikayet' ? ' s' : '') + '">' + TUR[k] + '</button>'; }).join('') + '</div>';
       if (tur === 'sikayet') { h += '<div style="font-weight:800;font-size:14px">Kimi \u015Fik\xE2yet ediyorsun?</div><div class="who">' + kisiler.map(function (n) { return '<button data-k="' + esc(n) + '" class="' + (n === kim ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('') + '</div>' +
           '<input id="aoBdK" placeholder="' + (kisiler.length ? 'Listede yoksa ad\u0131n\u0131 yaz' : 'Ki\u015Finin ad\u0131n\u0131 yaz') + '" value="' + (kisiler.indexOf(kim) < 0 ? esc(kim) : '') + '" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border-radius:10px;border:2px solid #d9b56a;margin-bottom:6px">'; }
-      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahats\u0131z etme, hakaret, sark\u0131nt\u0131l\u0131k\u2026)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : '\u0130ste\u011Fini yaz') + '"></textarea>' +
+      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahats\u0131z etme, hakaret, sark\u0131nt\u0131l\u0131k\u2026)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : '\u0130ste\u011Fini yaz') + '"></textarea>' + ejBar('#aoBdT') +
         '<div style="font-size:12px;color:#7d6655;margin-top:4px">' + esc(masa.oyun || 'Ana men\xFC') + ' \xB7 saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' bilgisi kendili\u011Finden eklenir. Sadece y\xF6netici g\xF6r\xFCr.</div>' +
         '<div id="aoBdE"></div><button class="go">G\xF6nder</button><button class="cl">Kapat</button><div class="ms" id="aoBdL">Mesajlar\u0131n y\xFCkleniyor\u2026</div></div>';
       var keep = (m.querySelector('#aoBdT') || {}).value || ''; m.innerHTML = h; m.querySelector('#aoBdT').value = keep;
@@ -8738,15 +8761,24 @@ window.AO_ISIM = (function () {
         g.disabled = true; post('/api/bildir', { tur: tur, hakkinda: kk, metin: document.getElementById('aoBdT').value, oyun: masa.oyun || 'Ana men\xFC', masa: masa.masa || '' }).then(function (r) { g.disabled = false;
           if (r && r.ok) { document.getElementById('aoBdT').value = ''; var e = document.getElementById('aoBdE'); e.style.color = '#13733d'; e.textContent = '\u2705 G\xF6nderildi. Y\xF6netici g\xF6r\xFCnce cevap burada ve ekran\u0131nda \xE7\u0131kar.'; liste(); }
           else { var e2 = document.getElementById('aoBdE'); e2.style.color = '#c8102e'; e2.textContent = (r && r.error) || 'G\xF6nderilemedi.'; } }); };
-      liste(); }
+      ejBagla(m); liste(); }
     function liste() { post('/api/mesajlarim', {}).then(function (r) { var el = document.getElementById('aoBdL'); if (!el) return; var L = (r && r.liste) || [];
       el.innerHTML = '<b>Mesajlar\u0131n</b>' + (L.length ? '' : '<div style="color:#7d6655;margin-top:4px">Hen\xFCz mesaj yok.</div>') + L.map(function (x) {
-        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '\u{1F6E0}\uFE0F Y\xF6neticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' \xB7 ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + (x.cevap ? '<div class="c">\u{1F4AC} ' + esc(x.cevap) + '</div>' : '') + '</div>'; }).join(''); }); }
+        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '\u{1F6E0}\uFE0F Y\xF6neticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' \xB7 ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + ((x.kon && x.kon.length) ? x.kon.map(function (k) { return k.k === 'y' ? '<div class="c">\u{1F4AC} Y\xF6netici: ' + esc(k.metin) + '</div>' : '<div class="c" style="background:#fff3d6">\u{1F5E8}\uFE0F Sen: ' + esc(k.metin) + '</div>'; }).join('') : (x.cevap ? '<div class="c">\u{1F4AC} ' + esc(x.cevap) + '</div>' : ''))
+          + (x.cevap ? ejBar('#aoCv' + x.id) + '<div style="display:flex;gap:6px"><input id="aoCv' + x.id + '" data-cid="' + x.id + '" maxlength="300" placeholder="Y\xF6neticiye cevap yaz\u2026" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:15px;padding:7px;border-radius:9px;border:2px solid #d9b56a"><button data-cg="' + x.id + '" style="flex:none;border:0;border-radius:9px;padding:7px 12px;font-weight:900;background:#1f9d55;color:#fff">G\xF6nder</button></div>' : '') + '</div>'; }).join('');
+        ejBagla(el);
+        [].slice.call(el.querySelectorAll('[data-cg]')).forEach(function (g) { g.onclick = function () { var i = el.querySelector('[data-cid="' + g.dataset.cg + '"]'), t = (i.value || '').trim(); if (!t) return; g.disabled = true;
+          post('/api/bildir/cevap', { id: +g.dataset.cg, metin: t }).then(function (r) { g.disabled = false; if (r && r.ok) liste(); else { i.value = t; var e3 = document.getElementById('aoBdE'); if (e3) { e3.style.color = '#c8102e'; e3.textContent = (r && r.error) || 'G\xF6nderilemedi.'; } } }); }; }); }); }
     render(); m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
   function setBadge() { if (!badge) return; badge.textContent = unread; badge.style.display = unread ? 'block' : 'none'; }
   function duyuru(d) { var el = document.getElementById('aoDuy'); if (!d || LS('ao_duy_kapat') === String(d.id)) { if (el) el.remove(); return; }
     if (el && el.dataset.id === String(d.id)) return; if (el) el.remove(); el = document.createElement('div'); el.id = 'aoDuy'; el.dataset.id = d.id; if (d.bakim) el.className = 'bk';
     el.innerHTML = '<span>' + (d.bakim ? '\u{1F6E0}\uFE0F ' : '\u{1F4E2} ') + esc(d.metin) + '</span><button>\u2715</button>'; el.querySelector('button').onclick = function () { LS('ao_duy_kapat', String(d.id)); el.remove(); }; document.body.appendChild(el); }
+  var EJ = ['\u{1F44D}', '\u{1F60A}', '\u{1F602}', '\u2764\uFE0F', '\u{1F64F}', '\u{1F44B}', '\u{1F389}', '\u{1F44F}', '\u{1F609}', '\u{1F62E}', '\u{1F622}', '\u{1F525}'];
+  function ejBar(sec) { return '<div class="ej" data-ej="' + sec + '" style="display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:4px;margin:6px 0 4px;padding-bottom:2px">' + EJ.map(function (e) { return '<button type="button" style="border:0;background:#f3ead8;border-radius:8px;font-size:19px;line-height:1;padding:5px 6px;cursor:pointer;flex:none">' + e + '</button>'; }).join('') + '</div>'; }
+  function ejBagla(kok) { [].slice.call(kok.querySelectorAll('[data-ej]')).forEach(function (bar) { var hedef = kok.querySelector(bar.dataset.ej); if (!hedef) return;
+    [].slice.call(bar.querySelectorAll('button')).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { var v = hedef.value, a = hedef.selectionStart == null ? v.length : hedef.selectionStart, z = hedef.selectionEnd == null ? v.length : hedef.selectionEnd;
+      var yeni = v.slice(0, a) + b.textContent + v.slice(z); if (yeni.length > (+hedef.maxLength > 0 ? +hedef.maxLength : 500)) return; hedef.value = yeni; var p = a + b.textContent.length; try { hedef.setSelectionRange(p, p); } catch (x) {} }; }); }); }
   function cevapGoster(c) { var t = document.getElementById('aoCvT'); if (t) t.remove(); t = document.createElement('div'); t.id = 'aoCvT'; t.textContent = '\u{1F4AC} Y\xF6netici: ' + c.cevap; t.onclick = function () { t.remove(); form(); }; document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 9000); }
   function engel(msg) { if (document.getElementById('aoEngel')) return; var e = document.createElement('div'); e.id = 'aoEngel'; e.innerHTML = '<div>\u26D4<br>' + esc(msg) + '</div>'; document.body.appendChild(e); }
   function nabiz() { clearTimeout(timer); if (document.hidden) return; if (!LS('tb_name')) { timer = setTimeout(nabiz, 30000); return; }
@@ -8873,6 +8905,24 @@ window.AO_PUAN = (function () {
   var ios = /iPhone|iPod/.test(navigator.userAgent);
   var sa = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
   if (ios && sa) document.documentElement.classList.add('ao-iosapp');
+})();
+// A\xE7\u0131l\u0131r pencereler her telefonda tam s\u0131\u011Fs\u0131n: saatin ve alttaki \xE7izginin alt\u0131na girmesin, uzunsa i\xE7i kayd\u0131r\u0131ls\u0131n.
+// iPhone'da "vh" g\xF6r\xFCnen alandan b\xFCy\xFCk hesaplan\u0131yor; bu y\xFCzden g\xF6r\xFCnen y\xFCkseklik (--ao-h) burada \xF6l\xE7\xFCl\xFCr.
+(function () {
+  if (window !== window.top) return;
+  var D = document;
+  function olc() { var h = D.documentElement.classList.contains('frot') && D.body ? D.body.offsetHeight : (window.visualViewport ? Math.round(visualViewport.height) : innerHeight);
+    if (h > 100) D.documentElement.style.setProperty('--ao-h', h + 'px'); }
+  var ST = 'var(--sa_top,env(safe-area-inset-top,0px))', SB = 'var(--sa_bottom,env(safe-area-inset-bottom,0px))';
+  var KAP = '.modal,#temaPick,#aoIzinM,#aoBdM,#aoGunM,#aoIsimM';
+  var KUTU = '.modal>.sheet,.modal>.box,.modal>.card,.modal>div:only-child,#temaPick .box,#aoIzinM .b,#aoBdM .b,#aoGunM .b,#aoIsimM>div';
+  var s = D.createElement('style'); s.id = 'aoSigdir';
+  s.textContent = KAP.split(',').map(function (k) { return k + '{padding-top:calc(' + ST + ' + 10px)!important;padding-bottom:calc(' + SB + ' + 10px)!important;box-sizing:border-box!important}'; }).join('') +
+    KUTU.split(',').join(',') + '{max-height:calc(var(--ao-h,100dvh) - ' + ST + ' - ' + SB + ' - 20px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box}';
+  function kur() { (D.head || D.documentElement).appendChild(s); olc(); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', kur); else kur();
+  addEventListener('resize', function () { setTimeout(olc, 60); }); addEventListener('orientationchange', function () { setTimeout(olc, 300); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', olc);
 })();
 `;
   }
@@ -9790,6 +9840,16 @@ var server = http.createServer(async (req, res) => {
         AL.add("bildir", T2 + " \xB7 " + r.m.ad + (r.m.hakkinda ? " \u2192 " + r.m.hakkinda : "") + (r.m.metin ? ": " + r.m.metin.slice(0, 60) : ""));
       }
       return json(res, 200, r.ok ? { ok: true, id: r.id } : r);
+    }
+    if (p === "/api/bildir/cevap") {
+      await ADM.ready;
+      if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG });
+      const r = ADM.oyuncuCevap(b);
+      if (r.ok) {
+        AL.add("bildir", "\u{1F4AC} CEVAP \xB7 " + r.m.ad + ": " + String(b.metin || "").slice(0, 80));
+        ADM.log("\u{1F4AC} " + r.m.ad + " cevap yazd\u0131: " + String(b.metin || "").slice(0, 80));
+      }
+      return json(res, 200, r.ok ? { ok: true } : r);
     }
     if (p === "/api/mesajlarim") {
       await ADM.ready;
