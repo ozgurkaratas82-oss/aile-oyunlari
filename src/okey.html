@@ -200,7 +200,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 <script>
 (function(){
   var ok=false; try{ var c=document.createElement('canvas'); ok=!!(window.WebGL2RenderingContext && c.getContext('webgl2')); }catch(e){}
-  if(ok){ var sc=document.createElement('script'); sc.src='/okey3d.js'; document.body.appendChild(sc); return; }
+  if(ok){ var s0=document.createElement('script'); s0.src='/three.js'; s0.onload=function(){ var sc=document.createElement('script'); sc.src='/okey3d.js'; document.body.appendChild(sc); }; document.body.appendChild(s0); return; }
   document.getElementById('c3d').style.display='none';
   var fb=document.getElementById('fallback'); fb.className='fallback';
   var codes=[]; var C=['r','b','k','y']; for(var i=0;i<14;i++){ codes.push(C[i%4]+(1+Math.floor(Math.random()*13))); }

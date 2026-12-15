@@ -2078,7 +2078,7 @@ function mattify(m) { // masadaki kendi ıstakam: renkler canlı ve net (parlama
 // ---- beceri puanı / unvan ve pes etme ----
 // telefonda yedek: sunucu sıfırlanırsa (ücretsiz sunucu uyuyunca) puan buradan geri yüklenir
 function rankRestore(nm) { let c = null; try { c = JSON.parse(LSg('ao_rank') || 'null'); } catch (e) {} if (!c || !c.rec || String(c.name).toLocaleLowerCase('tr') !== String(nm).toLocaleLowerCase('tr')) return Promise.resolve(); return fetch('/api/rank/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nm, rec: c.rec }) }).catch(() => {}); }
-function rankPost(won) { fetch('/api/rank/okeybot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: LSg('tb_name') || '', win: won }) }).then(() => setTimeout(myRank, 400)).catch(() => {}); }
+function rankPost(won) { if (window.AO_PUAN) { AO_PUAN.ekle({ name: LSg('tb_name') || '', g: 'okey', k: won ? 'win' : 'lose', p: won ? 5 : 0 }); setTimeout(myRank, 900); return; } /* internetsizse puan telefonda bekler, internet gelince gider */ fetch('/api/rank/okeybot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: LSg('tb_name') || '', win: won }) }).then(() => setTimeout(myRank, 400)).catch(() => {}); }
 function myRank() { const nm = LSg('tb_name'); if (!nm) return; rankRestore(nm).then(() => fetch('/api/rank?game=okey&name=' + encodeURIComponent(nm))).then((r) => r.json()).then((r) => { const m = r.me; if (r.rec && window.AO_RANK) AO_RANK.save(nm, r.rec); /* yedek: oyun oyun büyük değer korunur */ let b = $('myRank'); if (!b) { b = document.createElement('span'); b.id = 'myRank'; b.className = 'chipbtn'; b.style.cursor = 'default'; document.querySelector('.topbar').appendChild(b); } b.innerHTML = ''; b.append(m.icon + ' '); const nmS = document.createElement('span'); nmS.className = 'nm'; nmS.textContent = m.name + ' · '; b.append(nmS, String(m.pts)); b.title = m.next ? 'Sonraki unvan: ' + m.nextName + ' (' + m.next + ' puan)' : 'En yüksek unvan'; }).catch(() => {}); }
 setTimeout(myRank, 1200);
 (function () {
@@ -2090,7 +2090,7 @@ setTimeout(myRank, 1200);
     if (!myTiles.some(Boolean) || G.phase === 'over') { toast('Şu an süren bir el yok'); return; }
     if (!confirm('Pes etmek istiyor musun? ' + (NET.on ? 'Masadan kalkarsın, yerine bilgisayar oynar.' : 'Bu el kaybedilmiş sayılır.'))) return;
     if (NET.on) { netPost('resign', {}).then(() => { LSs('okey_table', ''); location.reload(); }); return; }
-    fetch('/api/rank/okeybot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: LSg('tb_name') || '', resign: true }) }).then(() => setTimeout(myRank, 300)).catch(() => {});
+    if (window.AO_PUAN) { AO_PUAN.ekle({ name: LSg('tb_name') || '', g: 'okey', k: 'penalty', p: 5 }); setTimeout(myRank, 900); } else fetch('/api/rank/okeybot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: LSg('tb_name') || '', resign: true }) }).then(() => setTimeout(myRank, 300)).catch(() => {});
     G.scores[0] = Math.max(0, G.scores[0] - 2); G.phase = 'over'; saveNext(); toast('🏳️ Pes ettin — el kaybedilmiş sayıldı, puanın düştü'); setTimeout(() => openMenu(true), 1200);
   };
 })();

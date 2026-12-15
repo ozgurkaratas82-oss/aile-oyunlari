@@ -307,3 +307,100 @@ window.AO_ISIM = (function () {
   window.AO_BILDIR = { ac: form };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+// ===== İnternetsiz oyun, telefonda saklama ve güncelleme =====
+// Puan kuyruğu: internetsiz (telefonda) kazanılan puanlar burada bekler, internet gelince sunucuya gider.
+window.AO_PUAN = (function () {
+  var K = 'ao_puan_kuyruk', busy = false;
+  var of = window.__aoFetch || window.fetch.bind(window);
+  function get() { try { return JSON.parse(localStorage.getItem(K) || '[]'); } catch (e) { return []; } }
+  function set(a) { try { localStorage.setItem(K, JSON.stringify(a.slice(-300))); } catch (e) {} }
+  function gonder() {
+    var a = get(); if (!a.length || busy || navigator.onLine === false) return; busy = true;
+    var nm = a[0].name, items = a.filter(function (x) { return x.name === nm; });
+    var dev = ''; try { dev = localStorage.getItem('ao_pid') || ''; } catch (e) {}
+    of('/api/rank/yerel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nm, dev: dev, items: items }) })
+      .then(function (r) { return r.json(); }).then(function (r) { busy = false; if (!r || !r.alindi) return; var al = {}; r.alindi.forEach(function (i) { al[i] = 1; }); var kalan = get().filter(function (x) { return !al[x.id]; }); set(kalan); if (kalan.length && kalan.length < a.length) setTimeout(gonder, 300); })
+      .catch(function () { busy = false; });
+  }
+  function ekle(x) { if (!x || !x.name) return; var a = get(); x.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); x.t = Date.now(); a.push(x); set(a); setTimeout(gonder, 200); }
+  window.addEventListener('online', function () { setTimeout(gonder, 1500); });
+  setTimeout(gonder, 2500); setInterval(gonder, 60000);
+  return { ekle: ekle, gonder: gonder, bekleyen: function () { return get().length; } };
+})();
+(function () {
+  var D = document, path = location.pathname, home = path === '/' || path === '';
+  if (/^\/yonetim/.test(path) || window !== window.top) return;
+  function css() { if (D.getElementById('aoNetCss')) return; var s = D.createElement('style'); s.id = 'aoNetCss';
+    s.textContent = '#aoNet{position:fixed;z-index:99970;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));background:rgba(30,35,50,.92);color:#fff;font:800 12.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:5px 12px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}' +
+      '.ao-off{filter:grayscale(1) brightness(.85)!important;opacity:.45!important}' +
+      '#aoYeni{position:fixed;z-index:99971;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(135deg,#1f9d55,#178a48);color:#fff;font:900 15px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border:2px solid #fff;border-radius:16px;padding:9px 16px;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}' +
+      '#aoGunM{position:fixed;inset:0;z-index:99996;background:rgba(5,10,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}#aoGunM .b{max-width:340px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}#aoGunM h3{margin:0 0 6px;font-size:19px;color:#7b4421}#aoGunM p{margin:0 0 12px;font-size:14px;line-height:1.4}#aoGunM button{border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:16px;margin:4px;cursor:pointer}#aoGunM .y{background:#1f9d55;color:#fff}#aoGunM .n{background:#e9dfcc;color:#5a3a1a}' +
+      '#aoNetT{position:fixed;z-index:99972;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));background:#fff;color:#3b2a1d;border:2px solid #c99a3e;border-radius:14px;padding:9px 14px;font:800 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center}';
+    (D.head || D.documentElement).appendChild(s); }
+
+  // --- telefonda saklama + güncelleme ---
+  var REG = null, V = '';
+  var SW = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost');
+  function yenile() { // bekleyen yeni sürüme geç ve sayfayı yeniden aç
+    var git = false; function rl() { if (git) return; git = true; location.reload(); }
+    if (!REG) return rl();
+    navigator.serviceWorker.addEventListener('controllerchange', rl);
+    function gec(w) { try { w.postMessage('GEC'); } catch (e) { rl(); } }
+    if (REG.waiting) return gec(REG.waiting);
+    var t = setTimeout(rl, 25000); // yeni sürüm hâlâ iniyorsa bekle; olmazsa yine de yenile
+    REG.update().catch(function () {}).then(function () {
+      var w = REG.waiting || REG.installing; if (!w) { clearTimeout(t); return rl(); }
+      if (w.state === 'installed') { clearTimeout(t); return gec(w); }
+      w.addEventListener('statechange', function () { if (w.state === 'installed') { clearTimeout(t); gec(w); } else if (w.state === 'redundant') { clearTimeout(t); rl(); } });
+    });
+  }
+  function yeniBand() { // yalnız ana menüde: oyun ortasında asla
+    if (!home || D.getElementById('aoYeni') || !REG || !REG.waiting || !navigator.serviceWorker.controller) return; css();
+    var b = D.createElement('button'); b.id = 'aoYeni'; b.textContent = '🆕 Yeni sürüm hazır · Yenile'; b.onclick = function () { b.textContent = '⏳ Yenileniyor…'; yenile(); }; D.body.appendChild(b);
+  }
+  function guncelleSor() { if (D.getElementById('aoGunM')) return; css();
+    var m = D.createElement('div'); m.id = 'aoGunM';
+    m.innerHTML = '<div class="b"><h3>🆕 Yeni sürüm var</h3><p>Online oynamak için önce oyunu güncelle. Herkes aynı sürümle oynasın diye gerekiyor. Birkaç saniye sürer.</p><button class="y">Güncelle</button><button class="n">Sonra</button></div>';
+    m.querySelector('.y').onclick = function () { m.querySelector('.y').textContent = '⏳ Güncelleniyor…'; yenile(); };
+    m.querySelector('.n').onclick = function () { m.remove(); }; D.body.appendChild(m); }
+  // her istek telefondaki sürümü söyler; sunucu "yeni sürüm var" derse güncelleme sorulur
+  (function () { var of = window.fetch.bind(window); window.__aoFetch = window.__aoFetch || of;
+    window.fetch = function (u, o) {
+      if (V && typeof u === 'string' && u.indexOf('/api/') === 0 && o && String(o.method || '').toUpperCase() === 'POST') { o = Object.assign({}, o); var h = new Headers(o.headers || {}); h.set('X-AO-V', V); o.headers = h; }
+      var p = of(u, o); p.then(function (r) { if (r.status === 409) r.clone().json().then(function (j) { if (j && j.guncelle) guncelleSor(); }).catch(function () {}); }).catch(function () {});
+      return p;
+    }; })();
+  if (SW) {
+    navigator.serviceWorker.register('/sw.js').then(function (r) {
+      REG = r; yeniBand();
+      r.addEventListener('updatefound', function () { var w = r.installing; if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') yeniBand(); }); });
+    }).catch(function () {});
+    if (navigator.serviceWorker.controller) (window.__aoFetch || fetch)('/__surum').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { if (/^[0-9a-f]{12}$/.test(t)) V = t; }).catch(function () {});
+    if (home && navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(function (p) { if (!p) navigator.storage.persist().catch(function () {}); }).catch(function () {});
+  }
+  window.AO_SURUM = { yenile: yenile, sor: guncelleSor, surum: function () { return V; } };
+
+  // --- internetsiz: göstergesi ve online düğmeleri ---
+  var ONLINE_SEL = '#inviteTop,#newFamily,#invTavla,#netBtn,#smNetBtn,#invBtn,.mseg button[data-s="n"],a[href="/tombala"],a[href^="/tombala"],#aoBdB,#aoAdmB,[data-online]';
+  var tT = null;
+  function tost(t) { css(); var e = D.getElementById('aoNetT'); if (!e) { e = D.createElement('div'); e.id = 'aoNetT'; D.body.appendChild(e); } e.textContent = t; e.style.display = ''; clearTimeout(tT); tT = setTimeout(function () { e.style.display = 'none'; }, 2600); }
+  function off() { return navigator.onLine === false; }
+  function boya() {
+    var o = off(); css();
+    Array.prototype.forEach.call(D.querySelectorAll(ONLINE_SEL), function (el) { el.classList.toggle('ao-off', o); });
+    var b = D.getElementById('aoNet');
+    if (o && !b) { b = D.createElement('div'); b.id = 'aoNet'; b.textContent = '📴 İnternetsiz oynuyorsun'; D.body.appendChild(b); }
+    var st = home && D.getElementById('online'); if (st && o) st.textContent = '● internetsiz: bilgisayara karşı oyunlar açık';
+    else if (!o && b) b.remove();
+  }
+  D.addEventListener('click', function (e) {
+    if (!off()) return; var el = e.target.closest && e.target.closest(ONLINE_SEL); if (!el) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    tost(el.matches('a[href^="/tombala"]') ? '📴 Tombala için internet gerekli' : '📴 Bunun için internet gerekli. Bilgisayara karşı oynayabilirsin.');
+  }, true);
+  var bq = false; function basla() { boya(); try { new MutationObserver(function () { if (!off() || bq) return; bq = true; setTimeout(function () { bq = false; boya(); }, 250); }).observe(D.body, { childList: true, subtree: true }); } catch (e) {} }
+  window.addEventListener('online', function () { boya(); try { if (window.AO_ISIM) AO_ISIM.check(localStorage.getItem('tb_name')); } catch (e) {} });
+  window.addEventListener('offline', boya);
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', basla); else basla();
+})();

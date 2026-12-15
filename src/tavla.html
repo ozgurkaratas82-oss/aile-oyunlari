@@ -47,8 +47,8 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
 .inp{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);outline:none;-webkit-appearance:none}
 .inp:focus{border-color:var(--gold)}
 .tbl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #efe4d3;margin-top:8px}
-.tbl .nm{font-weight:800}
-.tbl .who{flex:1;font-size:14px;color:var(--ink2)}
+.tbl .nm{font-weight:800;color:#3b2a1d}
+.tbl .who{flex:1;font-size:14px;color:#6b5440}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
 .seg button.on{background:#7b4421;color:#fff;border-color:#7b4421}
@@ -238,6 +238,7 @@ html.tv3d-on #rollBtn{display:none!important}
 html{overscroll-behavior:none}
 </style>
 <script src="/fs.js"></script>
+<script src="/tavlayerel.js"></script>
 </head>
 <body>
 <script>
@@ -346,7 +347,7 @@ var NS='http://www.w3.org/2000/svg';
 var LS={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 var uid=LS.get('ao_uid'); if(!uid){ uid=Math.random().toString(36).slice(2)+Date.now().toString(36); LS.set('ao_uid',uid); }
 var myName=LS.get('tb_name')||'';
-var lastMoveCount=-1, tables=[], cur=null, curId=(location.hash.match(/masa=([a-f0-9]+)/)||[])[1]||null, sel=null, lastRoll=-1, lastWinKey='';
+var lastMoveCount=-1, tables=[], cur=null, curId=(location.hash.match(/masa=([a-fy0-9]+)/)||[])[1]||null, sel=null, lastRoll=-1, lastWinKey='';
 $('nameInp').value=myName;
 $('nameInp').addEventListener('input',function(){ myName=this.value.trim(); LS.set('tb_name',myName); });
 if(!myName){ fetch('/api/whoami').then(function(r){return r.json()}).then(function(r){ if(r&&r.name&&!$('nameInp').value){ $('nameInp').value=r.name; myName=r.name; LS.set('tb_name',myName);} }).catch(function(){}); }
@@ -585,7 +586,7 @@ function onTavla(st){
   if (!cur && curId && Date.now()-(window.__openAt||0)<5000){ return; } // yeni açılan masa listeye henüz gelmedi
   if (!cur){ if(curId){ curId=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} } renderLobby(); return; }
   renderGame();
-  if (window.CALL && myColor()){
+  if (window.CALL && myColor() && !cur.yerel){
     var room='tavla:'+cur.id;
     if (!window.__callRoom || window.__callRoom!==room){ window.__callRoom=room;
       CALL.setup({ room: room, name: myName||'Oyuncu', pid: uid, equal: true, selfPlace: function(r, w){ var g=8, R=innerWidth-6; if (r.right+g+w<=R) return { x:r.right+g, y:r.top, w:w }; return { x:Math.max(6, r.left-g-w), y:r.top, w:w }; } /* kendi görüntüm rakibin hemen yanında, aynı boyda */, place: function(m){ var r=$('bwrap').getBoundingClientRect(), o=$('oppBox').getBoundingClientRect(); if (innerHeight>innerWidth){ return { x: o.left+o.width/2, y: o.top-6, w: 100 }; } /* dikeyde: rakip üstte, isim kartının hemen üstündeki boşlukta (tahtayı, isimleri, düğmeleri örtmez) */ if (o.left>r.right-10){ var w=Math.min(o.width*0.62,128, (o.width-12)/2); return { x: o.left+o.width/2-(w+8)/2, y: o.top-8, w: w }; } /* yanına kendi görüntüm sığsın diye biraz sola */ var side=r.left; if (side>200) return { x: side/2, y: r.top+Math.min(220,r.height*0.45), w: Math.min(220, side-20) }; return { x: r.right-66, y: r.top+96, w: 112 }; } });
@@ -657,6 +658,7 @@ function renderGame(){
   $('ttl').textContent='🎲 '+t.name+' · '+t.target+' sayı';
   $('meName').innerHTML=bh(nameOf(view)+(me?' (sen)':''))+badgeOf(view); $('oppName').innerHTML=bh(nameOf(op))+badgeOf(op);
   var canRes = me && t.phase!=='waiting' && t.phase!=='matchover'; $('resignBtn').classList.toggle('hidden',!canRes);
+  if ($('invTavla')) $('invTavla').style.display = t.yerel ? 'none' : ''; /* bilgisayar masası telefonda: davet edilmez */
   $('mePc').src = pcSrc(view==='w'?'w':'b'); $('oppPc').src = pcSrc(op==='w'?'w':'b');
   $('meScore').textContent=t.score[view]+'/'+t.target; $('oppScore').textContent=t.score[op]+'/'+t.target;
   if ((t.phase==='over'||t.phase==='matchover')){ var ok2=t.id+':'+t.score.w+':'+t.score.b; if(ok2!==overKey){ overKey=ok2; overSince=Date.now(); setTimeout(function(){ if(cur) render(); },1850); } }
@@ -807,15 +809,18 @@ function carry(done){
 
 /* ---------- Ağ ---------- */
 function post(url,data){ data=data||{}; data.uid=uid; data.name=myName||'Oyuncu';
-  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){ return r.json(); }).catch(function(){ return {error:'Sunucuya ulaşılamadı'}; }); }
+  if (window.TVY && TVY.handles(url,data)) return TVY.api(url,data); /* bilgisayara karşı oyun telefonun içinde (internetsiz de çalışır) */
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){ return r.json(); }).catch(function(){ if (window.TVY && TVY.yedek(url,data)) return TVY.api(url,data); /* sunucuya ulaşılamadı: bilgisayara karşı oyun telefonda başlar */ return {error:'Sunucuya ulaşılamadı'}; }); }
 var toastT;
 function toast(text,bad){ var t=$('toastEl'); if(!t){ t=document.createElement('div'); t.id='toastEl'; document.body.appendChild(t); } t.className='toast'+(bad?' bad':''); t.textContent=text; t.style.opacity='1'; clearTimeout(toastT); toastT=setTimeout(function(){ t.style.opacity='0'; },2600); }
 function showErr(r){ if(r&&r.error) toast(r.error,true); return r||{}; }
 function ensureName(){ myName=$('nameInp').value.trim(); if(!myName){ toast('Önce adını yaz',true); $('nameInp').focus(); return false; } LS.set('tb_name',myName); return true; }
-var es=null;
+var es=null, SRV_T=[];
+function allT(){ return { tables: SRV_T.concat(window.TVY ? TVY.tables() : []) }; }
+if (window.TVY) TVY.onChange(function(){ onTavla(allT()); });
 function connect(){ if(es){ try{es.close()}catch(e){} } es=new EventSource('/events');
   es.addEventListener('announce',function(e){ try{ var a=JSON.parse(e.data); if(a.kind==='win' && (!cur || a.table!==cur.id)) toast('🏆 '+a.text); else if((a.kind==='tombala'||a.kind==='cinko')) toast('🎉 Tombala: '+a.text); }catch(x){} });
-  es.addEventListener('tavla',function(e){ $('conn').className='dot on'; var s; try{ s=JSON.parse(e.data); }catch(x){ return; } onTavla(s); });
+  es.addEventListener('tavla',function(e){ $('conn').className='dot on'; var s; try{ s=JSON.parse(e.data); }catch(x){ return; } SRV_T=s.tables||[]; onTavla(allT()); });
   es.onerror=function(){ $('conn').className='dot'; if(es.readyState===2) setTimeout(connect,2000); }; }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && (!es||es.readyState===2)) connect(); });
 
@@ -836,7 +841,7 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
 (function(){
   var ok=false; try{ var c=document.createElement('canvas'); ok=!!(window.WebGL2RenderingContext&&c.getContext('webgl2')); }catch(e){}
   if(!ok) return;
-  var sc=document.createElement('script'); sc.src='/tavla3d.js';
+  var sc=document.createElement('script'); sc.src='/tavla3d.js'; var s0=document.createElement('script'); s0.src='/three.js'; s0.onload=function(){ document.body.appendChild(sc); };
   sc.onload=function(){
     var bw=$('bwrap'); if(!TV3D.init(bw)) return;
     document.documentElement.classList.add('tv3d-on');
@@ -880,7 +885,7 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
     bw.addEventListener('pointercancel',function(e){ endDrag(e,true); });
     if(cur) renderGame();
   };
-  document.body.appendChild(sc);
+  document.body.appendChild(s0);
 })();
 setInterval(function(){ try{ var tk=(window.CALL&&CALL.talking)?CALL.talking():[]; if(cur){ var me=myColor()||'w', op=me==='w'?'b':'w'; var on2=function(c){ var x=cur.players[c]; return !!x && tk.indexOf('n:'+x.name)>=0; }; $('oppBox').classList.toggle('talk',on2(op)); $('meBox').classList.toggle('talk',tk.indexOf('me')>=0); } }catch(e){} },300);
 setInterval(function(){ var on=!!(window.CALL&&CALL.active()); if(document.body.classList.contains('incall')!==on){ document.body.classList.toggle('incall',on); window.dispatchEvent(new Event('resize')); } },500);
@@ -907,6 +912,7 @@ $('leaveBtn').onclick=function(){
 };
 window.addEventListener('resize',function(){ if(cur) renderGame(); });
 connect();
+if (window.TVY) setTimeout(function(){ if (!curId || TVY.isY(curId) || navigator.onLine===false) onTavla(allT()); }, 350); /* internetsizken de menü ve yarım oyun açılır (davet linkiyle gelende sunucuyu bekler) */
 })();
 </script>
 <script>

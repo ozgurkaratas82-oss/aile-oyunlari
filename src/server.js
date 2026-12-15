@@ -33,6 +33,12 @@ const CALLJS = require('./call.js.txt');
 const TAVLA3D = require('./tavla3d.bundle.txt');
 const FSJS = require('./fs.txt');
 const ROTJS = require('./rot.txt');
+const THREEJS = require('./three.bundle.txt'); // ortak 3D motoru (bütün 3D oyunlar bunu kullanır)
+const BATAKY = require('./batakyerel.bundle.txt'); // Batak: bilgisayara karşı oyun telefonun içinde
+const TAVLAY = require('./tavlayerel.bundle.txt'); // Tavla: bilgisayara karşı oyun telefonun içinde
+const IMGW = (() => { try { return JSON.parse(require('./imgsw.bundle.txt')); } catch (e) { return {}; } })(); // resimlerin küçük (WebP) hâli
+const TILESW = (() => { try { return JSON.parse(require('./tilesw.bundle.txt')); } catch (e) { return {}; } })(); // Okey taşlarının küçük hâli (görüntü aynı)
+const SWSRC = require('./sw.txt');
 const zlib = require('zlib');
 /* hızlı açılış: büyük dosyalar sıkıştırılıp (gzip) gönderilir; değişmeyen dosya telefonda saklanır, yeniden indirilmez (ETag) */
 const ZC = new Map();
@@ -44,6 +50,36 @@ function sendC(req, res, type, body) {
   res.writeHead(200, h); return res.end(z.raw);
 }
 const JS = 'application/javascript; charset=utf-8';
+const MANIFEST = JSON.stringify({
+  name: 'Aile Oyunları', short_name: 'Aile Oyunları', start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any',
+  background_color: '#0a1640', theme_color: '#0c1a4a', lang: 'tr',
+  icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
+});
+const YEREL_ID = new Set(); // aynı puan iki kez yazılmasın
+const IBUF = {};
+function imgBuf(nm) { return IBUF[nm] || (IBUF[nm] = Buffer.from(IMGW[nm] && IMGW[nm].w ? IMGW[nm].w : IMGS[nm], 'base64')); }
+const TBUF = {};
+function tileBuf(nm) { return TBUF[nm] || (TBUF[nm] = Buffer.from(TILESW[nm] && TILESW[nm].w ? TILESW[nm].w : TILES[nm], 'base64')); }
+/* Telefonda saklanan dosyalar (internetsiz açılış için). Oyunların varsayılan görünümünde kullanılan resimler;
+   başka resimler (tema değişince) ilk görüldüğünde telefona kaydedilir. Tombala ve online oyunlar internet ister. */
+const ON_RESIM = ["u_tombala.jpg", "u_tavla.jpg", "u_okey2.jpg", "room.jpg", "rack_carved.png", "woodtable.webp", "tablewood.jpg", "walnut_photo.jpg", "rback_photo.jpg", "tv_side.jpg", "tv_lid.jpg", "chkL.png", "chkD.png", "board.jpg", "tv_L.jpg", "tv_R.jpg", "tv_tray.jpg", "tv_medal.png", "felt.jpg", "tv_ebony.jpg", "walnut.jpg", "tv_side2.jpg", "tv_pw.jpg", "tv_pd.jpg", "tv_pbump.png", "tv_pbump2.png"];
+let SWC = null, SURUMV = '';
+function swKod() {
+  if (SWC) return SWC;
+  const h = (v) => crypto.createHash('sha1').update(v).digest('hex').slice(0, 12);
+  const L = {};
+  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
+  for (const [k, v] of Object.entries(dosya)) L[k] = h(v);
+  for (const n of ['180', '192', '512']) L['/icon-' + n + '.png'] = h(ICONS[n]);
+  const RH = {};
+  for (const k of Object.keys(IMGS)) RH[k] = h(imgBuf(k));
+  for (const f of ON_RESIM) { const k = f.replace(/\.\w+$/, ''); if (RH[k]) L['/img/' + f] = RH[k]; }
+  for (const k of Object.keys(TILES)) { const th = h(tileBuf(k)); RH['tiles/' + k.replace(/\.\w+$/, '')] = th; if (/^[fnd]/.test(k)) L['/img/tiles/' + k] = th; } // Okey taşları ve zarlar (internetsiz Okey için)
+  SURUMV = h(JSON.stringify([L, RH]));
+  SWC = SWSRC.replace('__SURUM__', SURUMV).replace('__LISTE__', JSON.stringify(L)).replace('__RH__', JSON.stringify(RH));
+  return SWC;
+}
+function SURUM() { if (!SWC) swKod(); return SURUMV; }
 
 const BASE_DIR = process.pkg ? path.dirname(process.execPath) : process.cwd();
 const SAVE_FILE = path.join(BASE_DIR, 'tombala-kayit.json');
@@ -361,22 +397,20 @@ const server = http.createServer(async (req, res) => {
       return res.end(Buffer.from(ICONS[icon[1]], 'base64'));
     }
     if (req.method === 'GET' && p === '/manifest.webmanifest') {
-      res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8' });
-      return res.end(JSON.stringify({
-        name: 'Aile Oyunları', short_name: 'Aile Oyunları', start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any',
-        background_color: '#0a1640', theme_color: '#0c1a4a', lang: 'tr',
-        icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }],
-      }));
+      res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(MANIFEST);
     }
     const tm = /^\/img\/tiles\/([a-z0-9]+\.(png|jpg))$/.exec(p);
     if (req.method === 'GET' && tm && TILES[tm[1]]) {
-      res.writeHead(200, { 'Content-Type': tm[2] === 'png' ? 'image/png' : 'image/jpeg', 'Cache-Control': 'max-age=86400' });
-      return res.end(Buffer.from(TILES[tm[1]], 'base64'));
+      res.writeHead(200, { 'Content-Type': TILESW[tm[1]] ? 'image/webp' : tm[2] === 'png' ? 'image/png' : 'image/jpeg', 'Cache-Control': 'max-age=86400' });
+      return res.end(tileBuf(tm[1]));
     }
     const im = /^\/img\/(tombala|tavla|okey|board|chkL|chkD|u_tombala|u_tavla|u_pullar|u_okey|u_okey2|istaka|rack|felt|okeytable|room|rackw|rack_modern|rack_wood|rback_modern|rback_wood|woodtable|rack_carved|rback_carved|walnut|tablewood|rback_photo|walnut_photo|chip|paper|tv_L|tv_R|tv_lid|tv_side|tv_ebony|tv_tray|tv_pw|tv_pd|tv_medal|tv_side2|tv_pbump|tv_pbump2|paper2|paper2b|m_klasik|m_renkli|m_c101|m_c101klasik|m_c101katlamali)\.(jpg|png|webp)$/.exec(p);
     if (req.method === 'GET' && im) {
-      res.writeHead(200, { 'Content-Type': im[2] === 'png' ? 'image/png' : im[2] === 'webp' ? 'image/webp' : 'image/jpeg', 'Cache-Control': IMGS[im[1]] ? 'max-age=86400' : 'no-cache' }); // yedek resim önbelleğe takılmasın
-      return res.end(Buffer.from(IMGS[im[1]] || IMGS[im[1].replace(/2$/, '')], 'base64')); // yeni resim henüz yüklenmediyse eskisi
+      const nm = IMGS[im[1]] ? im[1] : im[1].replace(/2$/, ''); // yeni resim henüz yüklenmediyse eskisi
+      if (!IMGS[nm]) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': IMGW[nm] && IMGW[nm].w ? 'image/webp' : im[2] === 'png' ? 'image/png' : im[2] === 'webp' ? 'image/webp' : 'image/jpeg', 'Cache-Control': IMGS[im[1]] ? 'max-age=86400' : 'no-cache' }); // yedek resim önbelleğe takılmasın
+      return res.end(imgBuf(nm));
     }
     if (req.method === 'GET' && p === '/favicon.ico') {
       res.writeHead(200, { 'Content-Type': 'image/png' });
@@ -413,6 +447,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/tcard3d.js') return sendC(req, res, JS, TCARD3D);
     if (req.method === 'GET' && p === '/fs.js') return sendC(req, res, JS, FSJS);
     if (req.method === 'GET' && p === '/rot.js') return sendC(req, res, JS, ROTJS);
+    if (req.method === 'GET' && p === '/three.js') return sendC(req, res, JS, THREEJS);
+    if (req.method === 'GET' && p === '/batakyerel.js') return sendC(req, res, JS, BATAKY);
+    if (req.method === 'GET' && p === '/tavlayerel.js') return sendC(req, res, JS, TAVLAY);
+    if (req.method === 'GET' && p === '/sw.js') { res.writeHead(200, { 'Content-Type': JS, 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return res.end(swKod()); }
+    if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM() });
     if (req.method === 'GET' && p === '/tavla3d.js') return sendC(req, res, JS, TAVLA3D);
     if (req.method === 'GET' && p === '/call.js') return sendC(req, res, JS, CALLJS);
     if (req.method === 'GET' && p === '/events') {
@@ -443,6 +482,8 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method !== 'POST') { res.writeHead(404); return res.end('Bulunamadı'); }
     const b = await body(req);
+    { const v = req.headers['x-ao-v']; // telefondaki sürüm eskiyse online masaya girmeden önce güncellensin (herkes aynı sürümle oynasın)
+      if (v && v !== SURUM() && (/^\/api\/(okey|batak|tavla)\/(create|join)$/.test(p) || p === '/api/join')) return json(res, 409, { error: 'Yeni sürüm var. Online oynamadan önce güncelle.', guncelle: true }); }
 
     if (p === '/api/join') {
       const name = cleanName(b.name);
@@ -486,7 +527,21 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids));
     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
     if (p === '/api/isim/kod') return json(res, 200, await NM.kod(b.ad, b.ids));
-    if (p === '/api/stat') { if (b.g === 'okey') STAT.hit('okey', 'bot'); return json(res, 200, { ok: true }); }
+    if (p === '/api/stat') { if (['okey', 'tavla', 'batak'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
+    if (p === '/api/rank/yerel') { // internetsiz (telefonda) kazanılan puanlar internet gelince buraya gelir
+      const nm = cleanName(b.name), al = [];
+      if (nm && Array.isArray(b.items)) {
+        const izin = NM.ok(nm, b.dev) && !ADM.engelli(nm, b.dev);
+        for (const x of b.items.slice(0, 200)) {
+          const id = String((x && x.id) || '').slice(0, 40); if (!id) continue; al.push(id);
+          if (!izin || YEREL_ID.has(id) || !['okey', 'tavla', 'batak'].includes(x.g)) continue;
+          YEREL_ID.add(id); if (YEREL_ID.size > 5000) YEREL_ID.delete(YEREL_ID.values().next().value);
+          const pt = Math.max(0, Math.min(30, Math.round(+x.p || 0)));
+          if (x.k === 'win') RK.win(nm, x.g, pt); else if (x.k === 'lose') RK.lose(nm, x.g); else if (x.k === 'penalty') RK.penalty(nm, pt, x.g);
+        }
+      }
+      return json(res, 200, { ok: true, alindi: al });
+    }
     if (p === '/api/yonetim' || p === '/api/yonetim/islem' || p === '/api/yonetim/olay') {
       const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
       if (!want) return json(res, 503, { error: 'Yönetici şifresi ayarlı değil. Render → Environment içine ADMIN_SIFRE ekle.' });

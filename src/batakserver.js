@@ -150,12 +150,13 @@ function nextRound(t) {
 }
 
 // ---- bilgisayar ----
-function isAuto(t, s) { const x = t.seats[s]; if (!x || x.bot) return true; if (!online(x.pid)) return Date.now() - (t.turnAt || 0) > 8000; return Date.now() - (t.turnAt || 0) >= TURN_MS - 50; }
+const YEREL = typeof window !== 'undefined'; // telefonda çalışan (internetsiz) masa: oyuncu yokken oyun bekler, onun yerine oynanmaz
+function isAuto(t, s) { const x = t.seats[s]; if (!x || x.bot) return true; if (!online(x.pid)) return YEREL ? false : Date.now() - (t.turnAt || 0) > 8000; return Date.now() - (t.turnAt || 0) >= TURN_MS - 50; }
 function schedule(t) {
   clearTimeout(t.botTimer);
   if (!['bid', 'trump', 'play'].includes(t.phase) || t.turn < 0 || t.trick.length === 4) return;
   const s = t.turn;
-  if (!isAuto(t, s)) { const x = t.seats[s]; const wait = online(x.pid) ? (t.turnAt + TURN_MS - Date.now()) : (t.turnAt + 8000 - Date.now()); t.botTimer = setTimeout(() => schedule(t), Math.max(200, wait + 60)); return; }
+  if (!isAuto(t, s)) { const x = t.seats[s]; if (YEREL && !online(x.pid)) return; const wait = online(x.pid) ? (t.turnAt + TURN_MS - Date.now()) : (t.turnAt + 8000 - Date.now()); t.botTimer = setTimeout(() => schedule(t), Math.max(200, wait + 60)); return; }
   t.botTimer = setTimeout(() => { if (tables[t.id] !== t || t.turn !== s) return; botStep(t, s); push(t); schedule(t); }, t.seats[s] && t.seats[s].bot ? BOT_MS + (FAST ? 0 : Math.random() * 500) : 50);
 }
 const lvOf = (t, s) => (t.lv && t.lv[s]) || t.level || 'orta'; // (t.lv yalnız testlerde koltuk koltuk seviye için)
@@ -307,4 +308,4 @@ if (useUp()) upc(['GET', 'aile-batak']).then((r) => {
     if (t.phase === 'end' || t.phase === 'over') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
     if (t.turnAt) t.turnAt = Date.now(); schedule(t); } } catch (e) {}
 }).catch(() => {}).then(() => { loaded = true; });
-module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound } };
+module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule } };
