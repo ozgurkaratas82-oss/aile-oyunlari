@@ -523,6 +523,19 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids)); }
     if (p === '/api/nabiz') { await ADM.ready; return json(res, 200, ADM.nabizCevap(b, String(b.yer || '').slice(0, 20))); }
     if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }
+    // oyun içinden davet (çevrimiçi oyuncuya çağrı) ve kodla katılma
+    if (p === '/api/cevrimici') { await ADM.ready; return json(res, 200, { ok: true, liste: ADM.oyuncular(b.ad) }); }
+    if (p === '/api/davet' || p === '/api/davetim' || p === '/api/davet/yanit') { await ADM.ready;
+      if (!b.ad || !NM.ok(b.ad, (b.ids || [])[0]) || ADM.engelli(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG });
+      if (p === '/api/davet') { const r = ADM.davetEt(b); /* davetler yöneticiyi rahatsız etmesin: bildirim yok */ return json(res, 200, r); }
+      if (p === '/api/davetim') return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad)));
+      return json(res, 200, ADM.davetYanit(b.ad, b.id, b.kabul)); }
+    if (p === '/api/davet/kod') return json(res, 200, ADM.kodAl(b.yol));
+    if (p === '/api/davet/kodcoz') return json(res, 200, ADM.kodCoz(b.kod));
+    if (p === '/api/davet/iz' || p === '/api/davet/izim') { // aynı telefon: aynı internet adresi + aynı tarayıcı kimliği
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), ua = String(req.headers['user-agent'] || '').replace(/Version\/[\d.]+|Safari\/[\d.]+|CriOS\/[\d.]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      const cihaz = crypto.createHash('sha1').update(ip + '|' + ua).digest('hex').slice(0, 16);
+      return json(res, 200, p === '/api/davet/iz' ? ADM.izBirak(cihaz, String(b.yol || '')) : ADM.izAl(cihaz, !!b.sil)); }
     if (p === '/api/bildir/cevap') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.oyuncuCevap(b); if (r.ok) { AL.add('bildir', '💬 CEVAP · ' + r.m.ad + ': ' + String(b.metin || '').slice(0, 80)); ADM.log('💬 ' + r.m.ad + ' cevap yazdı: ' + String(b.metin || '').slice(0, 80)); } return json(res, 200, r.ok ? { ok: true } : r); }
     if (p === '/api/mesajlarim') { await ADM.ready; return json(res, 200, { ok: true, liste: ADM.mesajlarim(b.ad, b.ids) }); }
     if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids));

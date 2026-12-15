@@ -2211,6 +2211,7 @@ function localDice(cb) {
 let DV_BASE = null; try { fetch('/api/net/url').then((r) => r.json()).then((r) => { DV_BASE = r.url || null; }).catch(() => {}); } catch (e) {}
 function dvBase() { const h = location.hostname; return (/^(\d+\.){3}\d+$|^localhost$/.test(h) ? (DV_BASE || location.origin) : location.origin).replace(/\/$/, ''); }
 function davetSheet(baslik, txt, link){ // davet penceresi: dokunuşla doğrudan WhatsApp/SMS açılır (iPhone engellemez)
+  if (window.AO_DAVET) return AO_DAVET.sheet(baslik, txt, link, 'Okey'); /* çevrimiçi olanlara tek dokunuşla çağrı da var */
   var o=document.getElementById('dvSheet'); if(o) o.remove();
   var d=document.createElement('div'); d.id='dvSheet';
   d.setAttribute('style','position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))');

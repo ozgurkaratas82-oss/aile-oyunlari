@@ -81,10 +81,36 @@ function duyur(metin, dk, bakim) { metin = txt(metin, 200); if (!metin) { D.duyu
 function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = null; save(); } return D.duyuru; }
 
 // ---- oyuncunun 30 sn'de bir sorduğu: duyuru, cevaplar, engel ----
+// ---- oyun içinden davet: çevrimiçi oyuncuya çağrı, cevabı ve kodla katılma ----
+const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
+const YOL = /^\/(tavla|okey|iskambil|batak|tombala)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
+function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel).map((x) => ({ ad: x.ad, yer: x.yer })); }
+function davetEt(b) {
+  const from = txt(b.ad, 20), kime = txt(b.kime, 20), yol = String(b.yol || ''), oyun = txt(b.oyun, 20) || 'oyun';
+  if (!from || !kime) return { error: 'Kimi çağıracağını seç.' }; if (!YOL.test(yol)) return { error: 'Masa bilgisi yok.' };
+  const o = ON[key(kime)]; if (!o || Date.now() - o.t > 75e3) return { error: kime + ' şu an çevrimiçi değil.' };
+  const s = dvSinir[key(from)] || (dvSinir[key(from)] = []); const now = Date.now(); while (s.length && now - s[0] > 600e3) s.shift();
+  if (s.length >= 30) return { error: 'Çok fazla çağrı gönderdin, biraz bekle.' }; s.push(now);
+  const L = (DV[key(kime)] || []).filter((x) => now - x.t < 180e3 && key(x.from) !== key(from));
+  L.push({ id: ++dvSeq, from, oyun, yol, t: now }); DV[key(kime)] = L.slice(-3); return { ok: true }; }
+function davetlerim(ad) { const k = key(ad), now = Date.now(); const L = (DV[k] || []).filter((x) => now - x.t < 180e3); DV[k] = L;
+  const Y = (DVY[k] || []).filter((x) => now - x.t < 120e3); DVY[k] = []; return { davetler: L.map((x) => ({ id: x.id, from: x.from, oyun: x.oyun, yol: x.yol })), yanitlar: Y }; }
+function davetYanit(ad, id, kabul) { const k = key(ad); const L = DV[k] || []; const d = L.find((x) => x.id === +id); if (!d) return { ok: true };
+  DV[k] = L.filter((x) => x.id !== d.id); (DVY[key(d.from)] = DVY[key(d.from)] || []).push({ ad: txt(ad, 20), kabul: !!kabul, oyun: d.oyun, t: Date.now() }); return { ok: true, yol: d.yol }; }
+function kodAl(yol) { if (!YOL.test(String(yol || ''))) return { error: 'Masa bilgisi yok.' }; const now = Date.now();
+  for (const [k, v] of Object.entries(KOD)) { if (now - v.t > 6 * 3600e3) delete KOD[k]; else if (v.yol === yol) return { ok: true, kod: k }; }
+  let k = ''; for (let i = 0; i < 50 && (!k || KOD[k]); i++) k = String(crypto.randomInt(1000, 10000)); KOD[k] = { yol, t: now }; return { ok: true, kod: k }; }
+// Davet linki Safari'de açılınca iz bırakır; aynı telefondaki uygulama açılınca davet kendiliğinden sorulur (iPhone link → Safari açtığı için)
+const IZ = {};
+function izBirak(cihaz, yol) { if (!cihaz || !YOL.test(String(yol || ''))) return { ok: true }; const now = Date.now();
+  for (const [k, v] of Object.entries(IZ)) if (now - v.t > 15 * 60e3) delete IZ[k]; IZ[cihaz] = { yol, t: now }; return { ok: true }; }
+function izAl(cihaz, sil) { const v = IZ[cihaz]; if (!v || Date.now() - v.t > 15 * 60e3) return { ok: true }; if (sil) { delete IZ[cihaz]; return { ok: true }; } return { ok: true, yol: v.yol }; }
+function kodCoz(kod) { const v = KOD[String(kod || '').trim()]; if (!v || Date.now() - v.t > 6 * 3600e3) return { error: 'Kod bulunamadı ya da süresi geçti.' }; return { ok: true, yol: v.yol }; }
+
 function nabizCevap(b, yer) {
   const ad = txt(b.ad, 20), ids = Array.isArray(b.ids) ? b.ids.slice(0, 3).map(String) : [];
   if (ad) nabiz(ad, ids, yer);
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
-module.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
+module.exports = { izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };

@@ -299,7 +299,7 @@ $('exitBtn').onclick=function(){ if(ST && ST.phase!=='over' && ST.phase!=='wait'
 $('waitLeave').onclick=function(){ post('leave',{id:TID}); leaveLocal(); };
 $('waitStart').onclick=function(){ post('start',{id:TID}); };
 function invText(){ return '🃏 Aile Oyunları — Batak ('+(ST&&ST.mode==='ihale'?'İhaleli':'Koz Maça')+') masama gel: '+location.origin+'/iskambil?m='+TID; }
-$('waitInv').onclick=$('invBtn').onclick=function(){ location.href='https://wa.me/?text='+encodeURIComponent(invText()); };
+$('waitInv').onclick=$('invBtn').onclick=function(){ if(window.AO_DAVET){ AO_DAVET.sheet('🃏 Batak masana davet et', invText(), location.origin+'/iskambil?m='+TID, 'Batak'); return; } location.href='https://wa.me/?text='+encodeURIComponent(invText()); }; /* çevrimiçi olanlara tek dokunuşla çağrı + WhatsApp */
 $('scoreBtn').onclick=function(){ if(ST) scoreSheet(false); };
 
 var V=function(s){ return ST?(s-ST.mySeat+4)%4:s; }; // ekrandaki yer: 0 alt (ben), 1 sağ, 2 üst, 3 sol
