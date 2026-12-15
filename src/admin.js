@@ -19,7 +19,8 @@ function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if 
 // ---- çevrimiçi oyuncular (nabız) ----
 const ON = {}; // anahtar -> { ad, yer, t, ids }
 const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak' };
-function nabiz(ad, ids, yer, durum) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '' }; } // durum: online masada / bilgisayara karşı / boşta
+function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
+function masadaVar(id) { const now = Date.now(); return !!id && Object.values(ON).some((x) => x.masa === id && now - x.t < 30e3); } // masada çevrimiçi oyuncu var mı (son 30 sn) // durum: online masada / bilgisayara karşı / boşta
 function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, durum: x.durum || '', engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 function sonGorulen() { return Object.values(ON).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t })).sort((a, b) => b.t - a.t).slice(0, 60); }
 
@@ -109,8 +110,8 @@ function kodCoz(kod) { const v = KOD[String(kod || '').trim()]; if (!v || Date.n
 
 function nabizCevap(b, yer) {
   const ad = txt(b.ad, 20), ids = Array.isArray(b.ids) ? b.ids.slice(0, 3).map(String) : [];
-  if (ad) nabiz(ad, ids, yer, b.durum);
+  if (ad) nabiz(ad, ids, yer, b.durum, b.masa);
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
-module.exports = { izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
+module.exports = { masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };

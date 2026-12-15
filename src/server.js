@@ -528,7 +528,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/davet' || p === '/api/davetim' || p === '/api/davet/yanit') { await ADM.ready;
       if (!b.ad || !NM.ok(b.ad, (b.ids || [])[0]) || ADM.engelli(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG });
       if (p === '/api/davet') { const r = ADM.davetEt(b); /* davetler yöneticiyi rahatsız etmesin: bildirim yok */ return json(res, 200, r); }
-      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad))); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
+      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad))); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
       return json(res, 200, ADM.davetYanit(b.ad, b.id, b.kabul)); }
     if (p === '/api/davet/kod') return json(res, 200, ADM.kodAl(b.yol));
     if (p === '/api/davet/kodcoz') return json(res, 200, ADM.kodCoz(b.kod));
@@ -875,7 +875,10 @@ setInterval(() => {
   let gone = false;
   for (const [id, t] of Object.entries(S.tavla)) {
     const idle = now - (t.touched || (t.touched = now)), hasBot = (t.players.w && t.players.w.bot) || (t.players.b && t.players.b.bot);
-    if (idle > (hasBot ? 10 : 30) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; }
+    if (idle > (hasBot ? 10 : 30) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; continue; }
+    if (!hasBot) { /* online masa: başında çevrimiçi kimse yoksa bekleyen masa 2 dk, başlamış oyun 15 dk sonra kapanır */
+      if (ADM.masadaVar(id)) t.bosSince = 0; else if (!t.bosSince) t.bosSince = now;
+      else if (now - t.bosSince > ((!t.players.w || !t.players.b || t.phase === 'waiting') ? 2 : 15) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; AL.add('tavla', '🧹 ' + t.name + ' kapandı (başında kimse yoktu)'); } }
   }
   if (gone) broadcastTavla();
   for (const t of Object.values(S.tavla)) {

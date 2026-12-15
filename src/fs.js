@@ -547,7 +547,7 @@ window.AO_DAVET = (function () {
     D.body.appendChild(g); }
   var tm = null;
   function dinle() { clearTimeout(tm); tm = setTimeout(dinle, 5000); if (D.hidden || !LS('tb_name') || navigator.onLine === false) return;
-    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '' }).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
+    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', masa: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa || ''; } catch (e) { return ''; } })() }).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
       (r.yanitlar || []).forEach(function (y) { tost(y.kabul ? '✅ ' + y.ad + ' geliyor!' : '🙁 ' + y.ad + ' şimdi gelemiyor.'); }); }); }
   D.addEventListener('visibilitychange', function () { if (!D.hidden) dinle(); });
   setTimeout(dinle, 1500);

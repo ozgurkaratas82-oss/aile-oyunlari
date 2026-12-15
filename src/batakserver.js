@@ -22,7 +22,7 @@ function phOf(pid) { return crypto.createHash('sha1').update(String(pid)).digest
 const modeName = (m) => (m === 'ihale' ? 'İhaleli' : 'Koz Maça');
 
 function lobbyList() {
-  return Object.values(tables).filter((t) => !t.botGame && t.seats.some((x) => x && !x.bot)).map((t) => ({ // bilgisayara karşı oyunlar listede görünmez
+  return Object.values(tables).filter((t) => !t.botGame && !t.emptySince && t.seats.some((x) => x && !x.bot)).map((t) => ({ // bilgisayara karşı oyunlar listede görünmez
     id: t.id, mode: t.mode, phase: t.phase, round: t.round, rounds: t.rounds,
     host: (t.seats.find((x) => x && x.pid === t.host) || {}).name || '',
     seats: t.seats.map((x) => (x ? { name: x.name, bot: !!x.bot } : null)),
@@ -260,11 +260,12 @@ setInterval(() => { for (const c of bkClients) { try { c.res.write(': k\n\n'); }
 setInterval(() => {
   const now = Date.now();
   for (const t of Object.values(tables)) {
-    if ([...bkClients].some((c) => c.table === t.id)) { t.emptySince = 0; continue; }
-    if (!t.emptySince) { t.emptySince = now; continue; }
-    if (now - t.emptySince > 48 * 3600e3) kill(t); // yarım kalan oyun 2 gün saklanır (Devam Et)
+    if ([...bkClients].some((c) => c.table === t.id)) { if (t.emptySince) { t.emptySince = 0; pushLobby(); } continue; }
+    if (!t.emptySince) { t.emptySince = now; if (!t.botGame) pushLobby(); continue; }
+    if (t.botGame) { if (now - t.emptySince > 48 * 3600e3) kill(t); } // bilgisayara karşı yarım oyun 2 gün saklanır (Devam Et)
+    else if (now - t.emptySince > (t.phase === 'wait' ? 2 : 15) * 60e3) kill(t); // online masa: başında kimse yoksa bekleyen 2 dk, oyun 15 dk sonra kapanır
   }
-}, 60000);
+}, 20000);
 function adminAct(islem, id, k) {
   const t = tables[id]; if (!t) return { error: 'Masa bulunamadı.' };
   if (islem === 'kapat') { kill(t); return { ok: true }; }

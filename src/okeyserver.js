@@ -24,7 +24,7 @@ function phOf(pid) { return crypto.createHash('sha1').update(String(pid)).digest
 function viewSeat(t, pid) { const s = seatOf(t, pid); if (s >= 0) return s; const w = watcherOf(t, pid); if (!w) return -1; return Number.isInteger(w.peek) && t.seats[w.peek] ? w.peek : 0; }
 function evSeat(t, pid) { const s = seatOf(t, pid); if (s >= 0) return s; const w = watcherOf(t, pid); return w && Number.isInteger(w.peek) ? w.peek : -1; }
 function lobbyList() {
-  return Object.values(tables).map((t) => ({
+  return Object.values(tables).filter((t) => !t.emptySince).map((t) => ({ // başında kimse olmayan masa listede görünmez
     id: t.id, mode: t.mode, phase: t.phase, hand: t.hand,
     host: (t.seats.find((x) => x && x.pid === t.host) || {}).name || '',
     seats: t.seats.map((x) => x ? { name: x.name, bot: !!x.bot } : null),
@@ -381,12 +381,12 @@ setInterval(() => {
   const now = Date.now(); let gone = false;
   for (const t of Object.values(tables)) {
     const anyone = [...okClients].some((c) => c.table === t.id);
-    if (anyone) { t.emptySince = 0; continue; }
-    if (!t.emptySince) { t.emptySince = now; continue; }
-    if (now - t.emptySince > 15 * 60e3) { clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
+    if (anyone) { if (t.emptySince) { t.emptySince = 0; gone = true; } continue; }
+    if (!t.emptySince) { t.emptySince = now; gone = true; continue; }
+    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
   }
   if (gone) pushLobby();
-}, 60000);
+}, 20000);
 // bağlantısı kopan oyuncu (şarjı bitti, internet gitti) 60 sn içinde dönmezse yerine robot otursun; diğerleri oyuna devam etsin
 setInterval(() => {
   const now = Date.now();
