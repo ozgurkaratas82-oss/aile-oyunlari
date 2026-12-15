@@ -8820,6 +8820,16 @@ window.AO_PUAN = (function () {
   window.addEventListener('offline', boya);
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', basla); else basla();
 })();
+// iPhone (iOS 26): saatin/pilin alt\u0131ndaki \u015Feritte sistem yaz\u0131lar\u0131 ve d\xFC\u011Fmeleri bulan\u0131kla\u015Ft\u0131r\u0131yor.
+// O \u015Feride sayfan\u0131n kendi renginde d\xFCz bir bant konur: bulan\u0131k \u015Feritte yaz\u0131/d\xFC\u011Fme kalmaz, d\xFCz renk kal\u0131r.
+(function () {
+  if (window !== window.top) return;
+  var p = location.pathname, renk = p === '/' || p === '' ? '#0a184c' : p === '/tavla' ? '#1a4d4e' : p === '/okey' ? '#120c08' : (p === '/iskambil' || p === '/batak') ? '#125c37' : p === '/tombala' ? '#fff1ee' : '#0a184c';
+  function ekle() { if (document.getElementById('aoUst')) return; var d = document.createElement('div'); d.id = 'aoUst'; d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = 'position:fixed;left:0;right:0;top:0;height:var(--sa_top,env(safe-area-inset-top,0px));background:' + renk + ';z-index:99960;pointer-events:none';
+    document.body.appendChild(d); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ekle); else ekle();
+})();
 `;
   }
 });
