@@ -5,6 +5,7 @@ const RK = require('./ranks.js');
 const STAT = require('./stats.js');
 const NM = require('./names.js');
 const AL = require('./adminlog.js');
+const ADM = require('./admin.js');
 
 const tables = {};             // id -> masa
 const bkClients = new Set();   // { res, pid, table }
@@ -184,6 +185,7 @@ function api(act, b, res, json) {
   const pid = String(b.pid || ''); const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Oyuncu';
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
   if ((act === 'create' || act === 'join') && !NM.ok(name, pid)) return json(res, 403, { error: NM.MSG });
+  if (act === 'create' || act === 'join') { const e = ADM.engelli(name, pid); if (e) return json(res, 403, { error: ADM.ENGEL_MSG(e) }); }
   if (act === 'create') {
     const mode0 = b.mode === 'ihale' ? 'ihale' : 'koz';
     for (const t of Object.values(tables)) { const s = seatOf(t, pid); if (s >= 0 && t.mode === mode0) leave(t, pid); } // diğer türdeki yarım oyuna dokunma: her türün Devam Et'i ayrı
@@ -281,6 +283,10 @@ function adminAct(islem, id, k) {
       aldi: t.taken ? t.taken[k] : 0, sira: t.turn >= 0 ? nm(t.turn) : '', siraSende: t.turn === k, durum: t.phase === 'bid' ? (t.mode === 'ihale' ? 'ihale' : 'söz söyleniyor') : t.phase === 'trump' ? 'koz seçiliyor' : t.phase === 'play' ? 'oyun' : t.phase === 'end' ? 'tur bitti' : t.phase }; }
   return { error: 'Bilinmeyen işlem.' };
 }
+function adminView(id) { const t = tables[id]; if (!t) return { error: 'Masa bulunamadı.' }; const nm = (i) => (t.seats[i] ? t.seats[i].name : '—');
+  return { ok: true, oyun: 'batak', tur: (t.mode === 'ihale' ? 'İhaleli' : 'Koz Maça'), durum: t.phase === 'wait' ? 'bekliyor' : t.phase === 'bid' ? (t.mode === 'ihale' ? 'ihale' : 'söz') : t.phase === 'trump' ? 'koz seçiliyor' : t.phase === 'play' ? 'oyun' : t.phase === 'end' ? 'tur bitti' : t.phase, round: t.round, rounds: t.rounds, koz: t.trump,
+    oyuncular: t.seats.map((x, i) => (x ? { ad: x.name, bot: !!x.bot, soz: t.mode === 'koz' ? (t.bids || [])[i] : (t.bidder === i ? t.bid : null), aldi: (t.taken || [])[i] || 0, toplam: (t.totals || [])[i] || 0, kart: t.hands ? t.hands[i].length : 0, sira: t.turn === i } : null)),
+    masa: (t.trick || []).map((x) => ({ ad: nm(x.s), c: x.c })), sonEl: t.last ? { ad: nm(t.last.w), kartlar: t.last.cards.map((x) => x.c) } : null }; }
 function adminList() { return Object.values(tables).map((t) => ({ oyun: 'batak', id: t.id, tur: (t.mode === 'ihale' ? 'İhaleli' : 'Koz Maça') + ' · ' + ({ kolay: 'Kolay', orta: 'Orta', zor: 'Zor' }[t.level] || 'Orta'), durum: t.phase === 'wait' ? 'bekliyor' : t.phase === 'over' ? 'bitti' : 'tur ' + t.round + '/' + t.rounds, acilis: t.created || null, son: t.touched || null,
   oyuncular: t.seats.map((x) => (x ? { ad: x.name, bot: !!x.bot, cevrimici: x.bot ? false : online(x.pid), izin: x.bot ? null : ((t.izin || {})[x.pid] || null) } : null)) })); }
 
@@ -301,4 +307,4 @@ if (useUp()) upc(['GET', 'aile-batak']).then((r) => {
     if (t.phase === 'end' || t.phase === 'over') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
     if (t.turnAt) t.turnAt = Date.now(); schedule(t); } } catch (e) {}
 }).catch(() => {}).then(() => { loaded = true; });
-module.exports = { adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound } };
+module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound } };

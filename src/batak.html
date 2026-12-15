@@ -283,6 +283,8 @@ function checkModeResume(){ // seçilen türün ekranı: sadece o türün Devam 
     $('modeResume').classList.remove('hidden'); $('modeResumeBtn').onclick=function(){ enter(x.id); }; }); }
 
 // ---------- masa ----------
+window.AO_SIRA=function(){ return !!(ST && ST.mySeat>=0 && ST.turn===ST.mySeat && ['bid','trump','play'].indexOf(ST.phase)>=0 && $('game') && !$('game').classList.contains('hidden')); };
+window.AO_MASA=function(){ if(!ST) return { oyun:'Batak', masa:'', kisiler:[] }; var me=(myName()||'').toLocaleLowerCase('tr'); return { oyun:'Batak '+(ST.mode==='ihale'?'İhaleli':'Koz Maça'), masa:ST.id, kisiler: ST.seats.filter(function(x){ return x&&!x.bot; }).map(function(x){ return x.name; }).filter(function(n){ return n.toLocaleLowerCase('tr')!==me; }) }; };
 var ES=null, ST=null, TID=null, prevTrick=[], prevLast=null, prevTurn=null, lastSeqShown=0;
 function enter(id){ TID=id; lobbyClose(); history.replaceState(null,'','/iskambil?m='+id);
   if(ES) ES.close(); ES=new EventSource('/batak/events?pid='+encodeURIComponent(myPid())+'&table='+encodeURIComponent(id));
@@ -337,6 +339,7 @@ function renderSeats(sn){ var tk=(window.CALL&&CALL.talking)?CALL.talking():[];
     else line=(s===sn.bidder?'İhale '+sn.bid+' · ':'')+'Aldı '+(sn.taken?sn.taken[s]:0);
     e.innerHTML='<div class="av">'+esc((x.bot?'🤖':x.name.charAt(0).toLocaleUpperCase('tr')))+(s===sn.dealer?'<i title="Dağıtan">D</i>':'')+'</div><div><b>'+esc(v===0?'Sen':x.name)+(s===sn.bidder&&sn.mode==='ihale'&&sn.phase!=='bid'?'<span class="bk">İhale</span>':'')+'</b><small>'+line+' · '+sn.totals[s]+' p</small></div>';
     e.classList.toggle('turn', sn.turn===s && ['bid','trump','play'].indexOf(sn.phase)>=0);
+    e.onclick=(v!==0 && x && !x.bot && window.AO_BILDIR)?(function(n){ return function(){ AO_BILDIR.ac('sikayet',n); }; })(x.name):null; e.style.cursor=(v!==0&&x&&!x.bot)?'pointer':'';
     e.classList.toggle('off', !x.online);
     e.classList.toggle('talk', tk.indexOf(v===0?'me':'n:'+x.name)>=0); } }
 function renderInfo(sn){ var LVN={kolay:'Kolay',orta:'Orta',zor:'Zor'}; var t='<span>'+(sn.mode==='ihale'?'İhaleli':'Koz Maça')+' · Tur '+sn.round+'/'+sn.rounds+(sn.seats.some(function(x){ return x&&x.bot; })?' · '+(LVN[sn.level]||'Orta'):'')+'</span>';

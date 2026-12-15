@@ -388,6 +388,8 @@ function ptX(i){
 buildBoard();
 
 /* ---------- Çizim ---------- */
+window.AO_SIRA=function(){ if(!cur) return false; var me=myColor(); return !!me && (cur.turn===me && (cur.phase==='roll'||cur.phase==='move')); };
+window.AO_MASA=function(){ if(!cur) return { oyun:'Tavla', masa:'', kisiler:[] }; var me=myColor(), L=[]; ['w','b'].forEach(function(c){ if(c!==me && cur.players[c] && !cur.players[c].bot) L.push(cur.players[c].name); }); return { oyun:'Tavla', masa:cur.id, kisiler:L }; };
 function myColor(){ if(!cur) return null; if(cur.players.w&&cur.players.w.uid===uid) return 'w'; if(cur.players.b&&cur.players.b.uid===uid) return 'b'; return null; }
 function flip(){ return myColor()==='b'; }
 function Y(y){ return flip()? 700-y : y; }

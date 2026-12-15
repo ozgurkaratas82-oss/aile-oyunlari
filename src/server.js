@@ -26,6 +26,7 @@ const RK = require('./ranks.js');
 const STAT = require('./stats.js');
 const NM = require('./names.js');
 const AL = require('./adminlog.js');
+const ADM = require('./admin.js');
 const YONETIM_PAGE = require('./yonetim.html');
 const CALL = require('./callserver.js');
 const CALLJS = require('./call.js.txt');
@@ -451,6 +452,7 @@ const server = http.createServer(async (req, res) => {
       const taken = Object.entries(S.players).find(([id, x]) => x.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr') && id !== pid);
       if (taken) return json(res, 400, { error: 'Bu isim alınmış, başka bir isim yaz.' });
       if (!NM.ok(name, b.dev)) return json(res, 403, { error: NM.MSG });
+      { const e = ADM.engelli(name, b.dev); if (e) return json(res, 403, { error: ADM.ENGEL_MSG(e) }); }
       if (!pid) {
         if (Object.keys(S.players).length >= 60) return json(res, 400, { error: 'Oyun dolu.' });
         pid = newId();
@@ -477,6 +479,10 @@ const server = http.createServer(async (req, res) => {
 
     // ---- Tavla ----
     if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
+    if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids)); }
+    if (p === '/api/nabiz') { await ADM.ready; return json(res, 200, ADM.nabizCevap(b, String(b.yer || '').slice(0, 20))); }
+    if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }
+    if (p === '/api/mesajlarim') { await ADM.ready; return json(res, 200, { ok: true, liste: ADM.mesajlarim(b.ad, b.ids) }); }
     if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids));
     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
     if (p === '/api/isim/kod') return json(res, 200, await NM.kod(b.ad, b.ids));
@@ -489,7 +495,37 @@ const server = http.createServer(async (req, res) => {
       if (p === '/api/yonetim/olay') return json(res, 200, Object.assign({ ok: true, masa: [].concat(Object.keys(S.tavla || {}), Object.keys(OK.tables), Object.keys(BK.tables)).length }, AL.since(b.son)));
       if (p === '/api/yonetim/islem') {
         const k = parseInt(b.koltuk, 10);
-        if (b.islem === 'isim-birak') return json(res, 200, await NM.birak(b.ad));
+        await ADM.ready;
+        const ok = (r, metin) => { if (r && r.ok && metin) ADM.log(metin); return json(res, 200, r); };
+        const nmOf = (o, id, k) => { try { const L = (o === 'batak' ? BK : OK).adminList().find((x) => x.id === id); return L && L.oyuncular[k] ? L.oyuncular[k].ad : '?'; } catch (e) { return '?'; } };
+        if (b.islem === 'isim-birak') return ok(await NM.birak(b.ad), '🏷️ "' + b.ad + '" ismi serbest bırakıldı');
+        if (b.islem === 'okundu') return json(res, 200, ADM.okundu(b.mid));
+        if (b.islem === 'cevap') return json(res, 200, ADM.cevapla(b.mid, b.metin));
+        if (b.islem === 'ozel') return json(res, 200, ADM.ozelMesaj(b.ad, b.metin));
+        if (b.islem === 'duyur') return json(res, 200, ADM.duyur(b.metin, +b.dk || 60, !!b.bakim));
+        if (b.islem === 'engel-kaldir') return json(res, 200, ADM.engelKaldir(b.ad));
+        if (b.islem === 'engelle') {
+          const r = ADM.engelle(b.ad, +b.dk || 0, b.sebep, NM.idsOf ? NM.idsOf(b.ad) : []); if (!r.ok) return json(res, 200, r);
+          const low = (x) => String(x || '').toLocaleLowerCase('tr').trim(), who = low(b.ad);
+          for (const L of [BK, OK]) for (const t of L.adminList()) t.oyuncular.forEach((x, k) => { if (x && !x.bot && low(x.ad) === who) L.adminAct('at', t.id, k); });
+          for (const t of Object.values(S.tavla || {})) if (['w', 'b'].some((c) => t.players[c] && low(t.players[c].name) === who)) { clearTimeout(tTimers[t.id]); delete S.tavla[t.id]; }
+          broadcastTavla();
+          for (const [pid, pl] of Object.entries(S.players)) if (low(pl.name) === who) { delete S.players[pid]; ensureAdmin(); broadcast(); }
+          return json(res, 200, { ok: true });
+        }
+        if (b.islem === 'puan') { const g = String(b.oyun || ''), d = parseInt(b.miktar, 10) || 0; if (!d) return json(res, 200, { error: 'Miktar yaz (ör. 20 ya da -20).' });
+          const yeni = RK.adjust(b.ad, g, d); if (yeni == null) return json(res, 200, { error: 'Oyuncu ya da oyun bulunamadı.' });
+          return ok({ ok: true, yeni }, '🏆 ' + b.ad + ' · ' + g + ' puanı ' + (d > 0 ? '+' : '') + d + ' → ' + yeni + (b.sebep ? ' (' + String(b.sebep).slice(0, 80) + ')' : '')); }
+        if (b.islem === 'tombala-yeni') { STAT.hit('tombala', 'online'); S.gameId = newId(); S.drawn = []; S.winners = { 1: [], 2: [], 3: [] }; for (const pl of Object.values(S.players)) if (pl.card) pl.card = makeCard(); broadcast(); announce('Yeni oyun başladı! Kartlar yenilendi 🎉', 'info', { reset: true }); return ok({ ok: true }, '🎱 Tombala yeni oyun başlatıldı'); }
+        if (b.islem === 'tombala-devret') { const to = S.players[b.id]; if (!to) return json(res, 200, { error: 'Oyuncu bulunamadı.' }); S.adminPid = b.id; broadcast(); announce(`👑 ${to.name} artık yönetici`, 'info'); return ok({ ok: true }, '👑 Tombala masa yöneticisi artık: ' + to.name); }
+        if (b.islem === 'izle') {
+          if (b.oyun === 'batak') return json(res, 200, BK.adminView(b.id));
+          if (b.oyun === 'okey') return json(res, 200, OK.adminView(b.id));
+          if (b.oyun === 'tavla') { const t = S.tavla[b.id]; if (!t) return json(res, 200, { error: 'Masa bulunamadı.' }); return json(res, 200, { ok: true, oyun: 'tavla', pos: t.pos, sira: t.turn, zar: t.dice, skor: t.score, hedef: t.target, durum: t.phase, beyaz: t.players.w ? t.players.w.name : '—', siyah: t.players.b ? t.players.b.name : '—' }); }
+          if (b.oyun === 'tombala') return json(res, 200, { ok: true, oyun: 'tombala', cekilen: S.drawn.slice(), kazananlar: S.winners });
+          return json(res, 200, { error: 'Bilinmeyen oyun.' }); }
+        if (b.islem === 'at' || b.islem === 'kapat' || b.islem === 'izin') ADM.log((b.islem === 'at' ? '🚫 Masadan atıldı: ' + (b.oyun === 'tombala' ? ((S.players[b.id] || {}).name || '?') : nmOf(b.oyun, b.id, parseInt(b.koltuk, 10))) : b.islem === 'kapat' ? '✖ Masa kapatıldı' : '👁 El görmek için izin istendi: ' + nmOf(b.oyun, b.id, parseInt(b.koltuk, 10))) + ' (' + b.oyun + ')');
+
         if (b.oyun === 'batak') return json(res, 200, BK.adminAct(b.islem, b.id, k));
         if (b.oyun === 'okey') return json(res, 200, OK.adminAct(b.islem, b.id, k));
         if (b.oyun === 'tavla') { const t = S.tavla[b.id]; if (!t) return json(res, 200, { error: 'Masa bulunamadı.' }); if (b.islem !== 'kapat') return json(res, 200, { error: 'Tavlada sadece masa kapatılabilir.' }); clearTimeout(tTimers[t.id]); delete S.tavla[t.id]; broadcastTavla(); return json(res, 200, { ok: true }); }
@@ -500,7 +536,7 @@ const server = http.createServer(async (req, res) => {
         oyuncular: ['w', 'b'].map((c) => (t.players[c] ? { ad: t.players[c].name, bot: !!t.players[c].bot, cevrimici: null } : null)) }));
       const onl = new Set([...clients].filter((x) => x.pid).map((x) => x.pid));
       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || '' };
-      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList()), istatistik: STAT.summary(), isimler: NM.liste() });
+      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), duyuru: ADM.duyuru(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
     }
     if (p.startsWith('/api/okey/')) return OK.api(p.slice(10), b, res, json);
     if (p.startsWith('/api/batak/')) return BK.api(p.slice(11), b, res, json);
@@ -677,6 +713,7 @@ function tBot(t) {
 function tavlaApi(act, b, res) {
   const uid = String(b.uid || ''), name = cleanName(b.name) || 'Oyuncu';
   if ((act === 'create' || act === 'join') && !NM.ok(name, uid)) return json(res, 403, { error: NM.MSG });
+  if (act === 'create' || act === 'join') { const e = ADM.engelli(name, uid); if (e) return json(res, 403, { error: ADM.ENGEL_MSG(e) }); }
   if (!uid) return json(res, 400, { error: 'Kimlik yok.' });
   if (b.id && S.tavla[b.id]) S.tavla[b.id].touched = Date.now();
   if (act === 'create') {

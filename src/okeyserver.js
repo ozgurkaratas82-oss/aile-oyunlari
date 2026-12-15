@@ -12,6 +12,7 @@ const BN = require('./botnames.js');
 const STAT = require('./stats.js');
 const NM = require('./names.js');
 const AL = require('./adminlog.js');
+const ADM = require('./admin.js');
 const left = (s) => (s + 3) % 4;
 
 function send(c, ev, data) { try { c.res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`); } catch (e) {} }
@@ -290,6 +291,7 @@ function api(act, b, res, json) {
   const pid = String(b.pid || ''); const name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Oyuncu';
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
   if ((act === 'create' || act === 'join') && !NM.ok(name, pid)) return json(res, 403, { error: NM.MSG });
+  if (act === 'create' || act === 'join') { const e = ADM.engelli(name, pid); if (e) return json(res, 403, { error: ADM.ENGEL_MSG(e) }); }
   if (act === 'create') {
     for (const t of Object.values(tables)) if (t.phase === 'lobby' && seatOf(t, pid) >= 0) leave(t, pid);
     const id = crypto.randomBytes(3).toString('hex');
@@ -416,6 +418,9 @@ function adminAct(islem, id, k) {
       yerdeki: dk && dk.length ? dk[dk.length - 1] : null, deste: t.deck ? t.deck.length : 0, durum: t.phase === 'play' ? 'oyun' : t.phase }; }
   return { error: 'Bilinmeyen işlem.' };
 }
+function adminView(id) { const t = tables[id]; if (!t) return { error: 'Masa bulunamadı.' };
+  return { ok: true, oyun: 'okey', tur: t.mode, durum: t.phase === 'lobby' ? 'bekliyor' : t.phase === 'play' ? 'oyun' : t.phase, el: t.hand || 1, gosterge: t.ind || null, okey: t.okey || null, deste: t.deck ? t.deck.length : 0,
+    oyuncular: t.seats.map((x, i) => (x ? { ad: x.name, bot: !!x.bot, tas: t.hands ? t.hands[i].filter(Boolean).length : 0, puan: (t.scores || [])[i], yer: t.disc && t.disc[i] && t.disc[i].length ? t.disc[i][t.disc[i].length - 1] : null, sira: t.turn === i } : null)) }; }
 function adminList() { return Object.values(tables).map((t) => ({ oyun: 'okey', id: t.id, tur: { klasik: 'Klasik', renkli: 'Renkli', '101': '101', '101k': '101 Katlamalı' }[t.mode] || t.mode, durum: t.phase === 'lobby' ? 'bekliyor' : t.phase === 'over' ? 'el bitti' : 'el ' + (t.hand || 1), acilis: t.created || null, son: t.touched || null,
   oyuncular: t.seats.map((x) => (x ? { ad: x.name, bot: !!x.bot, cevrimici: x.bot ? false : online(x.pid), izin: x.bot ? null : ((t.izin || {})[x.pid] || null) } : null)) })); }
-module.exports = { adminAct, adminList, api, events, tables };
+module.exports = { adminView, adminAct, adminList, api, events, tables };

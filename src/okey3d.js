@@ -2630,6 +2630,10 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
 setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
 // test kancası
 
+// yönetici çekmecesi sıra bende olunca küçülsün; şikâyette masadaki kişiler listelensin
+window.AO_SIRA = () => !!(G && G.turn === 0 && G.phase !== 'over' && !NET.watch);
+window.AO_MASA = () => { const me = (LSg('tb_name') || '').toLocaleLowerCase('tr'); const L = NET.on && NET.snap ? NET.snap.seats.filter((x) => x && !x.bot).map((x) => x.name) : [];
+  return { oyun: 'Okey', masa: NET.on ? (NET.id || '') : '', kisiler: L.filter((n) => n.toLocaleLowerCase('tr') !== me) }; };
 window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) => endHand(w, t, o, c), THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
 /* Oyundan Çık: masadan kalk, görüşmeyi kapat, bağlantıları kes, uygulamayı kapatmayı dene */

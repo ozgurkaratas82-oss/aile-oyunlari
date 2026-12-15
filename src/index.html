@@ -560,6 +560,7 @@ var LS = {
 };
 var pid = LS.get('tb_pid') || '';
 var state = null, es = null, voices = [];
+window.AO_MASA=function(){ return { oyun:'Tombala', masa:'', kisiler: state ? state.players.filter(function(p){ return !p.me; }).map(function(p){ return p.name; }) : [] }; };
 var autoMark = LS.get('tb_auto2') === '1'; // varsayılan: oyuncu kendi dokunup işaretler
 var justPlaced = 0;
 var voiceOn = LS.get('tb_voice'); voiceOn = voiceOn === null ? true : voiceOn === '1';
