@@ -536,7 +536,6 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
   <div class="sec">
     <h3 style="font-size:13px;color:var(--gold2);letter-spacing:1px;margin:0 0 8px">KISAYOLLAR</h3>
     <div class="row">
-      <button class="btn" id="invOn" style="background:#1f9d55;color:#fff">🟢 Çevrimiçi olanları çağır</button>
 <button class="btn light" id="invWa">💬 WhatsApp</button>
       <button class="btn light" id="invSms">✉️ SMS</button>
       <button class="btn light" id="invCopy">🔗 Linki kopyala</button>
@@ -562,7 +561,7 @@ var LS = {
 };
 var pid = LS.get('tb_pid') || '';
 var state = null, es = null, voices = [];
-window.AO_MASA=function(){ return { oyun:'Tombala', masa:'', kisiler: state ? state.players.filter(function(p){ return !p.me; }).map(function(p){ return p.name; }) : [] }; };
+window.AO_MASA=function(){ var ben = !!(state && state.players && state.players.some(function(p){ return p.me; })); return { oyun:'Tombala', masa: ben ? 'tombala' : '', lobi: !ben, kapali: !ben, bot:false, link: inviteUrl(), kisiler: state ? state.players.filter(function(p){ return !p.me; }).map(function(p){ return p.name; }) : [] }; };
 var autoMark = LS.get('tb_auto2') === '1'; // varsayılan: oyuncu kendi dokunup işaretler
 var justPlaced = 0;
 var voiceOn = LS.get('tb_voice'); voiceOn = voiceOn === null ? true : voiceOn === '1';

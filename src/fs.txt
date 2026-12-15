@@ -1,3 +1,5 @@
+// Oyuncunun durumu (çevrimiçi listesi için): online masada / bilgisayara karşı / boşta
+window.AO_DURUM = function () { try { var m = window.AO_MASA && window.AO_MASA(); if (!m || !m.masa) return ''; return m.bot ? 'bot' : 'online'; } catch (e) { return ''; } };
 // Aile Oyunları — tam ekran ve ekran döndürme (tüm oyunlar)
 (function () {
   var D = document, de = D.documentElement;
@@ -154,7 +156,7 @@ window.AO_ISIM = (function () {
       '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
     document.body.appendChild(m);
     /* davet linkiyle gelindiyse: telefonunda uygulama yüklüyse kodla oradan kendi ismiyle katılsın */
-    if (window.AO_DAVET) AO_DAVET.linkKodu(function (k) { var e = document.getElementById('aoIsimKod'); if (!k || !e) return; e.innerHTML = '📲 <b>Aile Oyunları telefonunda yüklüyse simgeden aç</b>: davet orada seni bekliyor, kendi isminle masaya oturursun.<div style="margin-top:4px;font-size:12.5px;opacity:.85">Sormazsa ana menüde 🔢 Kodla katıl → <b style="font-size:17px;letter-spacing:2px">' + k + '</b></div>'; e.style.display = 'block'; });
+    if (window.AO_DAVET) AO_DAVET.linkKodu(function (k) { var e = document.getElementById('aoIsimKod'); if (!k || !e) return; e.innerHTML = '📲 <b>Aile Oyunları telefonunda yüklüyse simgeden aç</b>: davet orada seni bekliyor, kendi isminle masaya oturursun.<div style="margin-top:4px;font-size:12.5px;opacity:.85">Sormazsa ana menüde Davet Et → 🔢 Davet kodum var → <b style="font-size:17px;letter-spacing:2px">' + k + '</b></div>'; e.style.display = 'block'; });
     var err = function (t) { document.getElementById('aoIsimE').textContent = t; };
     document.getElementById('aoIsimB').onclick = function () { var k = document.getElementById('aoIsimK').value.trim(); if (!/^\d{4}$/.test(k)) return err('4 haneli kodu yaz.');
       api('bagla', { ad: name, kod: k }).then(function (r) { if (r && r.ok) { lastChecked = name; rm(); location.reload(); } else err((r && r.error) || 'Bağlantı hatası.'); }); };
@@ -347,7 +349,7 @@ window.AO_ISIM = (function () {
   function engel(msg) { if (document.getElementById('aoEngel')) return; var e = document.createElement('div'); e.id = 'aoEngel'; e.innerHTML = '<div>⛔<br>' + esc(msg) + '</div>'; document.body.appendChild(e); }
   function nabiz() { clearTimeout(timer); if (document.hidden) return; if (!LS('tb_name')) { timer = setTimeout(nabiz, 30000); return; }
     if (!LS('ao_soncevap')) LS('ao_soncevap', String(Date.now() - 5000)); // ilk açılış: bundan sonra gelen cevaplar gösterilir
-    post('/api/nabiz', { yer: location.pathname, sonCevap: +LS('ao_soncevap') || 0 }).then(function (r) { if (r && r.ok) {
+    post('/api/nabiz', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', sonCevap: +LS('ao_soncevap') || 0 }).then(function (r) { if (r && r.ok) {
       duyuru(r.duyuru); if (r.engel) engel(r.engel); else { var e = document.getElementById('aoEngel'); if (e) e.remove(); }
       var L = r.cevaplar || []; if (L.length) { var mx = Math.max.apply(null, L.map(function (x) { return x.ct; })); cevapGoster(L[0]); unread += L.length; setBadge(); LS('ao_soncevap', String(mx)); } }
       timer = setTimeout(nabiz, 30000); }); }
@@ -413,15 +415,19 @@ window.AO_PUAN = (function () {
       w.addEventListener('statechange', function () { if (w.state === 'installed') { clearTimeout(t); gec(w); } else if (w.state === 'redundant') { clearTimeout(t); rl(); } });
     });
   }
-  function yeniBand() { // yalnız ana menüde: oyun ortasında asla
-    if (!home || D.getElementById('aoYeni') || !REG || !REG.waiting || !navigator.serviceWorker.controller) return; css();
-    var b = D.createElement('button'); b.id = 'aoYeni'; b.textContent = '🆕 Yeni sürüm hazır · Yenile'; b.onclick = function () { b.textContent = '⏳ Yenileniyor…'; yenile(); }; D.body.appendChild(b);
+  function yeniBand() { // yeni sürüm telefona indi: her ekranda ortada sorulur (oyun içinde de)
+    if (!REG || !REG.waiting || !navigator.serviceWorker.controller) return;
+    var son = 0; try { son = +sessionStorage.getItem('ao_gun_sonra') || 0; } catch (e) {}
+    if (Date.now() - son < 10 * 60e3) return; /* "Sonra" dediyse 10 dk sormaz */
+    guncelleSor(true);
   }
-  function guncelleSor() { if (D.getElementById('aoGunM')) return; css();
+  function guncelleSor(hazir) { if (D.getElementById('aoGunM')) return; css();
+    var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
     var m = D.createElement('div'); m.id = 'aoGunM';
-    m.innerHTML = '<div class="b"><h3>🆕 Yeni sürüm var</h3><p>Online oynamak için önce oyunu güncelle. Herkes aynı sürümle oynasın diye gerekiyor. Birkaç saniye sürer.</p><button class="y">Güncelle</button><button class="n">Sonra</button></div>';
+    m.innerHTML = '<div class="b"><h3>🆕 Yeni sürüm var</h3><p>' + (hazir ? 'Oyunun yeni sürümü hazır. Güncelle\'ye dokun, birkaç saniye sürer.' : 'Online oynamak için önce oyunu güncelle. Herkes aynı sürümle oynasın diye gerekiyor. Birkaç saniye sürer.') +
+      (oyunda ? '<br><b>Oyunun kaldığı yerden devam eder.</b>' : '') + '<br><small style="opacity:.75">Her telefon kendi güncellemesini yapar.</small></p><button class="y">Güncelle</button><button class="n">Sonra</button></div>';
     m.querySelector('.y').onclick = function () { m.querySelector('.y').textContent = '⏳ Güncelleniyor…'; yenile(); };
-    m.querySelector('.n').onclick = function () { m.remove(); }; D.body.appendChild(m); }
+    m.querySelector('.n').onclick = function () { try { sessionStorage.setItem('ao_gun_sonra', Date.now()); } catch (e) {} m.remove(); }; D.body.appendChild(m); }
   // her istek telefondaki sürümü söyler; sunucu "yeni sürüm var" derse güncelleme sorulur
   (function () { var of = window.fetch.bind(window); window.__aoFetch = window.__aoFetch || of;
     window.fetch = function (u, o) {
@@ -432,6 +438,8 @@ window.AO_PUAN = (function () {
   if (SW) {
     navigator.serviceWorker.register('/sw.js').then(function (r) {
       REG = r; yeniBand();
+      setInterval(function () { if (!D.hidden && navigator.onLine !== false) r.update().catch(function () {}); }, 5 * 60e3); /* açık kalan ekranlar da yeni sürümü 5 dk içinde fark eder */
+      D.addEventListener('visibilitychange', function () { if (!D.hidden) { r.update().catch(function () {}); yeniBand(); } });
       r.addEventListener('updatefound', function () { var w = r.installing; if (w) w.addEventListener('statechange', function () { if (w.state === 'installed') yeniBand(); }); });
     }).catch(function () {});
     if (navigator.serviceWorker.controller) (window.__aoFetch || fetch)('/__surum').then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { if (/^[0-9a-f]{12}$/.test(t)) V = t; }).catch(function () {});
@@ -512,9 +520,9 @@ window.AO_DAVET = (function () {
   function sheet(baslik, txt, link, oyun) {
     css(); var o = D.getElementById('aoDvM'); if (o) o.remove();
     var d = D.createElement('div'); d.id = 'aoDvM'; var e = encodeURIComponent(txt), yol = yolOf(link);
-    d.innerHTML = '<div class="b"><h3>' + esc(baslik) + '</h3><div class="on"><b>🟢 Şu an çevrimiçi</b><div class="l" style="margin-top:4px;color:#6b7d6c">Yükleniyor…</div></div>' +
+    d.innerHTML = '<div class="b"><h3>' + esc(baslik) + '</h3>' +
       '<div class="kd" style="display:none;text-align:center;background:#fff3d6;border-radius:12px;padding:6px 8px;margin-bottom:6px;font-size:13.5px"></div>' +
-      '<div style="font-size:12.5px;text-align:center;opacity:.75;margin:2px 0 4px">Çevrimiçi değilse:</div>' +
+      '<div style="font-size:12.5px;text-align:center;opacity:.75;margin:2px 0 4px">Çevrimiçi olanları sağdaki 🟢 pencereden çağırabilirsin.</div>' +
       '<a class="k wa" href="https://wa.me/?text=' + e + '">💬 WhatsApp ile gönder</a><a class="k" href="sms:?&body=' + e + '">✉️ SMS ile gönder</a>' +
       '<button class="k" data-a="copy">🔗 Linki kopyala</button><button class="k x" data-a="close">Kapat</button></div>';
     D.body.appendChild(d);
@@ -524,39 +532,33 @@ window.AO_DAVET = (function () {
       if (a.dataset.a === 'cagir') { a.disabled = true; a.textContent = '⏳'; post('/api/davet', { kime: a.dataset.ad, yol: yol, oyun: oyun || '' }).then(function (r) { if (r && r.ok) { a.textContent = '✅ Çağrıldı'; a.className = 'ok'; } else { a.disabled = false; a.textContent = '📨 Çağır'; tost((r && r.error) || 'Gönderilemedi.'); } }); } };
     /* masa kodu: pencerede görünür ve WhatsApp/SMS mesajına yazılır (uygulaması yüklü olan kodla kendi ismiyle katılır) */
     if (yol) (window.__aoFetch || fetch)('/api/davet/kod', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: yol }) }).then(function (r) { return r.json(); }).then(function (r) {
-      if (!r || !r.kod || !D.body.contains(d)) return; var kd = d.querySelector('.kd'); kd.innerHTML = '🔢 Masa kodu: <b style="font-size:20px;letter-spacing:3px">' + r.kod + '</b><div style="font-size:12px;opacity:.8">Uygulaması yüklü olan ana menüde “Kodla katıl”a yazar</div>'; kd.style.display = 'block';
-      var t2 = encodeURIComponent(txt + '\n\n📲 Aile Oyunları telefonunda yüklüyse: ana menüde 🔢 Kodla katıl → ' + r.kod);
+      if (!r || !r.kod || !D.body.contains(d)) return; var kd = d.querySelector('.kd'); kd.innerHTML = '🔢 Masa kodu: <b style="font-size:20px;letter-spacing:3px">' + r.kod + '</b><div style="font-size:12px;opacity:.8">Uygulaması yüklü olan ana menüde Davet Et → 🔢 Davet kodum var’a yazar</div>'; kd.style.display = 'block';
+      var t2 = encodeURIComponent(txt + '\n\n📲 Aile Oyunları telefonunda yüklüyse: ana menüde Davet Et → 🔢 Davet kodum var → ' + r.kod);
       var wa = d.querySelector('.k.wa'), sm = d.querySelector('a.k:not(.wa)'); if (wa) wa.href = 'https://wa.me/?text=' + t2; if (sm) sm.href = 'sms:?&body=' + t2; }).catch(function () {});
-    post('/api/cevrimici', {}).then(function (r) { var l = d.querySelector('.l'); if (!l) return; var L = (r && r.liste) || [];
-      if (!L.length) { l.innerHTML = 'Şu an çevrimiçi kimse yok. Aşağıdan WhatsApp ile gönderebilirsin.'; return; }
-      l.style.color = ''; l.innerHTML = L.map(function (x) { return '<div class="r"><span class="n">' + esc(x.ad) + ' <small>· ' + esc(x.yer) + '</small></span><button data-a="cagir" data-ad="' + esc(x.ad) + '">📨 Çağır</button></div>'; }).join(''); });
   }
   // Gelen çağrı: "Katıl" deyince masaya kendi ismiyle gider
   var acik = {};
   function geldi(dv) { if (acik[dv.id] || D.getElementById('aoDvG')) return; acik[dv.id] = 1; css();
     try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
     var g = D.createElement('div'); g.id = 'aoDvG';
-    g.innerHTML = '<div class="b"><h3>📨 Davet</h3><p><b>' + esc(dv.from) + '</b> seni <b>' + esc(dv.oyun || 'oyun') + '</b> masasına çağırıyor.</p><button class="y">✅ Katıl</button><button class="n">Şimdi değil</button></div>';
+    g.innerHTML = '<div class="b"><h3>📨 Davet</h3><p><b>' + esc(dv.from) + '</b> seni ' + (/masa=|[?&]m=/.test(dv.yol || '') ? '<b>' + esc(dv.oyun || 'oyun') + '</b> masasına' : '<b>' + esc(dv.oyun || 'oyun') + '</b> oynamaya') + ' çağırıyor.</p><button class="y">✅ Katıl</button><button class="n">Şimdi değil</button></div>';
     g.querySelector('.y').onclick = function () { this.textContent = '⏳ Masaya gidiyor…'; post('/api/davet/yanit', { id: dv.id, kabul: true }).then(function () { location.href = dv.yol; }); };
     g.querySelector('.n').onclick = function () { post('/api/davet/yanit', { id: dv.id, kabul: false }); g.remove(); };
     D.body.appendChild(g); }
   var tm = null;
   function dinle() { clearTimeout(tm); tm = setTimeout(dinle, 5000); if (D.hidden || !LS('tb_name') || navigator.onLine === false) return;
-    post('/api/davetim', {}).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
+    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '' }).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
       (r.yanitlar || []).forEach(function (y) { tost(y.kabul ? '✅ ' + y.ad + ' geliyor!' : '🙁 ' + y.ad + ' şimdi gelemiyor.'); }); }); }
   D.addEventListener('visibilitychange', function () { if (!D.hidden) dinle(); });
   setTimeout(dinle, 1500);
   // Kodla katıl (WhatsApp linki Safari'de açılınca verilen kod, uygulamada girilir)
   function kodSor() { css(); var o = D.getElementById('aoDvG'); if (o) o.remove(); var g = D.createElement('div'); g.id = 'aoDvG';
-    g.innerHTML = '<div class="b"><h3>🔢 Kodla katıl</h3><p>Davet linkini açınca görünen 4 haneli kodu yaz.</p><input inputmode="numeric" maxlength="4" style="width:100%;box-sizing:border-box;font-size:24px;text-align:center;letter-spacing:8px;padding:10px;border-radius:12px;border:2px solid #d9b56a;margin-bottom:8px"><div class="e" style="color:#c8102e;font-weight:800;min-height:18px"></div><button class="y">Katıl</button><button class="n">Kapat</button></div>';
+    g.innerHTML = '<div class="b"><h3>🔢 Davet kodum var</h3><p>Davet linkini açınca görünen 4 haneli kodu yaz.</p><input inputmode="numeric" maxlength="4" style="width:100%;box-sizing:border-box;font-size:24px;text-align:center;letter-spacing:8px;padding:10px;border-radius:12px;border:2px solid #d9b56a;margin-bottom:8px"><div class="e" style="color:#c8102e;font-weight:800;min-height:18px"></div><button class="y">Katıl</button><button class="n">Kapat</button></div>';
     var i = g.querySelector('input'); g.querySelector('.n').onclick = function () { g.remove(); };
     g.querySelector('.y').onclick = function () { var k = i.value.trim(); if (!/^\d{4}$/.test(k)) { g.querySelector('.e').textContent = '4 haneli kodu yaz.'; return; }
       post('/api/davet/kodcoz', { kod: k }).then(function (r) { if (r && r.ok) location.href = r.yol; else g.querySelector('.e').textContent = (r && r.error) || 'Olmadı.'; }); };
     D.body.appendChild(g); setTimeout(function () { try { i.focus(); } catch (e) {} }, 100); }
-  if (home) { var kb = function () { if (D.getElementById('aoKodB')) return; var b = D.createElement('button'); b.id = 'aoKodB'; b.textContent = '🔢 Kodla katıl';
-      b.style.cssText = 'position:fixed;z-index:9000;left:50%;transform:translateX(-50%);bottom:calc(6px + var(--sa_bottom,env(safe-area-inset-bottom,0px)));border:1px solid rgba(242,191,74,.7);background:rgba(10,24,76,.85);color:#f6d68a;font:800 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:6px 12px;cursor:pointer';
-      b.onclick = kodSor; D.body.appendChild(b); };
-    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', kb); else kb(); }
+  /* Kodla katıl: ana menüde Davet Et penceresinin içinde (🔢 Davet kodum var) */
   // Masa linkiyle gelindiyse (ör. WhatsApp → Safari): isim sorununda uygulamada açmak için kod
   function linkKodu(cb) { var y = location.pathname + location.search + location.hash; if (!/[?#&](masa|m)=/.test(y) && location.pathname !== '/tombala') return cb(null);
     (window.__aoFetch || fetch)('/api/davet/kod', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: y }) }).then(function (r) { return r.json(); }).then(function (r) { cb(r && r.kod); }).catch(function () { cb(null); }); }
@@ -574,5 +576,34 @@ window.AO_DAVET = (function () {
       g.querySelector('.n').onclick = function () { izSil(); g.remove(); }; D.body.appendChild(g); }).catch(function () {}); }
   function izSil() { return (window.__aoFetch || fetch)('/api/davet/izim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sil: true }) }).catch(function () {}); }
   if (uyg) { setTimeout(izBak, 1200); D.addEventListener('visibilitychange', function () { if (!D.hidden) setTimeout(izBak, 600); }); }
+  // Online masaya girince sağda "🟢 Çevrimiçi" penceresi: boştakiler ve bilgisayara karşı oynayanlar (online masada olanlar hariç)
+  var P = null, pMasa = '', pAcik = false, pT = 0, pSira = false, pIlk = false;
+  function pKur() { css(); if (P) return; P = D.createElement('div'); P.id = 'aoOnP';
+    if (!D.getElementById('aoOnCss')) { var st = D.createElement('style'); st.id = 'aoOnCss'; st.textContent = '#aoOnP{position:fixed;z-index:99940;right:0;top:50%;transform:translateY(-50%);}#aoOnP.acik{z-index:99962}html.frot #aoOnP{top:48px;transform:none;max-height:calc(100% - 56px)}html.frot #aoOnP .pn{max-height:calc(100vw - 70px)}html.frot #aoOnP .tab .uz{display:none}#aoOnP{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;align-items:center;max-height:70%}' +
+      '#aoOnP .tab{writing-mode:vertical-rl;transform:rotate(180deg);background:rgba(20,40,24,.88);color:#c9f7d0;border:1px solid rgba(98,217,110,.6);border-right:0;border-radius:10px 0 0 10px;padding:10px 5px;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap}' +
+      '#aoOnP .pn{display:none;width:min(230px,58vw);max-height:70vh;overflow:auto;background:#fffaf0;color:#3a2410;border:2px solid #62d96e;border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 24px rgba(0,0,0,.35);padding:8px 8px 6px;box-sizing:border-box}' +
+      '#aoOnP.acik .pn{display:block}#aoOnP.acik .tab{display:none}#aoOnP .hd{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:14px;margin-bottom:4px}#aoOnP .hd button{border:0;background:#e9e2d4;border-radius:8px;font-weight:900;padding:3px 10px;cursor:pointer}' +
+      '#aoOnP .r{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #dfe9df}#aoOnP .r:last-child{border-bottom:0}#aoOnP .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;flex:none}' +
+      '#aoOnP .n{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}#aoOnP .n small{display:block;font-weight:600;font-size:11px;color:#6b7d6c}' +
+      '#aoOnP .r button{flex:none;border:0;border-radius:9px;padding:6px 8px;font-weight:900;font-size:12.5px;background:#1f9d55;color:#fff;cursor:pointer}#aoOnP .r button.ok{background:#e4efe5;color:#1f7a43}#aoOnP .bos{font-size:12.5px;color:#6b7d6c;padding:4px 0}';
+      (D.head || D.documentElement).appendChild(st); }
+    P.innerHTML = '<div class="tab">🟢<span class="uz"> Çevrimiçi</span></div><div class="pn"><div class="hd"><span>🟢 Çevrimiçi</span><button>›</button></div><div class="l"><div class="bos">Yükleniyor…</div></div></div>';
+    P.querySelector('.tab').onclick = function () { pAc(true); }; P.querySelector('.hd button').onclick = function () { pAc(false); };
+    P.addEventListener('click', function (ev) { var a = ev.target.closest('button[data-ad]'); if (!a || a.disabled) return; var m = window.AO_MASA && AO_MASA(); if (!m || !m.link) return;
+      a.disabled = true; a.textContent = '⏳'; post('/api/davet', { kime: a.dataset.ad, yol: yolOf(m.link), oyun: m.oyun || '' }).then(function (r) { if (r && r.ok) { a.textContent = '✅ Çağrıldı'; a.className = 'ok'; } else { a.disabled = false; a.textContent = '📨 Davet'; tost((r && r.error) || 'Gönderilemedi.'); } }); });
+    D.body.appendChild(P); }
+  function pAc(ac) { pAcik = ac; if (P) P.classList.toggle('acik', ac); if (ac) { pT = Date.now(); pYukle(); } }
+  function pYukle() { if (!P) return; post('/api/cevrimici', {}).then(function (r) { if (!P) return; var L = (r && r.liste) || [], l = P.querySelector('.l');
+      P.querySelector('.tab').innerHTML = '🟢<span class="uz"> Çevrimiçi</span> ' + L.length; if (pIlk) { pIlk = false; if (L.length && !pAcik) { pAcik = true; P.classList.add('acik'); } }
+      var eski = {}; [].slice.call(l.querySelectorAll('button.ok')).forEach(function (b) { eski[b.dataset.ad] = 1; });
+      l.innerHTML = L.length ? L.map(function (x) { return '<div class="r"><span class="dot"></span><span class="n">' + esc(x.ad) + '<small>' + (x.durum === 'bot' ? '🤖 bilgisayara karşı' : esc(x.yer)) + '</small></span>' + (eski[x.ad] ? '<button class="ok" data-ad="' + esc(x.ad) + '" disabled>✅ Çağrıldı</button>' : '<button data-ad="' + esc(x.ad) + '">📨 Davet</button>') + '</div>'; }).join('')
+        : '<div class="bos">Şu an davet edilebilecek kimse yok. Davet et düğmesiyle WhatsApp\'tan gönderebilirsin.</div>'; }); }
+  function pBak() { var m = null; try { m = window.AO_MASA && AO_MASA(); } catch (e) {}
+    var on = !!(m && m.link && navigator.onLine !== false && ((m.masa && !m.bot) || m.lobi)); /* online masa ya da oyunun online giriş ekranı */
+    if (!on) { if (P) { P.remove(); P = null; } pMasa = ''; return; }
+    pKur(); var anah = m.masa || ('lobi:' + m.oyun); if (pMasa !== anah) { pMasa = anah; pSira = false; pIlk = !m.kapali; pAc(false); pT = Date.now(); pYukle(); } /* yeni online masa: çağrılabilecek biri varsa pencere kendiliğinden açılır, yoksa küçük sekme kalır */
+    var sira = false; try { sira = !!(window.AO_SIRA && AO_SIRA()); } catch (e) {} if (sira && !pSira && pAcik) pAc(false); pSira = pSira || sira; /* oyun başlayıp sıra gelince kendini toplar */
+    if (Date.now() - pT > (pAcik ? 6000 : 15000)) { pT = Date.now(); pYukle(); } }
+  setInterval(function () { if (!D.hidden) pBak(); }, 2000);
   return { sheet: sheet, kodSor: kodSor, linkKodu: linkKodu };
 })();

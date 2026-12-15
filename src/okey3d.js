@@ -1562,8 +1562,10 @@ function loop(now) {
   if (busy || (!deep && now - (NET._sh || 0) > 3000)) { renderer.shadowMap.needsUpdate = true; NET._sh = now; }
   if (!fpsStart) fpsStart = now;
   if (!degraded && !SERIN && frames >= 60) {
-    const avg = (NET._rc || 0) / frames; frames = -1e9; /* yalnızca çizim süresi ölçülür */
-    if (avg > 20) { degraded = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); renderer.shadowMap.enabled = false; scene.traverse((o) => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach((m) => m.needsUpdate = true); } }); resize(); }
+    const avg = window.__aoAgir ? 99 : (NET._rc || 0) / frames; frames = -1e9; /* yalnızca çizim süresi ölçülür (__aoAgir: yalnız denemede zorlamak için) */
+    if (avg > 20) { degraded = true; renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), PHONE ? 1.25 : 1.6)); /* telefon zorlanıyor: görüntü hafifler (eskiden telefonda 1,5'ten 1,6'ya çıkıyordu) */
+      /* gölgeler kapatılmaz (kapatmak 3D çizim programlarını baştan hazırlatıp iPhone'da ekranı bir an siyah yapıyordu); gölge kalitesi düşer */
+      const hs = LOW ? 512 : 1024; key.shadow.mapSize.set(hs, hs); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } resize(); renderer.shadowMap.needsUpdate = true; }
   }
   stepAnims(now); r2dFrame(); stepLid(); stepDice(Math.min(0.033, (now - (NET._lt || now)) / 1000)); NET._lt = now;
   scene.children.forEach((m) => { const ts = m.userData && m.userData.ts; if (ts && Math.abs(m.scale.x - ts) > 0.002) m.scale.setScalar(m.scale.x + (ts - m.scale.x) * 0.18); });
@@ -2370,14 +2372,17 @@ function netRebuild(sn) {
 }
 function showReady(v, mx) {
   G.phase = 'dice';
-  diceUI(true, { title: v === 0 ? 'En büyük zar sende' + (mx ? ' (' + mx + ')' : '') + '! Oyunu başlat' : NAMES[v] + ' en büyük zarı attı' + (mx ? ' (' + mx + ')' : '') + ' — oyunu başlatması bekleniyor…', rows: [], goBtn: v === 0 });
+  diceUI(true, { title: v === 0 ? 'En büyük zar sende' + (mx ? ' (' + mx + ')' : '') + '! Oyunu başlat (birazdan kendiliğinden başlar)' : NAMES[v] + ' başlıyor' + (mx ? ' (en büyük zar ' + mx + ')' : '') + ' — oyun birazdan başlıyor…', rows: [], goBtn: v === 0 });
   $('goBtn').onclick = () => { unlock(); $('goBtn').classList.add('hidden'); netPost('go', {}); };
 }
 function showNetDice(sn) {
+  if (sn.phase && sn.phase !== 'dice') { if (sn.phase === 'ready' && sn.starter != null) showReady(vis(sn.starter), sn.rolls ? sn.rolls[sn.starter] : 0); return; } /* geç biten zar animasyonu "başlıyor" yazısını silmesin */
   const cand = sn.cand || [0, 1, 2, 3];
   const rows = [0, 1, 2, 3].map((s) => ({ name: sn.seats[s] ? sn.seats[s].name : '—', v: sn.rolls ? sn.rolls[s] : null, wait: cand.includes(s) && !(sn.rolls && sn.rolls[s] != null) }));
   const canRoll = cand.includes(sn.mySeat) && !(sn.rolls && sn.rolls[sn.mySeat] != null);
-  diceUI(true, { title: cand.length < 4 ? 'Berabere! Eşit atanlar tekrar atsın' : 'Kim başlayacak? Herkes zar atsın!', canRoll, rows });
+  const hepsi = cand.every((s) => sn.rolls && sn.rolls[s] != null), adlar = cand.map((s) => (sn.seats[s] ? sn.seats[s].name.replace(/^Robot \((.*)\)$/, '$1') : '—'));
+  const title = hepsi ? '🎲 Zarlar atıldı, kim başlıyor bakılıyor…' : cand.length < 4 ? '🎲 Berabere! ' + (adlar.length > 1 ? adlar.slice(0, -1).join(', ') + ' ve ' + adlar[adlar.length - 1] : adlar[0]) + ' tekrar atıyor' : 'Kim başlayacak? Herkes zar atsın!'; /* eski "Berabere" yazısı ekranda kalmaz */
+  diceUI(true, { title, canRoll, rows });
   $('diceBtn').onclick = () => { unlock(); $('diceBtn').classList.add('hidden'); netPost('roll', {}); };
 }
 function netApply(e) {
@@ -2486,7 +2491,7 @@ setInterval(() => {
 }, 250);
 
 // ---------- Düğmeler ----------
-$('dealBtn').onclick = () => { unlock(); if (G.busy && G.phase === 'deal') return; if (NET.on) { if (confirm('Masadan kalkmak istiyor musun? Yerine bilgisayar oynar.')) { netPost('leave', {}).then(() => { LSs('okey_table', ''); location.reload(); }); } return; } openMenu(true); };
+$('dealBtn').onclick = () => { unlock(); if (!NET.on && G.busy && G.phase === 'deal') return; if (NET.on) { /* online masada kalkış animasyon sürerken de çalışır */ if (confirm('Masadan kalkmak istiyor musun? Yerine bilgisayar oynar.')) { netPost('leave', {}).then(() => { LSs('okey_table', ''); location.reload(); }); } return; } openMenu(true); };
 $('autoSeri').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortSeri(myCodes())); };
 $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortCift(myCodes())); };
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
@@ -2628,13 +2633,14 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
   seg.querySelectorAll('button').forEach((x) => x.onclick = () => { unlock(); setSeg(x.dataset.s); });
   window.__menuSeg = setSeg; window.__menuEl = seg;
 })();
-setTimeout(() => { if (autoJoinFromLink()) return; const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
+setTimeout(() => { if (autoJoinFromLink()) return; if (/[?&]online=1/.test(location.search)) { try { history.replaceState(null, '', '/okey'); } catch (e) {} openMenu(false); setTimeout(() => { if (window.__menuSeg) window.__menuSeg('n'); }, 50); return; } /* davetle gelen online giriş ekranına düşer */ const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
 // test kancası
 
 // yönetici çekmecesi sıra bende olunca küçülsün; şikâyette masadaki kişiler listelensin
 window.AO_SIRA = () => !!(G && G.turn === 0 && G.phase !== 'over' && !NET.watch);
 window.AO_MASA = () => { const me = (LSg('tb_name') || '').toLocaleLowerCase('tr'); const L = NET.on && NET.snap ? NET.snap.seats.filter((x) => x && !x.bot).map((x) => x.name) : [];
-  return { oyun: 'Okey', masa: NET.on ? (NET.id || '') : '', kisiler: L.filter((n) => n.toLocaleLowerCase('tr') !== me) }; };
+  if (!NET.id && !$('startMenu').classList.contains('hidden') && !$('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', lobi: true, kisiler: [], bot: false, link: dvBase() + '/okey?online=1' }; /* online giriş ekranı: sağdaki çevrimiçi penceresi burada da */
+  return { oyun: 'Okey', masa: NET.id ? NET.id : '', kisiler: L.filter((n) => n.toLocaleLowerCase('tr') !== me), bot: false, link: NET.id ? dvBase() + '/okey?masa=' + NET.id : '' }; };
 window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) => endHand(w, t, o, c), THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
 /* Oyundan Çık: masadan kalk, görüşmeyi kapat, bağlantıları kes, uygulamayı kapatmayı dene */

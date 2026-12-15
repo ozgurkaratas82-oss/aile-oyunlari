@@ -31,7 +31,7 @@ function lobbyList() {
 function snap(t, pid) {
   const me = seatOf(t, pid);
   return {
-    id: t.id, mode: t.mode, level: t.level || 'orta', phase: t.phase, host: t.host === pid, round: t.round, rounds: t.rounds, seq: t.seq,
+    id: t.id, mode: t.mode, level: t.level || 'orta', phase: t.phase, host: t.host === pid, botGame: !!t.botGame, round: t.round, rounds: t.rounds, seq: t.seq,
     seats: t.seats.map((x) => (x ? { name: x.name, bot: !!x.bot, online: x.bot ? true : online(x.pid), ph: x.bot ? '' : phOf(x.pid), b: x.bot ? null : RK.badge(x.name, 'batak') } : null)),
     mySeat: me,
     myHand: me >= 0 && t.hands ? B.sortHand(t.hands[me], t.trump) : [],

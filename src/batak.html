@@ -285,7 +285,7 @@ function checkModeResume(){ // seçilen türün ekranı: sadece o türün Devam 
 
 // ---------- masa ----------
 window.AO_SIRA=function(){ return !!(ST && ST.mySeat>=0 && ST.turn===ST.mySeat && ['bid','trump','play'].indexOf(ST.phase)>=0 && $('game') && !$('game').classList.contains('hidden')); };
-window.AO_MASA=function(){ if(!ST) return { oyun:'Batak', masa:'', kisiler:[] }; var me=(myName()||'').toLocaleLowerCase('tr'); return { oyun:'Batak '+(ST.mode==='ihale'?'İhaleli':'Koz Maça'), masa:ST.id, kisiler: ST.seats.filter(function(x){ return x&&!x.bot; }).map(function(x){ return x.name; }).filter(function(n){ return n.toLocaleLowerCase('tr')!==me; }) }; };
+window.AO_MASA=function(){ if(!ST) return { oyun:'Batak', masa:'', kisiler:[], lobi: !$('scrMode').classList.contains('hidden'), kapali: true, link: location.origin+'/iskambil' }; var me=(myName()||'').toLocaleLowerCase('tr'); return { oyun:'Batak '+(ST.mode==='ihale'?'İhaleli':'Koz Maça'), masa:ST.id, bot: !!(ST.botGame || /^y/.test(ST.id||'')), link: location.origin+'/iskambil?m='+ST.id, kisiler: ST.seats.filter(function(x){ return x&&!x.bot; }).map(function(x){ return x.name; }).filter(function(n){ return n.toLocaleLowerCase('tr')!==me; }) }; };
 var ES=null, ST=null, TID=null, prevTrick=[], prevLast=null, prevTurn=null, lastSeqShown=0;
 function enter(id){ TID=id; lobbyClose(); history.replaceState(null,'','/iskambil?m='+id);
   if(ES) ES.close(); ES=new EventSource('/batak/events?pid='+encodeURIComponent(myPid())+'&table='+encodeURIComponent(id));

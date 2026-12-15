@@ -86,7 +86,7 @@ function scheduleDice(t) {
   t.dt = t.dt || {};
   t.cand.forEach((s, i) => { if (t.rolls[s] == null && isAutoDice(t, s) && !t.dt[s + ':' + t.droll]) t.dt[s + ':' + t.droll] = setTimeout(() => rollFor(t, s), 1400 + i * 1100); });
   // 25 sn içinde atmayanın yerine zar atılır
-  clearTimeout(t.diceTO); t.diceTO = setTimeout(() => { t.cand.forEach((s) => { if (t.rolls[s] == null) rollFor(t, s); }); }, TURN_MS);
+  clearTimeout(t.diceTO); t.diceTO = setTimeout(() => { t.cand.forEach((s) => { if (t.rolls[s] == null) rollFor(t, s); }); }, t.droll > 1 ? 6000 : 10000); /* atmayanın yerine 10 sn (berabere turunda 6 sn) sonra atılır — eskiden 25 sn */
 }
 function isAutoDice(t, s) { const x = t.seats[s]; return !x || x.bot || !online(x.pid); }
 function rollFor(t, s) {
@@ -100,9 +100,9 @@ function rollFor(t, s) {
       t.starter = top[0]; t.phase = 'ready'; t.turnAt = Date.now(); log(t, { t: 'starter', s: t.starter, v: mx }); push(t);
       // başlayan "Oyunu Başlat" der; bilgisayarsa ya da 20 sn basmazsa kendiliğinden başlar
       const auto = isAutoDice(t, t.starter);
-      clearTimeout(t.goTimer); t.goTimer = setTimeout(() => { if (t.phase === 'ready') deal(t); }, auto ? 3600 : TURN_MS + 2000);
+      clearTimeout(t.goTimer); t.goTimer = setTimeout(() => { if (t.phase === 'ready') deal(t); }, auto ? 3600 : 10000); /* başlayan basmazsa 10 sn sonra kendiliğinden başlar (eskiden 27 sn) */
     }
-    else { setTimeout(() => { t.cand = top; t.rolls = [null, null, null, null]; t.droll++; log(t, { t: 'dice', round: t.droll, cand: top.slice(), tie: true }); push(t); scheduleDice(t); }, 3000); }
+    else { setTimeout(() => { t.cand = top; t.rolls = [null, null, null, null]; t.droll++; log(t, { t: 'dice', round: t.droll, cand: top.slice(), tie: true }); push(t); scheduleDice(t); }, 2000); }
   }
 }
 function deal(t) {

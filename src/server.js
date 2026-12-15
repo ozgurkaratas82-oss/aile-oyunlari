@@ -528,7 +528,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/davet' || p === '/api/davetim' || p === '/api/davet/yanit') { await ADM.ready;
       if (!b.ad || !NM.ok(b.ad, (b.ids || [])[0]) || ADM.engelli(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG });
       if (p === '/api/davet') { const r = ADM.davetEt(b); /* davetler yöneticiyi rahatsız etmesin: bildirim yok */ return json(res, 200, r); }
-      if (p === '/api/davetim') return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad)));
+      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad))); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
       return json(res, 200, ADM.davetYanit(b.ad, b.id, b.kabul)); }
     if (p === '/api/davet/kod') return json(res, 200, ADM.kodAl(b.yol));
     if (p === '/api/davet/kodcoz') return json(res, 200, ADM.kodCoz(b.kod));

@@ -19,8 +19,8 @@ function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if 
 // ---- çevrimiçi oyuncular (nabız) ----
 const ON = {}; // anahtar -> { ad, yer, t, ids }
 const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak' };
-function nabiz(ad, ids, yer) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String) }; }
-function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
+function nabiz(ad, ids, yer, durum) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '' }; } // durum: online masada / bilgisayara karşı / boşta
+function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, durum: x.durum || '', engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 function sonGorulen() { return Object.values(ON).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t })).sort((a, b) => b.t - a.t).slice(0, 60); }
 
 // ---- engelleme (bütün oyunlar) ----
@@ -84,7 +84,7 @@ function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = nu
 // ---- oyun içinden davet: çevrimiçi oyuncuya çağrı, cevabı ve kodla katılma ----
 const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
 const YOL = /^\/(tavla|okey|iskambil|batak|tombala)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
-function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel).map((x) => ({ ad: x.ad, yer: x.yer })); }
+function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== 'online').map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum })); } // online masada oynayanlar davet listesinde görünmez
 function davetEt(b) {
   const from = txt(b.ad, 20), kime = txt(b.kime, 20), yol = String(b.yol || ''), oyun = txt(b.oyun, 20) || 'oyun';
   if (!from || !kime) return { error: 'Kimi çağıracağını seç.' }; if (!YOL.test(yol)) return { error: 'Masa bilgisi yok.' };
@@ -109,7 +109,7 @@ function kodCoz(kod) { const v = KOD[String(kod || '').trim()]; if (!v || Date.n
 
 function nabizCevap(b, yer) {
   const ad = txt(b.ad, 20), ids = Array.isArray(b.ids) ? b.ids.slice(0, 3).map(String) : [];
-  if (ad) nabiz(ad, ids, yer);
+  if (ad) nabiz(ad, ids, yer, b.durum);
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
