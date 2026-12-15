@@ -8531,7 +8531,7 @@ window.AO_IZIN = (function () {
       '#aoIzinM .b{max-width:340px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}' +
       '#aoIzinM h3{margin:0 0 6px;font-size:19px;color:#7b4421}#aoIzinM p{margin:0 0 12px;font-size:14px;line-height:1.4}' +
       '#aoIzinM button{border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:16px;margin:4px;cursor:pointer}#aoIzinM .y{background:#1f9d55;color:#fff}#aoIzinM .n{background:#e9dfcc;color:#5a3a1a}' +
-      '#aoIzinP{position:fixed;z-index:99980;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));background:rgba(200,16,46,.92);color:#fff;font:800 12.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:5px 6px 5px 10px;display:flex;gap:8px;align-items:center;white-space:nowrap}' +
+      '#aoIzinP{position:fixed;z-index:99980;left:50%;transform:translateX(-50%);top:calc(4px + var(--sa_top,env(safe-area-inset-top,0px)));background:rgba(200,16,46,.92);color:#fff;font:800 12.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:5px 6px 5px 10px;display:flex;gap:8px;align-items:center;white-space:nowrap}' +
       '#aoIzinP button{border:0;background:#fff;color:#c8102e;border-radius:10px;padding:3px 8px;font-weight:900;cursor:pointer}';
     document.head.appendChild(s); }
   function rm(id) { var e = document.getElementById(id); if (e) e.remove(); }
@@ -8603,7 +8603,7 @@ window.AO_ISIM = (function () {
   function css() { var s = document.createElement('style');
     s.textContent = '#aoAdmB{position:fixed;z-index:99970;left:calc(2px + env(safe-area-inset-left,0px));top:22%;width:40px;height:40px;touch-action:none;opacity:.88;border-radius:50%;border:2px solid #f2bf4a;background:rgba(30,20,8,.82);color:#fff;font-size:20px;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +
       '#aoAdmB i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#c8102e;color:#fff;font:800 11px/18px Arial;font-style:normal;text-align:center;padding:0 4px;display:none}' +
-      '#aoAdmT{position:fixed;z-index:99975;left:50%;transform:translateX(-50%);top:calc(48px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}' +
+      '#aoAdmT{position:fixed;z-index:99975;left:50%;transform:translateX(-50%);top:calc(48px + var(--sa_top,env(safe-area-inset-top,0px)));display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}' +
       '#aoAdmT div{background:#fff3c9;color:#4f3305;border:2px solid #e2a93b;border-radius:12px;padding:7px 12px;font:700 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.3);max-width:88vw;pointer-events:auto;cursor:pointer;transition:opacity .4s}' +
       '#aoAdmO{position:fixed;z-index:99985;right:0;top:0;bottom:0;width:min(430px,44vw);display:flex;flex-direction:column;background:#f4efe6;box-shadow:-8px 0 24px rgba(0,0,0,.35);border-left:3px solid #c99a3e;transition:transform .25s ease;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
       '@media (orientation:portrait){#aoAdmO{left:0;right:0;width:auto;bottom:auto;height:44vh;border-left:0;border-bottom:3px solid #c99a3e;box-shadow:0 8px 24px rgba(0,0,0,.35)}}' +
@@ -8748,7 +8748,7 @@ window.AO_PUAN = (function () {
   var D = document, path = location.pathname, home = path === '/' || path === '';
   if (/^\\/yonetim/.test(path) || window !== window.top) return;
   function css() { if (D.getElementById('aoNetCss')) return; var s = D.createElement('style'); s.id = 'aoNetCss';
-    s.textContent = '#aoNet{position:fixed;z-index:99970;left:50%;transform:translateX(-50%);top:calc(4px + env(safe-area-inset-top,0px));background:rgba(30,35,50,.92);color:#fff;font:800 12.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:5px 12px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}' +
+    s.textContent = '#aoNet{position:fixed;z-index:99970;left:50%;transform:translateX(-50%);top:calc(4px + var(--sa_top,env(safe-area-inset-top,0px)));background:rgba(30,35,50,.92);color:#fff;font:800 12.5px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border-radius:14px;padding:5px 12px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}' +
       '.ao-off{filter:grayscale(1) brightness(.85)!important;opacity:.45!important}' +
       '#aoYeni{position:fixed;z-index:99971;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(135deg,#1f9d55,#178a48);color:#fff;font:900 15px -apple-system,Segoe UI,Roboto,Arial,sans-serif;border:2px solid #fff;border-radius:16px;padding:9px 16px;box-shadow:0 8px 22px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}' +
       '#aoGunM{position:fixed;inset:0;z-index:99996;background:rgba(5,10,20,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}#aoGunM .b{max-width:340px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}#aoGunM h3{margin:0 0 6px;font-size:19px;color:#7b4421}#aoGunM p{margin:0 0 12px;font-size:14px;line-height:1.4}#aoGunM button{border:0;border-radius:12px;padding:11px 16px;font-weight:900;font-size:16px;margin:4px;cursor:pointer}#aoGunM .y{background:#1f9d55;color:#fff}#aoGunM .n{background:#e9dfcc;color:#5a3a1a}' +
@@ -8821,14 +8821,16 @@ window.AO_PUAN = (function () {
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', basla); else basla();
 })();
 // iPhone (iOS 26): saatin/pilin alt\u0131ndaki \u015Feritte sistem yaz\u0131lar\u0131 ve d\xFC\u011Fmeleri bulan\u0131kla\u015Ft\u0131r\u0131yor.
-// O \u015Feride sayfan\u0131n kendi renginde d\xFCz bir bant konur: bulan\u0131k \u015Feritte yaz\u0131/d\xFC\u011Fme kalmaz, d\xFCz renk kal\u0131r.
+// Ana ekrandan a\xE7\u0131lan oyunda telefon dik tutulurken en \xFCstteki d\xFC\u011Fmeler ve isim bu \u015Feridin alt\u0131na indirilir.
+// (B\xFCt\xFCn sayfalar \xFCst bo\u015Flu\u011Fu --sa_top'tan al\u0131r; yan \xE7evrilmi\u015F Okey/Tavla'n\u0131n kendi ayar\u0131na dokunulmaz.)
 (function () {
   if (window !== window.top) return;
-  var p = location.pathname, renk = p === '/' || p === '' ? '#0a184c' : p === '/tavla' ? '#1a4d4e' : p === '/okey' ? '#120c08' : (p === '/iskambil' || p === '/batak') ? '#125c37' : p === '/tombala' ? '#fff1ee' : '#0a184c';
-  function ekle() { if (document.getElementById('aoUst')) return; var d = document.createElement('div'); d.id = 'aoUst'; d.setAttribute('aria-hidden', 'true');
-    d.style.cssText = 'position:fixed;left:0;right:0;top:0;height:var(--sa_top,env(safe-area-inset-top,0px));background:' + renk + ';z-index:99960;pointer-events:none';
-    document.body.appendChild(d); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ekle); else ekle();
+  var ios = /iPhone|iPod/.test(navigator.userAgent);
+  var sa = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+  if (!ios || !sa) return;
+  var st = document.createElement('style'); st.id = 'aoUstPay';
+  st.textContent = '@media (orientation:portrait){html:not(.frot){--sa_top:calc(env(safe-area-inset-top,0px) + 56px)!important}}';
+  (document.head || document.documentElement).appendChild(st);
 })();
 `;
   }
