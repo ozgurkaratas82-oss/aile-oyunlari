@@ -8610,6 +8610,8 @@ window.AO_ISIM = (function () {
       '#aoAdmO.full{left:0;right:0;width:auto;height:auto;bottom:0}' +
       '#aoAdmO .hd{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#2e2418;color:#fff;font:800 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif}#aoAdmO .hd span{flex:1}#aoAdmO .hd button{border:0;border-radius:9px;padding:6px 10px;font-weight:900;background:#f2bf4a;color:#4f3305;cursor:pointer}' +
       '#aoAdmO iframe{flex:1;width:100%;border:0;background:#f4efe6}' +
+      '#aoAdmO .tut{display:none}@media (orientation:portrait){#aoAdmO{flex-direction:column-reverse}#aoAdmO .hd{position:relative;padding-top:16px;touch-action:none}#aoAdmO .tut{display:block;position:absolute;left:50%;top:4px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:#f2bf4a;opacity:.8}#aoAdmO .hd span small{font-weight:700;opacity:.7;margin-left:6px}}' +
+      '@media (orientation:portrait){html.ao-iosapp #aoAdmO{padding-top:calc(env(safe-area-inset-top,0px) + 56px);height:54vh}html.ao-iosapp #aoAdmO.full{height:auto}html.ao-iosapp #aoAdmTab{top:calc(env(safe-area-inset-top,0px) + 56px)}}' +
       '#aoAdmO.mini{transform:translateX(calc(100% - 0px));pointer-events:none}@media (orientation:portrait){#aoAdmO.mini{transform:translateY(-100%)}}' +
       '#aoAdmTab{position:fixed;z-index:99986;right:0;top:40%;background:#2e2418;color:#fff;border:2px solid #f2bf4a;border-right:0;border-radius:12px 0 0 12px;padding:8px 6px;font:800 12px Arial;cursor:pointer;writing-mode:vertical-rl;display:none}@media (orientation:portrait){#aoAdmTab{top:0;right:auto;left:50%;transform:translateX(-50%);writing-mode:horizontal-tb;border:2px solid #f2bf4a;border-top:0;border-radius:0 0 12px 12px;padding:4px 12px}}';
     document.head.appendChild(s); }
@@ -8620,8 +8622,17 @@ window.AO_ISIM = (function () {
   // Panel yan \xE7ekmecede a\xE7\u0131l\u0131r: oyun g\xF6r\xFCn\xFCr ve oynanabilir kal\u0131r. S\u0131ra sana gelince \xE7ekmece k\xFC\xE7\xFCl\xFCr, s\u0131ra ge\xE7ince yeniden b\xFCy\xFCr (uyar\u0131 yok).
   var userClosed = false, miniT = null;
   function open() { unread = 0; setBadge(); userClosed = false; var o = document.getElementById('aoAdmO'); if (o) { o.classList.remove('mini'); return; }
-    o = document.createElement('div'); o.id = 'aoAdmO'; o.innerHTML = '<div class="hd"><span>\u{1F6E0}\uFE0F Y\xF6netici</span><button class="fx" title="Tam ekran / k\xFC\xE7\xFCk">\u2922</button><button class="x">\u2715 Kapat</button></div><iframe src="/yonetim?embed=1"></iframe>';
-    o.querySelector('.x').onclick = function () { userClosed = true; o.remove(); var t = document.getElementById('aoAdmTab'); if (t) t.style.display = 'none'; clearInterval(miniT); };
+    o = document.createElement('div'); o.id = 'aoAdmO'; o.innerHTML = '<div class="hd"><i class="tut"></i><span>\u{1F6E0}\uFE0F Y\xF6netici<small class="ip">yukar\u0131 kayd\u0131r: kapat</small></span><button class="fx" title="Tam ekran / k\xFC\xE7\xFCk">\u2922</button><button class="x">\u2715 Kapat</button></div><iframe src="/yonetim?embed=1"></iframe>';
+    function kapat() { userClosed = true; o.remove(); var t = document.getElementById('aoAdmTab'); if (t) t.style.display = 'none'; clearInterval(miniT); }
+    o.querySelector('.x').onclick = kapat;
+    (function () { /* dikeyde: alttaki ba\u015Fl\u0131ktan tutup yukar\u0131 kayd\u0131r\u0131nca panel kapan\u0131r, oyuna d\xF6n\xFCl\xFCr */
+      var hd = o.querySelector('.hd'), y0 = null, dy = 0;
+      if (!(window.matchMedia && matchMedia('(orientation:portrait)').matches)) { var ip = o.querySelector('.ip'); if (ip) ip.style.display = 'none'; }
+      hd.addEventListener('pointerdown', function (e) { if (e.target.closest('button') || !matchMedia('(orientation:portrait)').matches) return; y0 = e.clientY; dy = 0; o.style.transition = 'none'; try { hd.setPointerCapture(e.pointerId); } catch (x) {} });
+      hd.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.min(0, e.clientY - y0); o.style.transform = 'translateY(' + dy + 'px)'; });
+      function bit() { if (y0 === null) return; y0 = null; o.style.transition = ''; if (dy < -50) { o.style.transform = 'translateY(-100%)'; setTimeout(kapat, 220); } else o.style.transform = ''; }
+      hd.addEventListener('pointerup', bit); hd.addEventListener('pointercancel', bit);
+    })();
     o.querySelector('.fx').onclick = function () { o.classList.toggle('full'); };
     document.body.appendChild(o);
     var tab = document.getElementById('aoAdmTab'); if (!tab) { tab = document.createElement('div'); tab.id = 'aoAdmTab'; tab.textContent = '\u{1F6E0}\uFE0F Panel'; tab.onclick = function () { var x = document.getElementById('aoAdmO'); if (x) { x.classList.remove('mini'); tab.style.display = 'none'; x.dataset.manual = '1'; } }; document.body.appendChild(tab); }
@@ -8820,17 +8831,13 @@ window.AO_PUAN = (function () {
   window.addEventListener('offline', boya);
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', basla); else basla();
 })();
-// iPhone (iOS 26): saatin/pilin alt\u0131ndaki \u015Feritte sistem yaz\u0131lar\u0131 ve d\xFC\u011Fmeleri bulan\u0131kla\u015Ft\u0131r\u0131yor.
-// Ana ekrandan a\xE7\u0131lan oyunda telefon dik tutulurken en \xFCstteki d\xFC\u011Fmeler ve isim bu \u015Feridin alt\u0131na indirilir.
-// (B\xFCt\xFCn sayfalar \xFCst bo\u015Flu\u011Fu --sa_top'tan al\u0131r; yan \xE7evrilmi\u015F Okey/Tavla'n\u0131n kendi ayar\u0131na dokunulmaz.)
+// iPhone ana ekran uygulamas\u0131: saatin alt\u0131ndaki \u015Ferit bulan\u0131k ve dokunu\u015Flar\u0131 iPhone al\u0131yor.
+// Yaln\u0131z y\xF6netici paneli bu \u015Feridin alt\u0131ndan ba\u015Flar (oyun sayfalar\u0131n\u0131n yerle\u015Fimi de\u011Fi\u015Fmez).
 (function () {
   if (window !== window.top) return;
   var ios = /iPhone|iPod/.test(navigator.userAgent);
   var sa = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
-  if (!ios || !sa) return;
-  var st = document.createElement('style'); st.id = 'aoUstPay';
-  st.textContent = '@media (orientation:portrait){html:not(.frot){--sa_top:calc(env(safe-area-inset-top,0px) + 56px)!important}}';
-  (document.head || document.documentElement).appendChild(st);
+  if (ios && sa) document.documentElement.classList.add('ao-iosapp');
 })();
 `;
   }

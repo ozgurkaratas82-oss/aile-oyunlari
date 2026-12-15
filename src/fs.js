@@ -194,6 +194,8 @@ window.AO_ISIM = (function () {
       '#aoAdmO.full{left:0;right:0;width:auto;height:auto;bottom:0}' +
       '#aoAdmO .hd{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#2e2418;color:#fff;font:800 13px -apple-system,Segoe UI,Roboto,Arial,sans-serif}#aoAdmO .hd span{flex:1}#aoAdmO .hd button{border:0;border-radius:9px;padding:6px 10px;font-weight:900;background:#f2bf4a;color:#4f3305;cursor:pointer}' +
       '#aoAdmO iframe{flex:1;width:100%;border:0;background:#f4efe6}' +
+      '#aoAdmO .tut{display:none}@media (orientation:portrait){#aoAdmO{flex-direction:column-reverse}#aoAdmO .hd{position:relative;padding-top:16px;touch-action:none}#aoAdmO .tut{display:block;position:absolute;left:50%;top:4px;transform:translateX(-50%);width:44px;height:5px;border-radius:3px;background:#f2bf4a;opacity:.8}#aoAdmO .hd span small{font-weight:700;opacity:.7;margin-left:6px}}' +
+      '@media (orientation:portrait){html.ao-iosapp #aoAdmO{padding-top:calc(env(safe-area-inset-top,0px) + 56px);height:54vh}html.ao-iosapp #aoAdmO.full{height:auto}html.ao-iosapp #aoAdmTab{top:calc(env(safe-area-inset-top,0px) + 56px)}}' +
       '#aoAdmO.mini{transform:translateX(calc(100% - 0px));pointer-events:none}@media (orientation:portrait){#aoAdmO.mini{transform:translateY(-100%)}}' +
       '#aoAdmTab{position:fixed;z-index:99986;right:0;top:40%;background:#2e2418;color:#fff;border:2px solid #f2bf4a;border-right:0;border-radius:12px 0 0 12px;padding:8px 6px;font:800 12px Arial;cursor:pointer;writing-mode:vertical-rl;display:none}@media (orientation:portrait){#aoAdmTab{top:0;right:auto;left:50%;transform:translateX(-50%);writing-mode:horizontal-tb;border:2px solid #f2bf4a;border-top:0;border-radius:0 0 12px 12px;padding:4px 12px}}';
     document.head.appendChild(s); }
@@ -204,8 +206,17 @@ window.AO_ISIM = (function () {
   // Panel yan çekmecede açılır: oyun görünür ve oynanabilir kalır. Sıra sana gelince çekmece küçülür, sıra geçince yeniden büyür (uyarı yok).
   var userClosed = false, miniT = null;
   function open() { unread = 0; setBadge(); userClosed = false; var o = document.getElementById('aoAdmO'); if (o) { o.classList.remove('mini'); return; }
-    o = document.createElement('div'); o.id = 'aoAdmO'; o.innerHTML = '<div class="hd"><span>🛠️ Yönetici</span><button class="fx" title="Tam ekran / küçük">⤢</button><button class="x">✕ Kapat</button></div><iframe src="/yonetim?embed=1"></iframe>';
-    o.querySelector('.x').onclick = function () { userClosed = true; o.remove(); var t = document.getElementById('aoAdmTab'); if (t) t.style.display = 'none'; clearInterval(miniT); };
+    o = document.createElement('div'); o.id = 'aoAdmO'; o.innerHTML = '<div class="hd"><i class="tut"></i><span>🛠️ Yönetici<small class="ip">yukarı kaydır: kapat</small></span><button class="fx" title="Tam ekran / küçük">⤢</button><button class="x">✕ Kapat</button></div><iframe src="/yonetim?embed=1"></iframe>';
+    function kapat() { userClosed = true; o.remove(); var t = document.getElementById('aoAdmTab'); if (t) t.style.display = 'none'; clearInterval(miniT); }
+    o.querySelector('.x').onclick = kapat;
+    (function () { /* dikeyde: alttaki başlıktan tutup yukarı kaydırınca panel kapanır, oyuna dönülür */
+      var hd = o.querySelector('.hd'), y0 = null, dy = 0;
+      if (!(window.matchMedia && matchMedia('(orientation:portrait)').matches)) { var ip = o.querySelector('.ip'); if (ip) ip.style.display = 'none'; }
+      hd.addEventListener('pointerdown', function (e) { if (e.target.closest('button') || !matchMedia('(orientation:portrait)').matches) return; y0 = e.clientY; dy = 0; o.style.transition = 'none'; try { hd.setPointerCapture(e.pointerId); } catch (x) {} });
+      hd.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.min(0, e.clientY - y0); o.style.transform = 'translateY(' + dy + 'px)'; });
+      function bit() { if (y0 === null) return; y0 = null; o.style.transition = ''; if (dy < -50) { o.style.transform = 'translateY(-100%)'; setTimeout(kapat, 220); } else o.style.transform = ''; }
+      hd.addEventListener('pointerup', bit); hd.addEventListener('pointercancel', bit);
+    })();
     o.querySelector('.fx').onclick = function () { o.classList.toggle('full'); };
     document.body.appendChild(o);
     var tab = document.getElementById('aoAdmTab'); if (!tab) { tab = document.createElement('div'); tab.id = 'aoAdmTab'; tab.textContent = '🛠️ Panel'; tab.onclick = function () { var x = document.getElementById('aoAdmO'); if (x) { x.classList.remove('mini'); tab.style.display = 'none'; x.dataset.manual = '1'; } }; document.body.appendChild(tab); }
@@ -404,15 +415,11 @@ window.AO_PUAN = (function () {
   window.addEventListener('offline', boya);
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', basla); else basla();
 })();
-// iPhone (iOS 26): saatin/pilin altındaki şeritte sistem yazıları ve düğmeleri bulanıklaştırıyor.
-// Ana ekrandan açılan oyunda telefon dik tutulurken en üstteki düğmeler ve isim bu şeridin altına indirilir.
-// (Bütün sayfalar üst boşluğu --sa_top'tan alır; yan çevrilmiş Okey/Tavla'nın kendi ayarına dokunulmaz.)
+// iPhone ana ekran uygulaması: saatin altındaki şerit bulanık ve dokunuşları iPhone alıyor.
+// Yalnız yönetici paneli bu şeridin altından başlar (oyun sayfalarının yerleşimi değişmez).
 (function () {
   if (window !== window.top) return;
   var ios = /iPhone|iPod/.test(navigator.userAgent);
   var sa = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
-  if (!ios || !sa) return;
-  var st = document.createElement('style'); st.id = 'aoUstPay';
-  st.textContent = '@media (orientation:portrait){html:not(.frot){--sa_top:calc(env(safe-area-inset-top,0px) + 56px)!important}}';
-  (document.head || document.documentElement).appendChild(st);
+  if (ios && sa) document.documentElement.classList.add('ao-iosapp');
 })();
