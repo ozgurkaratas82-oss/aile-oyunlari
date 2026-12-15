@@ -1,0 +1,98 @@
+diff --git a/src/admin.js b/src/admin.js
+index 558d856..1954c19 100644
+--- a/src/admin.js
++++ b/src/admin.js
+@@ -21,3 +21,4 @@ const ON = {}; // anahtar -> { ad, yer, t, ids }
+ const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak' };
+-function nabiz(ad, ids, yer, durum) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '' }; } // durum: online masada / bilgisayara karşı / boşta
++function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
++function masadaVar(id) { const now = Date.now(); return !!id && Object.values(ON).some((x) => x.masa === id && now - x.t < 30e3); } // masada çevrimiçi oyuncu var mı (son 30 sn) // durum: online masada / bilgisayara karşı / boşta
+ function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, durum: x.durum || '', engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
+@@ -111,3 +112,3 @@ function nabizCevap(b, yer) {
+   const ad = txt(b.ad, 20), ids = Array.isArray(b.ids) ? b.ids.slice(0, 3).map(String) : [];
+-  if (ad) nabiz(ad, ids, yer, b.durum);
++  if (ad) nabiz(ad, ids, yer, b.durum, b.masa);
+   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
+@@ -115,2 +116,2 @@ function nabizCevap(b, yer) {
+   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
+-module.exports = { izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
++module.exports = { masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
+diff --git a/src/batakserver.js b/src/batakserver.js
+index 332094a..db1c99f 100644
+--- a/src/batakserver.js
++++ b/src/batakserver.js
+@@ -24,3 +24,3 @@ const modeName = (m) => (m === 'ihale' ? 'İhaleli' : 'Koz Maça');
+ function lobbyList() {
+-  return Object.values(tables).filter((t) => !t.botGame && t.seats.some((x) => x && !x.bot)).map((t) => ({ // bilgisayara karşı oyunlar listede görünmez
++  return Object.values(tables).filter((t) => !t.botGame && !t.emptySince && t.seats.some((x) => x && !x.bot)).map((t) => ({ // bilgisayara karşı oyunlar listede görünmez
+     id: t.id, mode: t.mode, phase: t.phase, round: t.round, rounds: t.rounds,
+@@ -262,7 +262,8 @@ setInterval(() => {
+   for (const t of Object.values(tables)) {
+-    if ([...bkClients].some((c) => c.table === t.id)) { t.emptySince = 0; continue; }
+-    if (!t.emptySince) { t.emptySince = now; continue; }
+-    if (now - t.emptySince > 48 * 3600e3) kill(t); // yarım kalan oyun 2 gün saklanır (Devam Et)
++    if ([...bkClients].some((c) => c.table === t.id)) { if (t.emptySince) { t.emptySince = 0; pushLobby(); } continue; }
++    if (!t.emptySince) { t.emptySince = now; if (!t.botGame) pushLobby(); continue; }
++    if (t.botGame) { if (now - t.emptySince > 48 * 3600e3) kill(t); } // bilgisayara karşı yarım oyun 2 gün saklanır (Devam Et)
++    else if (now - t.emptySince > (t.phase === 'wait' ? 2 : 15) * 60e3) kill(t); // online masa: başında kimse yoksa bekleyen 2 dk, oyun 15 dk sonra kapanır
+   }
+-}, 60000);
++}, 20000);
+ function adminAct(islem, id, k) {
+diff --git a/src/fs.js b/src/fs.js
+index be6c931..d0c53b8 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -549,3 +549,3 @@ window.AO_DAVET = (function () {
+   function dinle() { clearTimeout(tm); tm = setTimeout(dinle, 5000); if (D.hidden || !LS('tb_name') || navigator.onLine === false) return;
+-    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '' }).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
++    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', masa: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa || ''; } catch (e) { return ''; } })() }).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
+       (r.yanitlar || []).forEach(function (y) { tost(y.kabul ? '✅ ' + y.ad + ' geliyor!' : '🙁 ' + y.ad + ' şimdi gelemiyor.'); }); }); }
+diff --git a/src/fs.txt b/src/fs.txt
+index be6c931..d0c53b8 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -549,3 +549,3 @@ window.AO_DAVET = (function () {
+   function dinle() { clearTimeout(tm); tm = setTimeout(dinle, 5000); if (D.hidden || !LS('tb_name') || navigator.onLine === false) return;
+-    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '' }).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
++    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', masa: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa || ''; } catch (e) { return ''; } })() }).then(function (r) { if (!r || !r.ok) return; (r.davetler || []).slice(-1).forEach(geldi);
+       (r.yanitlar || []).forEach(function (y) { tost(y.kabul ? '✅ ' + y.ad + ' geliyor!' : '🙁 ' + y.ad + ' şimdi gelemiyor.'); }); }); }
+diff --git a/src/okeyserver.js b/src/okeyserver.js
+index 291a7dc..9ac14d3 100644
+--- a/src/okeyserver.js
++++ b/src/okeyserver.js
+@@ -26,3 +26,3 @@ function evSeat(t, pid) { const s = seatOf(t, pid); if (s >= 0) return s; const
+ function lobbyList() {
+-  return Object.values(tables).map((t) => ({
++  return Object.values(tables).filter((t) => !t.emptySince).map((t) => ({ // başında kimse olmayan masa listede görünmez
+     id: t.id, mode: t.mode, phase: t.phase, hand: t.hand,
+@@ -383,8 +383,8 @@ setInterval(() => {
+     const anyone = [...okClients].some((c) => c.table === t.id);
+-    if (anyone) { t.emptySince = 0; continue; }
+-    if (!t.emptySince) { t.emptySince = now; continue; }
+-    if (now - t.emptySince > 15 * 60e3) { clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
++    if (anyone) { if (t.emptySince) { t.emptySince = 0; gone = true; } continue; }
++    if (!t.emptySince) { t.emptySince = now; gone = true; continue; }
++    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
+   }
+   if (gone) pushLobby();
+-}, 60000);
++}, 20000);
+ // bağlantısı kopan oyuncu (şarjı bitti, internet gitti) 60 sn içinde dönmezse yerine robot otursun; diğerleri oyuna devam etsin
+diff --git a/src/server.js b/src/server.js
+index 0a6bba0..2a53370 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -530,3 +530,3 @@ const server = http.createServer(async (req, res) => {
+       if (p === '/api/davet') { const r = ADM.davetEt(b); /* davetler yöneticiyi rahatsız etmesin: bildirim yok */ return json(res, 200, r); }
+-      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad))); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
++      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad))); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
+       return json(res, 200, ADM.davetYanit(b.ad, b.id, b.kabul)); }
+@@ -877,3 +877,6 @@ setInterval(() => {
+     const idle = now - (t.touched || (t.touched = now)), hasBot = (t.players.w && t.players.w.bot) || (t.players.b && t.players.b.bot);
+-    if (idle > (hasBot ? 10 : 30) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; }
++    if (idle > (hasBot ? 10 : 30) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; continue; }
++    if (!hasBot) { /* online masa: başında çevrimiçi kimse yoksa bekleyen masa 2 dk, başlamış oyun 15 dk sonra kapanır */
++      if (ADM.masadaVar(id)) t.bosSince = 0; else if (!t.bosSince) t.bosSince = now;
++      else if (now - t.bosSince > ((!t.players.w || !t.players.b || t.phase === 'waiting') ? 2 : 15) * 60e3) { clearTimeout(tTimers[id]); delete S.tavla[id]; gone = true; AL.add('tavla', '🧹 ' + t.name + ' kapandı (başında kimse yoktu)'); } }
+   }
