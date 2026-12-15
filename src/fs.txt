@@ -604,6 +604,6 @@ window.AO_DAVET = (function () {
     pKur(); var anah = m.masa || ('lobi:' + m.oyun); if (pMasa !== anah) { pMasa = anah; pSira = false; pIlk = !m.kapali; pAc(false); pT = Date.now(); pYukle(); } /* yeni online masa: çağrılabilecek biri varsa pencere kendiliğinden açılır, yoksa küçük sekme kalır */
     var sira = false; try { sira = !!(window.AO_SIRA && AO_SIRA()); } catch (e) {} if (sira && !pSira && pAcik) pAc(false); pSira = pSira || sira; /* oyun başlayıp sıra gelince kendini toplar */
     if (Date.now() - pT > (pAcik ? 6000 : 15000)) { pT = Date.now(); pYukle(); } }
-  setInterval(function () { if (!D.hidden) pBak(); }, 2000);
+  setInterval(function () { if (!D.hidden) pBak(); }, 1000);
   return { sheet: sheet, kodSor: kodSor, linkKodu: linkKodu };
 })();

@@ -2639,7 +2639,8 @@ setTimeout(() => { if (autoJoinFromLink()) return; if (/[?&]online=1/.test(locat
 // yönetici çekmecesi sıra bende olunca küçülsün; şikâyette masadaki kişiler listelensin
 window.AO_SIRA = () => !!(G && G.turn === 0 && G.phase !== 'over' && !NET.watch);
 window.AO_MASA = () => { const me = (LSg('tb_name') || '').toLocaleLowerCase('tr'); const L = NET.on && NET.snap ? NET.snap.seats.filter((x) => x && !x.bot).map((x) => x.name) : [];
-  if (!NET.id && !$('startMenu').classList.contains('hidden') && !$('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', lobi: true, kisiler: [], bot: false, link: dvBase() + '/okey?online=1' }; /* online giriş ekranı: sağdaki çevrimiçi penceresi burada da */
+  if (!$('startMenu').classList.contains('hidden') && $('smRoom').classList.contains('hidden')) { if ($('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', kisiler: [], bot: false, link: '' }; } /* menü açıkken: Bilgisayara Karşı seçiliyse çevrimiçi penceresi yok (arkada masa olsa bile) */
+  if (!$('startMenu').classList.contains('hidden') && !$('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', lobi: true, kisiler: [], bot: false, link: dvBase() + '/okey?online=1' }; /* online giriş ekranı: sağdaki çevrimiçi penceresi burada da */
   return { oyun: 'Okey', masa: NET.id ? NET.id : '', kisiler: L.filter((n) => n.toLocaleLowerCase('tr') !== me), bot: false, link: NET.id ? dvBase() + '/okey?masa=' + NET.id : '' }; };
 window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) => endHand(w, t, o, c), THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
