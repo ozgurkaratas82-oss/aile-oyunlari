@@ -1,0 +1,68 @@
+// Aile Oyunları — telefonda saklama (internetsiz açılış) ve güncelleme
+// Sürüm ve dosya listesini sunucu doldurur. Yeni sürümde yalnızca DEĞİŞEN dosyalar indirilir.
+// Yeni sürüm oyunun ortasında asla devreye girmez: ana menüde "Yenile" denince ya da uygulama kapanıp açılınca geçilir.
+var SURUM = '__SURUM__';
+var LISTE = __LISTE__; // { adres: içerik özeti } — telefona önceden kaydedilenler
+var RH = __RH__; // bütün resimlerin özeti: değişen resim yeniden iner
+var AD = 'ao-' + SURUM, RESIM = 'ao-resim';
+var CANLI = /^\/(api|events|okey\/events|batak\/events|call|qr\.svg|sw\.js|yonetim|yonetici|cagepreview|t3dpreview)/;
+function anahtar(p) { return p === '/batak' ? '/iskambil' : p; }
+function eskiBul(url, h) { // önceki sürümde aynı dosya varsa yeniden indirme
+  return caches.keys().then(function (ks) {
+    var i = 0;
+    function dene() {
+      if (i >= ks.length) return null; var k = ks[i++]; if (k === AD || k.indexOf('ao-') !== 0) return dene();
+      return caches.open(k).then(function (c) { return c.match(url); }).then(function (r) { return r && r.headers.get('x-ao-h') === h ? r : dene(); });
+    }
+    return dene();
+  });
+}
+function koy(c, url, h, r) {
+  return r.blob().then(function (b) { var hd = new Headers(r.headers); hd.set('x-ao-h', h); hd.delete('content-encoding'); hd.delete('content-length'); return c.put(url, new Response(b, { status: 200, headers: hd })); });
+}
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(AD).then(function (c) {
+    return Promise.all(Object.keys(LISTE).map(function (url) {
+      var h = LISTE[url];
+      return c.match(url).then(function (var0) {
+        if (var0 && var0.headers.get('x-ao-h') === h) return;
+        return eskiBul(url, h).then(function (old) {
+          if (old) return koy(c, url, h, old);
+          return fetch(url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return koy(c, url, h, r); });
+        });
+      });
+    }));
+  }));
+  // ilk kurulumda hemen devreye gir (eski sürüm yok, oyun bölünmez)
+  if (!self.registration.active) self.skipWaiting();
+});
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('ao-') === 0 && k !== AD && k !== RESIM; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); });
+var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aile Oyunları</title></head>' +
+  '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a1640;color:#fff;font:600 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:20px;box-sizing:border-box">' +
+  '<div><div style="font-size:54px">📴</div><h2 style="margin:8px 0">İnternet yok</h2><p style="opacity:.85;line-height:1.45">Bu bölüm için internet gerekli.<br>Tavla, Okey ve Batak\'ı bilgisayara karşı internetsiz oynayabilirsin.</p>' +
+  '<a href="/" style="display:inline-block;margin-top:10px;background:#f2c14e;color:#3a2410;text-decoration:none;border-radius:14px;padding:12px 22px;font-weight:900">🏠 Ana Menü</a></div></body></html>';
+self.addEventListener('fetch', function (e) {
+  var q = e.request; if (q.method !== 'GET') return;
+  var u = new URL(q.url); if (u.origin !== location.origin) return;
+  var p = u.pathname;
+  if (p === '/__surum') { e.respondWith(new Response(SURUM, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } })); return; }
+  if (CANLI.test(p)) return; // canlı oyun ve sunucu işleri hep internetten
+  if (q.mode === 'navigate') {
+    var k = anahtar(p);
+    e.respondWith(caches.open(AD).then(function (c) { return LISTE[k] ? c.match(k) : null; }).then(function (r) {
+      return r || fetch(q).catch(function () { return new Response(CEVRIMDISI, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }); });
+    }));
+    return;
+  }
+  if (LISTE[p]) { e.respondWith(caches.open(AD).then(function (c) { return c.match(p); }).then(function (r) { return r || fetch(q); })); return; }
+  if (/^\/img\//.test(p) || /^\/icon-\d+\.png$/.test(p)) { // resimler: bir kez inince telefonda kalır
+    var h = RH[p.replace(/^\/img\//, '').replace(/\.\w+$/, '')] || '';
+    e.respondWith(caches.match(p).then(function (r) {
+      if (r && (!h || r.headers.get('x-ao-h') === h)) return r;
+      return fetch(q).then(function (n) { if (n.ok) { var cl = n.clone(); caches.open(RESIM).then(function (c) { return koy(c, p, h, cl); }).catch(function () {}); } return n; }).catch(function () { return r || Response.error(); });
+    }));
+  }
+});
