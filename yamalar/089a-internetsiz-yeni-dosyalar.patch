@@ -1,0 +1,474 @@
+diff --git a/pb/src/batakyerel.js b/src/batakyerel.js
+new file mode 100644
+index 0000000..93bcf70
+--- /dev/null
++++ b/src/batakyerel.js
+@@ -0,0 +1,77 @@
++// Aile Oyunları — Batak bilgisayara karşı oyun telefonun içinde çalışır (internet olmasa da oynanır).
++// Sunucudaki masa kodunun aynısı (batakserver.js) tarayıcıda çalışır; sayfa sunucuyla konuşuyormuş gibi konuşur.
++// Online masalar eskisi gibi sunucuda kalır. Yerel masaların numarası 'y' ile başlar.
++const BK = require('./batakserver.js');
++const B = require('./batakrules.js');
++const KEY = 'batak_yerel';
++const realFetch = window.fetch.bind(window);
++const RealES = window.EventSource;
++window.__aoFetch = window.__aoFetch || realFetch;
++const isY = (id) => typeof id === 'string' && /^y/.test(id);
++
++function save() {
++  try {
++    const keep = {};
++    for (const [id, t] of Object.entries(BK.tables)) if (isY(id) && (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back))) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) ? undefined : v)));
++    localStorage.setItem(KEY, JSON.stringify(keep));
++  } catch (e) {}
++}
++// açılışta yarım oyunlar kaldığı yerden (sunucunun yeniden açılışta yaptığının aynısı)
++(function restore() {
++  let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
++  for (const [id, t] of Object.entries(d)) {
++    if (!isY(id) || Date.now() - (t.touched || 0) > 7 * 24 * 3600e3) continue; // telefonda bir hafta saklanır
++    t.izin = {}; BK.tables[id] = t;
++    try {
++      if (t.trick && t.trick.length === 4) { const w = B.winning(t.trick, t.trump).s; t.last = { cards: t.trick, w }; t.trick = []; t.turn = w; t.turnAt = Date.now(); if (!t.hands[0].length) { BK._t.endRound(t); continue; } }
++      if (t.phase === 'end' || t.phase === 'over') t.nextTO = setTimeout(() => BK._t.nextRound(t), 20000);
++      if (t.turnAt) t.turnAt = Date.now(); BK._t.schedule(t);
++    } catch (e) { delete BK.tables[id]; }
++  }
++})();
++
++function local(act, b) {
++  return new Promise((ok) => {
++    BK.api(act, b, null, (res, code, obj) => { save(); ok(new Response(JSON.stringify(obj), { status: code, headers: { 'Content-Type': 'application/json' } })); });
++  });
++}
++window.fetch = function (u, o) {
++  try {
++    if (typeof u === 'string' && u.indexOf('/api/batak/') === 0 && o && o.body) {
++      const act = u.slice(11); const b = JSON.parse(o.body);
++      if ((act === 'create' && b.bots && navigator.onLine === false) || isY(b.id)) return local(act, b);
++      // internet varken eskisi gibi sunucuda; sunucuya ulaşılamazsa bilgisayara karşı oyun telefonda başlar
++      if (act === 'create' && b.bots) return realFetch(u, o).catch(() => local(act, b));
++    }
++  } catch (e) {}
++  return realFetch(u, o);
++};
++
++// yerel masanın olay akışı (sunucudaki /batak/events'in aynısı, ağsız)
++function FakeES(url) {
++  const me = this; const L = {}; let closeFn = null;
++  this.readyState = 0; this.onerror = null; this.onopen = null;
++  this.addEventListener = (ev, fn) => { (L[ev] = L[ev] || []).push(fn); };
++  this.removeEventListener = (ev, fn) => { L[ev] = (L[ev] || []).filter((x) => x !== fn); };
++  this.close = () => { if (me.readyState === 2) return; me.readyState = 2; if (closeFn) { const f = closeFn; closeFn = null; f(); } save(); };
++  const res = {
++    writeHead() {},
++    write(s) {
++      if (me.readyState === 2) return;
++      const m = /^event: (\w+)\ndata: ([\s\S]*)\n\n$/.exec(s); if (!m) return;
++      const ev = m[1], data = m[2]; if (ev === 'table' || ev === 'gone') save();
++      setTimeout(() => { if (me.readyState === 2) return; (L[ev] || []).forEach((fn) => { try { fn({ data }); } catch (e) { console.error(e); } }); }, 0);
++    },
++  };
++  const req = { on(ev, fn) { if (ev === 'close') closeFn = fn; } };
++  setTimeout(() => { if (me.readyState === 2) return; me.readyState = 1; try { me.onopen && me.onopen({}); } catch (e) {} BK.events(req, res, new URL(url, location.href)); }, 0);
++}
++FakeES.CONNECTING = 0; FakeES.OPEN = 1; FakeES.CLOSED = 2;
++window.EventSource = function (url, opt) {
++  try { const u = new URL(url, location.href); if (u.pathname === '/batak/events' && isY(u.searchParams.get('table') || '')) return new FakeES(url); } catch (e) {}
++  return new RealES(url, opt);
++};
++window.EventSource.CONNECTING = 0; window.EventSource.OPEN = 1; window.EventSource.CLOSED = 2;
++window.addEventListener('pagehide', save);
++document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
++window.BKY = { tables: BK.tables, save };
+diff --git a/pb/src/derle.cjs b/src/derle.cjs
+new file mode 100644
+index 0000000..183db1e
+--- /dev/null
++++ b/src/derle.cjs
+@@ -0,0 +1,88 @@
++// Aile Oyunları — oyun dosyalarını derler (yerelde ve GitHub'da aynı betik çalışır)
++//  1) 3D motoru (three.js) tek ortak dosya olur: /three.js  (önceden 5 oyun dosyasının her birinde ayrı kopyası vardı)
++//  2) Oyun dosyaları ortak motoru kullanacak biçimde derlenir (*.bundle.txt)
++//  3) Resimler WebP'ye çevrilir (görüntü aynı, dosya çok daha küçük): imgsw.bundle.txt
++//  4) Tarayıcıda çalışan Batak (internetsiz, bilgisayara karşı): batakyerel.bundle.txt
++const fs = require('fs'), path = require('path');
++const esbuild = require('esbuild');
++const S = __dirname;
++const J = (f) => path.join(S, f);
++const GAMES = ['okey3d', 'tavla3d', 'tombala3d', 'cage3d', 'tcard3d'];
++
++async function main() {
++  // --- 1) ortak 3D motoru: yalnızca oyunların kullandığı parçalar ---
++  const used = new Set();
++  for (const g of GAMES) for (const m of fs.readFileSync(J(g + '.js'), 'utf8').matchAll(/THREE\.([A-Za-z_$][\w$]*)/g)) used.add(m[1]);
++  const names = [...used].sort();
++  fs.writeFileSync(J('three.gen.js'),
++    '// otomatik üretilir (derle.cjs)\nimport { ' + names.join(', ') + " } from 'three';\n" +
++    "import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';\n" +
++    "import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';\n" +
++    'window.__T3 = { THREE: { ' + names.join(', ') + ' }, RoomEnvironment, RoundedBoxGeometry };\n');
++  await esbuild.build({ entryPoints: [J('three.gen.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J('three.bundle.txt'), logLevel: 'warning', nodePaths: [path.join(S, '..', 'node_modules')] });
++  fs.unlinkSync(J('three.gen.js'));
++
++  // --- 2) oyun dosyaları: 'three' ortak dosyadan gelir ---
++  const ortak = {
++    name: 'ortak-three',
++    setup(b) {
++      b.onResolve({ filter: /^three(\/.*)?$/ }, (a) => ({ path: a.path, namespace: 'ortak' }));
++      b.onLoad({ filter: /.*/, namespace: 'ortak' }, (a) => ({
++        contents: a.path === 'three' ? 'if(!window.__T3) throw new Error("3D motoru yüklenmedi");\nmodule.exports = window.__T3.THREE;' : 'module.exports = window.__T3;',
++        loader: 'js',
++      }));
++    },
++  };
++  for (const g of GAMES) await esbuild.build({ entryPoints: [J(g + '.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J(g + '.bundle.txt'), logLevel: 'warning', plugins: [ortak] });
++  await esbuild.build({ entryPoints: [J('call.js')], minify: true, target: ['safari13', 'chrome80'], outfile: J('call.js.txt'), logLevel: 'warning' });
++
++  // --- 4) tarayıcıda çalışan Batak ---
++  const yerelShim = {
++    name: 'yerel',
++    setup(b) {
++      const map = { crypto: 'yerel-crypto.js', './ranks.js': 'yerel-ranks.js', './stats.js': 'yerel-bos.js', './names.js': 'yerel-bos.js', './adminlog.js': 'yerel-bos.js', './admin.js': 'yerel-bos.js' };
++      b.onResolve({ filter: /^(crypto|\.\/(ranks|stats|names|adminlog|admin)\.js)$/ }, (a) => ({ path: J(map[a.path]) }));
++    },
++  };
++  await esbuild.build({ entryPoints: [J('batakyerel.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J('batakyerel.bundle.txt'), logLevel: 'warning', plugins: [yerelShim], define: { 'process.env': '{}' } });
++  await esbuild.build({ entryPoints: [J('tavlayerel.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J('tavlayerel.bundle.txt'), logLevel: 'warning', plugins: [yerelShim], define: { 'process.env': '{}' } });
++
++  // --- 3) resimler WebP: GÖRÜNTÜ BOZULMAZ ---
++  // Her resim için: önce kayıpsız (pikseller birebir aynı) denenir; olmazsa en yüksek kaliteden başlayıp
++  // orijinaliyle piksel piksel karşılaştırılır, yalnız göze fark edilmeyen (PSNR ≥ 45 dB) sonuç kabul edilir.
++  // Hiçbiri tutmazsa ya da küçülmezse resim ORİJİNAL kalır. Kullanıcının kendi fotoğrafları (u_*) hiç değiştirilmez.
++  let sharp = null; try { sharp = require('sharp'); } catch (e) { console.log('sharp yok: resimler olduğu gibi kalır'); }
++  const crypto = require('crypto');
++  const AYAR = 'v2-45db';
++  async function raw(b) { const { data } = await sharp(b).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return data; }
++  function psnr(a, b) { if (a.length !== b.length) return 0; let s = 0; for (let i = 0; i < a.length; i += 4) { const x = a[i + 3] / 255, y = b[i + 3] / 255; for (let c = 0; c < 3; c++) { const d = a[i + c] * x - b[i + c] * y; s += d * d; } const d = a[i + 3] - b[i + 3]; s += d * d; } const m = s / a.length; return m === 0 ? 99 : 10 * Math.log10(65025 / m); }
++  async function kucult(k, src, kayipsizZorunlu) {
++    const md = await sharp(src).metadata(); if (md.format === 'webp') return '';
++    const A = await raw(src), sinir = src.length * 0.9;
++    const ll = await sharp(src).webp({ lossless: true, effort: 6 }).toBuffer();
++    if (ll.length < sinir) return ll.toString('base64'); // kayıpsız ve küçük: en iyisi
++    if (kayipsizZorunlu) return '';
++    for (const q of [80, 85, 90, 94, 97]) {
++      const w = await sharp(src).webp({ quality: q, effort: 6, alphaQuality: 100, smartSubsample: true }).toBuffer();
++      if (w.length >= sinir) break; // daha yüksek kalite daha da büyük olur
++      if (psnr(A, await raw(w)) >= 45) return w.toString('base64');
++    }
++    return '';
++  }
++  async function grup(harita, dosya, filtre, kayipsiz) {
++    const F = J(dosya); let old = {}; try { old = JSON.parse(fs.readFileSync(F, 'utf8')); } catch (e) {}
++    if (!sharp) { fs.writeFileSync(F, JSON.stringify(old)); return; }
++    const out = {}, hepsi = {};
++    for (const [k, b64] of Object.entries(harita)) {
++      if (!b64 || !filtre(k)) continue;
++      const src = Buffer.from(b64, 'base64'); const h = AYAR + crypto.createHash('sha1').update(src).digest('hex').slice(0, 12);
++      if (old.__h && old.__h[k] === h) { hepsi[k] = h; if (old[k]) out[k] = old[k]; continue; } // değişmeyen resmi yeniden çevirme
++      let w = ''; try { w = await kucult(k, src, kayipsiz(k)); } catch (e) { w = ''; }
++      hepsi[k] = h; if (w) out[k] = { w };
++    }
++    out.__h = hepsi; fs.writeFileSync(F, JSON.stringify(out));
++  }
++  await grup(Object.assign({}, require('./imgs.js'), require('./imgs2.js')), 'imgsw.bundle.txt', (k) => !/^u_/.test(k), () => false);
++  await grup(require('./tiles.js'), 'tilesw.bundle.txt', () => true, (k) => /^n/.test(k)); // taşların kabartma haritası: yalnız kayıpsız
++}
++main().then(() => console.log('DERLENDI')).catch((e) => { console.error(e); process.exit(1); });
+diff --git a/pb/src/sw.txt b/src/sw.txt
+new file mode 100644
+index 0000000..c106cbd
+--- /dev/null
++++ b/src/sw.txt
+@@ -0,0 +1,68 @@
++// Aile Oyunları — telefonda saklama (internetsiz açılış) ve güncelleme
++// Sürüm ve dosya listesini sunucu doldurur. Yeni sürümde yalnızca DEĞİŞEN dosyalar indirilir.
++// Yeni sürüm oyunun ortasında asla devreye girmez: ana menüde "Yenile" denince ya da uygulama kapanıp açılınca geçilir.
++var SURUM = '__SURUM__';
++var LISTE = __LISTE__; // { adres: içerik özeti } — telefona önceden kaydedilenler
++var RH = __RH__; // bütün resimlerin özeti: değişen resim yeniden iner
++var AD = 'ao-' + SURUM, RESIM = 'ao-resim';
++var CANLI = /^\/(api|events|okey\/events|batak\/events|call|qr\.svg|sw\.js|yonetim|yonetici|cagepreview|t3dpreview)/;
++function anahtar(p) { return p === '/batak' ? '/iskambil' : p; }
++function eskiBul(url, h) { // önceki sürümde aynı dosya varsa yeniden indirme
++  return caches.keys().then(function (ks) {
++    var i = 0;
++    function dene() {
++      if (i >= ks.length) return null; var k = ks[i++]; if (k === AD || k.indexOf('ao-') !== 0) return dene();
++      return caches.open(k).then(function (c) { return c.match(url); }).then(function (r) { return r && r.headers.get('x-ao-h') === h ? r : dene(); });
++    }
++    return dene();
++  });
++}
++function koy(c, url, h, r) {
++  return r.blob().then(function (b) { var hd = new Headers(r.headers); hd.set('x-ao-h', h); hd.delete('content-encoding'); hd.delete('content-length'); return c.put(url, new Response(b, { status: 200, headers: hd })); });
++}
++self.addEventListener('install', function (e) {
++  e.waitUntil(caches.open(AD).then(function (c) {
++    return Promise.all(Object.keys(LISTE).map(function (url) {
++      var h = LISTE[url];
++      return c.match(url).then(function (var0) {
++        if (var0 && var0.headers.get('x-ao-h') === h) return;
++        return eskiBul(url, h).then(function (old) {
++          if (old) return koy(c, url, h, old);
++          return fetch(url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return koy(c, url, h, r); });
++        });
++      });
++    }));
++  }));
++  // ilk kurulumda hemen devreye gir (eski sürüm yok, oyun bölünmez)
++  if (!self.registration.active) self.skipWaiting();
++});
++self.addEventListener('activate', function (e) {
++  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('ao-') === 0 && k !== AD && k !== RESIM; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
++});
++self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); });
++var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aile Oyunları</title></head>' +
++  '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a1640;color:#fff;font:600 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:20px;box-sizing:border-box">' +
++  '<div><div style="font-size:54px">📴</div><h2 style="margin:8px 0">İnternet yok</h2><p style="opacity:.85;line-height:1.45">Bu bölüm için internet gerekli.<br>Tavla, Okey ve Batak\'ı bilgisayara karşı internetsiz oynayabilirsin.</p>' +
++  '<a href="/" style="display:inline-block;margin-top:10px;background:#f2c14e;color:#3a2410;text-decoration:none;border-radius:14px;padding:12px 22px;font-weight:900">🏠 Ana Menü</a></div></body></html>';
++self.addEventListener('fetch', function (e) {
++  var q = e.request; if (q.method !== 'GET') return;
++  var u = new URL(q.url); if (u.origin !== location.origin) return;
++  var p = u.pathname;
++  if (p === '/__surum') { e.respondWith(new Response(SURUM, { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } })); return; }
++  if (CANLI.test(p)) return; // canlı oyun ve sunucu işleri hep internetten
++  if (q.mode === 'navigate') {
++    var k = anahtar(p);
++    e.respondWith(caches.open(AD).then(function (c) { return LISTE[k] ? c.match(k) : null; }).then(function (r) {
++      return r || fetch(q).catch(function () { return new Response(CEVRIMDISI, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }); });
++    }));
++    return;
++  }
++  if (LISTE[p]) { e.respondWith(caches.open(AD).then(function (c) { return c.match(p); }).then(function (r) { return r || fetch(q); })); return; }
++  if (/^\/img\//.test(p) || /^\/icon-\d+\.png$/.test(p)) { // resimler: bir kez inince telefonda kalır
++    var h = RH[p.replace(/^\/img\//, '').replace(/\.\w+$/, '')] || '';
++    e.respondWith(caches.match(p).then(function (r) {
++      if (r && (!h || r.headers.get('x-ao-h') === h)) return r;
++      return fetch(q).then(function (n) { if (n.ok) { var cl = n.clone(); caches.open(RESIM).then(function (c) { return koy(c, p, h, cl); }).catch(function () {}); } return n; }).catch(function () { return r || Response.error(); });
++    }));
++  }
++});
+diff --git a/pb/src/tavlayerel.js b/src/tavlayerel.js
+new file mode 100644
+index 0000000..8c0b9a0
+--- /dev/null
++++ b/src/tavlayerel.js
+@@ -0,0 +1,178 @@
++// Aile Oyunları — Tavla bilgisayara karşı oyun telefonun içinde çalışır (internet olmasa da oynanır).
++// Kurallar ve bilgisayarın aklı sunucudakiyle aynı dosya (tavla.js); masa akışı sunucudakinin aynısı.
++// Online masalar eskisi gibi sunucuda kalır. Yerel masanın numarası 'y' ile başlar.
++const T = require('./tavla.js');
++const RK = require('./ranks.js');
++const STAT = require('./stats.js');
++const KEY = 'tavla_yerel';
++const tavla = {}; const tTimers = {}; let listeners = [];
++
++function save() { try { const keep = {}; for (const [id, t] of Object.entries(tavla)) keep[id] = t; localStorage.setItem(KEY, JSON.stringify(keep)); } catch (e) {} }
++function state() {
++  return Object.values(tavla).map((t) => ({
++    id: t.id, name: t.name, target: t.target, score: t.score, players: t.players, pos: t.pos, turn: t.turn,
++    phase: t.phase, dice: t.dice, rolled: t.rolled, rollId: t.rollId, opening: t.opening, msg: t.msg,
++    last: t.last, legal: t.phase === 'move' ? T.legalAll(t.pos, t.turn, t.dice) : [], canUndo: !!(t.turnStart && t.phase === 'move' && t.moved),
++    winner: t.winner, created: t.created, yerel: true,
++  }));
++}
++function broadcastTavla() { save(); const st = state(); listeners.forEach((fn) => { try { fn(st); } catch (e) { console.error(e); } }); }
++function announce() {}
++function tSeat(t, uid) { return t.players.w && t.players.w.uid === uid ? 'w' : t.players.b && t.players.b.uid === uid ? 'b' : null; }
++function tOther(c) { return c === 'w' ? 'b' : 'w'; }
++function tLater(t, ms, fn) { clearTimeout(tTimers[t.id]); tTimers[t.id] = setTimeout(() => { if (tavla[t.id] === t) fn(); }, ms); }
++function tStartGame(t, starter) {
++  t.pos = T.initialPos(); t.dice = []; t.rolled = []; t.last = []; t.winner = null; t.turnStart = null; t.moved = false;
++  if (starter) { t.turn = starter; t.phase = 'roll'; t.readyAt = Date.now() + 3200; t.msg = `${t.players[starter].name} başlıyor`; t.opening = null; broadcastTavla(); tBot(t); return; }
++  t.opening = { w: 0, b: 0 }; t.phase = 'opening'; t.turn = null; t.readyAt = Date.now() + 2600;
++  t.msg = 'Kim başlayacak? Herkes bir zar atsın';
++  broadcastTavla(); tOpenBot(t);
++}
++function tOpenBot(t) {
++  const c = ['w', 'b'].find((x) => t.players[x] && t.players[x].bot && !t.opening[x]);
++  if (c) tLater(t, Math.max(1400, (t.readyAt || 0) - Date.now() + 900), () => { if (t.phase === 'opening' && !t.opening[c]) tOpenRoll(t, c); });
++}
++function tOpenRoll(t, c) {
++  t.opening[c] = T.rollDie(); t.rollId++;
++  const a = t.opening.w, b = t.opening.b;
++  if (!a || !b) { t.msg = `${t.players[c].name} ${t.opening[c]} attı. ${t.players[tOther(c)].name} zar atsın`; broadcastTavla(); tOpenBot(t); return; }
++  if (a === b) {
++    t.msg = `İkisi de ${a} attı, berabere! Tekrar atın`; broadcastTavla();
++    tLater(t, 2600, () => { t.opening = { w: 0, b: 0 }; t.rollId++; t.msg = 'Tekrar: herkes bir zar atsın'; broadcastTavla(); tOpenBot(t); });
++    return;
++  }
++  t.msg = `${t.players[a > b ? 'w' : 'b'].name} büyük attı (${Math.max(a, b)}), başlıyor`;
++  broadcastTavla();
++  tLater(t, 3400, () => { t.turn = a > b ? 'w' : 'b'; t.phase = 'roll'; t.readyAt = Date.now() + 3600; broadcastTavla(); tBot(t); });
++}
++function tRoll(t) {
++  const d1 = T.rollDie(), d2 = T.rollDie();
++  t.rolled = [d1, d2]; t.dice = d1 === d2 ? [d1, d1, d1, d1] : [d1, d2]; t.rollId++;
++  t.turnStart = { pos: T.clone(t.pos), dice: t.dice.slice() }; t.moved = false; t.last = [];
++  const legal = T.legalMoves(t.pos, t.turn, t.dice);
++  if (!legal.length) { t.phase = 'nomove'; t.msg = `${t.players[t.turn].name}: oynanacak hamle yok`; broadcastTavla(); tLater(t, 2200, () => tNext(t)); }
++  else { t.phase = 'move'; t.msg = d1 === d2 ? `Çift ${d1}! (${['', 'hep yek', 'dubara', 'dü se', 'dört cihar', 'pencü', 'düşeş'][d1]})` : ''; broadcastTavla(); tBot(t); }
++}
++function tNext(t) { t.turn = tOther(t.turn); t.phase = 'roll'; t.dice = []; t.turnStart = null; t.moved = false; t.msg = ''; broadcastTavla(); tBot(t); }
++function tMove(t, from, to) {
++  const legal = T.legalAll(t.pos, t.turn, t.dice);
++  const m = legal.filter((x) => String(x.from) === String(from) && String(x.to) === String(to)).sort((a, b) => ((a.steps ? a.steps.length : 1) - (b.steps ? b.steps.length : 1)) || (a.die - b.die))[0];
++  if (!m) return false;
++  for (const st of (m.steps || [m])) {
++    const r = T.apply(t.pos, t.turn, st.from, st.to);
++    t.pos = r.pos; t.dice.splice(t.dice.indexOf(st.die), 1); t.moved = true;
++    t.last.push({ from: st.from, to: st.to, hit: r.hit, c: t.turn });
++    if (r.hit) t.msg = `${t.players[t.turn].name} kırdı! 💥`;
++  }
++  if (t.pos.off[t.turn] === 15) { tWin(t); return true; }
++  if (!t.dice.length || !T.legalMoves(t.pos, t.turn, t.dice).length) { t.phase = 'done'; broadcastTavla(); tLater(t, 900, () => tNext(t)); }
++  else broadcastTavla();
++  return true;
++}
++function tWin(t) {
++  const c = t.turn, mars = t.pos.off[tOther(c)] === 0; const pts = mars ? 2 : 1;
++  t.score[c] += pts; t.winner = c; t.dice = []; t.turnStart = null;
++  const match = t.score[c] >= t.target; t.phase = match ? 'matchover' : 'over';
++  tPoints(t, c, pts, match);
++  t.msg = `${t.players[c].name} ${mars ? 'MARS etti! (2 sayı)' : 'eli kazandı (1 sayı)'}` + (match ? ' — MAÇI KAZANDI! 🏆' : '');
++  broadcastTavla();
++  if (!match) tLater(t, 6500, () => tStartGame(t, c));
++}
++// beceri puanı (sunucudakiyle aynı): bilgisayara karşı el +5×yarım (mars +10×yarım), maç +20×yarım
++function tPoints(t, c, pts, match) {
++  const W = t.players[c], L = t.players[tOther(c)]; if (!W || W.bot) { if (match && L && !L.bot) RK.lose(L.name, 'tavla'); return; }
++  const vsBot = !L || L.bot, k = vsBot ? 0.5 : 1;
++  RK.win(W.name, 'tavla', Math.round((pts * 5 + (match ? 20 : 0)) * k));
++  if (match && L && !L.bot) RK.lose(L.name, 'tavla');
++}
++function tBot(t) {
++  const c = t.turn; if (!c || !t.players[c] || !t.players[c].bot) return;
++  if (t.phase === 'roll') tLater(t, Math.max(1100, (t.readyAt || 0) - Date.now() + 600), () => { if (t.phase === 'roll' && t.turn === c) tRoll(t); });
++  else if (t.phase === 'move') {
++    const seq = T.botPlay(t.pos, c, t.dice, t.level); let i = 0;
++    const step = () => { if (t.phase !== 'move' || t.turn !== c) return; const m = seq[i++]; if (!m) return; tMove(t, m.from, m.to); if (t.phase === 'move') tLater(t, 750, step); };
++    tLater(t, 1500, step);
++  }
++}
++const R = (code, obj) => Object.assign({ __code: code }, obj);
++function api(act, b) {
++  const uid = String(b.uid || ''), name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20) || 'Oyuncu';
++  if (!uid) return R(400, { error: 'Kimlik yok.' });
++  if (act === 'create') {
++    for (const k2 of Object.keys(tavla)) { clearTimeout(tTimers[k2]); delete tavla[k2]; } // telefonda tek bilgisayar masası: yenisi eskisinin yerine
++    const id = require('crypto').randomBytes(3).toString('hex');
++    STAT.hit('tavla', 'bot');
++    const t = tavla[id] = { created: Date.now(), id, name: 'Bilgisayar masası', target: 5, score: { w: 0, b: 0 }, players: { w: { uid, name }, b: { uid: 'bot', name: '🤖 Bilgisayar' + ({ kolay: ' (Kolay)', zor: ' (Zor)' }[b.level] || ''), bot: true } }, level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta',
++      pos: T.initialPos(), turn: null, phase: 'waiting', dice: [], rolled: [], rollId: 0, opening: null, msg: '', last: [] };
++    tStartGame(t);
++    return R(200, { id });
++  }
++  const t = tavla[b.id];
++  if (!t) return R(400, { error: 'Masa bulunamadı.' });
++  t.touched = Date.now();
++  const seat = tSeat(t, uid);
++  if (act === 'join') return seat ? R(200, { ok: true }) : R(400, { error: 'Masa dolu.' });
++  if (act === 'leave') { clearTimeout(tTimers[t.id]); delete tavla[t.id]; broadcastTavla(); return R(200, { ok: true }); }
++  if (act === 'rematch') { if (!seat || t.phase !== 'matchover') return R(400, { error: 'Şu an yapılamaz.' }); t.score = { w: 0, b: 0 }; tStartGame(t); return R(200, { ok: true }); }
++  if (!seat) return R(400, { error: 'Bu masada oyuncu değilsin.' });
++  if (act === 'roll' && t.phase === 'opening') {
++    if (t.opening[seat]) return R(400, { error: 'Zarını attın, rakibi bekle.' });
++    const w0 = (t.readyAt || 0) - Date.now();
++    if (w0 > 0) { setTimeout(() => { if (tavla[t.id] === t && t.phase === 'opening' && !t.opening[seat]) tOpenRoll(t, seat); }, w0); return R(200, { ok: true, wait: w0 }); }
++    tOpenRoll(t, seat); return R(200, { ok: true });
++  }
++  if (act === 'resign') {
++    if (t.phase === 'waiting' || t.phase === 'matchover') return R(400, { error: 'Şu an pes edilemez.' });
++    const o = tOther(seat); clearTimeout(tTimers[t.id]);
++    t.score[o] = Math.max(t.score[o], t.target); t.winner = o; t.dice = []; t.turnStart = null; t.phase = 'matchover';
++    t.msg = `${t.players[seat].name} pes etti — ${t.players[o].name} MAÇI KAZANDI! 🏆`;
++    RK.penalty(t.players[seat].name, 10, 'tavla');
++    broadcastTavla(); return R(200, { ok: true });
++  }
++  if (t.turn !== seat) return R(400, { error: 'Sıra sende değil.' });
++  if (act === 'roll') {
++    if (t.phase !== 'roll') return R(400, { error: 'Şu an zar atılamaz.' });
++    const w1 = (t.readyAt || 0) - Date.now();
++    if (w1 > 0) { const rid = t.rollId; setTimeout(() => { if (tavla[t.id] === t && t.phase === 'roll' && t.turn === seat && t.rollId === rid) tRoll(t); }, w1); return R(200, { ok: true, wait: w1 }); }
++    tRoll(t); return R(200, { ok: true });
++  }
++  if (act === 'move') {
++    if (t.phase !== 'move') return R(400, { error: 'Şu an hamle yapılamaz.' });
++    const from = b.from === 'bar' ? 'bar' : parseInt(b.from, 10), to = b.to === 'off' ? 'off' : parseInt(b.to, 10);
++    if (!tMove(t, from, to)) return R(400, { error: 'Bu hamle kurala uygun değil.' });
++    return R(200, { ok: true });
++  }
++  if (act === 'undo') {
++    if (t.phase !== 'move' || !t.turnStart || !t.moved) return R(400, { error: 'Geri alınacak hamle yok.' });
++    t.pos = T.clone(t.turnStart.pos); t.dice = t.turnStart.dice.slice(); t.last = []; t.moved = false; t.msg = '';
++    broadcastTavla(); return R(200, { ok: true });
++  }
++  return R(400, { error: 'Bilinmeyen işlem' });
++}
++// açılışta yarım oyun kaldığı yerden (sunucunun yeniden açılışta yaptığının aynısı)
++(function restore() {
++  let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
++  for (const [id, t] of Object.entries(d)) {
++    if (!/^y/.test(id) || Date.now() - (t.touched || t.created || 0) > 7 * 24 * 3600e3) continue;
++    tavla[id] = t;
++  }
++  setTimeout(() => {
++    for (const t of Object.values(tavla)) {
++      try {
++        if (t.phase === 'opening' || t.phase === 'nomove' || t.phase === 'done') { if (t.turn) tNext(t); else tStartGame(t); }
++        else if (t.phase === 'over' && t.winner) tStartGame(t, t.winner);
++        else tBot(t);
++      } catch (e) { delete tavla[t.id]; }
++    }
++  }, 300);
++})();
++window.TVY = {
++  isY: (id) => typeof id === 'string' && /^y/.test(id),
++  // bu istek telefondaki masaya mı?
++  // internet varken her şey eskisi gibi sunucuda; yalnız internet yokken (ya da sunucuya ulaşılamazsa) telefonda
++  handles(url, data) { return url.indexOf('/api/tavla/') === 0 && ((url === '/api/tavla/create' && data.bot && navigator.onLine === false) || this.isY(data.id)); },
++  yedek(url, data) { return url === '/api/tavla/create' && data.bot; },
++  api(url, data) { const r = api(url.slice(11), data); const code = r.__code; delete r.__code; if (code >= 400 && !r.error) r.error = 'Hata'; return Promise.resolve(r); },
++  tables: state,
++  onChange(fn) { listeners.push(fn); },
++};
+diff --git a/pb/src/yerel-bos.js b/src/yerel-bos.js
+new file mode 100644
+index 0000000..ba8fdbd
+--- /dev/null
++++ b/src/yerel-bos.js
+@@ -0,0 +1,5 @@
++// Tarayıcıda çalışan oyunlarda sunucuya ait işler (isim, yönetici, sayaç) burada boş geçer
++module.exports = {
++  ok() { return true; }, MSG: '', engelli() { return null; }, ENGEL_MSG() { return ''; }, add() {},
++  hit(g, k) { try { if (navigator.onLine && window.__aoFetch) window.__aoFetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g, k }) }).catch(() => {}); } catch (e) {} },
++};
+diff --git a/pb/src/yerel-crypto.js b/src/yerel-crypto.js
+new file mode 100644
+index 0000000..25c2c59
+--- /dev/null
++++ b/src/yerel-crypto.js
+@@ -0,0 +1,8 @@
++// Tarayıcıda çalışan oyunlar için node 'crypto' yerine geçen küçük parça (yalnız oyunun kullandıkları)
++function rnd(n) { const a = new Uint32Array(1); (self.crypto || window.crypto).getRandomValues(a); return Math.floor((a[0] / 4294967296) * n); }
++module.exports = {
++  randomInt(a, b) { return b === undefined ? rnd(a) : a + rnd(b - a); },
++  // masa numarası: yerel masalar 'y' ile başlar, sunucudakilerle karışmaz
++  randomBytes(n) { let s = 'y'; for (let i = 0; i < n * 2 - 1; i++) s += rnd(16).toString(16); return { toString: () => s }; },
++  createHash() { let h = 2166136261; return { update(s) { s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return this; }, digest() { return ('0000000' + h.toString(16)).slice(-8) + '00'; } }; },
++};
+diff --git a/pb/src/yerel-ranks.js b/src/yerel-ranks.js
+new file mode 100644
+index 0000000..d3d6fd2
+--- /dev/null
++++ b/src/yerel-ranks.js
+@@ -0,0 +1,8 @@
++// Tarayıcıda (internetsiz) oynanan oyunun puanları: telefonda sıraya girer, internet gelince sunucuya gider (fs.js → AO_PUAN)
++function ekle(name, g, k, p) { try { if (window.AO_PUAN) window.AO_PUAN.ekle({ name, g, k, p: p || 0 }); } catch (e) {} }
++module.exports = {
++  badge() { return null; },
++  win(name, g, p) { ekle(name, g, 'win', p); },
++  lose(name, g) { ekle(name, g, 'lose', 0); },
++  penalty(name, p, g) { ekle(name, g, 'penalty', p); },
++};
