@@ -1,0 +1,189 @@
+diff --git a/src/admin.js b/src/admin.js
+index 50971c8..820fc76 100644
+--- a/src/admin.js
++++ b/src/admin.js
+@@ -56,10 +56,23 @@ function bildir(b) {
+ function mesajlarim(ad, ids) { const k = key(ad); return D.msgs.filter((m) => key(m.ad) === k && (!m.ids.length || (ids || []).some((x) => m.ids.includes(String(x))))).slice(-20).reverse()
+-  .map((m) => ({ id: m.id, t: m.t, tur: m.tur, hakkinda: m.hakkinda, metin: m.metin, durum: m.durum, cevap: m.cevap, ct: m.ct })); }
++  .map((m) => ({ id: m.id, t: m.t, tur: m.tur, hakkinda: m.hakkinda, metin: m.metin, durum: m.durum, cevap: m.cevap, ct: m.ct, kon: m.kon || [] })); }
+ function mesajlar() { return D.msgs.slice().reverse(); }
+ function okundu(id) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; if (m.durum === 'yeni') { m.durum = 'okundu'; save(); } return { ok: true }; }
+-function cevapla(id, cevap) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; m.cevap = txt(cevap, 300); m.durum = 'cevap'; m.ct = Date.now(); log('💬 Cevap (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
++function cevapla(id, cevap) { const m = D.msgs.find((x) => x.id === +id); if (!m) return { error: 'Mesaj yok.' }; m.cevap = txt(cevap, 300); m.durum = m.tur === 'yonetici' ? 'gonderildi' : 'cevap'; m.ct = Date.now(); (m.kon = m.kon || []).push({ k: 'y', t: m.ct, metin: m.cevap }); log('💬 Cevap (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
+ function ozelMesaj(ad, metin) { // yöneticiden oyuncuya (oyuncunun bildirimi olmadan)
+-  const m = { id: ++D.seq, t: Date.now(), tur: 'yonetici', ad: txt(ad, 20), ids: [], hakkinda: '', oyun: '', masa: '', metin: '', durum: 'cevap', cevap: txt(metin, 300), ct: Date.now() };
++  const m = { id: ++D.seq, t: Date.now(), tur: 'yonetici', ad: txt(ad, 20), ids: [], hakkinda: '', oyun: '', masa: '', metin: '', durum: 'gonderildi', cevap: txt(metin, 300), ct: Date.now() };
++  m.kon = [{ k: 'y', t: m.ct, metin: m.cevap }];
+   D.msgs.push(m); log('💬 Mesaj (' + m.ad + '): ' + m.cevap); save(); return { ok: true }; }
+ 
++// oyuncu, yöneticinin mesajına/cevabına cevap yazar (karşılıklı konuşma)
++const csinir = {};
++function oyuncuCevap(b) {
++  const ad = txt(b.ad, 20), metin = txt(b.metin, 300), ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
++  const m = D.msgs.find((x) => x.id === +b.id); if (!m || !ad || key(m.ad) !== key(ad) || (m.ids.length && !ids.some((x) => m.ids.includes(x)))) return { error: 'Mesaj bulunamadı.' };
++  if (metin.length < 1) return { error: 'Bir şey yaz.' };
++  const s = csinir[key(ad)] || (csinir[key(ad)] = []); const now = Date.now(); while (s.length && now - s[0] > 864e5) s.shift();
++  if (s.length && now - s[s.length - 1] < 5e3) return { error: 'Biraz bekle, sonra tekrar gönder.' };
++  if (s.length >= 40) return { error: 'Bugün daha fazla cevap gönderemezsin.' };
++  s.push(now); (m.kon = m.kon || []).push({ k: 'o', t: now, metin }); m.durum = 'yeni'; m.ot = now; save();
++  return { ok: true, m }; }
++
+ // ---- duyuru (bakım duyurusu dahil) ----
+@@ -74,4 +87,4 @@ function nabizCevap(b, yer) {
+   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
+-  const yeni = mesajlarim(ad, ids).filter((m) => m.durum === 'cevap' && m.ct > (+b.sonCevap || 0));
++  const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
+   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
+-module.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
++module.exports = { ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
+diff --git a/src/fs.js b/src/fs.js
+index 7ebadb7..adac008 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -146,3 +146,3 @@ window.AO_ISIM = (function () {
+     var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
+-    m.innerHTML = '<div style="max-width:360px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
++    m.innerHTML = '<div style="max-width:360px;width:100%;box-sizing:border-box;max-height:calc(100% - 8px);overflow:auto;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
+       '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">“' + esc(name) + '” ismi başka bir cihaza ait</h3>' +
+@@ -150,4 +150,4 @@ window.AO_ISIM = (function () {
+       '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Diğer cihazında ana menüde unvanına dokun, orada 4 haneli kod yazar.</div>' +
+-      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
+-      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
++      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
++      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
+       '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
+@@ -313,3 +313,3 @@ window.AO_ISIM = (function () {
+           '<input id="aoBdK" placeholder="' + (kisiler.length ? 'Listede yoksa adını yaz' : 'Kişinin adını yaz') + '" value="' + (kisiler.indexOf(kim) < 0 ? esc(kim) : '') + '" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border-radius:10px;border:2px solid #d9b56a;margin-bottom:6px">'; }
+-      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' +
++      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' + ejBar('#aoBdT') +
+         '<div style="font-size:12px;color:#7d6655;margin-top:4px">' + esc(masa.oyun || 'Ana menü') + ' · saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' bilgisi kendiliğinden eklenir. Sadece yönetici görür.</div>' +
+@@ -324,6 +324,10 @@ window.AO_ISIM = (function () {
+           else { var e2 = document.getElementById('aoBdE'); e2.style.color = '#c8102e'; e2.textContent = (r && r.error) || 'Gönderilemedi.'; } }); };
+-      liste(); }
++      ejBagla(m); liste(); }
+     function liste() { post('/api/mesajlarim', {}).then(function (r) { var el = document.getElementById('aoBdL'); if (!el) return; var L = (r && r.liste) || [];
+       el.innerHTML = '<b>Mesajların</b>' + (L.length ? '' : '<div style="color:#7d6655;margin-top:4px">Henüz mesaj yok.</div>') + L.map(function (x) {
+-        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '🛠️ Yöneticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' · ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + (x.cevap ? '<div class="c">💬 ' + esc(x.cevap) + '</div>' : '') + '</div>'; }).join(''); }); }
++        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '🛠️ Yöneticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' · ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + ((x.kon && x.kon.length) ? x.kon.map(function (k) { return k.k === 'y' ? '<div class="c">💬 Yönetici: ' + esc(k.metin) + '</div>' : '<div class="c" style="background:#fff3d6">🗨️ Sen: ' + esc(k.metin) + '</div>'; }).join('') : (x.cevap ? '<div class="c">💬 ' + esc(x.cevap) + '</div>' : ''))
++          + (x.cevap ? ejBar('#aoCv' + x.id) + '<div style="display:flex;gap:6px"><input id="aoCv' + x.id + '" data-cid="' + x.id + '" maxlength="300" placeholder="Yöneticiye cevap yaz…" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:15px;padding:7px;border-radius:9px;border:2px solid #d9b56a"><button data-cg="' + x.id + '" style="flex:none;border:0;border-radius:9px;padding:7px 12px;font-weight:900;background:#1f9d55;color:#fff">Gönder</button></div>' : '') + '</div>'; }).join('');
++        ejBagla(el);
++        [].slice.call(el.querySelectorAll('[data-cg]')).forEach(function (g) { g.onclick = function () { var i = el.querySelector('[data-cid="' + g.dataset.cg + '"]'), t = (i.value || '').trim(); if (!t) return; g.disabled = true;
++          post('/api/bildir/cevap', { id: +g.dataset.cg, metin: t }).then(function (r) { g.disabled = false; if (r && r.ok) liste(); else { i.value = t; var e3 = document.getElementById('aoBdE'); if (e3) { e3.style.color = '#c8102e'; e3.textContent = (r && r.error) || 'Gönderilemedi.'; } } }); }; }); }); }
+     render(); m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+@@ -333,2 +337,7 @@ window.AO_ISIM = (function () {
+     el.innerHTML = '<span>' + (d.bakim ? '🛠️ ' : '📢 ') + esc(d.metin) + '</span><button>✕</button>'; el.querySelector('button').onclick = function () { LS('ao_duy_kapat', String(d.id)); el.remove(); }; document.body.appendChild(el); }
++  var EJ = ['👍', '😊', '😂', '❤️', '🙏', '👋', '🎉', '👏', '😉', '😮', '😢', '🔥'];
++  function ejBar(sec) { return '<div class="ej" data-ej="' + sec + '" style="display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:4px;margin:6px 0 4px;padding-bottom:2px">' + EJ.map(function (e) { return '<button type="button" style="border:0;background:#f3ead8;border-radius:8px;font-size:19px;line-height:1;padding:5px 6px;cursor:pointer;flex:none">' + e + '</button>'; }).join('') + '</div>'; }
++  function ejBagla(kok) { [].slice.call(kok.querySelectorAll('[data-ej]')).forEach(function (bar) { var hedef = kok.querySelector(bar.dataset.ej); if (!hedef) return;
++    [].slice.call(bar.querySelectorAll('button')).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { var v = hedef.value, a = hedef.selectionStart == null ? v.length : hedef.selectionStart, z = hedef.selectionEnd == null ? v.length : hedef.selectionEnd;
++      var yeni = v.slice(0, a) + b.textContent + v.slice(z); if (yeni.length > (+hedef.maxLength > 0 ? +hedef.maxLength : 500)) return; hedef.value = yeni; var p = a + b.textContent.length; try { hedef.setSelectionRange(p, p); } catch (x) {} }; }); }); }
+   function cevapGoster(c) { var t = document.getElementById('aoCvT'); if (t) t.remove(); t = document.createElement('div'); t.id = 'aoCvT'; t.textContent = '💬 Yönetici: ' + c.cevap; t.onclick = function () { t.remove(); form(); }; document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 9000); }
+@@ -460 +469,19 @@ window.AO_PUAN = (function () {
+ })();
++// Açılır pencereler her telefonda tam sığsın: saatin ve alttaki çizginin altına girmesin, uzunsa içi kaydırılsın.
++// iPhone'da "vh" görünen alandan büyük hesaplanıyor; bu yüzden görünen yükseklik (--ao-h) burada ölçülür.
++(function () {
++  if (window !== window.top) return;
++  var D = document;
++  function olc() { var h = D.documentElement.classList.contains('frot') && D.body ? D.body.offsetHeight : (window.visualViewport ? Math.round(visualViewport.height) : innerHeight);
++    if (h > 100) D.documentElement.style.setProperty('--ao-h', h + 'px'); }
++  var ST = 'var(--sa_top,env(safe-area-inset-top,0px))', SB = 'var(--sa_bottom,env(safe-area-inset-bottom,0px))';
++  var KAP = '.modal,#temaPick,#aoIzinM,#aoBdM,#aoGunM,#aoIsimM';
++  var KUTU = '.modal>.sheet,.modal>.box,.modal>.card,.modal>div:only-child,#temaPick .box,#aoIzinM .b,#aoBdM .b,#aoGunM .b,#aoIsimM>div';
++  var s = D.createElement('style'); s.id = 'aoSigdir';
++  s.textContent = KAP.split(',').map(function (k) { return k + '{padding-top:calc(' + ST + ' + 10px)!important;padding-bottom:calc(' + SB + ' + 10px)!important;box-sizing:border-box!important}'; }).join('') +
++    KUTU.split(',').join(',') + '{max-height:calc(var(--ao-h,100dvh) - ' + ST + ' - ' + SB + ' - 20px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box}';
++  function kur() { (D.head || D.documentElement).appendChild(s); olc(); }
++  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', kur); else kur();
++  addEventListener('resize', function () { setTimeout(olc, 60); }); addEventListener('orientationchange', function () { setTimeout(olc, 300); });
++  if (window.visualViewport) visualViewport.addEventListener('resize', olc);
++})();
+diff --git a/src/fs.txt b/src/fs.txt
+index 7ebadb7..adac008 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -146,3 +146,3 @@ window.AO_ISIM = (function () {
+     var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
+-    m.innerHTML = '<div style="max-width:360px;width:100%;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
++    m.innerHTML = '<div style="max-width:360px;width:100%;box-sizing:border-box;max-height:calc(100% - 8px);overflow:auto;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
+       '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">“' + esc(name) + '” ismi başka bir cihaza ait</h3>' +
+@@ -150,4 +150,4 @@ window.AO_ISIM = (function () {
+       '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Diğer cihazında ana menüde unvanına dokun, orada 4 haneli kod yazar.</div>' +
+-      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
+-      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
++      '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
++      '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
+       '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
+@@ -313,3 +313,3 @@ window.AO_ISIM = (function () {
+           '<input id="aoBdK" placeholder="' + (kisiler.length ? 'Listede yoksa adını yaz' : 'Kişinin adını yaz') + '" value="' + (kisiler.indexOf(kim) < 0 ? esc(kim) : '') + '" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border-radius:10px;border:2px solid #d9b56a;margin-bottom:6px">'; }
+-      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' +
++      h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' + ejBar('#aoBdT') +
+         '<div style="font-size:12px;color:#7d6655;margin-top:4px">' + esc(masa.oyun || 'Ana menü') + ' · saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' bilgisi kendiliğinden eklenir. Sadece yönetici görür.</div>' +
+@@ -324,6 +324,10 @@ window.AO_ISIM = (function () {
+           else { var e2 = document.getElementById('aoBdE'); e2.style.color = '#c8102e'; e2.textContent = (r && r.error) || 'Gönderilemedi.'; } }); };
+-      liste(); }
++      ejBagla(m); liste(); }
+     function liste() { post('/api/mesajlarim', {}).then(function (r) { var el = document.getElementById('aoBdL'); if (!el) return; var L = (r && r.liste) || [];
+       el.innerHTML = '<b>Mesajların</b>' + (L.length ? '' : '<div style="color:#7d6655;margin-top:4px">Henüz mesaj yok.</div>') + L.map(function (x) {
+-        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '🛠️ Yöneticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' · ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + (x.cevap ? '<div class="c">💬 ' + esc(x.cevap) + '</div>' : '') + '</div>'; }).join(''); }); }
++        return '<div class="m"><div><b>' + (x.tur === 'yonetici' ? '🛠️ Yöneticiden' : TUR[x.tur]) + '</b>' + (x.hakkinda ? ' · ' + esc(x.hakkinda) : '') + ' <span style="float:right;color:#7d6655">' + (x.tur === 'yonetici' ? '' : DUR[x.durum]) + '</span></div>' + (x.metin ? '<div>' + esc(x.metin) + '</div>' : '') + ((x.kon && x.kon.length) ? x.kon.map(function (k) { return k.k === 'y' ? '<div class="c">💬 Yönetici: ' + esc(k.metin) + '</div>' : '<div class="c" style="background:#fff3d6">🗨️ Sen: ' + esc(k.metin) + '</div>'; }).join('') : (x.cevap ? '<div class="c">💬 ' + esc(x.cevap) + '</div>' : ''))
++          + (x.cevap ? ejBar('#aoCv' + x.id) + '<div style="display:flex;gap:6px"><input id="aoCv' + x.id + '" data-cid="' + x.id + '" maxlength="300" placeholder="Yöneticiye cevap yaz…" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:15px;padding:7px;border-radius:9px;border:2px solid #d9b56a"><button data-cg="' + x.id + '" style="flex:none;border:0;border-radius:9px;padding:7px 12px;font-weight:900;background:#1f9d55;color:#fff">Gönder</button></div>' : '') + '</div>'; }).join('');
++        ejBagla(el);
++        [].slice.call(el.querySelectorAll('[data-cg]')).forEach(function (g) { g.onclick = function () { var i = el.querySelector('[data-cid="' + g.dataset.cg + '"]'), t = (i.value || '').trim(); if (!t) return; g.disabled = true;
++          post('/api/bildir/cevap', { id: +g.dataset.cg, metin: t }).then(function (r) { g.disabled = false; if (r && r.ok) liste(); else { i.value = t; var e3 = document.getElementById('aoBdE'); if (e3) { e3.style.color = '#c8102e'; e3.textContent = (r && r.error) || 'Gönderilemedi.'; } } }); }; }); }); }
+     render(); m.onclick = function (e) { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+@@ -333,2 +337,7 @@ window.AO_ISIM = (function () {
+     el.innerHTML = '<span>' + (d.bakim ? '🛠️ ' : '📢 ') + esc(d.metin) + '</span><button>✕</button>'; el.querySelector('button').onclick = function () { LS('ao_duy_kapat', String(d.id)); el.remove(); }; document.body.appendChild(el); }
++  var EJ = ['👍', '😊', '😂', '❤️', '🙏', '👋', '🎉', '👏', '😉', '😮', '😢', '🔥'];
++  function ejBar(sec) { return '<div class="ej" data-ej="' + sec + '" style="display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:4px;margin:6px 0 4px;padding-bottom:2px">' + EJ.map(function (e) { return '<button type="button" style="border:0;background:#f3ead8;border-radius:8px;font-size:19px;line-height:1;padding:5px 6px;cursor:pointer;flex:none">' + e + '</button>'; }).join('') + '</div>'; }
++  function ejBagla(kok) { [].slice.call(kok.querySelectorAll('[data-ej]')).forEach(function (bar) { var hedef = kok.querySelector(bar.dataset.ej); if (!hedef) return;
++    [].slice.call(bar.querySelectorAll('button')).forEach(function (b) { b.onmousedown = function (e) { e.preventDefault(); }; b.onclick = function () { var v = hedef.value, a = hedef.selectionStart == null ? v.length : hedef.selectionStart, z = hedef.selectionEnd == null ? v.length : hedef.selectionEnd;
++      var yeni = v.slice(0, a) + b.textContent + v.slice(z); if (yeni.length > (+hedef.maxLength > 0 ? +hedef.maxLength : 500)) return; hedef.value = yeni; var p = a + b.textContent.length; try { hedef.setSelectionRange(p, p); } catch (x) {} }; }); }); }
+   function cevapGoster(c) { var t = document.getElementById('aoCvT'); if (t) t.remove(); t = document.createElement('div'); t.id = 'aoCvT'; t.textContent = '💬 Yönetici: ' + c.cevap; t.onclick = function () { t.remove(); form(); }; document.body.appendChild(t); setTimeout(function () { if (t.parentNode) t.remove(); }, 9000); }
+@@ -460 +469,19 @@ window.AO_PUAN = (function () {
+ })();
++// Açılır pencereler her telefonda tam sığsın: saatin ve alttaki çizginin altına girmesin, uzunsa içi kaydırılsın.
++// iPhone'da "vh" görünen alandan büyük hesaplanıyor; bu yüzden görünen yükseklik (--ao-h) burada ölçülür.
++(function () {
++  if (window !== window.top) return;
++  var D = document;
++  function olc() { var h = D.documentElement.classList.contains('frot') && D.body ? D.body.offsetHeight : (window.visualViewport ? Math.round(visualViewport.height) : innerHeight);
++    if (h > 100) D.documentElement.style.setProperty('--ao-h', h + 'px'); }
++  var ST = 'var(--sa_top,env(safe-area-inset-top,0px))', SB = 'var(--sa_bottom,env(safe-area-inset-bottom,0px))';
++  var KAP = '.modal,#temaPick,#aoIzinM,#aoBdM,#aoGunM,#aoIsimM';
++  var KUTU = '.modal>.sheet,.modal>.box,.modal>.card,.modal>div:only-child,#temaPick .box,#aoIzinM .b,#aoBdM .b,#aoGunM .b,#aoIsimM>div';
++  var s = D.createElement('style'); s.id = 'aoSigdir';
++  s.textContent = KAP.split(',').map(function (k) { return k + '{padding-top:calc(' + ST + ' + 10px)!important;padding-bottom:calc(' + SB + ' + 10px)!important;box-sizing:border-box!important}'; }).join('') +
++    KUTU.split(',').join(',') + '{max-height:calc(var(--ao-h,100dvh) - ' + ST + ' - ' + SB + ' - 20px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box}';
++  function kur() { (D.head || D.documentElement).appendChild(s); olc(); }
++  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', kur); else kur();
++  addEventListener('resize', function () { setTimeout(olc, 60); }); addEventListener('orientationchange', function () { setTimeout(olc, 300); });
++  if (window.visualViewport) visualViewport.addEventListener('resize', olc);
++})();
+diff --git a/src/server.js b/src/server.js
+index 9efdf1c..c5fe50d 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -525,2 +525,3 @@ const server = http.createServer(async (req, res) => {
+     if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }
++    if (p === '/api/bildir/cevap') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.oyuncuCevap(b); if (r.ok) { AL.add('bildir', '💬 CEVAP · ' + r.m.ad + ': ' + String(b.metin || '').slice(0, 80)); ADM.log('💬 ' + r.m.ad + ' cevap yazdı: ' + String(b.metin || '').slice(0, 80)); } return json(res, 200, r.ok ? { ok: true } : r); }
+     if (p === '/api/mesajlarim') { await ADM.ready; return json(res, 200, { ok: true, liste: ADM.mesajlarim(b.ad, b.ids) }); }
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 3505df1..71d6486 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -33,3 +33,3 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 4px;b
+ .empty{color:#7d6655;font-size:14px;padding:6px 0}
+-.msg{border:1px solid #eadfcc;border-radius:12px;padding:9px;margin-top:8px}.msg.yeni{border:2px solid #c8102e;background:#fff8f8}.msg .tx{margin:5px 0;font-size:14px;white-space:pre-wrap}.msg .cv{background:#e6f6ec;border-radius:8px;padding:6px 8px;color:#13582f;font-weight:700;font-size:13px;margin:4px 0}
++.msg{border:1px solid #eadfcc;border-radius:12px;padding:9px;margin-top:8px}.msg.yeni{border:2px solid #c8102e;background:#fff8f8}.msg .tx{margin:5px 0;font-size:14px;white-space:pre-wrap}.msg .tx.oc{background:#fff3d6;border-radius:9px;padding:6px 8px}.msg .cv{background:#e6f6ec;border-radius:8px;padding:6px 8px;color:#13582f;font-weight:700;font-size:13px;margin:4px 0}
+ input,select,textarea{font:inherit;font-size:14px;padding:7px;border-radius:10px;border:2px solid #e2d3b4;background:#fff}
+@@ -123,4 +123,7 @@ function render(r){
+   M.slice(0,60).forEach(function(m){ var d=document.createElement('div'); d.className='msg'+(m.durum==='yeni'?' yeni':'');
+-    var h='<div><b>'+TUR[m.tur]+'</b> · <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' → <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">· '+(m.oyun?esc(m.oyun)+' · ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">YENİ</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':'<span class="pill yes">cevaplandı</span>')+'</div>';
+-    if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>'; if(m.cevap) h+='<div class="cv">💬 '+esc(m.cevap)+'</div>';
++    var h='<div><b>'+TUR[m.tur]+'</b> · <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' → <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">· '+(m.oyun?esc(m.oyun)+' · ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">'+(m.ot?'YENİ CEVAP':'YENİ')+'</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':(m.durum==='gonderildi'||(m.tur==='yonetici'&&m.durum==='cevap'))?'<span class="pill">gönderildi</span>':'<span class="pill yes">cevaplandı</span>')+'</div>';
++    if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>';
++    if(m.kon&&m.kon.length){ m.kon.forEach(function(x){ h+=x.k==='y'?'<div class="cv">💬 Sen: '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>':'<div class="tx oc">🗨️ <b>'+esc(m.ad)+':</b> '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>'; }); }
++    else if(m.cevap) h+='<div class="cv">💬 '+esc(m.cevap)+'</div>';
++    if(m.tur==='yonetici'){ h+='<div class="row"><button class="btn blu" data-a="yaz">✍️ Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">👀 Okundu</button>':'')+'</div>'; }
+     if(m.tur!=='yonetici'){ h+='<div class="row">'+['Tamam, bakıyorum 👍','Çözüldü ✅','Teşekkürler 🙏'].map(function(q){ return '<button class="btn grn" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'<button class="btn blu" data-a="yaz">✍️ Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">👀 Okundu</button>':'')+'</div>';
