@@ -437,7 +437,10 @@ function renderEvent(sn,old){ var L=sn.last; if(!L||!old||old.seq===sn.seq) retu
   if(L.tekCeza) t=(t?t+' · ':'')+who+' "Tek" demedi: 2 kart ceza!'; else if(L.tek) cele('☝ TEK!<small>'+who+'</small>');
   if(t) toast(t); }
 // ---------- el sonu / puan tablosu ----------
-function scoreSheet(isEnd){ var sn=ST, e=sn.end; var h='<h2>'+(isEnd?(e.over?'Oyun bitti':sn.round+'. el bitti'):'Puan Tablosu')+'</h2><div class="sub">'+(isEnd?(nm(e.w)+' elini bitirdi'+(e.cift?' · Vale ile bitti, cezalar 2 kat!':'')):'Ceza sınırı '+sn.target+' · en az cezası olan kazanır')+'</div>';
+function scoreSheet(isEnd){ var sn=ST, e=sn.end; if(isEnd&&e.over&&window.AO_SONUC){ var ord=sn.seats.map(function(x,s){ return s; }).sort(function(a,b){ return sn.totals[a]-sn.totals[b]; }); var w0=ord[0];
+    var h0=AO_SONUC({ kazanan: sn.seats[w0].name, ben: e.winners.indexOf(sn.mySeat)>=0, sira: ord.map(function(s){ return { ad: sn.seats[s].name, puan: sn.totals[s]+' ceza', ben: s===sn.mySeat }; }), alt: sn.round+' el oynandı · en az cezası olan kazanır' })+'<button class="sbtn" id="nextB">🆕 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>';
+    $('toast').style.opacity='0'; openSheet(h0); $('modal').dataset.lock='1'; $('nextB').onclick=function(){ this.disabled=true; this.textContent='Yeni oyun başlıyor…'; post('next',{id:TID}); }; $('menuB').onclick=function(){ post('leave',{id:TID}); leaveLocal(); }; return; }
+  var h='<h2>'+(isEnd?(e.over?'Oyun bitti':sn.round+'. el bitti'):'Puan Tablosu')+'</h2><div class="sub">'+(isEnd?(nm(e.w)+' elini bitirdi'+(e.cift?' · Vale ile bitti, cezalar 2 kat!':'')):'Ceza sınırı '+sn.target+' · en az cezası olan kazanır')+'</div>';
   var mn=Math.min.apply(null,sn.totals);
   h+='<table><tr><th>Oyuncu</th>'+(isEnd?'<th>Elinde kalan</th><th>Bu el</th>':'')+'<th>Toplam ceza</th></tr>';
   sn.seats.forEach(function(x,s){ h+='<tr'+(sn.totals[s]===mn?' class="win"':'')+'><td>'+(sn.totals[s]===mn?'👑 ':'')+esc(x.name)+(s===sn.mySeat?' (sen)':'')+'</td>'+

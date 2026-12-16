@@ -138,7 +138,7 @@ function endHand(t, w, type, code) {
   t.lastEnd = { w, type, okeyDiscard, code, reveal: w >= 0 ? t.hands[w].slice() : [], delta, scores: t.scores.slice(), mult: t.mode === 'renkli' ? (RENK_KAT[t.ind[0]] || 1) : 1 };
   log(t, Object.assign({ t: 'end' }, t.lastEnd));
   push(t);
-  clearTimeout(t.nextTimer); t.nextTimer = setTimeout(() => nextHand(t), 25000);
+  clearTimeout(t.nextTimer); if (macBitti(t)) t.lastEnd.mac = 1; else t.nextTimer = setTimeout(() => nextHand(t), 25000); // oyun bitince sayaç yok
 }
 // ---- 101 Okey (sunucu yetkili) ----
 const thr101 = (t) => t.mode === '101k' ? Math.max(101, t.o.maxOpen + 1) : 101;
@@ -200,7 +200,7 @@ function end101(t, w, okeyFin) {
   t.phase = 'over';
   t.lastEnd = { w, type: 'm101', okeyDiscard: !!okeyFin, elden, reveal: [], delta, scores: t.scores.slice(), m101: true, opened: o.opened.slice() };
   log(t, Object.assign({ t: 'end' }, t.lastEnd)); push(t);
-  clearTimeout(t.nextTimer); t.nextTimer = setTimeout(() => nextHand(t), 25000);
+  clearTimeout(t.nextTimer); if (macBitti(t)) t.lastEnd.mac = 1; else t.nextTimer = setTimeout(() => nextHand(t), 25000); // oyun bitince sayaç yok
 }
 function bot101(t, s) {
   const o = t.o, hand = t.hands[s];
@@ -221,6 +221,7 @@ function bot101(t, s) {
   if (di < 0) di = 0;
   doDiscard(t, s, hand[di]); push(t); schedule(t);
 }
+function macBitti(t) { return is101(t) ? t.hand + 1 >= 9 : t.scores.some((x) => x <= 0); } // klasik/renkli: biri 0'a indi; 101: 9 el
 function nextHand(t) { if (!tables[t.id] || t.phase !== 'over') return; clearTimeout(t.nextTimer);
   /* oyun bitti mi? klasik/renkli: biri 0 puana indi; 101: 9 el oynandı — yeni puan tablosuyla yeni oyun */
   const over = is101(t) ? t.hand + 1 >= 9 : t.scores.some((x) => x <= 0);
@@ -231,7 +232,7 @@ function doDraw(t, s, from) {
   if (from === 'left' && is101(t) && !t.o.opened[s]) return 'Soldakinin taşını almak için önce elini açmalısın.';
   if (from !== 'left' && is101(t) && !t.deck.length) { end101(t, -1, false); return null; }
   if (from === 'left') { code = t.disc[left(s)].pop(); if (!code) return 'Solundaki oyuncu henüz taş atmadı.'; }
-  else { if (!t.deck.length) { t.phase = 'over'; t.lastEnd = { w: -1, type: 'berabere', delta: [0, 0, 0, 0], scores: t.scores.slice(), reveal: [] }; log(t, Object.assign({ t: 'end' }, t.lastEnd)); push(t); t.nextTimer = setTimeout(() => nextHand(t), 15000); return null; } code = t.deck.pop(); from = 'deck'; }
+  else { if (!t.deck.length) { t.phase = 'over'; t.lastEnd = { w: -1, type: 'berabere', delta: [0, 0, 0, 0], scores: t.scores.slice(), reveal: [] }; if (macBitti(t)) t.lastEnd.mac = 1; log(t, Object.assign({ t: 'end' }, t.lastEnd)); push(t); if (!t.lastEnd.mac) t.nextTimer = setTimeout(() => nextHand(t), 15000); return null; } code = t.deck.pop(); from = 'deck'; }
   t.hands[s].push(code); t.tphase = 'discard'; t.turnAt = Date.now();
   log(t, { t: 'draw', s, from, code }); return null;
 }
@@ -324,6 +325,7 @@ function api(act, b, res, json) {
   }
   if (act === 'go') { const s = seatOf(t, pid); if (t.phase !== 'ready' || s !== t.starter) return json(res, 400, { error: 'Oyunu en büyük zarı atan başlatır.' }); clearTimeout(t.goTimer); deal(t); return json(res, 200, { ok: true }); }
   if (act === 'roll') { const s = seatOf(t, pid); if (t.phase !== 'dice' || s < 0) return json(res, 400, { error: 'Şu an zar atılmıyor.' }); if (t.rolls[s] != null) return json(res, 400, { error: 'Zarını attın.' }); if (t.cand.indexOf(s) < 0) return json(res, 400, { error: 'Bu turda sen atmıyorsun.' }); rollFor(t, s); return json(res, 200, { ok: true }); }
+  if (act === 'next' && t.phase === 'over' && t.lastEnd && t.lastEnd.mac) { nextHand(t); return json(res, 200, { ok: true }); } // yeni oyunu herhangi biri başlatır
   if (act === 'next') { if (t.phase === 'over') { t.acks[pid] = 1; const humans = t.seats.filter((x) => x && !x.bot && online(x.pid)); if (humans.every((x) => t.acks[x.pid])) nextHand(t); } return json(res, 200, { ok: true }); }
   if (act === 'peek') { const w = watcherOf(t, pid); if (!w) return json(res, 400, { error: 'Misafir değilsin.' }); const k = parseInt(b.seat, 10); w.peek = k >= 0 && k < 4 && t.seats[k] ? k : null; push(t); return json(res, 200, { ok: true }); }
   if (act === 'sit') {

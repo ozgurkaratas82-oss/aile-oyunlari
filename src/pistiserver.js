@@ -120,7 +120,7 @@ function endRound(t) {
     t.endInfo.winTeam = w;
   }
   push(t);
-  clearTimeout(t.nextTO); t.nextTO = setTimeout(() => nextRound(t), over ? 60000 : 25000);
+  clearTimeout(t.nextTO); if (!over) t.nextTO = setTimeout(() => nextRound(t), 25000); // oyun bitince sayaç yok: biri "Yeni Oyun" deyince başlar
 }
 function nextRound(t) {
   if (tables[t.id] !== t) return; clearTimeout(t.nextTO);
@@ -183,6 +183,7 @@ function api(act, b, res, json) {
   }
   const s = seatOf(t, pid); if (s < 0) return json(res, 403, { error: 'Bu masada oturmuyorsun.' });
   if (act === 'izin') { t.izin = t.izin || {}; AL.add('pisti', (b.v === 'yes' && t.izin[pid] ? '✅ ' + name + ' elini görmene izin verdi' : '⛔ ' + name + ' izin vermedi / izni kapattı')); if (b.v === 'yes' && t.izin[pid]) t.izin[pid] = 'yes'; else delete t.izin[pid]; push(t); return json(res, 200, { ok: true }); }
+  if (act === 'next' && t.phase === 'over') { nextRound(t); return json(res, 200, { ok: true }); } // yeni oyunu herhangi biri başlatır
   if (act === 'next') { if (t.phase === 'end' || t.phase === 'over') { t.acks[pid] = 1; const humans = t.seats.filter((x) => x && !x.bot && online(x.pid)); if (humans.every((x) => t.acks[x.pid])) nextRound(t); else push(t); } return json(res, 200, { ok: true }); }
   let err = null;
   if (act === 'play') err = doPlay(t, s, String(b.c));
@@ -266,7 +267,7 @@ function persist() { if (!loaded || YEREL) return; clearTimeout(pT); pT = setTim
 function revive(t) { // yeniden açılışta: yarım kalan alma işi tamamlanır, sıra kaldığı yerden
   t.izin = {};
   if (t.taking) finishTake(t);
-  if (t.phase === 'end' || t.phase === 'over') t.nextTO = setTimeout(() => nextRound(t), 25000);
+  if (t.phase === 'end') t.nextTO = setTimeout(() => nextRound(t), 25000);
   if (t.turnAt) t.turnAt = Date.now(); schedule(t);
 }
 if (useUp()) upc(['GET', 'aile-pisti']).then((r) => {

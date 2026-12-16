@@ -236,6 +236,9 @@ html:not(.tv3d-on) #rollOv{display:none!important}
 html.tv3d-on #rollBtn{display:none!important}
 #bwrap,#bwrap canvas{touch-action:none;-webkit-touch-callout:none}
 html{overscroll-behavior:none}
+#endCard{flex-wrap:wrap;justify-content:center;width:min(360px,92vw);top:50%;bottom:auto!important;transform:translate(-50%,-50%);max-height:96vh;overflow:auto}
+#endCard .ecS{flex-basis:100%;background:#fffaf0;border-radius:18px;padding:12px 14px 4px;box-shadow:0 10px 30px rgba(0,0,0,.45);margin-bottom:4px}
+@media (orientation:landscape) and (max-height:520px){ #endCard .aoSon .kp{font-size:30px} #endCard .aoSon .kz{font-size:20px} #endCard .aoSon li{padding:3px 8px;font-size:13px} }
 </style>
 <script src="/fs.js"></script>
 <script src="/tavlayerel.js"></script>
@@ -724,7 +727,9 @@ function showEnd(){
   if (endShown || !cur || cur.phase!=='matchover') return; endShown=true;
   var e=document.createElement('div'); e.id='endCard';
   var me=myColor();
-  e.innerHTML=(me?'<button class="btn gold" id="ecR">🔁 Rövanş (yeni maç)</button>':'')+'<a class="btn light" href="/" style="text-decoration:none">← Oyunlar</a>';
+  var t=cur, ord=['w','b'].sort(function(a,b){ return t.score[b]-t.score[a]; });
+  var hero=window.AO_SONUC?'<div class="ecS">'+AO_SONUC({ kazanan: nameOf(t.winner), ben: !!me && t.winner===me, sira: ord.map(function(k){ return { ad: nameOf(k), puan: t.score[k]+' sayı', ben: k===me }; }), alt: t.target+' sayıya oynandı' })+'</div>':'';
+  e.innerHTML=hero+(me?'<button class="btn gold" id="ecR">🆕 Yeni Maç</button>':'')+'<a class="btn light" href="/" style="text-decoration:none">← Oyunlar</a>'; /* kazanan ekranda kalır; geri sayım yok */
   document.body.appendChild(e); var b=$('ecR'); if(b) b.onclick=function(){ post('/api/tavla/rematch',{id:cur.id}).then(showErr); };
 }
 function carry(done){

@@ -402,7 +402,10 @@ function estimate(hand,trump){ var n=0, by={}; ['S','H','D','C'].forEach(functio
   ['S','H','D','C'].forEach(function(s){ var r=by[s], L=r.length, isT=s===trump; if(r.indexOf(14)>=0) n+=1; if(r.indexOf(13)>=0) n+=L>=2?(r.indexOf(14)>=0?.9:.6):.2; if(r.indexOf(12)>=0) n+=L>=3?.4:.1;
     if(isT){ n+=Math.max(0,L-3)*.85; if(r.indexOf(11)>=0&&L>=4) n+=.3; } else if(L<=1 && by[trump].length>=3) n+=L===0?1.1:.6; });
   return Math.max(1,Math.min(13,Math.round(n-.15))); }
-function scoreSheet(isEnd){ var sn=ST, e=sn.end; var h='<h2>'+(isEnd?(e.over?'Oyun bitti':'Tur '+sn.round+' bitti'):'Puan Tablosu')+'</h2>';
+function scoreSheet(isEnd){ var sn=ST, e=sn.end; if(isEnd&&e.over&&window.AO_SONUC){ var ord=[0,1,2,3].filter(function(s){ return sn.seats[s]; }).sort(function(a,b){ return sn.totals[b]-sn.totals[a]; });
+    openSheet(AO_SONUC({ kazanan: sn.seats[ord[0]].name, ben: e.winners.indexOf(sn.mySeat)>=0, sira: ord.map(function(s){ return { ad: sn.seats[s].name, puan: sn.totals[s]+' puan', ben: s===sn.mySeat }; }), alt: sn.round+' tur oynandı' })+'<button class="sbtn" id="nextB">🆕 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>'); $('modal').dataset.lock='1';
+    $('nextB').onclick=function(){ this.disabled=true; this.textContent='Yeni oyun başlıyor…'; post('next',{id:TID}); }; $('menuB').onclick=function(){ post('leave',{id:TID}); leaveLocal(); }; return; }
+  var h='<h2>'+(isEnd?(e.over?'Oyun bitti':'Tur '+sn.round+' bitti'):'Puan Tablosu')+'</h2>';
   if(isEnd&&e){ var me=sn.mySeat, d=e.delta[me]; h+='<div class="sub">'+(sn.mode==='koz'?(e.taken[me]>=e.bids[me]?'Sözünü tutturdun 👏':'Batırdın'):(me===e.bidder?(e.taken[me]>=e.bid?'İhaleni tutturdun 👏':'İhaleyi batırdın'):(e.taken[e.bidder]>=e.bid?esc(sn.seats[e.bidder].name)+' ihaleyi tutturdu':esc(sn.seats[e.bidder].name)+' ihaleyi batırdı')))+' · bu tur '+(d>=0?'+':'')+d+'</div>'; }
   h+='<table><tr><th>Oyuncu</th>'+(isEnd?'<th>'+(sn.mode==='koz'?'Söz':'İhale')+'</th><th>Aldı</th><th>Bu tur</th>':'')+'<th>Toplam</th></tr>';
   var mx=Math.max.apply(null,sn.totals);

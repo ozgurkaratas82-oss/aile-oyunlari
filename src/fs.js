@@ -1,3 +1,16 @@
+/* Oyun sonu ekranı (bütün oyunlarda aynı): büyük kupa, kazananın adı, sıralama. Kendiliğinden kapanmaz. */
+window.AO_SONUC = function (o) { // o: { kazanan, ben, sira: [{ ad, puan, ben }], alt }
+  var d = document; if (!d.getElementById('aoSonCss')) { var st = d.createElement('style'); st.id = 'aoSonCss';
+    st.textContent = '.aoSon{text-align:center;margin:0 0 10px}.aoSon .kp{font-size:46px;line-height:1;animation:aoKp 1.2s ease-in-out infinite}@keyframes aoKp{50%{transform:scale(1.12) rotate(-6deg)}}' +
+      '.aoSon .kz{font-size:25px;font-weight:900;margin:4px 0 2px;color:#e8a925;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.25)}.aoSon .al{font-size:12.5px;color:#a8977a;font-weight:700}' +
+      '.aoSon ol{list-style:none;padding:0;margin:10px auto 0;max-width:320px;text-align:left}.aoSon li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;margin:3px 0;background:#fff7e3;font-weight:800;font-size:14.5px;color:#3a2410}' +
+      '.aoSon li.b{background:linear-gradient(90deg,#fff1b8,#f5d77a)}.aoSon li.me{outline:2px solid #2f9e5b}.aoSon li i{font-style:normal;width:24px;text-align:center}.aoSon li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aoSon li em{font-style:normal;font-weight:900}';
+    (d.head || d.documentElement).appendChild(st); }
+  var e = function (x) { return String(x == null ? '' : x).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
+  var M = ['🥇', '🥈', '🥉', '4.'];
+  return '<div class="aoSon"><div class="kp">🏆</div><div class="kz">' + (o.ben ? 'KAZANDIN!' : e(o.kazanan) + ' kazandı!') + '</div>' + (o.alt ? '<div class="al">' + e(o.alt) + '</div>' : '') +
+    '<ol>' + (o.sira || []).map(function (x, i) { return '<li class="' + (i === 0 ? 'b' : '') + (x.ben ? ' me' : '') + '"><i>' + (M[i] || (i + 1) + '.') + '</i><span>' + e(x.ad) + (x.ben ? ' (sen)' : '') + '</span><em>' + e(x.puan) + '</em></li>'; }).join('') + '</ol></div>';
+};
 // Oyuncunun durumu (çevrimiçi listesi için): online masada / bilgisayara karşı / boşta
 window.AO_DURUM = function () { try { var m = window.AO_MASA && window.AO_MASA(); if (!m || !m.masa) return ''; return m.bot ? 'bot' : 'online'; } catch (e) { return ''; } };
 // Aile Oyunları — tam ekran ve ekran döndürme (tüm oyunlar)

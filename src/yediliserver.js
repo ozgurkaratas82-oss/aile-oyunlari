@@ -122,7 +122,7 @@ function endRound(t, w, lastCard) {
     t.seats.forEach((x, s) => { if (!x || x.bot) return; if (t.totals[s] === mn) RK.win(x.name, 'yedili', bots >= t.n - 1 ? ({ kolay: 5, orta: 10, zor: 15 }[t.level] || 10) : 20); else RK.lose(x.name, 'yedili'); });
   }
   push(t);
-  clearTimeout(t.nextTO); t.nextTO = setTimeout(() => nextRound(t), over ? 60000 : 25000);
+  clearTimeout(t.nextTO); if (!over) t.nextTO = setTimeout(() => nextRound(t), 25000); // oyun bitince sayaç yok: biri "Yeni Oyun" deyince başlar
   return null;
 }
 function nextRound(t) {
@@ -191,6 +191,7 @@ function api(act, b, res, json) {
   }
   const s = seatOf(t, pid); if (s < 0) return json(res, 403, { error: 'Bu masada oturmuyorsun.' });
   if (act === 'izin') { t.izin = t.izin || {}; AL.add('yedili', (b.v === 'yes' && t.izin[pid] ? '✅ ' + name + ' elini görmene izin verdi' : '⛔ ' + name + ' izin vermedi / izni kapattı')); if (b.v === 'yes' && t.izin[pid]) t.izin[pid] = 'yes'; else delete t.izin[pid]; push(t); return json(res, 200, { ok: true }); }
+  if (act === 'next' && t.phase === 'over') { nextRound(t); return json(res, 200, { ok: true }); } // yeni oyunu herhangi biri başlatır
   if (act === 'next') { if (t.phase === 'end' || t.phase === 'over') { t.acks[pid] = 1; const humans = t.seats.filter((x) => x && !x.bot && online(x.pid)); if (humans.every((x) => t.acks[x.pid])) nextRound(t); else push(t); } return json(res, 200, { ok: true }); }
   let err = null;
   if (act === 'play') err = doPlay(t, s, String(b.c), !!b.tek, String(b.suit || ''));
@@ -271,7 +272,7 @@ function persist() { if (!loaded || YEREL) return; clearTimeout(pT); pT = setTim
   const keep = {}; for (const [id, t] of Object.entries(tables)) if (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back)) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) ? undefined : v)));
   if (useUp()) upc(['SET', 'aile-yedili', JSON.stringify(keep)]).catch(() => {});
 }, 5000); }
-function revive(t) { t.izin = {}; if (t.phase === 'end' || t.phase === 'over') t.nextTO = setTimeout(() => nextRound(t), 25000); if (t.turnAt) t.turnAt = Date.now(); schedule(t); }
+function revive(t) { t.izin = {}; if (t.phase === 'end') t.nextTO = setTimeout(() => nextRound(t), 25000); if (t.turnAt) t.turnAt = Date.now(); schedule(t); }
 if (useUp()) upc(['GET', 'aile-yedili']).then((r) => {
   try { const d = JSON.parse(r.result || '{}'); for (const [id, t] of Object.entries(d)) { if (tables[id] || Date.now() - (t.touched || 0) > 48 * 3600e3) continue; tables[id] = t; revive(t); } } catch (e) {}
 }).catch(() => {}).then(() => { loaded = true; });

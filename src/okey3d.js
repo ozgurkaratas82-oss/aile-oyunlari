@@ -951,9 +951,11 @@ function scoreEnd(view) { /* el sonu puan tablosu: dokununca ya da 2 sn sonra ka
   if (mw >= 0) {
     G.scMatch = mw; $('scTitle').textContent = '🏆 OYUN BİTTİ — ' + (mw === 0 ? 'SEN KAZANDIN!' : NAMES[mw] + ' kazandı!');
     $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + ' el oynandı · ' + (is101() ? 'en az cezayı alan kazanır' : 'en çok puanı kalan kazanır');
-    setTimeout(() => celebrate(mw === 0 ? 'OYUNU KAZANDIN!' : NAMES[mw] + ' OYUNU KAZANDI!', 'Yeni puan tablosuyla yeni oyun başlıyor', true), 300);
-    let k = 8; $('okBtn').textContent = '🆕 Yeni oyun (' + k + ')';
-    G.scT = setInterval(() => { k--; if (k <= 0) { clearInterval(G.scT); $('okBtn').onclick(); } else $('okBtn').textContent = '🆕 Yeni oyun (' + k + ')'; }, 1000);
+    setTimeout(() => celebrate(mw === 0 ? 'OYUNU KAZANDIN!' : NAMES[mw] + ' OYUNU KAZANDI!', '🆕 Yeni Oyun deyince yeni oyun başlar', true), 300);
+    /* oyun sonu: büyük kazanan + sıralama; geri sayım yok, kendiliğinden kapanmaz */
+    if (window.AO_SONUC) { const ord = [0, 1, 2, 3].sort((a, b) => (is101() ? G.scores[a] - G.scores[b] : G.scores[b] - G.scores[a]));
+      $('scGost').innerHTML = AO_SONUC({ kazanan: NAMES[mw], ben: mw === 0, sira: ord.map((v) => ({ ad: v === 0 ? (NAMES[0] || 'Sen') : NAMES[v], puan: G.scores[v] + (is101() ? ' ceza' : ' puan'), ben: v === 0 })), alt: MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + ' el oynandı' }); }
+    $('okBtn').textContent = '🆕 Yeni Oyun';
     return;
   }
   let k = 2; $('okBtn').textContent = '✓ Sonraki el (' + k + ')';
@@ -2496,7 +2498,7 @@ $('autoSeri').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !==
 $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortCift(myCodes())); };
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
 $('scoreBtn').onclick = () => (is101() ? showScores101(-2) : showScores(-2, 'şu anki durum', false));
-$('scoreModal').addEventListener('click', (e) => { if (e.target.closest('button')) return; $('okBtn').onclick(); }); /* tabloya dokununca da kapansın */
+$('scoreModal').addEventListener('click', (e) => { if (e.target.closest('button') || G.scMatch >= 0) return; $('okBtn').onclick(); }); /* oyun sonu tablosu dokununca kapanmaz */ /* tabloya dokununca da kapansın */
 $('okBtn').onclick = () => { clearInterval(G.scT); const mw = G.scMatch; G.scMatch = -1; $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; }
   if (G.phase === 'over' && mw >= 0) { machineShuffle(() => { G.busy = false; newGame(G.mode); }); return; } /* oyun bitti: yeni puan tablosuyla yeni oyun */
   if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; machineShuffle(() => { G.busy = false; deal(); }); } };

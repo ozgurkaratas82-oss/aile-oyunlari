@@ -406,19 +406,19 @@ function renderPile(sn,old,force){ var el=$('pile'), cw=CW(), ch=cw*1.42;
   pileK=cards; }
 // ---------- el sonu / puan tablosu ----------
 function scoreSheet(isEnd){ var sn=ST, e=sn.end, me=sn.myTeam, op=1-me;
-  var h='<h2>'+(isEnd?(e.over?'Oyun bitti':(sn.round)+'. el bitti'):'Puan Tablosu')+'</h2><div class="sub">'+sn.target+'\'e kadar oynanıyor</div>';
-  if(isEnd&&e){ var A=e.sc[me], B=e.sc[op];
+  var h=(isEnd&&e.over)?(window.AO_SONUC?AO_SONUC({ kazanan: sn.n===4?(e.winTeam===me?'Siz':'Onlar')+' ('+sn.seats.filter(function(x,i){ return i%2===e.winTeam; }).map(function(x){ return x.name; }).join(' ve ')+')':sn.seats[e.winTeam].name, ben: e.winTeam===me, sira:[e.winTeam,1-e.winTeam].map(function(tm){ return { ad: sn.n===4?(tm===me?'Biz':'Onlar')+' · '+sn.seats.filter(function(x,i){ return i%2===tm; }).map(function(x){ return x.name; }).join(' ve '):sn.seats[tm].name, puan: e.totals[tm]+' puan', ben: tm===me }; }), alt: sn.round+' el oynandı · '+sn.target+'\'e kadar' }):'<h2>Oyun bitti</h2>'):'<h2>'+(isEnd?(sn.round)+'. el bitti':'Puan Tablosu')+'</h2><div class="sub">'+sn.target+'\'e kadar oynanıyor</div>';
+  if(isEnd&&e&&!e.over){ var A=e.sc[me], B=e.sc[op];
     var row=function(ad,a,b,f){ return '<tr><td>'+ad+'</td><td>'+(f?f(a):a)+'</td><td>'+(f?f(b):b)+'</td></tr>'; };
     h+='<table><tr><th></th><th>'+teamName(me)+'</th><th>'+teamName(op)+'</th></tr>'+
       row('Aldığı kart',A.kart,B.kart)+row('As / Vale',A.as+A.vale,B.as+B.vale)+row('♣ 2',A.s2,B.s2)+row('♦ 10',A.d10,B.d10)+row('En çok kart',A.cok,B.cok)+row('Pişti ('+e.pistiN[me]+' / '+e.pistiN[op]+')',A.pisti,B.pisti)+
       '<tr class="win"><td>Bu el</td><td class="plus">+'+A.toplam+'</td><td class="plus">+'+B.toplam+'</td></tr><tr><td><b>Toplam</b></td><td><b>'+e.totals[me]+'</b></td><td><b>'+e.totals[op]+'</b></td></tr></table>'; }
-  else { h+='<table><tr><th>El</th><th>'+teamName(me)+'</th><th>'+teamName(op)+'</th></tr>';
+  else if(!isEnd) { h+='<table><tr><th>El</th><th>'+teamName(me)+'</th><th>'+teamName(op)+'</th></tr>';
     (sn.history||[]).forEach(function(r,i){ h+='<tr><td>'+(i+1)+'</td><td class="plus">+'+r[me]+'</td><td class="plus">+'+r[op]+'</td></tr>'; });
     h+='<tr class="win"><td>Toplam</td><td>'+sn.totals[me]+'</td><td>'+sn.totals[op]+'</td></tr></table>'; }
-  if(isEnd){ h+=e.over?'<button class="sbtn" id="nextB">🔁 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>':'<button class="sbtn" id="nextB">▶ Sonraki El</button>'; }
+  if(isEnd){ h+=e.over?'<button class="sbtn" id="nextB">🆕 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>':'<button class="sbtn" id="nextB">▶ Sonraki El</button>'; }
   else h+='<button class="sbtn alt" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Kapat</button>';
   openSheet(h); $('modal').dataset.lock=isEnd?'1':'';
-  if(isEnd){ $('nextB').onclick=function(){ this.disabled=true; this.textContent='Diğerleri bekleniyor…'; post('next',{id:TID}); };
+  if(isEnd){ $('nextB').onclick=function(){ this.disabled=true; this.textContent=e.over?'Yeni oyun başlıyor…':'Diğerleri bekleniyor…'; post('next',{id:TID}); };
     if($('menuB')) $('menuB').onclick=function(){ post('leave',{id:TID}); leaveLocal(); }; } }
 function renderEnd(sn,old){ var m=$('modal');
   if(sn.phase==='end'||sn.phase==='over'){ if(!old||old.phase!==sn.phase||old.round!==sn.round){ setTimeout(function(){ if(ST&&(ST.phase==='end'||ST.phase==='over')) scoreSheet(true); },700);

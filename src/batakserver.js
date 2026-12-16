@@ -140,7 +140,7 @@ function endRound(t) {
     t.endInfo.winners = [0, 1, 2, 3].filter((s) => t.totals[s] === mx);
   }
   push(t);
-  clearTimeout(t.nextTO); t.nextTO = setTimeout(() => nextRound(t), over ? 60000 : 20000);
+  clearTimeout(t.nextTO); if (!over) t.nextTO = setTimeout(() => nextRound(t), 20000); // oyun bitince sayaç yok: biri "Yeni Oyun" deyince başlar
 }
 function nextRound(t) {
   if (tables[t.id] !== t) return; clearTimeout(t.nextTO);
@@ -218,6 +218,7 @@ function api(act, b, res, json) {
   }
   const s = seatOf(t, pid); if (s < 0) return json(res, 403, { error: 'Bu masada oturmuyorsun.' });
   if (act === 'izin') { t.izin = t.izin || {}; AL.add('batak', (b.v === 'yes' && t.izin[pid] ? '✅ ' + name + ' elini görmene izin verdi' : '⛔ ' + name + ' izin vermedi / izni kapattı')); if (b.v === 'yes' && t.izin[pid]) t.izin[pid] = 'yes'; else delete t.izin[pid]; push(t); return json(res, 200, { ok: true }); }
+  if (act === 'next' && t.phase === 'over') { nextRound(t); return json(res, 200, { ok: true }); } // yeni oyunu herhangi biri başlatır
   if (act === 'next') { if (t.phase === 'end' || t.phase === 'over') { t.acks[pid] = 1; const humans = t.seats.filter((x) => x && !x.bot && online(x.pid)); if (humans.every((x) => t.acks[x.pid])) nextRound(t); else push(t); } return json(res, 200, { ok: true }); }
   let err = null;
   if (act === 'bid') err = doBid(t, s, b.v);
@@ -306,7 +307,7 @@ if (useUp()) upc(['GET', 'aile-batak']).then((r) => {
   try { const d = JSON.parse(r.result || '{}'); for (const [id, t] of Object.entries(d)) { if (tables[id] || Date.now() - (t.touched || 0) > 48 * 3600e3) continue;
     t.izin = {}; tables[id] = t;
     if (t.trick && t.trick.length === 4) { const w = B.winning(t.trick, t.trump).s; t.last = { cards: t.trick, w }; t.trick = []; t.turn = w; t.turnAt = Date.now(); if (!t.hands[0].length) { endRound(t); continue; } }
-    if (t.phase === 'end' || t.phase === 'over') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
+    if (t.phase === 'end') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
     if (t.turnAt) t.turnAt = Date.now(); schedule(t); } } catch (e) {}
 }).catch(() => {}).then(() => { loaded = true; });
 module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule } };
