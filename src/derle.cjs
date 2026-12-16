@@ -46,6 +46,7 @@ async function main() {
   };
   await esbuild.build({ entryPoints: [J('batakyerel.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J('batakyerel.bundle.txt'), logLevel: 'warning', plugins: [yerelShim], define: { 'process.env': '{}' } });
   await esbuild.build({ entryPoints: [J('pistiyerel.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J('pistiyerel.bundle.txt'), logLevel: 'warning', plugins: [yerelShim], define: { 'process.env': '{}' } });
+  await esbuild.build({ entryPoints: [J('yediliyerel.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J('yediliyerel.bundle.txt'), logLevel: 'warning', plugins: [yerelShim], define: { 'process.env': '{}' } });
   await esbuild.build({ entryPoints: [J('tavlayerel.js')], bundle: true, minify: true, format: 'iife', target: ['safari15', 'chrome90'], outfile: J('tavlayerel.bundle.txt'), logLevel: 'warning', plugins: [yerelShim], define: { 'process.env': '{}' } });
 
   // --- 3) resimler WebP: GÖRÜNTÜ BOZULMAZ ---

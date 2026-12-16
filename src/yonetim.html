@@ -70,7 +70,7 @@ textarea{width:100%;min-height:60px}
     <div class="card" id="s-engel"><h2>⛔ Engellenenler</h2><div id="bans"></div>
       <div class="row"><input id="banN" placeholder="İsim" list="names" style="flex:1;min-width:120px"><button class="btn red" id="banGo">⛔ Engelle…</button></div></div>
     <div class="card" id="s-puan"><h2>🏆 Puan düzeltme</h2>
-      <div class="row"><input id="pN" placeholder="İsim" list="names" style="flex:1;min-width:120px"><select id="pG"><option value="okey">Okey</option><option value="tavla">Tavla</option><option value="tombala">Tombala</option><option value="batak">Batak</option><option value="pisti">Pişti</option></select><input id="pM" type="number" placeholder="+20 / -20" style="width:96px"></div>
+      <div class="row"><input id="pN" placeholder="İsim" list="names" style="flex:1;min-width:120px"><select id="pG"><option value="okey">Okey</option><option value="tavla">Tavla</option><option value="tombala">Tombala</option><option value="batak">Batak</option><option value="pisti">Pişti</option><option value="yedili">Pis Yedili</option></select><input id="pM" type="number" placeholder="+20 / -20" style="width:96px"></div>
       <div class="row"><input id="pS" placeholder="Sebep (geçmişe yazılır)" style="flex:1"><button class="btn grn" id="pGo">Uygula</button></div>
       <div class="meta">Düzeltme, oyuncunun telefonundaki eski yedekle geri alınamaz.</div></div>
     <div class="card" id="s-tombala"><h2>🎱 Tombala</h2><div id="tomb"></div></div>
@@ -94,7 +94,7 @@ function islem(b){ return api('/api/yonetim/islem',b); }
 function ago(t){ if(!t) return '—'; var s=Math.round((Date.now()-t)/1000); if(s<60) return s+' sn önce'; if(s<3600) return Math.round(s/60)+' dk önce'; if(s<86400) return Math.round(s/3600)+' sa önce'; return Math.round(s/86400)+' gün önce'; }
 function hm(t){ if(!t) return '—'; return new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}); }
 function dt(t){ if(!t) return 'süresiz'; return new Date(t).toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
-var GN={tavla:'🎲 Tavla',okey:'🀄 Okey',batak:'🃏 Batak',pisti:'🃏 Pişti',tombala:'🎱 Tombala'};
+var GN={tavla:'🎲 Tavla',okey:'🀄 Okey',batak:'🃏 Batak',pisti:'🃏 Pişti',yedili:'🃏 Pis Yedili',tombala:'🎱 Tombala'};
 var TUR={istek:'🙋 İstek',sikayet:'🚩 Şikâyet',sorun:'🐞 Sorun',yonetici:'🛠️ Senin mesajın'};
 var R=null;
 
@@ -145,8 +145,8 @@ function render(r){
   var LS=(r.sonGorulen||[]).filter(function(x){ return Date.now()-x.t>=75e3; }).slice(0,15);
   $('lastseen').innerHTML=LS.length?'Son görülenler: '+LS.map(function(x){ return esc(x.ad)+' ('+ago(x.t)+')'; }).join(' · '):'';
   // --- masalar
-  var by={tavla:0,okey:0,batak:0,pisti:0}; T.forEach(function(t){ by[t.oyun]=(by[t.oyun]||0)+1; });
-  $('sum').innerHTML='<div><b>'+by.tavla+'</b><small>🎲 Tavla</small></div><div><b>'+by.okey+'</b><small>🀄 Okey (online)</small></div><div><b>'+by.batak+'</b><small>🃏 Batak</small></div><div><b>'+by.pisti+'</b><small>🃏 Pişti</small></div><div><b>'+r.tombala.oyuncu+'</b><small>🎱 Tombala ('+r.tombala.cevrimici+' bağlı)</small></div>';
+  var by={tavla:0,okey:0,batak:0,pisti:0,yedili:0}; T.forEach(function(t){ by[t.oyun]=(by[t.oyun]||0)+1; });
+  $('sum').innerHTML='<div><b>'+by.tavla+'</b><small>🎲 Tavla</small></div><div><b>'+by.okey+'</b><small>🀄 Okey (online)</small></div><div><b>'+by.batak+'</b><small>🃏 Batak</small></div><div><b>'+by.pisti+'</b><small>🃏 Pişti</small></div><div><b>'+by.yedili+'</b><small>🃏 Pis Yedili</small></div><div><b>'+r.tombala.oyuncu+'</b><small>🎱 Tombala ('+r.tombala.cevrimici+' bağlı)</small></div>';
   var te=$('tables'); te.innerHTML=T.length?'':'<div class="empty">Şu an açık masa yok.</div>';
   T.sort(function(a,b){ return (b.son||0)-(a.son||0); }).forEach(function(t){ var d=document.createElement('div'); d.className='tbl';
     var h='<div class="hd"><b>'+GN[t.oyun]+'</b><span class="pill">'+esc(t.tur)+'</span><span class="meta">'+esc(t.durum)+' · açıldı '+hm(t.acilis)+' · son hareket '+ago(t.son)+'</span><span class="sp"></span><button class="btn" data-a="izle">👁 İzle</button><button class="btn red" data-a="kapat">✖ Kapat</button></div>';
@@ -177,7 +177,7 @@ function render(r){
   // --- geçmiş
   var G=r.gecmis||[]; $('log').innerHTML=G.length?G.slice(0,60).map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:600">'+esc(x.metin)+'</span><span class="meta">'+dt(x.t)+'</span></div>'; }).join(''):'<div class="empty">Henüz işlem yok.</div>';
   // --- sayılar
-  var S=r.istatistik, games=['tombala','tavla','okey','batak','pisti'];
+  var S=r.istatistik, games=['tombala','tavla','okey','batak','pisti','yedili'];
   var row=function(lbl,o){ return '<tr><td>'+lbl+'</td>'+games.map(function(g){ var on=o[g+':online']||0, bt=o[g+':bot']||0; return '<td>'+(on+bt)+(g==='tombala'?'':' <small style="color:#7d6655">('+on+'🌐 '+bt+'🤖)</small>')+'</td>'; }).join('')+'</tr>'; };
   $('stat').innerHTML='<table><tr><th></th>'+games.map(function(g){ return '<th>'+GN[g]+'</th>'; }).join('')+'</tr>'+row('Bugün',S.bugun)+row('Dün',S.dun)+row('7 gün',S.hafta)+row('30 gün',S.ay)+'</table>';
 }
@@ -213,6 +213,7 @@ function showHand(t,p,k){ live('👁 '+esc(p.ad)+' — eli',function(){ return i
   if(r.oyun==='batak'){ h+='<div class="meta">'+(r.soz!=null?(t.tur.indexOf('İhaleli')===0?'İhale ':'Söz ')+r.soz+' · ':'')+(r.ihaleci&&r.soz==null?'İhaleyi alan: '+esc(r.ihaleci)+' · ':'')+'Aldı '+r.aldi+' el · Sıra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'—'))+'</div>';
     if(r.masa&&r.masa.length) h+='<div class="meta" style="margin-top:6px">Masadaki kartlar:</div><div class="cards">'+r.masa.map(function(x){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:11px">'+bk(x.c)+esc(x.ad)+'</span>'; }).join('')+'</div>';
     h+='<div class="meta" style="margin-top:6px">Elindeki kartlar ('+r.el.length+'):</div><div class="cards">'+r.el.map(bk).join('')+'</div>'; }
+  else if(r.oyun==='yedili'){ h+='<div class="meta">Yerde '+(r.ust?bk(r.ust):'—')+' · Renk '+SUIT[r.renk]+(r.ceza?' · <b>'+r.ceza+' kart cezası bekliyor</b>':'')+' · Sıra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'—'))+'</div><div class="meta" style="margin-top:6px">Elindeki kartlar ('+r.el.length+'):</div><div class="cards">'+r.el.map(bk).join('')+'</div>'; }
   else if(r.oyun==='pisti'){ h+='<div class="meta">Takımı '+r.aldi+' kart aldı · Yerde '+r.yerde+' kart · Sıra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'—'))+'</div>'+(r.masa&&r.masa.length?'<div class="meta" style="margin-top:6px">Yerdeki açık kartlar:</div><div class="cards">'+r.masa.map(function(x){ return bk(x.c); }).join('')+'</div>':'')+'<div class="meta" style="margin-top:6px">Elindeki kartlar ('+r.el.length+'):</div><div class="cards">'+r.el.map(bk).join('')+'</div>'; }
   else { h+='<div class="meta">Sıra: '+(r.siraSende?'<b>bu oyuncuda</b>':esc(r.sira||'—'))+' · Destede '+r.deste+' taş</div>'+(r.yerdeki?'<div class="meta">Solundan atılan:</div><div class="cards">'+ok1(r.yerdeki,r.okey)+'</div>':'')+'<div class="meta" style="margin-top:6px">Istakadaki taşlar ('+r.el.length+'):</div><div class="cards">'+r.el.map(function(c){ return ok1(c,r.okey); }).join('')+'</div>'; }
   if(!r.el.length) h+='<div class="empty">Henüz dağıtılmadı ya da elinde kart/taş yok.</div>'; return h; }); }
@@ -222,6 +223,8 @@ function watch(t){ live('👁 '+GN[t.oyun]+' masası',function(){ return islem({
       r.oyuncular.map(function(p){ return p?'<tr><td>'+(p.sira?'▶ ':'')+(p.bot?'🤖 ':'👤 ')+esc(p.ad)+'</td><td>'+(p.soz!=null?p.soz:'–')+'</td><td>'+p.aldi+'</td><td>'+p.kart+'</td><td><b>'+p.toplam+'</b></td></tr>':''; }).join('')+'</table>';
     h+='<div class="meta" style="margin-top:6px">Masadaki kartlar:</div><div class="cards">'+(r.masa.length?r.masa.map(function(x){ return '<span style="display:inline-flex;flex-direction:column;align-items:center;font-size:11px">'+bk(x.c)+esc(x.ad)+'</span>'; }).join(''):'<span class="meta">—</span>')+'</div>';
     if(r.sonEl) h+='<div class="meta">Son eli alan: <b>'+esc(r.sonEl.ad)+'</b> '+r.sonEl.kartlar.map(bk).join(' ')+'</div>'; }
+  else if(r.oyun==='yedili'){ h+='<div class="meta">'+esc(r.tur)+' · '+r.round+'. el · '+esc(r.durum)+' · sınır '+r.hedef+' · Destede '+r.deste+(r.ust?' · Yerde '+bk(r.ust):'')+' · Renk '+SUIT[r.renk]+(r.ceza?' · ceza '+r.ceza:'')+'</div><table><tr><th>Oyuncu</th><th>Kart</th><th>Toplam ceza</th></tr>'+
+      r.oyuncular.map(function(p){ return p?'<tr><td>'+(p.sira?'▶ ':'')+(p.bot?'🤖 ':'👤 ')+esc(p.ad)+'</td><td>'+p.kart+'</td><td><b>'+p.toplam+'</b></td></tr>':''; }).join('')+'</table>'; }
   else if(r.oyun==='pisti'){ h+='<div class="meta">'+esc(r.tur)+' · '+r.round+'. el · '+esc(r.durum)+' · '+r.hedef+'\'e · Destede '+r.deste+' · Yerde '+r.yerde+(r.ust?' · Üstte '+bk(r.ust):'')+'</div><table><tr><th>Oyuncu</th><th>Takım</th><th>Kart</th><th>Takım aldı</th><th>Toplam</th></tr>'+
       r.oyuncular.map(function(p){ return p?'<tr><td>'+(p.sira?'▶ ':'')+(p.bot?'🤖 ':'👤 ')+esc(p.ad)+'</td><td>'+(p.takim+1)+'</td><td>'+p.kart+'</td><td>'+p.aldi+'</td><td><b>'+p.toplam+'</b></td></tr>':''; }).join('')+'</table>'; }
   else if(r.oyun==='okey'){ h+='<div class="meta">'+esc(r.tur)+' · '+r.el+'. el · '+esc(r.durum)+' · Destede '+r.deste+' taş · Gösterge '+ok1(r.gosterge,null)+'</div><table><tr><th>Oyuncu</th><th>Taş</th><th>Puan</th><th>Son attığı</th></tr>'+

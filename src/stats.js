@@ -14,7 +14,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => {
 // oyun: tombala | tavla | okey | batak ; tür: online | bot
 function hit(game, kind) { ready.then(() => { const d = today(); D[d] = D[d] || {}; const k = game + ':' + (kind === 'bot' ? 'bot' : 'online'); D[d][k] = (D[d][k] || 0) + 1; save(); }); }
 function summary() {
-  const games = ['tombala', 'tavla', 'okey', 'batak', 'pisti'], kinds = ['online', 'bot'];
+  const games = ['tombala', 'tavla', 'okey', 'batak', 'pisti', 'yedili'], kinds = ['online', 'bot'];
   const sum = (days) => { const o = {}; games.forEach((g) => kinds.forEach((k) => { o[g + ':' + k] = days.reduce((a, d) => a + ((D[d] || {})[g + ':' + k] || 0), 0); })); return o; };
   const d7 = [...Array(7)].map((_, i) => today(i)), d30 = [...Array(30)].map((_, i) => today(i));
   return { bugun: sum([today()]), dun: sum([today(1)]), hafta: sum(d7), ay: sum(d30), gunler: d7.map((d) => ({ gun: d, say: sum([d]) })) };
