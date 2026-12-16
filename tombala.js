@@ -7722,7 +7722,7 @@ button{font:inherit}
 .gcard .gs{padding:8px;font-size:13px;font-weight:800;color:#6b4a14}
 .gcard:active{transform:translateY(3px)}
 .t-red .gt{background:linear-gradient(180deg,#d24a5c,#8a1a2c)}.t-blk .gt{background:linear-gradient(180deg,#3d4656,#151a24)}.t-grn .gt{background:linear-gradient(180deg,#36c46e,#13803f)}
-.one{grid-template-columns:minmax(0,1fr);max-width:380px}
+.big.one{display:flex;justify-content:center}.big.one>.gcard{width:calc((100% - 14px)/2);flex:none} /* tek oyun da di\u011Fer ekranlardaki kart boyunda */
 .opts{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
 .obtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;border-radius:16px;border:2px solid #d9b56a;background:linear-gradient(180deg,#fff,#f6ead2);color:#3b2a1d;cursor:pointer;box-shadow:0 4px 0 #c99a3e}
 .obtn .ic{font-size:28px;width:40px;text-align:center}.obtn b{display:block;font-size:18px}.obtn small{display:block;font-size:12.5px;color:#7d6655;margin-top:2px}

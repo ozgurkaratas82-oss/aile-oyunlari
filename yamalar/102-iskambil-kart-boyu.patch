@@ -1,9 +1,0 @@
-diff --git a/src/batak.html b/src/batak.html
-index 9a74607..a0d45a8 100644
---- a/src/batak.html
-+++ b/src/batak.html
-@@ -39,3 +39,3 @@ button{font:inherit}
- .t-red .gt{background:linear-gradient(180deg,#d24a5c,#8a1a2c)}.t-blk .gt{background:linear-gradient(180deg,#3d4656,#151a24)}.t-grn .gt{background:linear-gradient(180deg,#36c46e,#13803f)}
--.one{grid-template-columns:minmax(0,1fr);max-width:380px}
-+.big.one{display:flex;justify-content:center}.big.one>.gcard{width:calc((100% - 14px)/2);flex:none} /* tek oyun da diğer ekranlardaki kart boyunda */
- .opts{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
