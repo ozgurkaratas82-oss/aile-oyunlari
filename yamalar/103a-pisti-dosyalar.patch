@@ -1,0 +1,608 @@
+diff --git a/pb/src/pisti.html b/src/pisti.html
+new file mode 100644
+index 0000000..e007930
+--- /dev/null
++++ b/src/pisti.html
+@@ -0,0 +1,439 @@
++<!DOCTYPE html>
++<html lang="tr">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
++<title>Pişti — Aile Oyunları</title>
++<script src="/rot.js"></script>
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta name="theme-color" content="#0d3b24">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<style>
++:root{--st:var(--sa_top,env(safe-area-inset-top,0px));--sb:var(--sa_bottom,env(safe-area-inset-bottom,0px));--sl:var(--sa_left,env(safe-area-inset-left,0px));--sr:var(--sa_right,env(safe-area-inset-right,0px));--cw:62px}
++*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
++html,body{margin:0;height:100%;overflow:hidden}
++body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
++  background:radial-gradient(120% 90% at 50% 45%,#1f8a50 0%,#146b3c 45%,#0b4226 80%,#072a18 100%)}
++body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;background:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 5px)}
++.hidden{display:none!important}
++button{font:inherit}
++/* ---------- menüler ---------- */
++.scr{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;padding:calc(10px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl))}
++.mtop{display:flex;align-items:center;gap:10px;flex:0 0 auto}
++.mtop h1{flex:1;margin:0;text-align:center;font-size:clamp(22px,5vw,34px);font-weight:900;letter-spacing:2px;background:linear-gradient(180deg,#fff7d6,#ffe79a 35%,#e2a93b 70%,#9c6a14);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a2400)}
++.back{border:2px solid rgba(255,231,154,.7);background:rgba(0,0,0,.25);color:#fff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;white-space:nowrap}
++.rk{font-size:12px;font-weight:900;color:#7a4a00;background:linear-gradient(#fff2c4,#f2bf4a);border-radius:10px;padding:3px 8px;white-space:nowrap}
++.mbody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-top:10px}
++.big{display:grid;gap:14px;width:100%;max-width:760px;grid-template-columns:repeat(2,minmax(0,1fr))}
++.gcard{position:relative;border:0;cursor:pointer;border-radius:20px;padding:6px;background:linear-gradient(180deg,#fff3c4,#e8b04a 40%,#a8721c);box-shadow:0 14px 26px rgba(0,0,0,.45);color:#3b2a1d;text-align:center;display:flex;flex-direction:column}
++.gcard .gi{border-radius:15px;overflow:hidden;background:linear-gradient(180deg,#fdf7e8,#efe2c5);flex:1;display:flex;flex-direction:column}
++.gcard .gt{padding:10px 6px;font-weight:900;font-size:clamp(18px,4.4vw,28px);letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
++.gcard .ga{flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;padding:8px}
++.gcard .ga svg{width:100%;height:100%;max-height:170px}
++.gcard .gs{padding:8px;font-size:13px;font-weight:800;color:#6b4a14}
++.gcard{transition:transform .09s ease,box-shadow .09s ease,filter .09s;box-shadow:0 7px 0 #7a4f0e,0 14px 26px rgba(0,0,0,.45)}.gcard:not(.yakinda):active,.gcard.bas{transform:translateY(6px) scale(.985);box-shadow:0 1px 0 #7a4f0e,0 4px 10px rgba(0,0,0,.4);filter:brightness(.96)}
++.t-red .gt{background:linear-gradient(180deg,#d24a5c,#8a1a2c)}.t-blk .gt{background:linear-gradient(180deg,#3d4656,#151a24)}.t-grn .gt{background:linear-gradient(180deg,#36c46e,#13803f)}
++.big.uc{grid-template-columns:repeat(3,minmax(0,1fr))}.gcard.yakinda{filter:grayscale(.5);opacity:.85;cursor:default}.gcard .yb{position:absolute;bottom:40px;right:12px;background:#e2463a;color:#fff;font-weight:900;font-size:12px;border-radius:999px;padding:3px 10px;box-shadow:0 2px 6px rgba(0,0,0,.3)}@media (orientation:portrait){.big.uc{grid-template-columns:repeat(2,minmax(0,1fr))}.big.uc .gcard:last-child{grid-column:1/3;width:calc(50% - 7px);justify-self:center}}.big.one{display:flex;justify-content:center}.big.one>.gcard{width:calc((100% - 14px)/2);flex:none} /* tek oyun da diğer ekranlardaki kart boyunda */
++.opts{width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px}
++.obtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px;border-radius:16px;border:2px solid #d9b56a;background:linear-gradient(180deg,#fff,#f6ead2);color:#3b2a1d;cursor:pointer;box-shadow:0 4px 0 #c99a3e}
++.obtn .ic{font-size:28px;width:40px;text-align:center}.obtn b{display:block;font-size:18px}.obtn small{display:block;font-size:12.5px;color:#7d6655;margin-top:2px}
++.obtn.go{background:linear-gradient(180deg,#e9fff0,#c9f0d6);border-color:#3fae6a;box-shadow:0 4px 0 #2b8a52}
++.obtn:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a3e}
++.seg{display:flex;gap:6px;justify-content:center;align-items:center;font-weight:800;font-size:14px;flex-wrap:wrap}
++.seg button{border:2px solid rgba(255,231,154,.6);background:rgba(0,0,0,.25);color:#fff;border-radius:12px;padding:6px 12px;font-weight:900;cursor:pointer}
++.seg button.on{background:linear-gradient(180deg,#fff1b8,#f0bd4f 55%,#c98d22);color:#4f3305;border-color:#fff1b8}
++.tlist{width:100%;max-width:440px;display:flex;flex-direction:column;gap:6px}
++.trow{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700}
++.trow span{flex:1}.trow button{border:0;border-radius:10px;padding:7px 12px;font-weight:900;background:#f0bd4f;color:#4f3305;cursor:pointer}
++.note{font-size:12.5px;opacity:.85;text-align:center;max-width:440px;line-height:1.4}
++@media (orientation:landscape) and (max-height:520px){
++  .mbody{flex-direction:row;flex-wrap:wrap;align-content:center;gap:10px;padding-top:6px}
++  .big{max-width:640px}.gcard .ga{min-height:60px}.gcard .ga svg{max-height:120px}
++  .opts{max-width:360px}.obtn{padding:9px 12px}.obtn .ic{font-size:22px;width:30px}.obtn b{font-size:15px}.obtn small{font-size:11px}
++}
++/* ---------- masa ---------- */
++#game{position:fixed;inset:0;z-index:5}
++.hud{position:fixed;z-index:12;top:calc(6px + var(--st));display:flex;gap:6px;align-items:center}
++.hud.l{left:calc(8px + var(--sl))}.hud.r{right:calc(8px + var(--sr))}
++.hb{border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-weight:800;font-size:13px;border-radius:12px;padding:7px 10px;cursor:pointer;white-space:nowrap}
++.info{position:fixed;z-index:11;left:50%;transform:translateX(-50%);top:calc(6px + var(--st));background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:5px 12px;font-size:13px;font-weight:800;white-space:nowrap;text-align:center}
++.info .tr{font-size:18px;vertical-align:-2px}
++.seat{position:fixed;z-index:9;display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:30px;background:linear-gradient(180deg,rgba(14,30,20,.92),rgba(6,16,10,.92));border:2px solid rgba(226,169,59,.85);box-shadow:0 6px 14px rgba(0,0,0,.45);transform:translate(-50%,-50%);white-space:nowrap;transition:box-shadow .25s}
++.seat .av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#5a3a05;background:radial-gradient(circle at 35% 30%,#fff6d0,#f2c55a 55%,#b98222);flex:0 0 auto;position:relative}
++.seat .av i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:10px;background:#fff;color:#000;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-weight:900}
++.seat b{display:block;font-size:14px;line-height:1.1;max-width:110px;overflow:hidden;text-overflow:ellipsis}
++.seat small{display:block;font-size:11.5px;color:#ffe3a0;font-weight:800}
++.seat.turn{box-shadow:0 0 0 3px #ffd36b,0 0 22px rgba(255,211,107,.9)}
++.seat.talk{border-color:#3fe08a}
++.seat.off{opacity:.65}
++.seat .bk{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#c8102e;color:#fff;font-size:11px}
++#trick{position:fixed;z-index:6;left:50%;top:46%;width:0;height:0}
++.card{position:absolute;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.11);background:linear-gradient(180deg,#fffefa,#f3eee2);border:1px solid #9a8a6a;box-shadow:0 3px 8px rgba(0,0,0,.35);color:#1b1b1b;overflow:hidden}
++.card.red{color:#c8102e}
++.card .cr{position:absolute;left:5%;top:3%;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:calc(var(--cw)*.36);line-height:1;letter-spacing:-1px;text-align:center;width:calc(var(--cw)*.34)}
++.card .cr svg{display:block;width:calc(var(--cw)*.26);height:calc(var(--cw)*.26);margin:2px auto 0}
++.card .cb{position:absolute;right:8%;bottom:6%;width:52%;height:46%}
++.card .cb svg{width:100%;height:100%}
++.card.face .cb{right:10%;bottom:6%;width:56%;height:56%}
++.card .fc{position:absolute;right:9%;bottom:7%;width:58%;height:58%;border-radius:6px;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:calc(var(--cw)*.42);background:repeating-linear-gradient(45deg,rgba(226,169,59,.18) 0 4px,transparent 4px 8px)}
++.tc{transition:transform .32s cubic-bezier(.2,.8,.3,1),opacity .35s}
++#hand{position:fixed;z-index:8;left:0;right:0;bottom:calc(6px + var(--sb));height:calc(var(--cw)*1.42 + 22px)}
++#hand .card{bottom:0;transition:transform .18s,filter .18s;cursor:pointer}
++#hand .card.ok{transform:translateY(-14px);box-shadow:0 0 0 2px #ffd36b,0 6px 14px rgba(0,0,0,.45)}
++#hand.myturn .card.no{filter:brightness(.62) saturate(.6)}
++.panel{position:fixed;z-index:15;left:50%;top:44%;transform:translate(-50%,-50%);width:min(420px,92vw);background:linear-gradient(180deg,rgba(20,12,6,.93),rgba(40,24,10,.93));border:2px solid #e2a93b;border-radius:18px;padding:12px 14px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.55)}
++.panel h3{margin:0 0 4px;font-size:18px;color:#ffe79a}
++.panel .ps{font-size:13px;color:#f1dcb4;margin-bottom:8px}
++.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
++.grid button{border:0;border-radius:11px;padding:9px 0;font-weight:900;font-size:17px;cursor:pointer;color:#4f3305;background:linear-gradient(180deg,#fff1b8,#f0bd4f 55%,#c98d22);box-shadow:0 3px 0 #7a520e}
++.grid button.hint{background:linear-gradient(180deg,#bff5d2,#4fc77f);color:#073;box-shadow:0 3px 0 #1d7a45}
++.grid button:disabled{opacity:.3}
++.grid button.pas{grid-column:span 2;background:linear-gradient(180deg,#ff8a9a,#c8102e);color:#fff;box-shadow:0 3px 0 #6d0616}
++.suits{display:flex;gap:10px;justify-content:center}
++.suits button{width:70px;height:70px;border-radius:16px;border:0;background:#fffdf6;cursor:pointer;box-shadow:0 4px 0 #9a8a6a}
++.suits button svg{width:44px;height:44px}
++.timer{position:fixed;z-index:14;left:50%;transform:translateX(-50%);bottom:calc(var(--cw)*1.42 + 36px + var(--sb));background:#e5383b;color:#fff;font-weight:900;padding:6px 12px;border-radius:12px;font-size:14px}
++.toast{position:fixed;z-index:40;left:50%;top:32%;transform:translateX(-50%);background:rgba(20,10,5,.9);border:1px solid #e2a93b;border-radius:14px;padding:10px 16px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;max-width:86vw}
++.modal{position:fixed;inset:0;z-index:30;background:rgba(5,12,8,.62);display:flex;align-items:center;justify-content:center;padding:12px}
++.sheet{width:min(560px,100%);max-height:94vh;overflow:auto;border-radius:20px;background:linear-gradient(180deg,#fffdf8,#f4ead8);color:#3b2a1d;padding:16px;border:3px solid #c99a3e;box-shadow:0 30px 70px rgba(0,0,0,.5)}
++.sheet h2{margin:0;text-align:center;color:#7b4421;font-size:21px}
++.sheet .sub{text-align:center;color:#7d6655;font-size:13px;margin:3px 0 10px}
++.sheet table{width:100%;border-collapse:collapse;font-size:14.5px}
++.sheet th,.sheet td{padding:7px 5px;border-bottom:1px solid #e7dac6;text-align:center}
++.sheet th{font-size:11.5px;color:#9c6f1c;letter-spacing:.5px}
++.sheet td:first-child,.sheet th:first-child{text-align:left}
++.sheet tr.win td{background:#fff3d1;font-weight:900}
++.plus{color:#1d8a45;font-weight:900}.minus{color:#c8102e;font-weight:900}
++.sbtn{display:block;width:100%;margin-top:12px;border:0;border-radius:14px;padding:13px;font-weight:900;font-size:17px;cursor:pointer;color:#fff;background:linear-gradient(180deg,#5fe08f,#1f9d55);box-shadow:0 4px 0 #146c3b}
++.sbtn.alt{background:linear-gradient(180deg,#fff1b8,#f0bd4f);color:#4f3305;box-shadow:0 4px 0 #7a520e}
++.rules{font-size:13.5px;line-height:1.5}.rules h4{margin:10px 0 2px;color:#7b4421}.rules ul{margin:0;padding-left:18px}
++.wseat{padding:10px 12px;margin-top:6px;border-radius:12px;background:#f6ecd6;font-weight:800}.wseat.me{background:#d9f5e3;border:2px solid #3fae6a}
++.cele{position:fixed;inset:0;z-index:35;pointer-events:none;display:flex;align-items:center;justify-content:center}
++.cele b{font-size:clamp(34px,8vw,80px);font-weight:900;background:linear-gradient(180deg,#fff6d0,#ffd36b 45%,#c98d22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a2400);animation:pop .5s ease-out}
++@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
++@media (orientation:landscape) and (max-height:520px){ .info{font-size:12px;padding:4px 10px} .hb{padding:6px 8px;font-size:12px} .seat{padding:2px 8px 2px 2px}.seat .av{width:26px;height:26px}.seat b{font-size:12.5px}.seat small{font-size:10.5px} .panel{top:42%;padding:8px 12px}.grid button{padding:6px 0;font-size:15px} }
++@media (orientation:portrait) and (max-width:480px){ .hb .tx{display:none} .info{top:calc(48px + var(--st));font-size:12.5px;max-width:94vw;overflow:hidden;text-overflow:ellipsis} }
++/* görüşme düğmeleri ve kendi görüntüm kartları örtmesin */
++body.cvb #hand{bottom:calc(66px + var(--sb))}
++#cvSelf{top:calc(50px + var(--st))!important;bottom:auto!important;left:calc(8px + var(--sl))!important}
++@media (orientation:landscape) and (max-height:520px){ #cvSelf{width:60px!important} body.cvb #hand{bottom:calc(6px + var(--sb))} #cvJoin,#cvBar{left:auto!important;right:calc(8px + var(--sr))!important;bottom:calc(8px + var(--sb))!important;flex-direction:column} }
++
++/* ---------- Pişti ---------- */
++#pile{position:fixed;z-index:6;left:50%;top:46%;width:0;height:0}
++#pile .card{left:0;top:0}
++#pileN{position:fixed;z-index:6;left:50%;transform:translateX(-50%);font-size:12.5px;font-weight:900;color:#ffe9a8;background:rgba(0,0,0,.32);border-radius:10px;padding:3px 10px;white-space:nowrap}
++#pileN:empty{display:none}
++.card.back{background:repeating-linear-gradient(45deg,#c23a4c 0 6px,#a4263a 6px 12px);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.4)}
++.card.back::after{content:"";position:absolute;inset:4px;border:2px solid rgba(255,214,120,.75);border-radius:calc(var(--cw)*.07)}
++#deckBox{position:fixed;z-index:5;width:var(--cw);height:calc(var(--cw)*1.42)}
++#deckBox .card{left:0;top:0}
++#deckN{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:12px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);border-radius:9px;padding:1px 8px;white-space:nowrap}
++#deckN::before{content:"Deste ";font-weight:700;opacity:.8}
++#hand .card.ok{transform:translateY(-12px);box-shadow:0 0 0 2px #ffd36b,0 6px 14px rgba(0,0,0,.45)}
++#hand .card.al{box-shadow:0 0 0 3px #7dffb0,0 0 18px rgba(125,255,176,.85),0 6px 14px rgba(0,0,0,.45)}
++#hand{height:calc(var(--cw)*1.42 + 26px)}
++.seat .av.t0{background:radial-gradient(circle at 35% 30%,#fff6d0,#f2c55a 55%,#b98222)}.seat .av.t1{background:radial-gradient(circle at 35% 30%,#dbe8ff,#7aa6ef 55%,#2d5fb8);color:#0c2a63}
++.seat .es{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#2f9e5b;color:#fff;font-size:11px}
++.info .sk{color:#ffe79a}.info .sk.o{color:#bcd3ff}
++.cele b{background:linear-gradient(180deg,rgba(40,14,4,.92),rgba(90,40,8,.92));-webkit-background-clip:border-box;background-clip:border-box;color:#ffd96b;-webkit-text-fill-color:#ffd96b;border:3px solid #ffd36b;border-radius:22px;padding:10px 28px;text-shadow:0 3px 0 #3a2400;box-shadow:0 0 0 6px rgba(255,211,107,.25),0 18px 40px rgba(0,0,0,.55);filter:none}
++.cele b small{display:block;font-size:.4em;text-align:center;margin-top:4px;color:#fff;-webkit-text-fill-color:#fff}
++@media (orientation:landscape) and (max-height:520px){ .cele b{font-size:40px;padding:6px 22px} .sheet{padding:10px 14px}.sheet h2{font-size:18px}.sheet .sub{margin:1px 0 4px}.sheet table{font-size:13px}.sheet th,.sheet td{padding:3px 5px}.sbtn{margin-top:7px;padding:9px;font-size:15px} }
++</style>
++<script src="/fs.js"></script>
++<script src="/pistiyerel.js"></script>
++</head>
++<body>
++
++<!-- 1. Pişti: 2 kişi | 4 kişi eşli -->
++<div class="scr hidden" id="scrPisti">
++  <div class="mtop"><a class="back" href="/iskambil">‹ İskambil</a><h1>PİŞTİ</h1><button class="back" id="rulesBtn">📖 Kurallar</button></div>
++  <div class="mbody">
++    <div class="big">
++      <button class="gcard t-grn" data-mode="p2"><div class="gi"><div class="gt">2 KİŞİ</div><div class="ga" id="artP2"></div><div class="gs">Karşı karşıya · tek rakip</div></div></button>
++      <button class="gcard t-blk" data-mode="p4"><div class="gi"><div class="gt">4 KİŞİ EŞLİ</div><div class="ga" id="artP4"></div><div class="gs">Karşındaki eşin · takım oyunu</div></div></button>
++    </div>
++  </div>
++</div>
++
++<!-- 2. Seçilen tür: bilgisayara karşı / online -->
++<div class="scr hidden" id="scrMode">
++  <div class="mtop"><button class="back" data-back="scrPisti">‹ Geri</button><h1 id="modeTitle">2 KİŞİ</h1><span style="width:60px"></span></div>
++  <div class="mbody">
++    <div class="opts">
++      <div class="hidden" id="modeResume"><button class="obtn go" id="modeResumeBtn"><span class="ic">▶</span><span><b>Devam Et</b><small id="modeResumeTx"></small></span></button><div class="note" style="margin:4px 0 2px">Yeni oyun başlatırsan bu türdeki yarım oyunun biter.</div></div>
++      <div class="seg" id="tgSeg">Kaça? <button data-t="51">51</button><button data-t="101" class="on">101</button><button data-t="151">151</button></div>
++      <div class="seg" id="lvSeg">Zorluk: <button data-l="kolay">🙂 Kolay</button><button data-l="orta" class="on">😐 Orta</button><button data-l="zor">😈 Zor</button></div>
++      <button class="obtn go" id="botBtn"><span class="ic">🤖</span><span><b>Bilgisayara Karşı</b><small id="botTx">Hemen başla</small></span></button>
++      <button class="obtn" id="netBtn"><span class="ic">🌐</span><span><b>Online Oyna</b><small>Masa aç, linki WhatsApp'tan gönder; boş yerlere bilgisayar oturur</small></span></button>
++    </div>
++    <div class="tlist" id="tlist"></div>
++  </div>
++</div>
++
++<!-- 3. Bekleme odası -->
++<div class="scr hidden" id="scrWait">
++  <div class="mtop"><button class="back" id="waitLeave">‹ Çık</button><h1 id="waitTitle">PİŞTİ</h1><span style="width:60px"></span></div>
++  <div class="mbody">
++    <div class="sheet" style="width:min(440px,100%)">
++      <h2 id="waitH">Oyuncular bekleniyor</h2>
++      <div class="sub">Linki gönder; gelen herkes boş yere oturur. Başlat'a basınca boş yerlere bilgisayar oturur.</div>
++      <div id="waitSeats"></div>
++      <button class="sbtn alt" id="waitInv">💬 WhatsApp ile Davet Et</button>
++      <button class="sbtn" id="waitStart">▶ Oyunu Başlat</button>
++    </div>
++  </div>
++</div>
++
++<!-- Oyun -->
++<div id="game" class="hidden">
++  <div class="hud l"><button class="hb" id="exitBtn">✖<span class="tx"> Çık</span></button><button class="hb" id="scoreBtn">📊<span class="tx"> Puan</span></button></div>
++  <div class="hud r"><button class="hb hidden" id="invBtn">📨<span class="tx"> Davet</span></button><button class="hb" id="muteBtn">🔊</button></div>
++  <div class="info" id="info"></div>
++  <div class="seat" id="seat0"></div><div class="seat" id="seat1"></div><div class="seat" id="seat2"></div><div class="seat" id="seat3"></div>
++  <div id="deckBox"><div class="card back"></div><div class="card back" style="transform:translate(2px,-2px)"></div><span id="deckN"></span></div>
++  <div id="pile"></div><div id="pileN"></div>
++  <div id="hand"></div>
++  <div class="timer hidden" id="timer"></div>
++</div>
++
++<div class="toast" id="toast"></div>
++<div class="modal hidden" id="modal"><div class="sheet" id="sheet"></div></div>
++<div class="cele hidden" id="cele"><b id="celeT"></b></div>
++
++<script>
++(function(){
++'use strict';
++function $(i){ return document.getElementById(i); }
++function LSg(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
++function LSs(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
++function myPid(){ var p=LSg('ao_pid'); if(!p){ p=Math.random().toString(36).slice(2,12); LSs('ao_pid',p); } return p; }
++function myName(){ return LSg('tb_name')||''; }
++function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]; }); }
++var toastT; function toast(t){ var e=$('toast'); e.textContent=t; e.style.opacity='1'; clearTimeout(toastT); toastT=setTimeout(function(){ e.style.opacity='0'; },2600); }
++function post(act,body){ body=body||{}; body.pid=myPid(); body.name=myName()||'Oyuncu'; return fetch('/api/pisti/'+act,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(r){ if(r&&r.error) toast(r.error); return r; }).catch(function(){ toast('Bağlantı sorunu, tekrar dene.'); return null; }); }
++
++// ---------- kart çizimi (Batak ile aynı) ----------
++var SP={S:'M50 4C35 25 4 40 4 62c0 14 11 22 24 22 8 0 14-4 18-9-1 10-6 17-14 22h36c-8-5-13-12-14-22 4 5 10 9 18 9 13 0 24-8 24-22C96 40 65 25 50 4Z',
++H:'M50 92C20 68 2 50 2 31 2 15 14 4 28 4c10 0 18 6 22 14 4-8 12-14 22-14 14 0 26 11 26 27 0 19-18 37-48 61Z',
++D:'M50 2 88 50 50 98 12 50Z',
++C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c9 0 16-4 21-11-1 12-6 22-14 29h36c-8-7-13-17-14-29 5 7 12 11 21 11 12 0 21-9 21-21S87 37 75 37c-4 0-8 1-12 3 4-4 7-9 7-16 0-11-8-20-20-20Z'};
++var SNAME={S:'Maça',H:'Kupa',D:'Karo',C:'Sinek'};
++function suitSvg(s,col){ return '<svg viewBox="0 0 100 100"><path d="'+SP[s]+'" fill="'+(col||'currentColor')+'"/></svg>'; }
++var RN={11:'J',12:'Q',13:'K',14:'A'};
++function cardEl(c){ var s=c[0], r=+c.slice(1), e=document.createElement('div'); e.className='card'+((s==='H'||s==='D')?' red':'')+(r>=11&&r<=13?' face':''); e.dataset.c=c;
++  var rt=RN[r]||String(r);
++  e.innerHTML='<div class="cr">'+rt+suitSvg(s)+'</div>'+(r>=11&&r<=13?'<div class="fc">'+rt+'</div>':'<div class="cb">'+suitSvg(s)+'</div>'); return e; }
++function backEl(){ var e=document.createElement('div'); e.className='card back'; return e; }
++// menü çizimleri
++function pistiArt(two){ var h='<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">';
++  var pos=two?[[200,250,0],[200,50,180]]:[[200,262,0],[352,150,-90],[200,38,180],[48,150,90]];
++  pos.forEach(function(p,i){ h+='<g transform="translate('+p[0]+' '+p[1]+') rotate('+p[2]+')">'+[ -26,0,26 ].map(function(dx){ return '<rect x="'+(dx-17)+'" y="-24" width="34" height="48" rx="5" fill="'+(i%2&&!two?'#2d5fb8':'#b3263a')+'" stroke="#fff" stroke-width="2.5"/>'; }).join('')+'</g>'; });
++  h+='<g transform="translate(200 150) rotate(-8)"><rect x="-32" y="-45" width="64" height="90" rx="8" fill="#b3263a" stroke="#fff" stroke-width="3"/></g><g transform="translate(206 146) rotate(9)"><rect x="-32" y="-45" width="64" height="90" rx="8" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-24" y="-20" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#c8102e">J</text><path d="'+SP.H+'" transform="translate(-6 -6) scale(.34)" fill="#c8102e"/></g>';
++  if(!two) h+='<text x="200" y="296" text-anchor="middle" font-family="Arial" font-weight="900" font-size="20" fill="#2d5fb8"></text>';
++  return h+'</svg>'; }
++$('artP2').innerHTML=pistiArt(true); $('artP4').innerHTML=pistiArt(false);
++document.addEventListener('pointerdown',function(e){ var c=e.target.closest('.gcard'); if(!c||c.disabled) return; c.classList.add('bas'); var b=function(){ setTimeout(function(){ c.classList.remove('bas'); },90); document.removeEventListener('pointerup',b); document.removeEventListener('pointercancel',b); }; document.addEventListener('pointerup',b); document.addEventListener('pointercancel',b); },{passive:true});
++
++// ---------- ses ----------
++var MUTED=LSg('ao_mute')==='1', AC=null;
++function mi(){ $('muteBtn').textContent=MUTED?'🔇':'🔊'; } mi();
++$('muteBtn').onclick=function(){ MUTED=!MUTED; LSs('ao_mute',MUTED?'1':'0'); mi(); };
++function ac(){ try{ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC&&AC.state==='suspended') AC.resume().catch(function(){}); }catch(e){} return AC; }
++document.addEventListener('touchend',ac,{passive:true}); document.addEventListener('click',ac);
++function snd(kind){ if(MUTED) return; var a=ac(); if(!a||a.state!=='running') return; try{ var t=a.currentTime, n=Math.floor(a.sampleRate*.05), b=a.createBuffer(1,n,a.sampleRate), d=b.getChannelData(0); for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
++  var s=a.createBufferSource(); s.buffer=b; var f=a.createBiquadFilter(); f.type='bandpass'; f.frequency.value=kind==='win'?900:2200; var g=a.createGain(); g.gain.value=kind==='win'?.5:.35; s.connect(f); f.connect(g); g.connect(a.destination); s.start(t);
++  if(kind==='turn'||kind==='pisti'){ [880].concat(kind==='pisti'?[1175,1568]:[]).forEach(function(fr,k){ var o=a.createOscillator(), og=a.createGain(); o.frequency.value=fr; var t0=t+k*.12; og.gain.setValueAtTime(.0001,t0); og.gain.exponentialRampToValueAtTime(.13,t0+.02); og.gain.exponentialRampToValueAtTime(.0001,t0+.25); o.connect(og); og.connect(a.destination); o.start(t0); o.stop(t0+.3); }); } }catch(e){} }
++
++// ---------- menü gezintisi ----------
++var MODE='p2', TARGET=+(LSg('pisti_target')||101), LEVEL=LSg('pisti_level')||'orta';
++function show(id){ ['scrPisti','scrMode','scrWait','game'].forEach(function(k){ $(k).classList.toggle('hidden',k!==id); }); if(id==='scrPisti') checkResume(); if(id==='scrMode'){ lobbyConnect(); checkModeResume(); } }
++document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick=function(){ show(b.dataset.back); }; });
++function modeTx(m){ return m==='p4'?'4 kişi eşli':'2 kişi'; }
++document.querySelectorAll('[data-mode]').forEach(function(b){ b.onclick=function(){ MODE=b.dataset.mode; $('modeTitle').textContent=MODE==='p4'?'4 KİŞİ EŞLİ':'2 KİŞİ'; $('botTx').textContent=MODE==='p4'?'Hemen başla — eşin ve rakiplerin bilgisayar':'Hemen başla — rakibin bilgisayar'; show('scrMode'); }; });
++document.querySelectorAll('#tgSeg button').forEach(function(b){ b.classList.toggle('on',+b.dataset.t===TARGET); b.onclick=function(){ document.querySelectorAll('#tgSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); TARGET=+b.dataset.t; LSs('pisti_target',TARGET); }; });
++document.querySelectorAll('#lvSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.l===LEVEL);
++  b.onclick=function(){ document.querySelectorAll('#lvSeg button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); LEVEL=b.dataset.l; LSs('pisti_level',LEVEL); }; });
++function needName(cb){ if(myName()) return cb(); var n=(prompt('Adın ne? (masada bu görünecek)','')||'').trim().slice(0,20); if(!n) return; LSs('tb_name',n); cb(); }
++$('botBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,target:TARGET,bots:1,level:LEVEL}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
++$('netBtn').onclick=function(){ needName(function(){ post('create',{mode:MODE,target:TARGET,level:LEVEL}).then(function(r){ if(r&&r.ok) enter(r.id); }); }); };
++$('rulesBtn').onclick=function(){ openSheet('<h2>Pişti Kuralları</h2><div class="rules">'+
++ '<h4>Dağıtım</h4><ul><li>52 kart. Ortaya 4 kart konur: 3\'ü kapalı, en üstteki açık.</li><li>Herkese 4\'er kart dağıtılır; eller bitince deste bitene kadar yine 4\'er kart dağıtılır.</li></ul>'+
++ '<h4>Kart alma</h4><ul><li>Attığın kart yerdeki en üst kartla aynı değerdeyse yerdeki bütün kartları alırsın.</li><li>Vale (J) her zaman yerdekilerin hepsini alır.</li><li>Yerde tek kart varken aynı değerle alırsan <b>PİŞTİ</b> olur: 10 puan. Vale ile Vale\'yi alırsan 20 puan.</li><li>Elin sonunda yerde kalan kartlar en son kart alana gider.</li></ul>'+
++ '<h4>Puanlar (her elin sonunda)</h4><ul><li>Her As 1, her Vale 1 puan.</li><li>Sinek 2\'li 2, Karo 10\'lu 3 puan.</li><li>En çok kartı alan 3 puan (eşitse kimse almaz).</li><li>Pişti 10, Vale ile pişti 20 puan.</li></ul>'+
++ '<h4>Oyun sonu</h4><ul><li>Seçilen puana (51, 101 ya da 151) ilk ulaşan kazanır. 4 kişide karşılıklı oturanlar eştir, puanları ortaktır.</li><li>Bilgisayara karşı kazanınca: Kolay +5, Orta +10, Zor +15 puan. Online kazanınca +20.</li></ul>'+
++ '<h4>Zorluk</h4><ul><li>Kolay: bilgisayar çoğu zaman rastgele oynar.</li><li>Orta: alabildiğini alır, Vale\'yi değerli yere saklar.</li><li>Zor: çıkan kartları sayar, sana pişti fırsatı vermemeye çalışır.</li></ul></div><button class="sbtn" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Tamam</button>'); };
++function openSheet(h){ $('sheet').innerHTML=h; $('modal').classList.remove('hidden'); }
++$('modal').onclick=function(e){ if(e.target===this && !this.dataset.lock) this.classList.add('hidden'); };
++
++// lobi: açık masalar
++var LES=null;
++function lobbyConnect(){ if(LES) return; LES=new EventSource('/pisti/events?pid='+encodeURIComponent(myPid())); LES.addEventListener('lobby',function(e){ try{ renderLobby(JSON.parse(e.data)); }catch(x){} }); }
++function lobbyClose(){ if(LES){ LES.close(); LES=null; } }
++function renderLobby(list){ var el=$('tlist'); var L=(list||[]).filter(function(t){ return t.mode===MODE && t.seats.some(function(x){ return !x||x.bot; }); });
++  el.innerHTML=L.length?'<div class="note">Açık masalar — katılmak için dokun</div>':'';
++  L.forEach(function(t){ var d=document.createElement('div'); d.className='trow'; d.innerHTML='<span>🃏 '+esc(t.host)+' masası · '+t.seats.filter(function(x){ return x&&!x.bot; }).length+'/'+t.n+' kişi · '+t.target+'\'e'+(t.phase!=='wait'?' · oyunda':'')+'</span><button>Katıl</button>'; d.querySelector('button').onclick=function(){ needName(function(){ post('join',{id:t.id}).then(function(r){ if(r&&r.ok) enter(t.id); }); }); }; el.appendChild(d); }); }
++
++// devam et: her türün (2 kişi / 4 kişi) kendi kaydı
++function TK(m){ return 'pisti_table_'+m; }
++function statusOf(m,cb){ var id=LSg(TK(m)); if(!id) return cb(null);
++  fetch('/api/pisti/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:myPid(),name:myName()||'Oyuncu',id:id})}).then(function(r){ return r.json(); }).then(function(r){
++    if(r&&r.ok&&r.mode===m) cb({id:id,r:r}); else { LSs(TK(m),null); cb(null); } }).catch(function(){ cb(null); }); }
++function checkResume(){ ['p2','p4'].forEach(function(m){ var card=document.querySelector('[data-mode="'+m+'"] .gs'); if(!card) return; if(!card.dataset.t) card.dataset.t=card.textContent; card.textContent=card.dataset.t;
++    statusOf(m,function(x){ if(x) card.innerHTML='▶ <b>Yarım oyun var</b> · '+x.r.totals.join('–'); }); }); }
++function checkModeResume(){ $('modeResume').classList.add('hidden'); statusOf(MODE,function(x){ if(!x) return;
++    $('modeResumeTx').textContent=modeTx(MODE)+' · '+x.r.target+'\'e · '+({kolay:'Kolay',orta:'Orta',zor:'Zor'}[x.r.level]||'Orta')+' · Skor '+x.r.totals.join('–')+' — kaldığın yerden';
++    $('modeResume').classList.remove('hidden'); $('modeResumeBtn').onclick=function(){ enter(x.id); }; }); }
++
++// ---------- masa ----------
++window.AO_SIRA=function(){ return !!(ST && ST.mySeat>=0 && ST.turn===ST.mySeat && ST.phase==='play' && $('game') && !$('game').classList.contains('hidden')); };
++window.AO_MASA=function(){ if(!ST) return { oyun:'Pişti', masa:'', kisiler:[], lobi: !$('scrMode').classList.contains('hidden'), kapali: true, link: location.origin+'/pisti' }; var me=(myName()||'').toLocaleLowerCase('tr'); return { oyun:'Pişti', masa:ST.id, bot: !!(ST.botGame || /^y/.test(ST.id||'')), link: location.origin+'/pisti?m='+ST.id, kisiler: ST.seats.filter(function(x){ return x&&!x.bot; }).map(function(x){ return x.name; }).filter(function(n){ return n.toLocaleLowerCase('tr')!==me; }) }; };
++var ES=null, ST=null, TID=null;
++function enter(id){ TID=id; lobbyClose(); history.replaceState(null,'','/pisti?m='+id);
++  if(ES) ES.close(); ES=new EventSource('/pisti/events?pid='+encodeURIComponent(myPid())+'&table='+encodeURIComponent(id));
++  ES.addEventListener('table',function(e){ try{ onSnap(JSON.parse(e.data)); }catch(x){ console.log(x); } });
++  ES.addEventListener('gone',function(){ toast('Masa kapandı.'); leaveLocal(); });
++  ES.addEventListener('kicked',function(){ toast('Yönetici seni masadan çıkardı.'); leaveLocal(); });
++  ES.addEventListener('lobby',function(){ post('join',{id:id}).then(function(r){ if(!r||!r.ok){ leaveLocal(); } }); });
++}
++function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } if(ST&&ST.mode) LSs(TK(ST.mode),null); ST=null; TID=null; $('modal').classList.add('hidden'); $('pile').innerHTML=''; history.replaceState(null,'','/pisti'); show('scrPisti'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
++$('exitBtn').onclick=function(){ if(ST && ST.phase!=='over' && ST.phase!=='wait' && !confirm('Oyundan çıkmak istiyor musun? Yerine bilgisayar oynar; sonra Devam Et ile dönebilirsin.')) return; if(ES){ ES.close(); ES=null; } ST=null; $('pile').innerHTML=''; history.replaceState(null,'','/pisti'); show('scrPisti'); };
++$('waitLeave').onclick=function(){ post('leave',{id:TID}); leaveLocal(); };
++$('waitStart').onclick=function(){ post('start',{id:TID}); };
++function invText(){ return '🃏 Aile Oyunları — Pişti ('+modeTx(ST&&ST.mode)+') masama gel: '+location.origin+'/pisti?m='+TID; }
++$('waitInv').onclick=$('invBtn').onclick=function(){ if(window.AO_DAVET){ AO_DAVET.sheet('🃏 Pişti masana davet et', invText(), location.origin+'/pisti?m='+TID, 'Pişti'); return; } location.href='https://wa.me/?text='+encodeURIComponent(invText()); };
++$('scoreBtn').onclick=function(){ if(ST) scoreSheet(false); };
++
++// ekrandaki yer: 0 alt (ben), 1 sağ, 2 üst, 3 sol (2 kişide rakip üstte)
++var V=function(s){ if(!ST) return s; if(ST.n===2) return s===ST.mySeat?0:2; return (s-ST.mySeat+4)%4; };
++function teamOf(s){ return ST.n===4?s%2:s; }
++function teamName(tm,short){ var me=ST.myTeam; if(ST.n===2) return tm===me?'Sen':esc(ST.seats[tm].name); return tm===me?'Biz':'Onlar'; }
++function onSnap(sn){
++  var old=ST; ST=sn;
++  if(sn.mySeat<0){ post('join',{id:sn.id}); return; }
++  if(sn.mode) LSs(TK(sn.mode),sn.id);
++  if(window.AO_IZIN) AO_IZIN.show(sn.izin, function(v){ post('izin',{id:TID,v:v}); });
++  if(sn.phase==='wait'){ show('scrWait'); renderWait(sn); return; }
++  if($('game').classList.contains('hidden')) show('game');
++  setupCall(sn);
++  layout();
++  renderSeats(sn); renderInfo(sn); renderHand(sn); renderPile(sn, old); renderEnd(sn, old);
++  $('invBtn').classList.toggle('hidden', sn.seats.every(function(x){ return x&&!x.bot; }) || !sn.host);
++  if(sn.turn===sn.mySeat && sn.phase==='play' && (!old || old.turn!==sn.mySeat)) snd('turn');
++  timerSet(sn);
++}
++function renderWait(sn){ $('waitTitle').textContent=sn.n===4?'PİŞTİ · EŞLİ':'PİŞTİ'; var h='';
++  sn.seats.forEach(function(x,i){ h+='<div class="wseat'+(i===sn.mySeat?' me':'')+'">'+(sn.n===4?'<small style="opacity:.7">'+(i%2===0?'Takım 1':'Takım 2')+' · </small>':'')+(x?(x.bot?'🤖 ':'👤 ')+esc(x.name)+(i===sn.mySeat?' (sen)':''):'⏳ Boş yer — bekleniyor')+'</div>'; });
++  $('waitSeats').innerHTML=h; $('waitH').textContent=sn.target+'\'e kadar · '+modeTx(sn.mode); $('waitStart').classList.toggle('hidden',!sn.host); }
++function safe(){ var e=document.getElementById('safeProbe'); if(!e){ e=document.createElement('div'); e.id='safeProbe'; e.style.cssText='position:fixed;visibility:hidden;pointer-events:none;top:var(--st);left:var(--sl);right:var(--sr);bottom:var(--sb)'; document.body.appendChild(e); } var r=e.getBoundingClientRect(); return {t:r.top,l:r.left,r:innerWidth-r.right,b:innerHeight-r.bottom}; }
++function seatPos(v){ var W=innerWidth, H=innerHeight, port=H>W, sa=safe();
++  if(v===0){ var hr=$('hand').getBoundingClientRect(); var top=hr.height?hr.top:H-160; return {x:W/2, y:top-(port?22:18)}; }
++  if(v===2) return {x:W/2, y:sa.t+(port?(W<=480?104:70):58)};
++  if(v===1) return {x:W-8-sa.r-(port?0:30), y:port?H*0.30:H*0.42, a:'r'};
++  return {x:8+sa.l+(port?0:30), y:port?H*0.30:H*0.42, a:'l'}; }
++function CW(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')); }
++function layout(){ var W=innerWidth, H=innerHeight, port=H>W;
++  var cw=port?Math.max(56,Math.min(92,W*0.2,H*0.12)):Math.max(44,Math.min(80,H*0.155));
++  document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');
++  for(var v=0;v<4;v++){ var e=$('seat'+v); e.classList.toggle('hidden', ST&&ST.n===2&&(v===1||v===3)); var p=seatPos(v); e.style.left=p.x+'px'; e.style.top=p.y+'px'; e.style.transform=p.a==='r'?'translate(-100%,-50%)':p.a==='l'?'translate(0,-50%)':''; }
++  var cy=port?H*0.47:H*0.40; /* yan ekranda yığın, üstteki oyuncu ile alttaki 'Sen' arasında kalır */ $('pile').style.top=cy+'px'; $('pileN').style.top=(cy+cw*0.71+(port?14:10))+'px';
++  var db=$('deckBox'); db.style.top=(cy-cw*0.71)+'px'; db.style.left=(W/2-cw*(port?1.95:2.4)-cw/2)+'px'; }
++addEventListener('resize',function(){ if(ST&&ST.phase!=='wait'){ layout(); $('hand')._k=''; renderHand(ST); renderSeats(ST); renderPile(ST,ST,true); } });
++function renderSeats(sn){ var tk=(window.CALL&&CALL.talking)?CALL.talking():[];
++  for(var s=0;s<sn.n;s++){ var v=V(s), x=sn.seats[s], e=$('seat'+v); if(!x){ e.innerHTML=''; continue; }
++    var tm=teamOf(s), line=(v===0?'':'🂠 '+sn.counts[s]+' · ')+'Aldı '+sn.capN[tm]+(sn.pistiN[tm]?' · ⭐'+sn.pistiN[tm]:'');
++    e.innerHTML='<div class="av'+(sn.n===4?' t'+tm:'')+'">'+esc((x.bot?'🤖':x.name.charAt(0).toLocaleUpperCase('tr')))+(s===sn.dealer?'<i title="Dağıtan">D</i>':'')+'</div><div><b>'+esc(v===0?'Sen':x.name)+(sn.n===4&&v===2?'<span class="es">Eşin</span>':'')+'</b><small>'+line+'</small></div>';
++    e.classList.toggle('turn', sn.turn===s && sn.phase==='play');
++    e.onclick=(v!==0 && x && !x.bot && window.AO_BILDIR)?(function(n){ return function(){ AO_BILDIR.ac('sikayet',n); }; })(x.name):null; e.style.cursor=(v!==0&&x&&!x.bot)?'pointer':'';
++    e.classList.toggle('off', !x.online);
++    e.classList.toggle('talk', tk.indexOf(v===0?'me':'n:'+x.name)>=0); } }
++function renderInfo(sn){ var LVN={kolay:'Kolay',orta:'Orta',zor:'Zor'}; var me=sn.myTeam, op=1-me;
++  var t='<span>Pişti · '+sn.target+'\'e'+(sn.seats.some(function(x){ return x&&x.bot; })?' · '+(LVN[sn.level]||'Orta'):'')+'</span> · <b class="sk">'+teamName(me)+' '+sn.totals[me]+'</b> – <b class="sk o">'+sn.totals[op]+' '+teamName(op)+'</b>';
++  $('info').innerHTML=t; $('deckN').textContent=sn.deckLeft; $('deckBox').classList.toggle('hidden', !sn.deckLeft); }
++function renderHand(sn){ var el=$('hand'); var cw=CW(), n=sn.myHand.length, W=innerWidth-16;
++  var step=n>1?Math.min(cw*1.08,(W-cw)/(n-1)):0, total=cw+step*(n-1), x0=(innerWidth-total)/2;
++  var myTurn=sn.phase==='play'&&sn.turn===sn.mySeat&&!sn.taking; el.classList.toggle('myturn',myTurn);
++  var top=sn.pile.length?sn.pile[sn.pile.length-1]:null;
++  var key=sn.myHand.join(',')+'|'+myTurn+'|'+top+'|'+cw+'|'+innerWidth; if(el._k===key) return; el._k=key; el.innerHTML='';
++  sn.myHand.forEach(function(c,i){ var e=cardEl(c); e.style.left=(x0+i*step)+'px'; var take=myTurn&&top&&(+c.slice(1)===+top.slice(1)||+c.slice(1)===11); e.classList.add(myTurn?'ok':'idle'); if(take) e.classList.add('al');
++    e.onclick=function(){ if(!myTurn){ toast('Sıra sende değil.'); return; } playCard(c,e); };
++    el.appendChild(e); }); }
++var playing=false;
++function playCard(c,e){ if(playing) return; playing=true; e.style.transform='translateY(-40px)'; snd('card');
++  post('play',{id:TID,c:c}).then(function(){ playing=false; }); }
++function seatC(v){ var r=$('seat'+v).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
++// yerdeki kartlar: kapalılar alta, açıklar üst üste (son kartlar hafif kaydırılmış)
++var pileK=[], pileHid=0;
++function spot(i,n,cw){ var k=n-1-i; return { x: -Math.min(k,4)*cw*0.16 + (k>4?0:0), y: 0, r: ((i*37)%11)-5 }; }
++function renderPile(sn,old,force){ var el=$('pile'), cw=CW(), ch=cw*1.42;
++  var cards=sn.pile.slice(); if(sn.taking) cards.push(sn.taking.c);
++  var hid=sn.hid||0; if(sn.taking && sn.taking.cards) hid=0;
++  var have={}; [].slice.call(el.querySelectorAll('.card[data-c]')).forEach(function(k){ have[k.dataset.c]=k; });
++  // alındı: yerdekiler alanın tarafına kayar
++  if(!cards.length && (Object.keys(have).length || el.querySelector('.back'))){ var w=sn.lastCap>=0?V(sn.lastCap):0, p=w===0?{x:innerWidth/2,y:innerHeight-40}:seatC(w), r=el.getBoundingClientRect();
++    [].slice.call(el.children).forEach(function(k){ k.style.transform='translate('+(p.x-r.left-cw/2)+'px,'+(p.y-r.top-ch/2)+'px) scale(.35)'; k.style.opacity='0'; });
++    setTimeout(function(){ if(ST&&!ST.pile.length&&!ST.taking) el.innerHTML=''; },420); pileK=[]; $('pileN').textContent=''; return; }
++  // kapalı kartlar (dağıtımda)
++  var backs=[].slice.call(el.querySelectorAll('.card.back'));
++  if(backs.length!==hid){ backs.forEach(function(b){ b.remove(); }); for(var i=0;i<hid;i++){ var b=backEl(); b.style.left=(-cw/2+(i-1)*cw*0.08)+'px'; b.style.top=(-ch/2+(i-1)*2)+'px'; b.style.transform='rotate('+((i-1)*7)+'deg)'; b.style.zIndex=i; el.appendChild(b); } }
++  var n=cards.length, mover=sn.taking?sn.taking.s:(old&&old.turn>=0?old.turn:-1);
++  cards.forEach(function(c,i){ var sp=spot(i,n,cw), k=have[c];
++    var tf='translate('+sp.x+'px,'+sp.y+'px) rotate('+sp.r+'deg)';
++    if(!k){ k=cardEl(c); k.classList.add('tc'); k.style.left=(-cw/2)+'px'; k.style.top=(-ch/2)+'px'; k.style.zIndex=10+i;
++      if(!force && i===n-1 && mover>=0 && sn.seq>1){ var v=V(mover), p=v===0?{x:innerWidth/2,y:innerHeight-60}:seatC(v), r=el.getBoundingClientRect(); k.style.transform='translate('+(p.x-r.left)+'px,'+(p.y-r.top)+'px) scale(.6)'; el.appendChild(k); void k.offsetWidth; if(v!==0) snd('card'); }
++      else el.appendChild(k);
++      k.style.transform=tf; }
++    else { k.style.zIndex=10+i; k.style.transform=tf; }
++    delete have[c]; });
++  Object.keys(have).forEach(function(c){ have[c].remove(); });
++  var tot=n+hid; $('pileN').textContent=tot?'Yerde '+tot+' kart':'';
++  // alma anı: parlama, pişti kutlaması
++  if(sn.taking && (!old || !old.taking)){ var tk=sn.taking; setTimeout(function(){ snd(tk.pisti?'pisti':'win'); var e2=$('seat'+V(tk.s)); e2.style.boxShadow='0 0 0 4px #7dffb0,0 0 26px #7dffb0'; setTimeout(function(){ e2.style.boxShadow=''; },900);
++      if(tk.pisti) cele('PİŞTİ! +'+tk.pisti+'<small>'+(V(tk.s)===0?'Sen':esc(ST.seats[tk.s].name))+'</small>'); },260); }
++  pileK=cards; }
++// ---------- el sonu / puan tablosu ----------
++function scoreSheet(isEnd){ var sn=ST, e=sn.end, me=sn.myTeam, op=1-me;
++  var h='<h2>'+(isEnd?(e.over?'Oyun bitti':(sn.round)+'. el bitti'):'Puan Tablosu')+'</h2><div class="sub">'+sn.target+'\'e kadar oynanıyor</div>';
++  if(isEnd&&e){ var A=e.sc[me], B=e.sc[op];
++    var row=function(ad,a,b,f){ return '<tr><td>'+ad+'</td><td>'+(f?f(a):a)+'</td><td>'+(f?f(b):b)+'</td></tr>'; };
++    h+='<table><tr><th></th><th>'+teamName(me)+'</th><th>'+teamName(op)+'</th></tr>'+
++      row('Aldığı kart',A.kart,B.kart)+row('As / Vale',A.as+A.vale,B.as+B.vale)+row('♣ 2',A.s2,B.s2)+row('♦ 10',A.d10,B.d10)+row('En çok kart',A.cok,B.cok)+row('Pişti ('+e.pistiN[me]+' / '+e.pistiN[op]+')',A.pisti,B.pisti)+
++      '<tr class="win"><td>Bu el</td><td class="plus">+'+A.toplam+'</td><td class="plus">+'+B.toplam+'</td></tr><tr><td><b>Toplam</b></td><td><b>'+e.totals[me]+'</b></td><td><b>'+e.totals[op]+'</b></td></tr></table>'; }
++  else { h+='<table><tr><th>El</th><th>'+teamName(me)+'</th><th>'+teamName(op)+'</th></tr>';
++    (sn.history||[]).forEach(function(r,i){ h+='<tr><td>'+(i+1)+'</td><td class="plus">+'+r[me]+'</td><td class="plus">+'+r[op]+'</td></tr>'; });
++    h+='<tr class="win"><td>Toplam</td><td>'+sn.totals[me]+'</td><td>'+sn.totals[op]+'</td></tr></table>'; }
++  if(isEnd){ h+=e.over?'<button class="sbtn" id="nextB">🔁 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>':'<button class="sbtn" id="nextB">▶ Sonraki El</button>'; }
++  else h+='<button class="sbtn alt" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Kapat</button>';
++  openSheet(h); $('modal').dataset.lock=isEnd?'1':'';
++  if(isEnd){ $('nextB').onclick=function(){ this.disabled=true; this.textContent='Diğerleri bekleniyor…'; post('next',{id:TID}); };
++    if($('menuB')) $('menuB').onclick=function(){ post('leave',{id:TID}); leaveLocal(); }; } }
++function renderEnd(sn,old){ var m=$('modal');
++  if(sn.phase==='end'||sn.phase==='over'){ if(!old||old.phase!==sn.phase||old.round!==sn.round){ setTimeout(function(){ if(ST&&(ST.phase==='end'||ST.phase==='over')) scoreSheet(true); },700);
++      if(sn.phase==='over'){ var win=sn.end.winTeam===sn.myTeam; setTimeout(function(){ cele(win?'KAZANDIN! 🏆':(sn.n===4?'Onlar kazandı':esc(sn.seats[sn.end.winTeam].name)+' kazandı')); },700); } } }
++  else if(m.dataset.lock){ m.dataset.lock=''; m.classList.add('hidden'); } }
++function cele(t){ $('celeT').innerHTML=t; $('cele').classList.remove('hidden'); clearTimeout(cele.T); cele.T=setTimeout(function(){ $('cele').classList.add('hidden'); },2200); }
++var tmT=null, deadline=0;
++function timerSet(sn){ deadline=sn.left!=null&&sn.turn===sn.mySeat?Date.now()+sn.left:0; if(!tmT) tmT=setInterval(function(){ var e=$('timer'); if(!deadline){ e.classList.add('hidden'); return; } var s=Math.ceil((deadline-Date.now())/1000); if(s>12||s<0){ e.classList.add('hidden'); return; } e.textContent='⏱ '+s+' sn — oynamazsan bilgisayar oynar'; e.classList.remove('hidden'); },500); }
++setInterval(function(){ var j=document.getElementById('cvJoin'), br=document.getElementById('cvBar'); var vis=function(x){ if(!x) return false; var r=x.getBoundingClientRect(); return r.width>0&&r.height>0&&getComputedStyle(x).display!=='none'; }; var on=vis(j)||vis(br); if(document.body.classList.contains('cvb')!==on){ document.body.classList.toggle('cvb',on); if(ST&&ST.phase!=='wait'){ layout(); $('hand')._k=''; renderHand(ST); } } },700);
++setInterval(function(){ if(ST&&!$('game').classList.contains('hidden')){ var tk=(window.CALL&&CALL.talking)?CALL.talking():[]; for(var s=0;s<ST.n;s++){ var x=ST.seats[s]; if(!x) continue; var v=V(s); $('seat'+v).classList.toggle('talk', tk.indexOf(v===0?'me':'n:'+x.name)>=0); } } },400);
++// ---------- görüntülü / sesli görüşme (masada başka insan varsa) ----------
++var callRoom=null;
++function setupCall(sn){ if(!window.CALL) return; var humans=sn.seats.filter(function(x){ return x&&!x.bot; }).length; if(humans<2 && !callRoom) return;
++  var room='pisti:'+sn.id; if(callRoom===room) return; callRoom=room;
++  CALL.setup({ room: room, name: myName()||'Oyuncu', pid: myPid(), place: function(m){ if(!ST) return null; for(var s=0;s<ST.n;s++){ var x=ST.seats[s]; if(x&&x.ph&&m.ph&&x.ph===m.ph){ var v=V(s), r=$('seat'+v).getBoundingClientRect(), w=Math.min(110,innerWidth*.24);
++      if(v===2) return { x:r.right+w/2+8, y:r.bottom+6, w:w }; return { x:r.left+r.width/2, y:r.top-6, w:w }; } } return null; } });
++  CALL.setRoom(room); }
++
++// ---------- açılış ----------
++var q=new URLSearchParams(location.search), M=q.get('m');
++if(M){ needName(function(){ post('join',{id:M}).then(function(r){ if(r&&r.ok) enter(M); else { show('scrPisti'); } }); }); }
++else show('scrPisti');
++document.addEventListener('visibilitychange',function(){ if(!document.hidden && TID && (!ES || ES.readyState===2)) enter(TID); });
++})();
++</script>
++<script src="/call.js"></script>
++</body>
++</html>
+diff --git a/pb/src/pistirules.js b/src/pistirules.js
+new file mode 100644
+index 0000000..7ad5f97
+--- /dev/null
++++ b/src/pistirules.js
+@@ -0,0 +1,78 @@
++// Aile Oyunları — Pişti kuralları ve bilgisayar oyuncusu (sunucuda ve telefonda aynı kod çalışır).
++// Kart: renk harfi + değer ('S14' = Maça As, 'C2' = Sinek 2, 'D10' = Karo 10, J = 11).
++const SUITS = ['S', 'H', 'D', 'C'];
++const suit = (c) => c[0];
++const rank = (c) => +c.slice(1);
++function deck() { const d = []; for (const s of SUITS) for (let r = 2; r <= 14; r++) d.push(s + r); return d; }
++function shuffle(a, rnd) { rnd = rnd || Math.random; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
++// kartın puanı: As 1, Vale 1, Sinek 2'li 2, Karo 10'lu 3
++function val(c) { const r = rank(c); if (c === 'C2') return 2; if (c === 'D10') return 3; return r === 14 || r === 11 ? 1 : 0; }
++const pileVal = (p) => p.reduce((a, c) => a + val(c), 0);
++// atılan kart yerdekileri alır mı? (aynı değer ya da Vale; yer boşsa almaz)
++function takes(c, pile) { if (!pile.length) return false; const top = pile[pile.length - 1]; return rank(c) === rank(top) || rank(c) === 11; }
++// pişti: yerde tek kart varken aynı değerle almak (Vale ile Vale pişti 20, diğerleri 10; Vale başka kartı alırsa pişti değil)
++function pisti(c, pile) { if (pile.length !== 1) return 0; const top = pile[0]; if (rank(c) !== rank(top)) return 0; return rank(c) === 11 ? 20 : 10; }
++function sortHand(h) { const o = { S: 0, H: 1, C: 2, D: 3 }; return h.slice().sort((a, b) => rank(a) - rank(b) || o[suit(a)] - o[suit(b)]); }
++
++// el sonu puanı (takım başına): kartlar + pişti + en çok kart 3
++function score(cap) { // cap: [{ cards: [...], pisti: puan }, { ... }]
++  const n = cap.map((x) => x.cards.length);
++  const most = n[0] > n[1] ? 0 : n[1] > n[0] ? 1 : -1;
++  return cap.map((x, i) => {
++    const as = x.cards.filter((c) => rank(c) === 14).length, vale = x.cards.filter((c) => rank(c) === 11).length;
++    const s2 = x.cards.includes('C2') ? 2 : 0, d10 = x.cards.includes('D10') ? 3 : 0, cok = most === i ? 3 : 0;
++    return { kart: n[i], as, vale, s2, d10, cok, pisti: x.pisti, toplam: as + vale + s2 + d10 + cok + x.pisti };
++  });
++}
++
++// ---- bilgisayar ----
++// st: { hand, pile, seen: { değer: kaç kez görüldü }, pileHidden: yerdeki kapalı kart sayısı, deckLeft, last: son el mi, lv }
++function botPlay(st) {
++  const { hand, pile, lv } = st;
++  if (hand.length === 1) return hand[0];
++  if (lv === 'kolay') {
++    const t = hand.filter((c) => takes(c, pile) && (rank(c) !== 11 || pile.length >= 2));
++    if (t.length && Math.random() < 0.6) return t[Math.floor(Math.random() * t.length)];
++    return hand[Math.floor(Math.random() * hand.length)];
++  }
++  const seen = st.seen || {};
++  const seenOf = (c) => (seen[rank(c)] || 0) + hand.filter((x) => rank(x) === rank(c)).length; // bu değerden kaç tanesinin yerini biliyorum
++  const hid = st.hid || 0; // kapalı kartların değeri bilinmez: ortalama sayılır
++  const worth = pileVal(pile.slice(hid)) + hid * 0.3 + pile.length * (lv === 'zor' ? 0.22 : 0.18); // yerdekilerin değeri (kart çoğunluğu dahil)
++  // 1) pişti yapabiliyorsam yaparım
++  const p = hand.filter((c) => pisti(c, pile)).sort((a, b) => pisti(b, pile) - pisti(a, pile));
++  if (p.length) return p[0];
++  // 2) aynı değerle alabiliyorsam alırım (Vale'yi saklarım)
++  const same = hand.filter((c) => rank(c) !== 11 && takes(c, pile));
++  if (same.length) return same.sort((a, b) => val(b) - val(a))[0];
++  // 3) Vale ile almaya değer mi?
++  const jack = hand.find((c) => rank(c) === 11);
++  if (jack && pile.length) {
++    const need = lv === 'zor' ? (st.last ? 0.1 : 1.6) : 1.2;
++    const topJ = rank(pile[pile.length - 1]) === 11;
++    if (worth + val(jack) >= need || topJ || (st.last && pile.length)) return jack;
++  }
++  // 4) atılacak kart: rakip almasın; yer boşsa karşının pişti yapamayacağı (çoğu görülmüş) kart
++  const cands = hand.filter((c) => rank(c) !== 11 || hand.every((x) => rank(x) === 11));
++  const jLeft = 4 - (seen[11] || 0) - hand.filter((x) => rank(x) === 11).length; // karşıda olabilecek Vale
++  const risk = (c) => {
++    const left = 4 - seenOf(c); // karşıda olabilecek aynı değerden kart
++    if (lv !== 'zor') {
++      let r = left * (pile.length ? 1 : 2.2) + val(c) * 2.5; // boş yere atılan kartla pişti yapılabilir
++      if (pile.length) r += (worth + val(c)) * 0.35 * (left > 0 ? 1 : 0.3);
++      return r;
++    }
++    // zor: rakibin elindeki olası kartları sayar (görülmeyenler destede ya da rakipte)
++    const unseen = Math.max(1, 52 - Object.values(seen).reduce((a, x) => a + x, 0) - hand.length);
++    const oh = st.oppHand || 4; // rakibin elindeki kart sayısı
++    const pHave = (k) => 1 - Math.pow(1 - Math.min(1, k / unseen), oh); // rakipte bu değerden en az bir kart olma ihtimali
++    const pSame = pHave(left), pJ = pHave(jLeft);
++    const gain = pile.length ? worth + val(c) + 0.2 : val(c) + 10; // rakip alırsa kazanacağı (boş yerde pişti)
++    let r = pSame * gain + (pile.length ? pJ * (worth + val(c)) * 0.8 : 0);
++    r += val(c) * 0.9; // değerli kartı boşa atma
++    if (!pile.length && rank(c) === 11) r += 6;
++    return r;
++  };
++  return cands.sort((a, b) => risk(a) - risk(b) || rank(a) - rank(b))[0];
++}
++module.exports = { SUITS, suit, rank, deck, shuffle, val, pileVal, takes, pisti, sortHand, score, botPlay };
+diff --git a/pb/src/pistiyerel.js b/src/pistiyerel.js
+new file mode 100644
+index 0000000..8140ded
+--- /dev/null
++++ b/src/pistiyerel.js
+@@ -0,0 +1,73 @@
++// Aile Oyunları — Pişti bilgisayara karşı oyun telefonun içinde çalışır (internet olmasa da oynanır).
++// Sunucudaki masa kodunun aynısı (pistiserver.js) tarayıcıda çalışır; sayfa sunucuyla konuşuyormuş gibi konuşur.
++// Online masalar eskisi gibi sunucuda kalır. Yerel masaların numarası 'y' ile başlar.
++const BK = require('./pistiserver.js');
++const KEY = 'pisti_yerel';
++const realFetch = window.fetch.bind(window);
++const RealES = window.EventSource;
++window.__aoFetch = window.__aoFetch || realFetch;
++const isY = (id) => typeof id === 'string' && /^y/.test(id);
++
++function save() {
++  try {
++    const keep = {};
++    for (const [id, t] of Object.entries(BK.tables)) if (isY(id) && (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back))) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) ? undefined : v)));
++    localStorage.setItem(KEY, JSON.stringify(keep));
++  } catch (e) {}
++}
++// açılışta yarım oyunlar kaldığı yerden (sunucunun yeniden açılışta yaptığının aynısı)
++(function restore() {
++  let d = {}; try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
++  for (const [id, t] of Object.entries(d)) {
++    if (!isY(id) || Date.now() - (t.touched || 0) > 7 * 24 * 3600e3) continue; // telefonda bir hafta saklanır
++    BK.tables[id] = t;
++    try { BK._t.revive(t);
++    } catch (e) { delete BK.tables[id]; }
++  }
++})();
++
++function local(act, b) {
++  return new Promise((ok) => {
++    BK.api(act, b, null, (res, code, obj) => { save(); ok(new Response(JSON.stringify(obj), { status: code, headers: { 'Content-Type': 'application/json' } })); });
++  });
++}
++window.fetch = function (u, o) {
++  try {
++    if (typeof u === 'string' && u.indexOf('/api/pisti/') === 0 && o && o.body) {
++      const act = u.slice(11); const b = JSON.parse(o.body);
++      if ((act === 'create' && b.bots && navigator.onLine === false) || isY(b.id)) return local(act, b);
++      // internet varken eskisi gibi sunucuda; sunucuya ulaşılamazsa bilgisayara karşı oyun telefonda başlar
++      if (act === 'create' && b.bots) return realFetch(u, o).catch(() => local(act, b));
++    }
++  } catch (e) {}
++  return realFetch(u, o);
++};
++
++// yerel masanın olay akışı (sunucudaki /pisti/events'in aynısı, ağsız)
++function FakeES(url) {
++  const me = this; const L = {}; let closeFn = null;
++  this.readyState = 0; this.onerror = null; this.onopen = null;
++  this.addEventListener = (ev, fn) => { (L[ev] = L[ev] || []).push(fn); };
++  this.removeEventListener = (ev, fn) => { L[ev] = (L[ev] || []).filter((x) => x !== fn); };
++  this.close = () => { if (me.readyState === 2) return; me.readyState = 2; if (closeFn) { const f = closeFn; closeFn = null; f(); } save(); };
++  const res = {
++    writeHead() {},
++    write(s) {
++      if (me.readyState === 2) return;
++      const m = /^event: (\w+)\ndata: ([\s\S]*)\n\n$/.exec(s); if (!m) return;
++      const ev = m[1], data = m[2]; if (ev === 'table' || ev === 'gone') save();
++      setTimeout(() => { if (me.readyState === 2) return; (L[ev] || []).forEach((fn) => { try { fn({ data }); } catch (e) { console.error(e); } }); }, 0);
++    },
++  };
++  const req = { on(ev, fn) { if (ev === 'close') closeFn = fn; } };
++  setTimeout(() => { if (me.readyState === 2) return; me.readyState = 1; try { me.onopen && me.onopen({}); } catch (e) {} BK.events(req, res, new URL(url, location.href)); }, 0);
++}
++FakeES.CONNECTING = 0; FakeES.OPEN = 1; FakeES.CLOSED = 2;
++window.EventSource = function (url, opt) {
++  try { const u = new URL(url, location.href); if (u.pathname === '/pisti/events' && isY(u.searchParams.get('table') || '')) return new FakeES(url); } catch (e) {}
++  return new RealES(url, opt);
++};
++window.EventSource.CONNECTING = 0; window.EventSource.OPEN = 1; window.EventSource.CLOSED = 2;
++window.addEventListener('pagehide', save);
++document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
++window.PSY = { tables: BK.tables, save };
