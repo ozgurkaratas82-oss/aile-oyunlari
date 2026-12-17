@@ -462,6 +462,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/tavlayerel.js') return sendC(req, res, JS, TAVLAY);
     if (req.method === 'GET' && p === '/sw.js') { res.writeHead(200, { 'Content-Type': JS, 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return res.end(swKod()); }
     if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM() });
+    if (req.method === 'GET' && p === '/api/tema') { await ADM.ready; res.setHeader('Cache-Control', 'no-store'); return json(res, 200, { tema: ADM.tema() }); }
     if (req.method === 'GET' && p === '/tavla3d.js') return sendC(req, res, JS, TAVLA3D);
     if (req.method === 'GET' && p === '/call.js') return sendC(req, res, JS, CALLJS);
     if (req.method === 'GET' && p === '/events') {
@@ -579,6 +580,7 @@ const server = http.createServer(async (req, res) => {
         const nmOf = (o, id, k) => { try { const L = (o === 'batak' ? BK : o === 'pisti' ? PS : o === 'yedili' ? YD : OK).adminList().find((x) => x.id === id); return L && L.oyuncular[k] ? L.oyuncular[k].ad : '?'; } catch (e) { return '?'; } };
         if (b.islem === 'isim-birak') return ok(await NM.birak(b.ad), '🏷️ "' + b.ad + '" ismi serbest bırakıldı');
         if (b.islem === 'okundu') return json(res, 200, ADM.okundu(b.mid));
+        if (b.islem === 'tema') return json(res, 200, ADM.temaAyarla(String(b.tema || '')));
         if (b.islem === 'cevap') return json(res, 200, ADM.cevapla(b.mid, b.metin));
         if (b.islem === 'ozel') return json(res, 200, ADM.ozelMesaj(b.ad, b.metin));
         if (b.islem === 'duyur') return json(res, 200, ADM.duyur(b.metin, +b.dk || 60, !!b.bakim));

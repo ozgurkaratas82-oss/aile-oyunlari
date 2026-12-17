@@ -79,6 +79,9 @@ function oyuncuCevap(b) {
 // ---- duyuru (bakım duyurusu dahil) ----
 function duyur(metin, dk, bakim) { metin = txt(metin, 200); if (!metin) { D.duyuru = null; log('📢 Duyuru kaldırıldı'); save(); return { ok: true }; }
   D.duyuru = { id: crypto.randomInt(1, 1e9), metin, t: Date.now(), until: Date.now() + (dk || 60) * 60e3, bakim: !!bakim }; log((bakim ? '🛠️ Bakım duyurusu: ' : '📢 Duyuru: ') + metin); save(); return { ok: true }; }
+const TEMALAR = ['sik', 'yilbasi', 'kahve', 'vitrin', 'nese', 'kardan', 'okyanus', 'gunbatimi'];
+function tema() { return TEMALAR.includes(D.tema) ? D.tema : 'sik'; }
+function temaAyarla(t) { if (!TEMALAR.includes(t)) return { error: 'Tema bulunamadı.' }; D.tema = t; save(); log('🎨 Ana menü teması herkes için değiştirildi: ' + t); return { ok: true, tema: t }; }
 function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = null; save(); } return D.duyuru; }
 
 // ---- oyuncunun 30 sn'de bir sorduğu: duyuru, cevaplar, engel ----
@@ -114,4 +117,4 @@ function nabizCevap(b, yer) {
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
-module.exports = { masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
+module.exports = { masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice(-200).reverse() };

@@ -33,13 +33,19 @@ self.addEventListener('install', function (e) {
       });
     }));
   }));
-  // ilk kurulumda hemen devreye gir (eski sürüm yok, oyun bölünmez)
-  if (!self.registration.active) self.skipWaiting();
+  // yeni sürüm sormadan devreye girer; açık ekranlara "yeni sürüm" haber verilir (aşağıda)
+  self.skipWaiting();
 });
+var ACK = {};
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('ao-') === 0 && k !== AD && k !== RESIM; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  var eskiVar = false;
+  e.waitUntil(caches.keys().then(function (ks) { var eski = ks.filter(function (k) { return k.indexOf('ao-') === 0 && k !== AD && k !== RESIM; }); eskiVar = eski.length > 0; return Promise.all(eski.map(function (k) { return caches.delete(k); })); })
+    .then(function () { return self.clients.claim(); })
+    .then(function () { if (!eskiVar) return; // güncelleme: açık ekranlara haber ver; cevap vermeyen (eski sürüm kodu) ekran yeniden açılır
+      return self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { try { c.postMessage('YENI_SURUM'); } catch (x) {} });
+        return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { cs.forEach(function (c) { if (!ACK[c.id] && c.navigate) c.navigate(c.url).catch(function () {}); }); }); }); }));
 });
-self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); });
+self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); else if (e.data === 'ACK' && e.source) ACK[e.source.id] = 1; });
 var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aile Oyunları</title></head>' +
   '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a1640;color:#fff;font:600 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:20px;box-sizing:border-box">' +
   '<div><div style="font-size:54px">📴</div><h2 style="margin:8px 0">İnternet yok</h2><p style="opacity:.85;line-height:1.45">Bu bölüm için internet gerekli.<br>Tavla, Okey ve Batak\'ı bilgisayara karşı internetsiz oynayabilirsin.</p>' +
