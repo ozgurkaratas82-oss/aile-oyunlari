@@ -1,0 +1,44 @@
+diff --git a/src/fs.js b/src/fs.js
+index 4f6039d..2f3659e 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -743,4 +743,4 @@ window.AO_DAVET = (function () {
+     requestAnimationFrame(function () { requestAnimationFrame(function () { us.classList.add('on'); hu.style.left = 'calc(42% - 55px)'; }); });
+-    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
+-    setTimeout(function () { if (bd) bd.classList.add('on'); }, 2100);
++    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); sesli(tek ? ad + ' geldi!' : (ev.tur === 'cay' ? 'Çaylaaar!' : 'Oraletleeer!')); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
++    setTimeout(function () { if (bd) { bd.classList.add('on'); tik(); } }, 2100);
+     setTimeout(function () { bl.classList.remove('on'); hu.classList.add('yur'); hu.style.left = '-130px'; us.classList.remove('on'); }, 3600);
+@@ -749,2 +749,10 @@ window.AO_DAVET = (function () {
+     setTimeout(function () { s.remove(); }, 8800); }
++  /* ses: telefonun kendi Türkçe sesiyle "Çaylarrr!" + bardak tıkırtısı; dosya yok, sessizdeyse çalmaz */
++  function sesli(yazi) { try { if (LS('ao_mute') === '1' || D.hidden || !window.speechSynthesis) return; var u = new SpeechSynthesisUtterance(yazi); u.lang = 'tr-TR';
++    var v = speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); }); var e = v.filter(function (x) { return /male|erkek|cem|tolga|ahmet/i.test(x.name) && !/female/i.test(x.name); })[0] || v[0]; if (e) u.voice = e;
++    u.rate = 0.82; u.pitch = 0.75; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {} }
++  var AC = null;
++  function tik() { try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
++    [0, 0.11].forEach(function (g) { var t = AC.currentTime + g; [2637, 3951, 5274].forEach(function (f, k) { var o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f * (g ? 1.06 : 1);
++      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.16 / (k + 1), t + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + 0.4); }); }); } catch (x) {} }
+   var kuyruk = [];
+diff --git a/src/fs.txt b/src/fs.txt
+index 4f6039d..2f3659e 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -743,4 +743,4 @@ window.AO_DAVET = (function () {
+     requestAnimationFrame(function () { requestAnimationFrame(function () { us.classList.add('on'); hu.style.left = 'calc(42% - 55px)'; }); });
+-    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
+-    setTimeout(function () { if (bd) bd.classList.add('on'); }, 2100);
++    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); sesli(tek ? ad + ' geldi!' : (ev.tur === 'cay' ? 'Çaylaaar!' : 'Oraletleeer!')); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
++    setTimeout(function () { if (bd) { bd.classList.add('on'); tik(); } }, 2100);
+     setTimeout(function () { bl.classList.remove('on'); hu.classList.add('yur'); hu.style.left = '-130px'; us.classList.remove('on'); }, 3600);
+@@ -749,2 +749,10 @@ window.AO_DAVET = (function () {
+     setTimeout(function () { s.remove(); }, 8800); }
++  /* ses: telefonun kendi Türkçe sesiyle "Çaylarrr!" + bardak tıkırtısı; dosya yok, sessizdeyse çalmaz */
++  function sesli(yazi) { try { if (LS('ao_mute') === '1' || D.hidden || !window.speechSynthesis) return; var u = new SpeechSynthesisUtterance(yazi); u.lang = 'tr-TR';
++    var v = speechSynthesis.getVoices().filter(function (x) { return /^tr/i.test(x.lang); }); var e = v.filter(function (x) { return /male|erkek|cem|tolga|ahmet/i.test(x.name) && !/female/i.test(x.name); })[0] || v[0]; if (e) u.voice = e;
++    u.rate = 0.82; u.pitch = 0.75; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {} }
++  var AC = null;
++  function tik() { try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
++    [0, 0.11].forEach(function (g) { var t = AC.currentTime + g; [2637, 3951, 5274].forEach(function (f, k) { var o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f * (g ? 1.06 : 1);
++      v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.16 / (k + 1), t + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + 0.4); }); }); } catch (x) {} }
+   var kuyruk = [];
