@@ -89,6 +89,13 @@ function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = nu
 const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
 const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
 function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== 'online').map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum })); } // online masada oynayanlar davet listesinde görünmez
+/* ikram (Çaycı Hüseyin): masa başına son ikramlar, 30 sn tutulur; ayrı bağlantı yok, 5 sn'lik nabız cevabıyla gider */
+const IK = {}, IKS = {}; let ikNo = Date.now();
+function ikramEt(ad, masa, kime, tur) { masa = txt(masa, 40); if (!masa || !['cay', 'oralet'].includes(tur)) return { error: 'Olmadı.' }; const now = Date.now(), k = key(ad);
+  if (now - (IKS[k] || 0) < 4000) return { error: 'Biraz bekle, Hüseyin yolda!' }; IKS[k] = now;
+  const L = (IK[masa] || []).filter((x) => now - x.t < 30e3); L.push({ id: ++ikNo, t: now, kimden: txt(ad, 20), kime: txt(kime, 20), tur }); IK[masa] = L.slice(-10); return { ok: true, id: ikNo }; }
+function ikramlar(masa, son) { masa = txt(masa, 40); if (!masa || !IK[masa]) return []; const now = Date.now(); IK[masa] = IK[masa].filter((x) => now - x.t < 30e3); if (!IK[masa].length) { delete IK[masa]; return []; }
+  return IK[masa].filter((x) => x.id > (+son || 0)).map((x) => ({ id: x.id, kimden: x.kimden, kime: x.kime, tur: x.tur, yas: now - x.t })); }
 function davetEt(b) {
   const from = txt(b.ad, 20), kime = txt(b.kime, 20), yol = String(b.yol || ''), oyun = txt(b.oyun, 20) || 'oyun';
   if (!from || !kime) return { error: 'Kimi çağıracağını seç.' }; if (!YOL.test(yol)) return { error: 'Masa bilgisi yok.' };
@@ -117,4 +124,4 @@ function nabizCevap(b, yer) {
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
-module.exports = { masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice(-200).reverse() };
+module.exports = { ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice(-200).reverse() };

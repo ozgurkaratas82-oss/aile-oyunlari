@@ -536,10 +536,11 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }
     // oyun içinden davet (çevrimiçi oyuncuya çağrı) ve kodla katılma
     if (p === '/api/cevrimici') { await ADM.ready; return json(res, 200, { ok: true, liste: ADM.oyuncular(b.ad) }); }
-    if (p === '/api/davet' || p === '/api/davetim' || p === '/api/davet/yanit') { await ADM.ready;
+    if (p === '/api/davet' || p === '/api/davetim' || p === '/api/davet/yanit' || p === '/api/ikram') { await ADM.ready;
       if (!b.ad || !NM.ok(b.ad, (b.ids || [])[0]) || ADM.engelli(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG });
       if (p === '/api/davet') { const r = ADM.davetEt(b); /* davetler yöneticiyi rahatsız etmesin: bildirim yok */ return json(res, 200, r); }
-      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad))); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
+      if (p === '/api/ikram') return json(res, 200, ADM.ikramEt(b.ad, b.masa, b.kime, b.tur));
+      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad), b.masa ? { ikramlar: ADM.ikramlar(b.masa, b.ikSon) } : {})); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
       return json(res, 200, ADM.davetYanit(b.ad, b.id, b.kabul)); }
     if (p === '/api/davet/kod') return json(res, 200, ADM.kodAl(b.yol));
     if (p === '/api/davet/kodcoz') return json(res, 200, ADM.kodCoz(b.kod));
