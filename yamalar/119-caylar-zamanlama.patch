@@ -1,0 +1,52 @@
+diff --git a/src/fs.js b/src/fs.js
+index 3da75dc..dbce02a 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -763,5 +763,6 @@ window.AO_DAVET = (function () {
+     if (m.online && window.__aoPost) __aoPost('/api/ikram', { masa: m.id, kime: kime, tur: tur }).then(function (j) { if (j && j.id) gorulen[j.id] = 1; });
+-    cayCal(); /* iPhone: ses dokunuş anında başlar */
++    cayCal(1.5); /* iPhone: dokunuş anında kurulur; Hüseyin gelip "Çaylarrr" balonu çıkınca çalar */
+     oynat({ kimden: ben, kime: kime, tur: tur }, true); }
+   function oynat(ev, benGonderdim) { if (mesgul || D.hidden) return; mesgul = true;
++    if (!benGonderdim) cayCal(1.5);
+     var ben = (LS('tb_name') || '').toLocaleLowerCase('tr'), tek = !!ev.kime, banaMi = !benGonderdim && (!ev.kime || ev.kime.toLocaleLowerCase('tr') === ben), ad = AD[ev.tur] || 'Çay';
+@@ -772,3 +773,3 @@ window.AO_DAVET = (function () {
+     requestAnimationFrame(function () { requestAnimationFrame(function () { us.classList.add('on'); hu.style.left = 'calc(42% - 55px)'; }); });
+-    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); if (!benGonderdim) cayCal(); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
++    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on');  try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
+     setTimeout(function () { if (bd) { bd.classList.add('on'); tik(); } }, 2100);
+@@ -794,5 +795,5 @@ window.AO_DAVET = (function () {
+     cayYuk = fetch(CAY_SES).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { AC.decodeAudioData(ab, ok, no); }); }).then(function (bf) { cayBuf = bf; return bf; }).catch(function () { cayYuk = null; }); return cayYuk; }
+-  function cayCal() { try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+-    function cal(bf) { var s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1; s.buffer = bf; s.connect(g); g.connect(AC.destination); s.start(0); }
+-    if (cayBuf) cal(cayBuf); else { var p = cayHazirla(); if (p) p.then(function (bf) { if (bf) cal(bf); }); } } catch (x) {} }
++  function cayCal(gec) { gec = gec || 0; try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
++    function cal(bf) { var s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1; s.buffer = bf; s.connect(g); g.connect(AC.destination); s.start(AC.currentTime + gec); }
++    var t0 = Date.now(); if (cayBuf) cal(cayBuf); else { var p = cayHazirla(); if (p) p.then(function (bf) { if (bf) { gec = Math.max(0, gec - (Date.now() - t0) / 1000); cal(bf); } }); } } catch (x) {} }
+   var kuyruk = [];
+diff --git a/src/fs.txt b/src/fs.txt
+index 3da75dc..dbce02a 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -763,5 +763,6 @@ window.AO_DAVET = (function () {
+     if (m.online && window.__aoPost) __aoPost('/api/ikram', { masa: m.id, kime: kime, tur: tur }).then(function (j) { if (j && j.id) gorulen[j.id] = 1; });
+-    cayCal(); /* iPhone: ses dokunuş anında başlar */
++    cayCal(1.5); /* iPhone: dokunuş anında kurulur; Hüseyin gelip "Çaylarrr" balonu çıkınca çalar */
+     oynat({ kimden: ben, kime: kime, tur: tur }, true); }
+   function oynat(ev, benGonderdim) { if (mesgul || D.hidden) return; mesgul = true;
++    if (!benGonderdim) cayCal(1.5);
+     var ben = (LS('tb_name') || '').toLocaleLowerCase('tr'), tek = !!ev.kime, banaMi = !benGonderdim && (!ev.kime || ev.kime.toLocaleLowerCase('tr') === ben), ad = AD[ev.tur] || 'Çay';
+@@ -772,3 +773,3 @@ window.AO_DAVET = (function () {
+     requestAnimationFrame(function () { requestAnimationFrame(function () { us.classList.add('on'); hu.style.left = 'calc(42% - 55px)'; }); });
+-    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); if (!benGonderdim) cayCal(); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
++    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on');  try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
+     setTimeout(function () { if (bd) { bd.classList.add('on'); tik(); } }, 2100);
+@@ -794,5 +795,5 @@ window.AO_DAVET = (function () {
+     cayYuk = fetch(CAY_SES).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { AC.decodeAudioData(ab, ok, no); }); }).then(function (bf) { cayBuf = bf; return bf; }).catch(function () { cayYuk = null; }); return cayYuk; }
+-  function cayCal() { try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+-    function cal(bf) { var s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1; s.buffer = bf; s.connect(g); g.connect(AC.destination); s.start(0); }
+-    if (cayBuf) cal(cayBuf); else { var p = cayHazirla(); if (p) p.then(function (bf) { if (bf) cal(bf); }); } } catch (x) {} }
++  function cayCal(gec) { gec = gec || 0; try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
++    function cal(bf) { var s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1; s.buffer = bf; s.connect(g); g.connect(AC.destination); s.start(AC.currentTime + gec); }
++    var t0 = Date.now(); if (cayBuf) cal(cayBuf); else { var p = cayHazirla(); if (p) p.then(function (bf) { if (bf) { gec = Math.max(0, gec - (Date.now() - t0) / 1000); cal(bf); } }); } } catch (x) {} }
+   var kuyruk = [];
