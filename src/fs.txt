@@ -741,7 +741,9 @@ window.AO_DAVET = (function () {
       koy(sy.x0 + sy.i[0] * dx + sy.i[1] * dy, sy.y0 + sy.i[2] * dx + sy.i[3] * dy); var o = D.getElementById('ikMenu'); if (o) o.remove(); });
     function birak() { if (!sy) return; if (sy.oynadi) { suruklendi = true; var s = sinir(); try { localStorage.setItem(anahtar(), JSON.stringify([btn.offsetLeft / s.W, btn.offsetTop / s.H])); } catch (e) {} setTimeout(function () { suruklendi = false; }, 400); } sy = null; }
     btn.addEventListener('pointerup', birak); btn.addEventListener('pointercancel', birak);
-    var sonAn = ''; setInterval(function () { if (D.hidden) return; var k = anahtar(); if (k !== sonAn && getComputedStyle(btn).display !== 'none') { sonAn = k; yukle(); } }, 1000);
+    var sonAn = ''; setInterval(function () { if (D.hidden || getComputedStyle(btn).display === 'none') return; var k = anahtar(); if (k !== sonAn) { sonAn = k; yukle(); }
+      var s = sinir(), x = btn.offsetLeft, y = btn.offsetTop; if (x < -10 || y < -10 || x > s.W - 20 || y > s.H - 20) { try { localStorage.removeItem(k); } catch (e) {} btn.style.left = ''; btn.style.top = ''; btn.style.bottom = ''; } }, 1000);
+    addEventListener('resize', function () { sonAn = ''; }); D.addEventListener('visibilitychange', function () { if (!D.hidden) sonAn = ''; });
     setInterval(function () { if (D.hidden) return; var v = masa().var; D.documentElement.classList.toggle('ikVar', v); if (!v) { var o = D.getElementById('ikMenu'); if (o) o.remove(); } }, 1000); }
   function menuAc() { var m = masa(), tur = 'cay', kime = ''; var g = D.createElement('div'); g.id = 'ikMenu';
     function ciz() { g.innerHTML = '<h4>☕ Çaycı Hüseyin</h4><div class="ic">' + Object.keys(AD).map(function (k) { return '<button data-t="' + k + '" class="' + (k === tur ? 'on' : '') + '">' + bardak(k) + AD[k] + '</button>'; }).join('') + '</div>' +
@@ -778,6 +780,10 @@ window.AO_DAVET = (function () {
   function tik() { try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
     [0, 0.11].forEach(function (g) { var t = AC.currentTime + g; [2637, 3951, 5274].forEach(function (f, k) { var o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f * (g ? 1.06 : 1);
       v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.16 / (k + 1), t + 0.004); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.35); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + 0.4); }); }); } catch (x) {} }
+  /* iPhone/Android ses kilidi: ilk dokunuşta sesi aç (sonradan gelen ikramlar da çalabilsin) */
+  var konustu = false;
+  D.addEventListener('pointerdown', function () { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (x) {}
+    if (!konustu && window.speechSynthesis) { konustu = true; try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'tr-TR'; speechSynthesis.speak(u); speechSynthesis.getVoices(); } catch (x) {} } }, true);
   var kuyruk = [];
   window.__aoIkSon = 0;
   window.AO_IKRAM = { geldi: function (L) { var ben = (LS('tb_name') || '').toLocaleLowerCase('tr');
