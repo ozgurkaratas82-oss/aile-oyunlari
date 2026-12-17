@@ -1,0 +1,257 @@
+diff --git a/src/admin.js b/src/admin.js
+index f540659..bb91b72 100644
+--- a/src/admin.js
++++ b/src/admin.js
+@@ -81,2 +81,5 @@ function duyur(metin, dk, bakim) { metin = txt(metin, 200); if (!metin) { D.duyu
+   D.duyuru = { id: crypto.randomInt(1, 1e9), metin, t: Date.now(), until: Date.now() + (dk || 60) * 60e3, bakim: !!bakim }; log((bakim ? '🛠️ Bakım duyurusu: ' : '📢 Duyuru: ') + metin); save(); return { ok: true }; }
++const TEMALAR = ['sik', 'yilbasi', 'kahve', 'vitrin', 'nese', 'kardan', 'okyanus', 'gunbatimi'];
++function tema() { return TEMALAR.includes(D.tema) ? D.tema : 'sik'; }
++function temaAyarla(t) { if (!TEMALAR.includes(t)) return { error: 'Tema bulunamadı.' }; D.tema = t; save(); log('🎨 Ana menü teması herkes için değiştirildi: ' + t); return { ok: true, tema: t }; }
+ function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = null; save(); } return D.duyuru; }
+@@ -116,2 +119,2 @@ function nabizCevap(b, yer) {
+   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
+-module.exports = { masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, gecmis: () => D.log.slice(-200).reverse() };
++module.exports = { masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice(-200).reverse() };
+diff --git a/src/fs.js b/src/fs.js
+index 2bf262c..b9ef366 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -434,5 +434,14 @@ window.AO_PUAN = (function () {
+     if (Date.now() - son < 10 * 60e3) return; /* "Sonra" dediyse 10 dk sormaz */
+-    guncelleSor(true);
++    otoGuncelle();
+   }
+-  function guncelleSor(hazir) { if (D.getElementById('aoGunM')) return; css();
++  /* yönetici yeni sürüm yayınlayınca herkes kendiliğinden güncellenir: menüdeyken hemen, oyundayken masadan çıkınca */
++  var otoT = null;
++  function otoGuncelle(zorla) { var onceki = 0; try { onceki = +sessionStorage.getItem('ao_oto') || 0; } catch (e) {}
++    if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az önce denendi ve olmadı: eski usul sor */
++    clearTimeout(otoT);
++    var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
++    var yaziyor = D.activeElement && /INPUT|TEXTAREA/.test(D.activeElement.tagName);
++    if (!zorla && (oyunda || yaziyor || D.hidden)) { if (oyunda && !D.hidden) guncelleSor(true, true); otoT = setTimeout(otoGuncelle, 3000); return; }
++    try { sessionStorage.setItem('ao_oto', Date.now()); } catch (e) {} yenile(); }
++  function guncelleSor(hazir, bekle) { if (D.getElementById('aoGunM')) return; css();
+     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
+@@ -440,5 +449,5 @@ window.AO_PUAN = (function () {
+     m.innerHTML = '<div class="b"><h3>🆕 Yeni sürüm var</h3><p>' + (hazir ? 'Oyunun yeni sürümü hazır. Güncelle\'ye dokun, birkaç saniye sürer.' : 'Online oynamak için önce oyunu güncelle. Herkes aynı sürümle oynasın diye gerekiyor. Birkaç saniye sürer.') +
+-      (oyunda ? '<br><b>Oyunun kaldığı yerden devam eder.</b>' : '') + '<br><small style="opacity:.75">Her telefon kendi güncellemesini yapar.</small></p><button class="y">Güncelle</button><button class="n">Sonra</button></div>';
++      (oyunda ? '<br><b>Oyunun kaldığı yerden devam eder.</b>' : '') + '</p><button class="y">Güncelle</button></div>';
+     m.querySelector('.y').onclick = function () { m.querySelector('.y').textContent = '⏳ Güncelleniyor…'; yenile(); };
+-    m.querySelector('.n').onclick = function () { try { sessionStorage.setItem('ao_gun_sonra', Date.now()); } catch (e) {} m.remove(); }; D.body.appendChild(m); }
++    D.body.appendChild(m); }
+   // her istek telefondaki sürümü söyler; sunucu "yeni sürüm var" derse güncelleme sorulur
+@@ -447,3 +456,3 @@ window.AO_PUAN = (function () {
+       if (V && typeof u === 'string' && u.indexOf('/api/') === 0 && o && String(o.method || '').toUpperCase() === 'POST') { o = Object.assign({}, o); var h = new Headers(o.headers || {}); h.set('X-AO-V', V); o.headers = h; }
+-      var p = of(u, o); p.then(function (r) { if (r.status === 409) r.clone().json().then(function (j) { if (j && j.guncelle) guncelleSor(); }).catch(function () {}); }).catch(function () {});
++      var p = of(u, o); p.then(function (r) { if (r.status === 409) r.clone().json().then(function (j) { if (j && j.guncelle) otoGuncelle(true); }).catch(function () {}); }).catch(function () {});
+       return p;
+@@ -451,2 +460,3 @@ window.AO_PUAN = (function () {
+   if (SW) {
++    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'YENI_SURUM') { try { e.source && e.source.postMessage('ACK'); } catch (x) {} otoGuncelle(); } });
+     navigator.serviceWorker.register('/sw.js').then(function (r) {
+@@ -623,6 +633,6 @@ window.AO_DAVET = (function () {
+ 
+-/* ===== ana menüde seçilen tema: oyunların menü/lobi ekranlarına da uygulanır (masalara dokunmaz) ===== */
++/* ===== yöneticinin seçtiği tema: oyunların menü/lobi ekranlarına da uygulanır (masalara dokunmaz); sunucudan gelir, güncelleme gerekmez ===== */
+ (function () {
+   if (window.__AO_TEMA_FS) return; window.__AO_TEMA_FS = 1;
+-  var p = location.pathname; if (p === '/' || p === '/home' || p === '/home.html' || /yonetim|preview/.test(p)) return;
++  var p = location.pathname; if (p === '/' || p === '/home' || p === '/home.html' || /yonetim|preview/.test(p) || window !== window.top) return;
+   var BG = { yilbasi: 'radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)', kahve: 'radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)', vitrin: 'linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)',
+@@ -630,23 +640,18 @@ window.AO_DAVET = (function () {
+   var t = 'sik'; try { t = localStorage.getItem('ao_tema') || 'sik'; } catch (e) {}
+-  if (!BG[t]) return;
+-  var st = document.createElement('style');
++  var azHareket = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
++  var st = document.createElement('style'), bg = document.createElement('div'); bg.id = 'aoTemaBg';
+   st.textContent = 'html.aot body{background:none!important}html.aot #scrBatak,html.aot #scrPisti,html.aot #scrTop{background:transparent!important}' +
+-    '#aoTemaBg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;background:' + BG[t] + '}html.aot #aoTemaBg{display:block}' +
++    '#aoTemaBg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}html.aot #aoTemaBg{display:block}' +
+     '#aoKar{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}html.aok #aoKar{display:block}';
+-  document.head.appendChild(st);
+-  var bg = document.createElement('div'); bg.id = 'aoTemaBg';
+-  var kar = (t === 'yilbasi' || t === 'kardan') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+-  var c = null, x, F = [], W = 0, H = 0, last = 0, kr;
++  var c = null, x, F = [], W = 0, H = 0, last = 0, kr = null, raf = 0;
+   function boy() { if (!c) return; var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+-  function kur() {
+-    document.body.appendChild(bg);
+-    if (!kar) return;
++  function karKur() { karSil(); if (!(t === 'yilbasi' || t === 'kardan') || azHareket) return;
+     c = document.createElement('canvas'); c.id = 'aoKar'; document.body.appendChild(c); x = c.getContext('2d'); boy(); addEventListener('resize', boy);
+-    kr = document.createElement('canvas'); kr.width = kr.height = 32; var k = kr.getContext('2d'); k.translate(16, 16); k.strokeStyle = '#fff'; k.lineWidth = 2; k.lineCap = 'round';
+-    for (var a = 0; a < 6; a++) { k.beginPath(); k.moveTo(0, 0); k.lineTo(0, -13); k.moveTo(0, -8); k.lineTo(-4, -12); k.moveTo(0, -8); k.lineTo(4, -12); k.stroke(); k.rotate(Math.PI / 3); }
+-    var n = Math.min(t === 'kardan' ? 150 : 120, Math.round(W * H / (t === 'kardan' ? 6000 : 7500)));
++    if (!kr) { kr = document.createElement('canvas'); kr.width = kr.height = 32; var k = kr.getContext('2d'); k.translate(16, 16); k.strokeStyle = '#fff'; k.lineWidth = 2; k.lineCap = 'round';
++      for (var a = 0; a < 6; a++) { k.beginPath(); k.moveTo(0, 0); k.lineTo(0, -13); k.moveTo(0, -8); k.lineTo(-4, -12); k.moveTo(0, -8); k.lineTo(4, -12); k.stroke(); k.rotate(Math.PI / 3); } }
++    F = []; var n = Math.min(t === 'kardan' ? 150 : 120, Math.round(W * H / (t === 'kardan' ? 6000 : 7500)));
+     for (var i = 0; i < n; i++) { var z = Math.random(); F.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + z * 2.6, v: .5 + z * 1.5, s: Math.random() * 6.28, k: Math.random() < .22, a: Math.random() * 6.28, o: .55 + z * .45 }); }
+-    requestAnimationFrame(ad);
+-  }
+-  function ad(tm) { requestAnimationFrame(ad); if (document.hidden || !document.documentElement.classList.contains('aok') || tm - last < 33) return; last = tm; x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
++    raf = requestAnimationFrame(ad); }
++  function karSil() { if (!c) return; cancelAnimationFrame(raf); removeEventListener('resize', boy); c.remove(); c = null; }
++  function ad(tm) { raf = requestAnimationFrame(ad); if (document.hidden || !document.documentElement.classList.contains('aok') || tm - last < 33) return; last = tm; x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+     F.forEach(function (f) { f.y += f.v; f.s += .025; f.x += Math.sin(f.s) * .5 + .15; if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; } if (f.x > W + 8) f.x = -8; x.globalAlpha = f.o;
+@@ -654,5 +659,8 @@ window.AO_DAVET = (function () {
+     x.globalAlpha = 1; }
+-  function bak() { var m = null; try { m = window.AO_MASA && AO_MASA(); } catch (e) {} var oyunda = !!(m && m.masa); if (p.indexOf('/okey') === 0) oyunda = oyunda || !!(m && m.lobi);
+-    var h = document.documentElement.classList; h.toggle('aot', !oyunda && p.indexOf('/okey') !== 0); h.toggle('aok', !oyunda && kar); }
+-  function bas() { kur(); bak(); setInterval(bak, 800); }
++  function uygula(yeni) { t = BG[yeni] ? yeni : 'sik'; try { localStorage.setItem('ao_tema', t); } catch (e) {} bg.style.background = BG[t] || 'none'; karKur(); bak(); }
++  function bak() { var m = null; try { m = window.AO_MASA && AO_MASA(); } catch (e) {} var oyunda = !!(m && m.masa), h = document.documentElement.classList;
++    h.toggle('aot', !!BG[t] && !oyunda && p.indexOf('/okey') !== 0); h.toggle('aok', !!c && !oyunda); }
++  function cek() { (window.__aoFetch || fetch)('/api/tema', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.tema && j.tema !== t) uygula(j.tema); }).catch(function () {}); }
++  function bas() { document.head.appendChild(st); document.body.appendChild(bg); uygula(t); cek(); setInterval(bak, 800); setInterval(function () { if (!document.hidden) cek(); }, 60e3);
++    document.addEventListener('visibilitychange', function () { if (!document.hidden) cek(); }); }
+   if (document.body) bas(); else document.addEventListener('DOMContentLoaded', bas);
+diff --git a/src/fs.txt b/src/fs.txt
+index 2bf262c..b9ef366 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -434,5 +434,14 @@ window.AO_PUAN = (function () {
+     if (Date.now() - son < 10 * 60e3) return; /* "Sonra" dediyse 10 dk sormaz */
+-    guncelleSor(true);
++    otoGuncelle();
+   }
+-  function guncelleSor(hazir) { if (D.getElementById('aoGunM')) return; css();
++  /* yönetici yeni sürüm yayınlayınca herkes kendiliğinden güncellenir: menüdeyken hemen, oyundayken masadan çıkınca */
++  var otoT = null;
++  function otoGuncelle(zorla) { var onceki = 0; try { onceki = +sessionStorage.getItem('ao_oto') || 0; } catch (e) {}
++    if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az önce denendi ve olmadı: eski usul sor */
++    clearTimeout(otoT);
++    var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
++    var yaziyor = D.activeElement && /INPUT|TEXTAREA/.test(D.activeElement.tagName);
++    if (!zorla && (oyunda || yaziyor || D.hidden)) { if (oyunda && !D.hidden) guncelleSor(true, true); otoT = setTimeout(otoGuncelle, 3000); return; }
++    try { sessionStorage.setItem('ao_oto', Date.now()); } catch (e) {} yenile(); }
++  function guncelleSor(hazir, bekle) { if (D.getElementById('aoGunM')) return; css();
+     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
+@@ -440,5 +449,5 @@ window.AO_PUAN = (function () {
+     m.innerHTML = '<div class="b"><h3>🆕 Yeni sürüm var</h3><p>' + (hazir ? 'Oyunun yeni sürümü hazır. Güncelle\'ye dokun, birkaç saniye sürer.' : 'Online oynamak için önce oyunu güncelle. Herkes aynı sürümle oynasın diye gerekiyor. Birkaç saniye sürer.') +
+-      (oyunda ? '<br><b>Oyunun kaldığı yerden devam eder.</b>' : '') + '<br><small style="opacity:.75">Her telefon kendi güncellemesini yapar.</small></p><button class="y">Güncelle</button><button class="n">Sonra</button></div>';
++      (oyunda ? '<br><b>Oyunun kaldığı yerden devam eder.</b>' : '') + '</p><button class="y">Güncelle</button></div>';
+     m.querySelector('.y').onclick = function () { m.querySelector('.y').textContent = '⏳ Güncelleniyor…'; yenile(); };
+-    m.querySelector('.n').onclick = function () { try { sessionStorage.setItem('ao_gun_sonra', Date.now()); } catch (e) {} m.remove(); }; D.body.appendChild(m); }
++    D.body.appendChild(m); }
+   // her istek telefondaki sürümü söyler; sunucu "yeni sürüm var" derse güncelleme sorulur
+@@ -447,3 +456,3 @@ window.AO_PUAN = (function () {
+       if (V && typeof u === 'string' && u.indexOf('/api/') === 0 && o && String(o.method || '').toUpperCase() === 'POST') { o = Object.assign({}, o); var h = new Headers(o.headers || {}); h.set('X-AO-V', V); o.headers = h; }
+-      var p = of(u, o); p.then(function (r) { if (r.status === 409) r.clone().json().then(function (j) { if (j && j.guncelle) guncelleSor(); }).catch(function () {}); }).catch(function () {});
++      var p = of(u, o); p.then(function (r) { if (r.status === 409) r.clone().json().then(function (j) { if (j && j.guncelle) otoGuncelle(true); }).catch(function () {}); }).catch(function () {});
+       return p;
+@@ -451,2 +460,3 @@ window.AO_PUAN = (function () {
+   if (SW) {
++    navigator.serviceWorker.addEventListener('message', function (e) { if (e.data === 'YENI_SURUM') { try { e.source && e.source.postMessage('ACK'); } catch (x) {} otoGuncelle(); } });
+     navigator.serviceWorker.register('/sw.js').then(function (r) {
+@@ -623,6 +633,6 @@ window.AO_DAVET = (function () {
+ 
+-/* ===== ana menüde seçilen tema: oyunların menü/lobi ekranlarına da uygulanır (masalara dokunmaz) ===== */
++/* ===== yöneticinin seçtiği tema: oyunların menü/lobi ekranlarına da uygulanır (masalara dokunmaz); sunucudan gelir, güncelleme gerekmez ===== */
+ (function () {
+   if (window.__AO_TEMA_FS) return; window.__AO_TEMA_FS = 1;
+-  var p = location.pathname; if (p === '/' || p === '/home' || p === '/home.html' || /yonetim|preview/.test(p)) return;
++  var p = location.pathname; if (p === '/' || p === '/home' || p === '/home.html' || /yonetim|preview/.test(p) || window !== window.top) return;
+   var BG = { yilbasi: 'radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)', kahve: 'radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)', vitrin: 'linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)',
+@@ -630,23 +640,18 @@ window.AO_DAVET = (function () {
+   var t = 'sik'; try { t = localStorage.getItem('ao_tema') || 'sik'; } catch (e) {}
+-  if (!BG[t]) return;
+-  var st = document.createElement('style');
++  var azHareket = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
++  var st = document.createElement('style'), bg = document.createElement('div'); bg.id = 'aoTemaBg';
+   st.textContent = 'html.aot body{background:none!important}html.aot #scrBatak,html.aot #scrPisti,html.aot #scrTop{background:transparent!important}' +
+-    '#aoTemaBg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;background:' + BG[t] + '}html.aot #aoTemaBg{display:block}' +
++    '#aoTemaBg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}html.aot #aoTemaBg{display:block}' +
+     '#aoKar{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}html.aok #aoKar{display:block}';
+-  document.head.appendChild(st);
+-  var bg = document.createElement('div'); bg.id = 'aoTemaBg';
+-  var kar = (t === 'yilbasi' || t === 'kardan') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+-  var c = null, x, F = [], W = 0, H = 0, last = 0, kr;
++  var c = null, x, F = [], W = 0, H = 0, last = 0, kr = null, raf = 0;
+   function boy() { if (!c) return; var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+-  function kur() {
+-    document.body.appendChild(bg);
+-    if (!kar) return;
++  function karKur() { karSil(); if (!(t === 'yilbasi' || t === 'kardan') || azHareket) return;
+     c = document.createElement('canvas'); c.id = 'aoKar'; document.body.appendChild(c); x = c.getContext('2d'); boy(); addEventListener('resize', boy);
+-    kr = document.createElement('canvas'); kr.width = kr.height = 32; var k = kr.getContext('2d'); k.translate(16, 16); k.strokeStyle = '#fff'; k.lineWidth = 2; k.lineCap = 'round';
+-    for (var a = 0; a < 6; a++) { k.beginPath(); k.moveTo(0, 0); k.lineTo(0, -13); k.moveTo(0, -8); k.lineTo(-4, -12); k.moveTo(0, -8); k.lineTo(4, -12); k.stroke(); k.rotate(Math.PI / 3); }
+-    var n = Math.min(t === 'kardan' ? 150 : 120, Math.round(W * H / (t === 'kardan' ? 6000 : 7500)));
++    if (!kr) { kr = document.createElement('canvas'); kr.width = kr.height = 32; var k = kr.getContext('2d'); k.translate(16, 16); k.strokeStyle = '#fff'; k.lineWidth = 2; k.lineCap = 'round';
++      for (var a = 0; a < 6; a++) { k.beginPath(); k.moveTo(0, 0); k.lineTo(0, -13); k.moveTo(0, -8); k.lineTo(-4, -12); k.moveTo(0, -8); k.lineTo(4, -12); k.stroke(); k.rotate(Math.PI / 3); } }
++    F = []; var n = Math.min(t === 'kardan' ? 150 : 120, Math.round(W * H / (t === 'kardan' ? 6000 : 7500)));
+     for (var i = 0; i < n; i++) { var z = Math.random(); F.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + z * 2.6, v: .5 + z * 1.5, s: Math.random() * 6.28, k: Math.random() < .22, a: Math.random() * 6.28, o: .55 + z * .45 }); }
+-    requestAnimationFrame(ad);
+-  }
+-  function ad(tm) { requestAnimationFrame(ad); if (document.hidden || !document.documentElement.classList.contains('aok') || tm - last < 33) return; last = tm; x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
++    raf = requestAnimationFrame(ad); }
++  function karSil() { if (!c) return; cancelAnimationFrame(raf); removeEventListener('resize', boy); c.remove(); c = null; }
++  function ad(tm) { raf = requestAnimationFrame(ad); if (document.hidden || !document.documentElement.classList.contains('aok') || tm - last < 33) return; last = tm; x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+     F.forEach(function (f) { f.y += f.v; f.s += .025; f.x += Math.sin(f.s) * .5 + .15; if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; } if (f.x > W + 8) f.x = -8; x.globalAlpha = f.o;
+@@ -654,5 +659,8 @@ window.AO_DAVET = (function () {
+     x.globalAlpha = 1; }
+-  function bak() { var m = null; try { m = window.AO_MASA && AO_MASA(); } catch (e) {} var oyunda = !!(m && m.masa); if (p.indexOf('/okey') === 0) oyunda = oyunda || !!(m && m.lobi);
+-    var h = document.documentElement.classList; h.toggle('aot', !oyunda && p.indexOf('/okey') !== 0); h.toggle('aok', !oyunda && kar); }
+-  function bas() { kur(); bak(); setInterval(bak, 800); }
++  function uygula(yeni) { t = BG[yeni] ? yeni : 'sik'; try { localStorage.setItem('ao_tema', t); } catch (e) {} bg.style.background = BG[t] || 'none'; karKur(); bak(); }
++  function bak() { var m = null; try { m = window.AO_MASA && AO_MASA(); } catch (e) {} var oyunda = !!(m && m.masa), h = document.documentElement.classList;
++    h.toggle('aot', !!BG[t] && !oyunda && p.indexOf('/okey') !== 0); h.toggle('aok', !!c && !oyunda); }
++  function cek() { (window.__aoFetch || fetch)('/api/tema', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (j && j.tema && j.tema !== t) uygula(j.tema); }).catch(function () {}); }
++  function bas() { document.head.appendChild(st); document.body.appendChild(bg); uygula(t); cek(); setInterval(bak, 800); setInterval(function () { if (!document.hidden) cek(); }, 60e3);
++    document.addEventListener('visibilitychange', function () { if (!document.hidden) cek(); }); }
+   if (document.body) bas(); else document.addEventListener('DOMContentLoaded', bas);
+diff --git a/src/home.html b/src/home.html
+index eebdc62..706ad34 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -596,5 +596,12 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+     uygula(cur);
++    /* tema herkes için sunucudan gelir (yönetici seçer); güncelleme gerekmez */
++    function cek(){ (window.__aoFetch||fetch)('/api/tema',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(j&&j.tema&&j.tema!==cur&&T.some(function(x){return x[0]===j.tema;})) uygula(j.tema); }).catch(function(){}); }
++    cek(); setInterval(function(){ if(!document.hidden) cek(); },60e3); document.addEventListener('visibilitychange',function(){ if(!document.hidden) cek(); });
++    var yon=null; try{ yon=localStorage.getItem('ao_admin'); }catch(e){}
++    if(!yon) document.getElementById('temaBtn').style.display='none';
+     document.getElementById('temaBtn').onclick=function(){ var m=document.createElement('div'); m.id='temaS';
+-      m.innerHTML='<div class="b"><h3>🎨 Ana menü teması</h3>'+T.map(function(x){ return '<button data-t="'+x[0]+'" class="'+(x[0]===cur?'on':'')+'"><i style="background:'+x[3]+'"></i><span>'+x[1]+'<small>'+x[2]+'</small></span></button>'; }).join('')+'</div>';
+-      m.onclick=function(e){ var b=e.target.closest('button[data-t]'); if(b) uygula(b.dataset.t); m.remove(); }; document.body.appendChild(m); };
++      m.innerHTML='<div class="b"><h3>🎨 Ana menü teması</h3><div style="text-align:center;font-size:12.5px;color:#7a6a4f;margin:-4px 0 6px">Seçtiğin tema herkesin telefonunda görünür.</div>'+T.map(function(x){ return '<button data-t="'+x[0]+'" class="'+(x[0]===cur?'on':'')+'"><i style="background:'+x[3]+'"></i><span>'+x[1]+'<small>'+x[2]+'</small></span></button>'; }).join('')+'</div>';
++      m.onclick=function(e){ var b=e.target.closest('button[data-t]'); if(b){ var t=b.dataset.t, eski=cur; uygula(t);
++        fetch('/api/yonetim/islem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sifre:yon,islem:'tema',tema:t})}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.ok){ uygula(eski); alert((j&&j.error)||'Tema kaydedilemedi.'); } }).catch(function(){ uygula(eski); alert('Bağlantı hatası, tema kaydedilemedi.'); }); }
++        m.remove(); }; document.body.appendChild(m); };
+   })();
+diff --git a/src/server.js b/src/server.js
+index 48bc112..398ce78 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -464,2 +464,3 @@ const server = http.createServer(async (req, res) => {
+     if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM() });
++    if (req.method === 'GET' && p === '/api/tema') { await ADM.ready; res.setHeader('Cache-Control', 'no-store'); return json(res, 200, { tema: ADM.tema() }); }
+     if (req.method === 'GET' && p === '/tavla3d.js') return sendC(req, res, JS, TAVLA3D);
+@@ -581,2 +582,3 @@ const server = http.createServer(async (req, res) => {
+         if (b.islem === 'okundu') return json(res, 200, ADM.okundu(b.mid));
++        if (b.islem === 'tema') return json(res, 200, ADM.temaAyarla(String(b.tema || '')));
+         if (b.islem === 'cevap') return json(res, 200, ADM.cevapla(b.mid, b.metin));
+diff --git a/src/sw.txt b/src/sw.txt
+index c106cbd..e170971 100644
+--- a/src/sw.txt
++++ b/src/sw.txt
+@@ -35,9 +35,15 @@ self.addEventListener('install', function (e) {
+   }));
+-  // ilk kurulumda hemen devreye gir (eski sürüm yok, oyun bölünmez)
+-  if (!self.registration.active) self.skipWaiting();
++  // yeni sürüm sormadan devreye girer; açık ekranlara "yeni sürüm" haber verilir (aşağıda)
++  self.skipWaiting();
+ });
++var ACK = {};
+ self.addEventListener('activate', function (e) {
+-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('ao-') === 0 && k !== AD && k !== RESIM; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
++  var eskiVar = false;
++  e.waitUntil(caches.keys().then(function (ks) { var eski = ks.filter(function (k) { return k.indexOf('ao-') === 0 && k !== AD && k !== RESIM; }); eskiVar = eski.length > 0; return Promise.all(eski.map(function (k) { return caches.delete(k); })); })
++    .then(function () { return self.clients.claim(); })
++    .then(function () { if (!eskiVar) return; // güncelleme: açık ekranlara haber ver; cevap vermeyen (eski sürüm kodu) ekran yeniden açılır
++      return self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { try { c.postMessage('YENI_SURUM'); } catch (x) {} });
++        return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { cs.forEach(function (c) { if (!ACK[c.id] && c.navigate) c.navigate(c.url).catch(function () {}); }); }); }); }));
+ });
+-self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); });
++self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); else if (e.data === 'ACK' && e.source) ACK[e.source.id] = 1; });
+ var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aile Oyunları</title></head>' +
