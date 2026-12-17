@@ -45,6 +45,7 @@ const TAVLAY = require('./tavlayerel.bundle.txt'); // Tavla: bilgisayara karşı
 const IMGW = (() => { try { return JSON.parse(require('./imgsw.bundle.txt')); } catch (e) { return {}; } })(); // resimlerin küçük (WebP) hâli
 const TILESW = (() => { try { return JSON.parse(require('./tilesw.bundle.txt')); } catch (e) { return {}; } })(); // Okey taşlarının küçük hâli (görüntü aynı)
 const SWSRC = require('./sw.txt');
+const CAYSES = String(require('./caylar.txt')).trim(); /* Özgür'ün kendi sesi: Çaylaaar */
 const zlib = require('zlib');
 /* hızlı açılış: büyük dosyalar sıkıştırılıp (gzip) gönderilir; değişmeyen dosya telefonda saklanır, yeniden indirilmez (ETag) */
 const ZC = new Map();
@@ -460,6 +461,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/pistiyerel.js') return sendC(req, res, JS, PISTIY);
     if (req.method === 'GET' && p === '/yediliyerel.js') return sendC(req, res, JS, YEDILIY);
     if (req.method === 'GET' && p === '/tavlayerel.js') return sendC(req, res, JS, TAVLAY);
+    if (req.method === 'GET' && p === '/ses/caylar.mp3') { const b = Buffer.from(CAYSES, 'base64'); res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(b); }
     if (req.method === 'GET' && p === '/sw.js') { res.writeHead(200, { 'Content-Type': JS, 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return res.end(swKod()); }
     if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM() });
     if (req.method === 'GET' && p === '/api/tema') { await ADM.ready; res.setHeader('Cache-Control', 'no-store'); return json(res, 200, { tema: ADM.tema() }); }

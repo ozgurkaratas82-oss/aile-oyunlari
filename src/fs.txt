@@ -761,7 +761,7 @@ window.AO_DAVET = (function () {
     g.style.left = l + 'px'; g.style.top = t + 'px'; g.style.bottom = 'auto'; g.style.transform = 'none'; }
   function gonder(tur, kime) { if (mesgul) return; var m = masa(), ben = LS('tb_name') || 'Ben';
     if (m.online && window.__aoPost) __aoPost('/api/ikram', { masa: m.id, kime: kime, tur: tur }).then(function (j) { if (j && j.id) gorulen[j.id] = 1; });
-    sesli(kime ? (AD[tur] || 'Çay') + ' geldi!' : (tur === 'cay' ? 'Çaylaaar!' : 'Oraletleeer!')); /* iPhone: ses ancak dokunuş anında başlar */
+    cayCal(); /* iPhone: ses dokunuş anında başlar */
     oynat({ kimden: ben, kime: kime, tur: tur }, true); }
   function oynat(ev, benGonderdim) { if (mesgul || D.hidden) return; mesgul = true;
     var ben = (LS('tb_name') || '').toLocaleLowerCase('tr'), tek = !!ev.kime, banaMi = !benGonderdim && (!ev.kime || ev.kime.toLocaleLowerCase('tr') === ben), ad = AD[ev.tur] || 'Çay';
@@ -770,7 +770,7 @@ window.AO_DAVET = (function () {
     s.innerHTML = '<div class="us">' + yazi + '</div><div class="hu yur" style="left:calc(100% + 20px)">' + huseyin(ev.tur) + '<div class="bl">' + (tek ? ad + ' geldiii!' : (ev.tur === 'cay' ? 'Çaylarrr! ☕' : 'Oraletleeer! 🍊')) + '</div></div>' + (banaMi ? '<div class="bd">' + bardak(ev.tur, 1) + '</div>' : '');
     D.body.appendChild(s); var hu = s.querySelector('.hu'), bl = s.querySelector('.bl'), us = s.querySelector('.us'), bd = s.querySelector('.bd');
     requestAnimationFrame(function () { requestAnimationFrame(function () { us.classList.add('on'); hu.style.left = 'calc(42% - 55px)'; }); });
-    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); if (!benGonderdim) sesli(tek ? ad + ' geldi!' : (ev.tur === 'cay' ? 'Çaylaaar!' : 'Oraletleeer!')); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
+    setTimeout(function () { hu.classList.remove('yur'); bl.classList.add('on'); if (!benGonderdim) cayCal(); try { if (banaMi && navigator.vibrate) navigator.vibrate(60); } catch (e) {} }, 1550);
     setTimeout(function () { if (bd) { bd.classList.add('on'); tik(); } }, 2100);
     setTimeout(function () { bl.classList.remove('on'); hu.classList.add('yur'); hu.style.left = '-130px'; us.classList.remove('on'); }, 3600);
     setTimeout(function () { hu.remove(); mesgul = false; }, 5300);
@@ -787,7 +787,14 @@ window.AO_DAVET = (function () {
   /* iPhone/Android ses kilidi: ilk dokunuşta sesi aç (sonradan gelen ikramlar da çalabilsin) */
   var konustu = false;
   D.addEventListener('pointerdown', function () { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (x) {}
-    if (!konustu && window.speechSynthesis) { konustu = true; try { var u = new SpeechSynthesisUtterance('a'); u.volume = 0.01; u.rate = 2; u.lang = 'tr-TR'; speechSynthesis.speak(u); speechSynthesis.getVoices(); } catch (x) {} } }, true);
+    if (!konustu) { konustu = true; cayHazirla(); try { var s0 = AC.createBufferSource(); s0.buffer = AC.createBuffer(1, 1, 22050); s0.connect(AC.destination); s0.start(0); } catch (x) {} } }, true);
+  /* Özgür'ün kendi sesi: "Çaylaaar!" (6 KB, sayfayla birlikte telefonda saklanır; bir kez çözülür, sonra anında çalar) */
+  var CAY_SES = '/ses/caylar.mp3', cayBuf = null, cayYuk = null;
+  function cayHazirla() { if (cayBuf || cayYuk) return cayYuk; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (x) { return null; }
+    cayYuk = fetch(CAY_SES).then(function (r) { return r.arrayBuffer(); }).then(function (ab) { return new Promise(function (ok, no) { AC.decodeAudioData(ab, ok, no); }); }).then(function (bf) { cayBuf = bf; return bf; }).catch(function () { cayYuk = null; }); return cayYuk; }
+  function cayCal() { try { if (LS('ao_mute') === '1' || D.hidden) return; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    function cal(bf) { var s = AC.createBufferSource(), g = AC.createGain(); g.gain.value = 1; s.buffer = bf; s.connect(g); g.connect(AC.destination); s.start(0); }
+    if (cayBuf) cal(cayBuf); else { var p = cayHazirla(); if (p) p.then(function (bf) { if (bf) cal(bf); }); } } catch (x) {} }
   var kuyruk = [];
   window.__aoIkSon = 0;
   window.AO_IKRAM = { geldi: function (L) { var ben = (LS('tb_name') || '').toLocaleLowerCase('tr');
