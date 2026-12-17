@@ -43,7 +43,7 @@ self.addEventListener('activate', function (e) {
     .then(function () { return self.clients.claim(); })
     .then(function () { if (!eskiVar) return; // güncelleme: açık ekranlara haber ver; cevap vermeyen (eski sürüm kodu) ekran yeniden açılır
       return self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { try { c.postMessage('YENI_SURUM'); } catch (x) {} });
-        return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { cs.forEach(function (c) { if (!ACK[c.id] && c.navigate) c.navigate(c.url).catch(function () {}); }); }); }); }));
+        return new Promise(function (r) { setTimeout(r, 1000); }).then(function () { cs.forEach(function (c) { if (!ACK[c.id] && c.navigate) c.navigate(c.url).catch(function () {}); }); }); }); }));
 });
 self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); else if (e.data === 'ACK' && e.source) ACK[e.source.id] = 1; });
 var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aile Oyunları</title></head>' +

@@ -11645,8 +11645,9 @@ window.AO_PUAN = (function () {
     if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az \xF6nce denendi ve olmad\u0131: eski usul sor */
     clearTimeout(otoT);
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
+    if (oyunda) { var bitti = D.querySelectorAll('.aoSon, #endCard .ecS'); for (var i = 0; i < bitti.length; i++) if (bitti[i].offsetParent !== null) { oyunda = false; break; } } /* oyun bitti ekran\u0131: g\xFCncellenebilir */
     var yaziyor = D.activeElement && /INPUT|TEXTAREA/.test(D.activeElement.tagName);
-    if (!zorla && (oyunda || yaziyor || D.hidden)) { if (oyunda && !D.hidden) guncelleSor(true, true); otoT = setTimeout(otoGuncelle, 3000); return; }
+    if (!zorla && (oyunda || yaziyor || D.hidden)) { otoT = setTimeout(otoGuncelle, 3000); return; } /* oyun s\xFCrerken hi\xE7bir \u015Fey \xE7\u0131kmaz; bitince ya da men\xFCye d\xF6n\xFCnce g\xFCncellenir */
     try { sessionStorage.setItem('ao_oto', Date.now()); } catch (e) {} yenile(); }
   function guncelleSor(hazir, bekle) { if (D.getElementById('aoGunM')) return; css();
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
@@ -11978,7 +11979,7 @@ self.addEventListener('activate', function (e) {
     .then(function () { return self.clients.claim(); })
     .then(function () { if (!eskiVar) return; // g\xFCncelleme: a\xE7\u0131k ekranlara haber ver; cevap vermeyen (eski s\xFCr\xFCm kodu) ekran yeniden a\xE7\u0131l\u0131r
       return self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (c) { try { c.postMessage('YENI_SURUM'); } catch (x) {} });
-        return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { cs.forEach(function (c) { if (!ACK[c.id] && c.navigate) c.navigate(c.url).catch(function () {}); }); }); }); }));
+        return new Promise(function (r) { setTimeout(r, 1000); }).then(function () { cs.forEach(function (c) { if (!ACK[c.id] && c.navigate) c.navigate(c.url).catch(function () {}); }); }); }); }));
 });
 self.addEventListener('message', function (e) { if (e.data === 'GEC') self.skipWaiting(); else if (e.data === 'ACK' && e.source) ACK[e.source.id] = 1; });
 var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Aile Oyunlar\u0131</title></head>' +

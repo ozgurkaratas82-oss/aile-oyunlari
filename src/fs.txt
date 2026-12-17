@@ -440,8 +440,9 @@ window.AO_PUAN = (function () {
     if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az önce denendi ve olmadı: eski usul sor */
     clearTimeout(otoT);
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
+    if (oyunda) { var bitti = D.querySelectorAll('.aoSon, #endCard .ecS'); for (var i = 0; i < bitti.length; i++) if (bitti[i].offsetParent !== null) { oyunda = false; break; } } /* oyun bitti ekranı: güncellenebilir */
     var yaziyor = D.activeElement && /INPUT|TEXTAREA/.test(D.activeElement.tagName);
-    if (!zorla && (oyunda || yaziyor || D.hidden)) { if (oyunda && !D.hidden) guncelleSor(true, true); otoT = setTimeout(otoGuncelle, 3000); return; }
+    if (!zorla && (oyunda || yaziyor || D.hidden)) { otoT = setTimeout(otoGuncelle, 3000); return; } /* oyun sürerken hiçbir şey çıkmaz; bitince ya da menüye dönünce güncellenir */
     try { sessionStorage.setItem('ao_oto', Date.now()); } catch (e) {} yenile(); }
   function guncelleSor(hazir, bekle) { if (D.getElementById('aoGunM')) return; css();
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
