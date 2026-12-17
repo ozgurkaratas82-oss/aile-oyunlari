@@ -620,3 +620,40 @@ window.AO_DAVET = (function () {
   setInterval(function () { if (!D.hidden) pBak(); }, 1000);
   return { sheet: sheet, kodSor: kodSor, linkKodu: linkKodu };
 })();
+
+/* ===== ana menüde seçilen tema: oyunların menü/lobi ekranlarına da uygulanır (masalara dokunmaz) ===== */
+(function () {
+  if (window.__AO_TEMA_FS) return; window.__AO_TEMA_FS = 1;
+  var p = location.pathname; if (p === '/' || p === '/home' || p === '/home.html' || /yonetim|preview/.test(p)) return;
+  var BG = { yilbasi: 'radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)', kahve: 'radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)', vitrin: 'linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)',
+    nese: 'linear-gradient(160deg,#4f8ff7,#a55eea 50%,#ff9f43)', kardan: 'radial-gradient(90% 60% at 50% 0%,#2f5bff,#1534c4 45%,#0a1a8a 80%,#071266)', okyanus: 'linear-gradient(180deg,#0a4d68,#088395 55%,#05bfdb)', gunbatimi: 'linear-gradient(180deg,#2d1b4e,#8e3b62 45%,#f08a4b 85%,#ffc36b)' };
+  var t = 'sik'; try { t = localStorage.getItem('ao_tema') || 'sik'; } catch (e) {}
+  if (!BG[t]) return;
+  var st = document.createElement('style');
+  st.textContent = 'html.aot body{background:none!important}html.aot #scrBatak,html.aot #scrPisti,html.aot #scrTop{background:transparent!important}' +
+    '#aoTemaBg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none;background:' + BG[t] + '}html.aot #aoTemaBg{display:block}' +
+    '#aoKar{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}html.aok #aoKar{display:block}';
+  document.head.appendChild(st);
+  var bg = document.createElement('div'); bg.id = 'aoTemaBg';
+  var kar = (t === 'yilbasi' || t === 'kardan') && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var c = null, x, F = [], W = 0, H = 0, last = 0, kr;
+  function boy() { if (!c) return; var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
+  function kur() {
+    document.body.appendChild(bg);
+    if (!kar) return;
+    c = document.createElement('canvas'); c.id = 'aoKar'; document.body.appendChild(c); x = c.getContext('2d'); boy(); addEventListener('resize', boy);
+    kr = document.createElement('canvas'); kr.width = kr.height = 32; var k = kr.getContext('2d'); k.translate(16, 16); k.strokeStyle = '#fff'; k.lineWidth = 2; k.lineCap = 'round';
+    for (var a = 0; a < 6; a++) { k.beginPath(); k.moveTo(0, 0); k.lineTo(0, -13); k.moveTo(0, -8); k.lineTo(-4, -12); k.moveTo(0, -8); k.lineTo(4, -12); k.stroke(); k.rotate(Math.PI / 3); }
+    var n = Math.min(t === 'kardan' ? 150 : 120, Math.round(W * H / (t === 'kardan' ? 6000 : 7500)));
+    for (var i = 0; i < n; i++) { var z = Math.random(); F.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + z * 2.6, v: .5 + z * 1.5, s: Math.random() * 6.28, k: Math.random() < .22, a: Math.random() * 6.28, o: .55 + z * .45 }); }
+    requestAnimationFrame(ad);
+  }
+  function ad(tm) { requestAnimationFrame(ad); if (document.hidden || !document.documentElement.classList.contains('aok') || tm - last < 33) return; last = tm; x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+    F.forEach(function (f) { f.y += f.v; f.s += .025; f.x += Math.sin(f.s) * .5 + .15; if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; } if (f.x > W + 8) f.x = -8; x.globalAlpha = f.o;
+      if (f.k) { f.a += .01; var z = f.r * 4.2; x.save(); x.translate(f.x, f.y); x.rotate(f.a); x.drawImage(kr, -z / 2, -z / 2, z, z); x.restore(); } else { x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); } });
+    x.globalAlpha = 1; }
+  function bak() { var m = null; try { m = window.AO_MASA && AO_MASA(); } catch (e) {} var oyunda = !!(m && m.masa); if (p.indexOf('/okey') === 0) oyunda = oyunda || !!(m && m.lobi);
+    var h = document.documentElement.classList; h.toggle('aot', !oyunda && p.indexOf('/okey') !== 0); h.toggle('aok', !oyunda && kar); }
+  function bas() { kur(); bak(); setInterval(bak, 800); }
+  if (document.body) bas(); else document.addEventListener('DOMContentLoaded', bas);
+})();

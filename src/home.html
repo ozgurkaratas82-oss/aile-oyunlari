@@ -192,6 +192,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   <div class="avatar" id="avatar">?</div>
   <div class="pname" id="pname"><span id="whoName">Adını gir</span> ✎<span class="rk" id="rankChip"></span><small id="online">● bağlanıyor…</small></div>
   <div class="brand">AİLE OYUNLARI</div>
+  <button class="ibtn" id="temaBtn" title="Tema">🎨</button>
   <button class="ibtn" id="muteBtn" title="Ses">🔊</button>
   <button class="tbtn" id="inviteTop">📨 Davet Et</button>
 </div>
@@ -299,6 +300,104 @@ body.ym .cards .ttl::after,body.ym .cards .ttl::before{display:none!important}
 body.ym .cards .art>img{bottom:74px!important;height:calc(100% - 114px)!important}body.ym .cards .kolaj{bottom:74px!important}
 @media (orientation:portrait) and (max-width:900px){ body.ym .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:12px!important} body.ym .cards>.card:last-child:nth-child(odd){grid-column:auto!important;width:auto!important;justify-self:stretch!important} body.ym .cards>.card.okey{grid-column:1/3} }
 @media (orientation:landscape),(min-width:901px){ body.ym .cards>.card.okey{grid-column:auto} body.ym .cards .play{width:36px!important;height:36px!important;top:auto} body.ym .cards .btns{top:10px;bottom:auto} body.ym .cards .ttl,body.ym .cards .sub{right:12px} body.ym .cards .art .tag{max-width:calc(100% - 64px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} body.ym .cards .art>img,body.ym .cards .kolaj{top:52px!important;bottom:74px!important;height:calc(100% - 126px)!important} }
+
+/* ===== ana menü temaları (🎨): yalnız görünüş değişir; seçim telefonda saklanır ===== */
+body[class*="t-"] .rays{display:none}
+#temaS{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#temaS .b{background:#fffaf0;color:#3a2410;border-radius:22px;padding:16px;width:min(420px,100%);max-height:92vh;overflow:auto;box-shadow:0 20px 50px #0009}
+#temaS h3{margin:0 0 10px;font-size:20px;text-align:center}
+#temaS button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:16px;padding:10px 12px;margin:6px 0;background:#f3ead8;font:inherit;font-weight:800;font-size:15.5px;color:#3a2410;cursor:pointer;text-align:left}
+#temaS button.on{outline:3px solid #2f9e5b;background:#e7f7ec}
+#temaS button i{width:58px;height:38px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 2px #0002}
+#temaS button small{display:block;font-weight:600;font-size:12px;color:#7a6a4f}
+#kar{position:fixed;inset:0;pointer-events:none;z-index:6}
+body.t-yilbasi::before{background:radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)!important}
+body.t-kahve::before{background:radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)!important}
+body.t-vitrin::before{background:linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)!important}
+body.t-nese::before{background:#fff6e6 radial-gradient(#ffd9a0 2px,transparent 2.5px) 0 0/26px 26px!important}
+body.t-nese::after,body.t-yilbasi::after,body.t-vitrin::after,body.t-okyanus::after,body.t-gunbatimi::after{display:none}
+/* Okyanus */
+body.t-okyanus::before{background:linear-gradient(180deg,#0a4d68,#088395 55%,#05bfdb)!important}
+body.t-okyanus .brand{color:#e8fffb!important}
+body.t-okyanus.ym .cards>.card{--kc:linear-gradient(180deg,#0e6a86,#074257)!important;box-shadow:0 0 0 2px #7fe7f2,0 12px 24px #0006!important}
+body.t-okyanus.ym .cards>.card::before{background:linear-gradient(90deg,#7fe7f2,#ffffff,#7fe7f2)!important}
+/* Gün batımı */
+body.t-gunbatimi::before{background:linear-gradient(180deg,#2d1b4e,#8e3b62 45%,#f08a4b 85%,#ffc36b)!important}
+body.t-gunbatimi .brand{color:#ffe1b0!important}
+body.t-gunbatimi.ym .cards>.card{--kc:linear-gradient(180deg,#6b2c5a,#3a1740)!important;box-shadow:0 0 0 2px #ffb36b,0 12px 24px #0007!important}
+body.t-gunbatimi.ym .cards>.card::before{background:linear-gradient(90deg,#ff7e5f,#feb47b)!important}
+/* Yılbaşı */
+html:has(body.t-yilbasi),body.t-yilbasi{background:radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)!important}
+body.t-yilbasi .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:18px;pointer-events:none;background:radial-gradient(circle,#ff5a5a 4px,transparent 5px) 0 4px/44px 18px,radial-gradient(circle,#ffd23f 4px,transparent 5px) 22px 9px/44px 18px,radial-gradient(circle,#5ae08e 4px,transparent 5px) 11px 1px/44px 18px;filter:drop-shadow(0 0 6px #fff9);animation:isik 1.6s steps(2) infinite}
+@keyframes isik{50%{filter:drop-shadow(0 0 2px #fff6) brightness(.75)}}
+body.t-yilbasi .brand{color:#ffe08a!important;text-shadow:0 0 16px #e2a93b!important}
+body.t-yilbasi.ym .cards>.card{--kc:linear-gradient(180deg,#14275a,#0c1a40)!important;box-shadow:0 0 0 2px #e2a93b,0 0 0 6px rgba(226,169,59,.18),0 12px 26px #0009!important}
+body.t-yilbasi.ym .cards>.card::before{background:linear-gradient(90deg,#c8102e,#ffd23f,#2f9e5b,#c8102e)!important;height:5px}
+body.t-yilbasi .cards .bgb{opacity:.35}
+/* Kahvehane */
+html:has(body.t-kahve),body.t-kahve{background:radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)!important}
+body.t-kahve::after{content:"";position:fixed;inset:4px;border-radius:24px;pointer-events:none;z-index:5;opacity:1;background:none;box-shadow:inset 0 0 0 7px #6b3d17,inset 0 0 0 9px #d9a441,inset 0 0 0 12px #4a2a0f}
+body.t-kahve .brand{font-family:Georgia,serif!important;color:#ffe9a8!important}
+body.t-kahve.ym .cards>.card{--kc:linear-gradient(180deg,#a8743a,#7a4f22)!important;border-radius:14px!important;box-shadow:0 7px 0 #4a2a0f,0 14px 22px #0008!important}
+body.t-kahve.ym .cards>.card::before{display:none}
+body.t-kahve.ym .cards .inner{border-radius:14px!important}
+body.t-kahve .cards .bgb{display:none}
+body.t-kahve.ym .cards .art::before{content:"";position:absolute;left:8px;right:8px;top:8px;bottom:62px;background:#fffaf0;border-radius:8px;box-shadow:inset 0 0 0 2px #d9a441}
+body.t-kahve.ym .cards .art>img,body.t-kahve.ym .cards .kolaj{top:14px!important;bottom:68px!important;height:calc(100% - 82px)!important;filter:none}
+body.t-kahve.ym .cards>.card::after{background:none}
+body.t-kahve.ym .cards .ttl{font-family:Georgia,serif;color:#ffe9a8!important;text-align:center!important;left:8px;right:8px;bottom:24px}
+body.t-kahve.ym .cards .sub{text-align:center!important;left:8px;right:8px;color:#f3dfb5!important}
+body.t-kahve.ym .cards .btns{display:none!important}
+/* Neşeli */
+html:has(body.t-nese),body.t-nese{background:#fff6e6!important}
+body.t-nese{background-image:radial-gradient(#ffd9a0 2px,transparent 2.5px)!important;background-size:26px 26px!important}
+body.t-nese.ym .cards>.card{border-radius:26px!important;box-shadow:0 7px 0 rgba(0,0,0,.18)!important}
+body.t-nese.ym .cards>.card:nth-child(1){--kc:#4f8ff7!important}body.t-nese.ym .cards>.card:nth-child(2){--kc:#2ecc71!important}body.t-nese.ym .cards>.card:nth-child(3){--kc:#a55eea!important}body.t-nese.ym .cards>.card:nth-child(4){--kc:#ff9f43!important}body.t-nese.ym .cards>.card:nth-child(5){--kc:#ef5777!important}
+body.t-nese .cards .bgb{display:none}
+body.t-nese.ym .cards>.card::before{display:none}body.t-nese.ym .cards>.card::after{background:none}
+body.t-nese.ym .cards .art::before{content:"";position:absolute;left:10px;right:10px;top:10px;bottom:66px;background:#ffffffd9;border-radius:18px}
+body.t-nese.ym .cards .art>img,body.t-nese.ym .cards .kolaj{top:16px!important;bottom:72px!important;height:calc(100% - 88px)!important}
+body.t-nese.ym .cards .ttl{text-shadow:0 2px 0 rgba(0,0,0,.18)}
+body.t-nese.ym .cards .art .tag{background:#fff!important;color:#3a2410!important;border:0}
+body.t-nese .topbar{background:linear-gradient(180deg,#ff9f43,#ff7a59)!important;border-radius:0 0 18px 18px}
+body.t-nese .topbar .pname,body.t-nese .topbar .pname>*:not([class*=rk]):not([class*=unv]){color:#fff!important}body.t-nese .brand{color:#fff!important}
+@media (orientation:landscape){ body.t-nese.ym .cards .ttl{font-size:18px!important;line-height:1.05!important} body.t-nese.ym .cards .art>img,body.t-nese.ym .cards .kolaj{bottom:80px!important;height:calc(100% - 96px)!important} body.t-nese.ym .cards .art::before{bottom:74px} body.t-kahve.ym .cards .ttl{font-size:16px!important;line-height:1.05!important} body.t-kahve.ym .cards .art>img,body.t-kahve.ym .cards .kolaj{bottom:76px!important;height:calc(100% - 90px)!important} body.t-kahve.ym .cards .art::before{bottom:70px} }
+/* Vitrin: en çok oynanan büyük, diğerleri uygulama simgesi gibi */
+html:has(body.t-vitrin),body.t-vitrin{background:linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)!important}
+body.t-vitrin .brand{color:#ffb6f0!important}
+body.t-vitrin.ym .cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:2.4fr 1fr!important;grid-auto-rows:auto!important}
+body.t-vitrin.ym .cards>.card.okey{grid-column:1/-1!important}
+body.t-vitrin.ym .cards>.card:not(.okey){border-radius:24px!important;--kc:linear-gradient(145deg,#6b3bd1,#2b1450)!important}
+body.t-vitrin.ym .cards>.card:not(.okey) .sub,body.t-vitrin.ym .cards>.card:not(.okey) .btns,body.t-vitrin.ym .cards>.card:not(.okey) .art .tag{display:none!important}
+body.t-vitrin.ym .cards>.card:not(.okey) .ttl{font-size:11px!important;text-align:center!important;left:4px;right:4px;bottom:7px;letter-spacing:0}
+body.t-vitrin.ym .cards>.card:not(.okey) .art>img,body.t-vitrin.ym .cards>.card:not(.okey) .kolaj{top:8px!important;bottom:34px!important;left:6px!important;right:6px!important;height:calc(100% - 42px)!important;width:calc(100% - 12px)!important}
+body.t-vitrin.ym .cards>.card:not(.okey) .kolaj .kp b,body.t-vitrin.ym .cards>.card:not(.okey) .kolaj .kp i{display:none}
+body.t-vitrin.ym .cards>.card.okey{--kc:linear-gradient(145deg,#ff5fa2,#6b3bd1)!important}
+body.t-vitrin.ym .cards>.card.okey .ttl{font-size:30px!important}
+body.t-vitrin.ym .cards>.card.okey .play{width:auto!important;padding:0 18px!important;border-radius:22px!important;background:linear-gradient(90deg,#ff5fa2,#9b5cff)!important}
+body.t-vitrin.ym .cards>.card.okey .play::before{content:"▶ Oyna";font-weight:900}
+@media (orientation:landscape),(min-width:901px){ body.t-vitrin.ym .cards{grid-template-columns:2.2fr repeat(4,minmax(0,1fr))!important;grid-template-rows:1fr!important} body.t-vitrin.ym .cards>.card.okey{grid-column:auto!important} body.t-vitrin.ym .cards>.card:not(.okey) .ttl{font-size:12px!important} }
+
+body.t-yilbasi #katE{background:radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)}
+body.t-kahve #katE{background:radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)}
+body.t-vitrin #katE{background:linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)}
+body.t-nese #katE{background:linear-gradient(160deg,#4f8ff7,#a55eea 50%,#ff9f43)}
+body.t-kardan #katE{background:radial-gradient(90% 60% at 50% 0%,#2f5bff,#1534c4 45%,#0a1a8a 80%,#071266)}
+body.t-okyanus #katE{background:linear-gradient(180deg,#0a4d68,#088395 55%,#05bfdb)}
+body.t-gunbatimi #katE{background:linear-gradient(180deg,#2d1b4e,#8e3b62 45%,#f08a4b 85%,#ffc36b)}
+#kar{z-index:60}
+/* Kardan Adam */
+body.t-kardan::before{background:radial-gradient(90% 60% at 50% 0%,#2f5bff,#1534c4 45%,#0a1a8a 80%,#071266)!important}
+body.t-kardan::after{display:none}
+body.t-kardan .brand{color:#fff!important;text-shadow:0 0 14px #9fc0ff!important}
+body.t-kardan.ym .cards>.card{--kc:linear-gradient(180deg,#1d3fd1,#0c1f86)!important;box-shadow:0 0 0 2px #ffffffcc,0 0 18px rgba(170,200,255,.5),0 12px 24px #0007!important}
+body.t-kardan.ym .cards>.card::before{background:linear-gradient(90deg,#fff,#cfe0ff,#fff)!important;height:6px;border-radius:0 0 6px 6px}
+body.t-kardan .cards .bgb{opacity:.3}
+#kardan{flex:none;position:relative;height:62px;margin-top:-18px;pointer-events:none;z-index:7}
+#kardan .kz{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%}
+#kardan .ka{position:absolute;right:calc(10px + var(--safe-r,0px));bottom:4px;height:88px;width:auto;filter:drop-shadow(0 4px 6px #0005)}
+@media (orientation:landscape){ #kardan{height:40px;margin-top:-14px} #kardan .ka{height:60px} }
+@media (min-width:901px) and (min-height:521px){ #kardan{position:fixed;left:0;right:0;bottom:0;height:90px;margin:0} #kardan .ka{height:120px} }
 </style>
 <script>
 (function(){
@@ -463,6 +562,42 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       e.style.width=w+'px'; e.style.height=h+'px'; e.style.left=((c.clientWidth-w)/2)+'px'; e.style.top=(top+(H-h)/2)+'px'; }); }
     okz(); addEventListener('resize',function(){ setTimeout(okz,60); }); setTimeout(okz,400); })();
 
+  /* ===== temalar ===== */
+  (function(){ var T=[['sik','Orijinal','İlk tasarım (renkli kartlar)','linear-gradient(135deg,#24418f,#0f1f4d)'],['yilbasi','Yılbaşı','Lacivert gece, ışıklar, yağan kar','linear-gradient(135deg,#1f3d7a,#050a1c)'],['kahve','Kahvehane','Yeşil çuha, ahşap çerçeve','linear-gradient(135deg,#1f7a4a,#6b3d17)'],['vitrin','Vitrin','Okey büyük, diğerleri simge','linear-gradient(135deg,#ff5fa2,#6b3bd1)'],['nese','Neşeli','Canlı renkler, açık zemin','linear-gradient(135deg,#4f8ff7,#ff9f43,#2ecc71)'],['kardan','Kardan Adam','Mavi gece, kar yığını, kardan adam','linear-gradient(135deg,#0a1a8a,#2f5bff)'],['okyanus','Okyanus','Turkuaz deniz tonları','linear-gradient(135deg,#0a4d68,#05bfdb)'],['gunbatimi','Gün Batımı','Mor-turuncu akşam','linear-gradient(135deg,#2d1b4e,#f08a4b)']];
+    var cur='sik'; try{ cur=localStorage.getItem('ao_tema')||'sik'; }catch(e){}
+    var kar=null;
+    function karBasla(mod){ if(kar){ if(kar.mod===mod) return; kar.stop(); kar=null; } var c=document.createElement('canvas'); c.id='kar'; document.body.appendChild(c); var x=c.getContext('2d'), F=[], S=[], W=0, H=0, last=0, raf=0, d=1;
+      /* kristal kar tanesi: bir kez çizilir, sonra kopyalanır */
+      var kr=document.createElement('canvas'); kr.width=kr.height=32; var k=kr.getContext('2d'); k.translate(16,16); k.strokeStyle='#fff'; k.lineWidth=2; k.lineCap='round'; k.shadowColor='#fff'; k.shadowBlur=3;
+      for(var a=0;a<6;a++){ k.beginPath(); k.moveTo(0,0); k.lineTo(0,-13); k.moveTo(0,-8); k.lineTo(-4,-12); k.moveTo(0,-8); k.lineTo(4,-12); k.stroke(); k.rotate(Math.PI/3); }
+      function boy(){ d=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; c.width=W*d; c.height=H*d; x.setTransform(d,0,0,d,0,0); }
+      boy(); addEventListener('resize',boy);
+      var yog=mod==='kardan'?6000:7500, n=Math.min(mod==='kardan'?150:120,Math.round(W*H/yog));
+      for(var i=0;i<n;i++){ var z=Math.random(); F.push({x:Math.random()*W,y:Math.random()*H,r:.8+z*2.6,v:.5+z*1.5,s:Math.random()*6.28,k:Math.random()<.22,a:Math.random()*6.28,o:.55+z*.45}); }
+      if(mod==='kardan') for(i=0;i<14;i++) S.push({x:Math.random()*W,y:Math.random()*H*.75,p:Math.random()*6.28,b:4+Math.random()*7});
+      function ad(t){ raf=requestAnimationFrame(ad); if(document.hidden||t-last<33) return; last=t; x.clearRect(0,0,W,H);
+        S.forEach(function(q){ q.p+=.06; var g=Math.max(0,Math.sin(q.p)); if(g<.05) return; x.globalAlpha=g*.9; x.strokeStyle='#fff'; x.lineWidth=1.3; x.beginPath(); x.moveTo(q.x-q.b*g,q.y); x.lineTo(q.x+q.b*g,q.y); x.moveTo(q.x,q.y-q.b*g); x.lineTo(q.x,q.y+q.b*g); x.stroke(); });
+        x.fillStyle='#fff';
+        F.forEach(function(f){ f.y+=f.v; f.s+=.025; f.x+=Math.sin(f.s)*.5+.15; if(f.y>H+8){ f.y=-8; f.x=Math.random()*W; } if(f.x>W+8) f.x=-8; x.globalAlpha=f.o;
+          if(f.k){ f.a+=.01; var z=f.r*4.2; x.save(); x.translate(f.x,f.y); x.rotate(f.a); x.drawImage(kr,-z/2,-z/2,z,z); x.restore(); } else { x.beginPath(); x.arc(f.x,f.y,f.r,0,6.283); x.fill(); } });
+        x.globalAlpha=1; }
+      raf=requestAnimationFrame(ad); kar={mod:mod,stop:function(){ cancelAnimationFrame(raf); removeEventListener('resize',boy); c.remove(); }}; }
+    var KADAM='<svg viewBox="0 0 400 70" preserveAspectRatio="none" class="kz"><path d="M0 34 C40 14 80 30 120 22 S200 8 250 24 S330 12 400 26 V70 H0Z" fill="#e8f0ff"/><path d="M0 46 C50 30 100 44 160 36 S260 30 310 40 S370 34 400 40 V70 H0Z" fill="#fff"/></svg>'+
+      '<svg viewBox="0 0 120 150" class="ka"><ellipse cx="60" cy="142" rx="40" ry="7" fill="#c9d8f2"/><circle cx="60" cy="108" r="36" fill="#fff" stroke="#d6e2f5" stroke-width="3"/><circle cx="60" cy="58" r="26" fill="#fff" stroke="#d6e2f5" stroke-width="3"/>'+
+      '<path d="M26 98 L6 82 M94 98 L114 80 M10 85 l-6 -2 M110 83 l6 -3" stroke="#6b4a2b" stroke-width="4" stroke-linecap="round"/>'+
+      '<path d="M36 76 Q60 90 84 76 L84 86 Q60 98 36 86Z" fill="#d72631"/><path d="M70 84 l6 30 l10 -4 l-6 -28Z" fill="#b81d27"/>'+
+      '<circle cx="51" cy="52" r="3.2" fill="#222"/><circle cx="69" cy="52" r="3.2" fill="#222"/><path d="M59 59 l18 5 l-18 3Z" fill="#ff8a1f"/>'+
+      '<g fill="#222"><circle cx="48" cy="67" r="1.8"/><circle cx="54" cy="70" r="1.8"/><circle cx="60" cy="71" r="1.8"/><circle cx="66" cy="70" r="1.8"/><circle cx="72" cy="67" r="1.8"/><circle cx="60" cy="100" r="3"/><circle cx="60" cy="114" r="3"/></g>'+
+      '<path d="M36 38 Q44 4 78 10 Q92 14 96 34Z" fill="#d72631"/><rect x="31" y="32" width="58" height="10" rx="5" fill="#fff"/><circle cx="96" cy="32" r="7" fill="#fff"/></svg>';
+    function uygula(t){ T.forEach(function(x){ document.body.classList.remove('t-'+x[0]); }); if(t!=='sik') document.body.classList.add('t-'+t); cur=t; try{ localStorage.setItem('ao_tema',t); }catch(e){}
+      var ky=document.getElementById('kardan'); if(t==='kardan'){ if(!ky){ ky=document.createElement('div'); ky.id='kardan'; ky.innerHTML=KADAM; document.body.appendChild(ky); } } else if(ky) ky.remove();
+      if((t==='yilbasi'||t==='kardan') && !(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) karBasla(t); else if(kar){ kar.stop(); kar=null; }
+      setTimeout(function(){ dispatchEvent(new Event('resize')); },60); }
+    uygula(cur);
+    document.getElementById('temaBtn').onclick=function(){ var m=document.createElement('div'); m.id='temaS';
+      m.innerHTML='<div class="b"><h3>🎨 Ana menü teması</h3>'+T.map(function(x){ return '<button data-t="'+x[0]+'" class="'+(x[0]===cur?'on':'')+'"><i style="background:'+x[3]+'"></i><span>'+x[1]+'<small>'+x[2]+'</small></span></button>'; }).join('')+'</div>';
+      m.onclick=function(e){ var b=e.target.closest('button[data-t]'); if(b) uygula(b.dataset.t); m.remove(); }; document.body.appendChild(m); };
+  })();
   /* basılma hissi: parmak değince kart aşağı iner */
   document.addEventListener('pointerdown', function(e){ var c = e.target.closest('.cards .card, #katE .kc'); if (!c) return; c.classList.add('bas'); var b = function(){ setTimeout(function(){ c.classList.remove('bas'); }, 90); document.removeEventListener('pointerup', b); document.removeEventListener('pointercancel', b); }; document.addEventListener('pointerup', b); document.addEventListener('pointercancel', b); }, { passive: true });
   /* kartın her yerine dokununca oyun açılır (alttaki OYNA düğmesi de durur) */
