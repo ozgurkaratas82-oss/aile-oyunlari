@@ -389,10 +389,15 @@ function botOyna3() { const t0 = performance.now(), iyi = [], G = VAR === 'bant'
 let bT, sonBilgi = ''; function bilgi(t) { sonBilgi = t; const b = $('bilgi'); b.textContent = t; b.classList.add('on'); clearTimeout(bT); bT = setTimeout(() => b.classList.remove('on'), 2600); }
 function hud() { [0, 1].forEach(i => { $('o' + i).classList.toggle('sira', O.sira === i && !O.bitti); $('a' + i).textContent = O.ad[i]; if (UC) { $('g' + i).innerHTML = '<b>' + O.skor[i] + '/' + O.hedef + '</b>'; return; } const g = O.grup[i]; $('g' + i).innerHTML = g ? T.filter(t => grupMu(g, t.n)).map(t => '<i style="background:' + (t.cep ? '#0006' : (t.n > 8 ? 'linear-gradient(180deg,#fff 30%,' + topRenk(t.n) + ' 30% 70%,#fff 70%)' : topRenk(t.n))) + '"></i>').join('') : ''; }); }
 /* sesler (dosyasız): top çarpması ve ıstaka */
-let AC = null; function gurultu(sure, frek, q, hacim, tip) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); const n = Math.floor(AC.sampleRate * sure), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, tip === 'tok' ? 6 : 3);
+let AC = null;
+/* iPhone: ses ancak bir dokunuşun içinde açılabilir. İlk dokunuşta (ve her dokunuşta, kapanmışsa) sesi aç; yoksa sesler birikip sonra birden çalıyordu */
+function sesAc() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') { AC.resume(); const b = AC.createBuffer(1, 1, 22050), s0 = AC.createBufferSource(); s0.buffer = b; s0.connect(AC.destination); s0.start(0); } } catch (x) {} }
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, sesAc, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && AC.state !== 'running') sesAc(); });
+function gurultu(sure, frek, q, hacim, tip) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') return; const n = Math.floor(AC.sampleRate * sure), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, tip === 'tok' ? 6 : 3);
   const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = b; f.type = tip === 'tok' ? 'lowpass' : 'bandpass'; f.frequency.value = frek; f.Q.value = q; v.gain.value = hacim; s.connect(f); f.connect(v); v.connect(AC.destination); s.start(); } catch (x) {} }
 const sesTop = (g) => gurultu(.05, 3200, 1.4, .25 + g * .9), sesBant = (g) => gurultu(.12, 180, .7, .25 + g * .6, 'tok'), sesCep = () => { gurultu(.22, 120, .5, .9, 'tok'); setTimeout(() => gurultu(.06, 900, 1, .25), 160); }, sesVur = (g) => gurultu(.04, 1800, 1, .3 + g * .7);
-function ses(g) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, o = AC.createOscillator(), v = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(900 + g * 600, t); o.frequency.exponentialRampToValueAtTime(240, t + .06); v.gain.setValueAtTime(.18 * g + .03, t); v.gain.exponentialRampToValueAtTime(.0001, t + .09); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + .1); } catch (x) {} }
+function ses(g) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') return; const t = AC.currentTime, o = AC.createOscillator(), v = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(900 + g * 600, t); o.frequency.exponentialRampToValueAtTime(240, t + .06); v.gain.setValueAtTime(.18 * g + .03, t); v.gain.exponentialRampToValueAtTime(.0001, t + .09); o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + .1); } catch (x) {} }
 /* ---------- döngü: yalnız gerekince çizer ---------- */
 let istek = false; function iste() { if (!istek) { istek = true; requestAnimationFrame(cizim); } }
 function cizim(t) { istek = false; if (document.hidden) return;
@@ -400,6 +405,7 @@ function cizim(t) { istek = false; if (document.hidden) return;
   if (kamAdim()) iste();
   if (hareket) { const n = Math.min(12, Math.max(1, Math.round(((t - (son || t)) / 1000) / DT)) || 4); son = t; let h = false; for (let i = 0; i < n; i++) h = adim() || h; if (olaylar && olaylar.tik) { sesTop(Math.min(1, olaylar.tik / 4)); olaylar.tik = 0; } if (olaylar && olaylar.bantSes > .25) { sesBant(Math.min(1, olaylar.bantSes / 3)); olaylar.bantSes = 0; } if (olaylar && olaylar.cepSes) { sesCep(); olaylar.cepSes = 0; }
     const anim = toplarGuncelle(); if (!h && !anim) { hareket = false; son = 0; const e = olaylar; olaylar = null; sonIsle(e); aimGuncelle(); kamHedef(false); } else iste(); }
+  else toplarGuncelle(); /* cebe giren beyaz geri konunca / beyaz elle taşınınca top hemen görünsün */
   rnd.render(sahne, kam); }
 /* ---------- menü ---------- */
 let SECMOD = ['bot', 'iki', 'online'].includes(LSg('bil_mod')) ? LSg('bil_mod') : 'bot';
