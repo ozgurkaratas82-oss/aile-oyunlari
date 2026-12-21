@@ -28,6 +28,8 @@ const YD = require('./yediliserver.js');
 const YEDILI_PAGE = require('./yedili.html');
 const BL = require('./bilardoserver.js');
 const BILARDO_PAGE = require('./bilardo.html');
+const duzelt64 = (t, F) => F.slice().reverse().reduce((s, [a, b, r]) => s.slice(0, a) + r + s.slice(b), t); /* yüklemede kayan birkaç harfi onarır */
+const BK8 = duzelt64(require('./bilkart8a.txt') + require('./bilkart8b.txt'), [[1363, 1364, 'C'], [1366, 1367, 'M']]), BK3 = duzelt64(require('./bilkart3a.txt') + require('./bilkart3b.txt'), [[1899, 1900, 'C'], [1902, 1903, 'E'], [2445, 2446, ''], [2447, 2447, 'E']]); // bilardo oyun türü kartları (kendi çizimimiz)
 const BILRES = require('./bilardoresim.txt').slice(0, 15699) + require('./bilardoresim2.txt'); // ana menü bilardo resmi (kendi çizimimiz)
 const RK = require('./ranks.js');
 const STAT = require('./stats.js');
@@ -465,6 +467,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/pistiyerel.js') return sendC(req, res, JS, PISTIY);
     if (req.method === 'GET' && p === '/yediliyerel.js') return sendC(req, res, JS, YEDILIY);
     if (req.method === 'GET' && p === '/tavlayerel.js') return sendC(req, res, JS, TAVLAY);
+    if (req.method === 'GET' && (p === '/img/bil8.jpg' || p === '/img/bil3.jpg')) { const n = p[8]; const b = Buffer.from(n === '8' ? BK8 : BK3, 'base64'); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': b.length, 'Cache-Control': 'max-age=86400' }); return res.end(b); }
     if (req.method === 'GET' && p === '/img/u_bilardo.jpg') { const b = Buffer.from(BILRES, 'base64'); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': b.length, 'Cache-Control': 'max-age=86400' }); return res.end(b); }
     if (req.method === 'GET' && p === '/ses/caylar.mp3') { const b = Buffer.from(CAYSES, 'base64'); res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(b); }
     if (req.method === 'GET' && p === '/sw.js') { res.writeHead(200, { 'Content-Type': JS, 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return res.end(swKod()); }
