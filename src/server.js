@@ -26,6 +26,9 @@ const PS = require('./pistiserver.js');
 const PISTI_PAGE = require('./pisti.html');
 const YD = require('./yediliserver.js');
 const YEDILI_PAGE = require('./yedili.html');
+const BL = require('./bilardoserver.js');
+const BILARDO_PAGE = require('./bilardo.html');
+const BILRES = require('./bilardoresim.txt').slice(0, 15699) + require('./bilardoresim2.txt'); // ana menü bilardo resmi (kendi çizimimiz)
 const RK = require('./ranks.js');
 const STAT = require('./stats.js');
 const NM = require('./names.js');
@@ -75,7 +78,7 @@ function swKod() {
   if (SWC) return SWC;
   const h = (v) => crypto.createHash('sha1').update(v).digest('hex').slice(0, 12);
   const L = {};
-  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
+  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/bilardo': BILARDO_PAGE, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
   for (const [k, v] of Object.entries(dosya)) L[k] = h(v);
   for (const n of ['180', '192', '512']) L['/icon-' + n + '.png'] = h(ICONS[n]);
   const RH = {};
@@ -395,8 +398,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
-    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/yonetici' || p === '/yonetim')) {
-      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
+    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/yonetici' || p === '/yonetim')) {
+      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
     }
     const icon = /^\/icon-(180|192|512)\.png$/.exec(p);
     if (req.method === 'GET' && icon) {
@@ -450,6 +453,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/batak/events') return BK.events(req, res, url);
     if (req.method === 'GET' && p === '/pisti/events') return PS.events(req, res, url);
     if (req.method === 'GET' && p === '/yedili/events') return YD.events(req, res, url);
+    if (req.method === 'GET' && p === '/bilardo/events') return BL.events(req, res, url);
     if (req.method === 'GET' && p === '/api/net/url') return json(res, 200, { url: TUN.status === 'on' && TUN.url ? TUN.url : null, lan: (lanUrls()[0] || null) });
     if (req.method === 'GET' && p === '/call/events') return CALL.events(req, res, url);
     if (req.method === 'GET' && p === '/call/watch') return CALL.watch(req, res, url);
@@ -461,6 +465,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/pistiyerel.js') return sendC(req, res, JS, PISTIY);
     if (req.method === 'GET' && p === '/yediliyerel.js') return sendC(req, res, JS, YEDILIY);
     if (req.method === 'GET' && p === '/tavlayerel.js') return sendC(req, res, JS, TAVLAY);
+    if (req.method === 'GET' && p === '/img/u_bilardo.jpg') { const b = Buffer.from(BILRES, 'base64'); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': b.length, 'Cache-Control': 'max-age=86400' }); return res.end(b); }
     if (req.method === 'GET' && p === '/ses/caylar.mp3') { const b = Buffer.from(CAYSES, 'base64'); res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(b); }
     if (req.method === 'GET' && p === '/sw.js') { res.writeHead(200, { 'Content-Type': JS, 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return res.end(swKod()); }
     if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM() });
@@ -496,7 +501,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'POST') { res.writeHead(404); return res.end('Bulunamadı'); }
     const b = await body(req);
     { const v = req.headers['x-ao-v']; // telefondaki sürüm eskiyse online masaya girmeden önce güncellensin (herkes aynı sürümle oynasın)
-      if (v && v !== SURUM() && (/^\/api\/(okey|batak|pisti|yedili|tavla)\/(create|join)$/.test(p) || p === '/api/join')) return json(res, 409, { error: 'Yeni sürüm var. Online oynamadan önce güncelle.', guncelle: true }); }
+      if (v && v !== SURUM() && (/^\/api\/(okey|batak|pisti|yedili|tavla|bilardo)\/(create|join)$/.test(p) || p === '/api/join')) return json(res, 409, { error: 'Yeni sürüm var. Online oynamadan önce güncelle.', guncelle: true }); }
 
     if (p === '/api/join') {
       const name = cleanName(b.name);
@@ -630,6 +635,7 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/batak/')) return BK.api(p.slice(11), b, res, json);
     if (p.startsWith('/api/pisti/')) return PS.api(p.slice(11), b, res, json);
     if (p.startsWith('/api/yedili/')) return YD.api(p.slice(12), b, res, json);
+    if (p.startsWith('/api/bilardo/')) return BL.api(p.slice(13), b, res, json);
     if (p.startsWith('/api/call/')) return CALL.api(p.slice(10), b, res, json);
 
     // ---- İnternetten davet ----

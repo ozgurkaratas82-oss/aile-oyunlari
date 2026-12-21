@@ -576,7 +576,7 @@ window.AO_DAVET = (function () {
   function geldi(dv) { if (acik[dv.id] || D.getElementById('aoDvG')) return; acik[dv.id] = 1; css();
     try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
     var g = D.createElement('div'); g.id = 'aoDvG';
-    var oy = String(dv.oyun || 'oyun'), ik = /okey/i.test(oy) ? '🀄' : /tavla/i.test(oy) ? '🎲' : /batak|pişti|pisti|yedili|iskambil/i.test(oy) ? '🃏' : /tombala/i.test(oy) ? '🎱' : '🎮';
+    var oy = String(dv.oyun || 'oyun'), ik = /okey/i.test(oy) ? '🀄' : /tavla/i.test(oy) ? '🎲' : /batak|pişti|pisti|yedili|iskambil/i.test(oy) ? '🃏' : /tombala/i.test(oy) ? '🎱' : /bilardo/i.test(oy) ? '🎱' : '🎮';
     g.innerHTML = '<div class="b"><div class="ik">' + ik + '</div><div class="kim">' + esc(dv.from) + '</div><p>seni <b>' + esc(oy) + '</b> ' + (/masa=|[?&]m=/.test(dv.yol || '') ? 'masasına' : 'oynamaya') + ' çağırıyor</p><button class="y">✅ Katıl</button><button class="n">✖ Şimdi değil</button></div>';
     g.querySelector('.y').onclick = function () { this.textContent = '⏳ Masaya gidiyor…'; post('/api/davet/yanit', { id: dv.id, kabul: true }).then(function () { location.href = dv.yol; }); };
     g.querySelector('.n').onclick = function () { post('/api/davet/yanit', { id: dv.id, kabul: false }); g.remove(); };
@@ -602,7 +602,7 @@ window.AO_DAVET = (function () {
   var uyg = !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
   var buYol = location.pathname + location.search + location.hash;
   if (!uyg && (/[?#&](masa|m)=/.test(buYol) || location.pathname === '/tombala')) (window.__aoFetch || fetch)('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: buYol }) }).catch(function () {});
-  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala' };
+  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo' };
   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
     (window.__aoFetch || fetch)('/api/davet/izim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.yol || D.getElementById('aoDvG')) return; var yol = r.yol, simdi = location.pathname + location.search + location.hash; if (simdi === yol) { izSil(); return; }
@@ -684,7 +684,7 @@ window.AO_DAVET = (function () {
 (function () {
   if (window.AO_IKRAM || window !== window.top) return;
   var D = document, p = location.pathname;
-  if (!/^\/(okey|tavla|batak|iskambil|pisti|yedili)/.test(p)) return;
+  if (!/^\/(okey|tavla|batak|iskambil|pisti|yedili|bilardo)/.test(p)) return;
   function LS(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
   var AD = { cay: 'Çay', oralet: 'Oralet' }, RENK = { cay: ['#b8321a', '#5e0f04'], oralet: ['#ff9a1a', '#b65300'] }, nB = 0;
