@@ -563,14 +563,14 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids));
     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
     if (p === '/api/isim/kod') return json(res, 200, await NM.kod(b.ad, b.ids));
-    if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
+    if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
     if (p === '/api/rank/yerel') { // internetsiz (telefonda) kazanılan puanlar internet gelince buraya gelir
       const nm = cleanName(b.name), al = [];
       if (nm && Array.isArray(b.items)) {
         const izin = NM.ok(nm, b.dev) && !ADM.engelli(nm, b.dev);
         for (const x of b.items.slice(0, 200)) {
           const id = String((x && x.id) || '').slice(0, 40); if (!id) continue; al.push(id);
-          if (!izin || YEREL_ID.has(id) || !['okey', 'tavla', 'batak', 'pisti', 'yedili'].includes(x.g)) continue;
+          if (!izin || YEREL_ID.has(id) || !['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo'].includes(x.g)) continue;
           YEREL_ID.add(id); if (YEREL_ID.size > 5000) YEREL_ID.delete(YEREL_ID.values().next().value);
           const pt = Math.max(0, Math.min(30, Math.round(+x.p || 0)));
           if (x.k === 'win') RK.win(nm, x.g, pt); else if (x.k === 'lose') RK.lose(nm, x.g); else if (x.k === 'penalty') RK.penalty(nm, pt, x.g);

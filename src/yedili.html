@@ -338,7 +338,7 @@ function enter(id){ TID=id; lobbyClose(); history.replaceState(null,'','/yedili?
   ES.addEventListener('lobby',function(){ post('join',{id:id}).then(function(r){ if(!r||!r.ok){ leaveLocal(); } }); });
 }
 function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } if(ST&&ST.mode) LSs(TK(ST.mode),null); ST=null; TID=null; $('modal').classList.add('hidden'); $('disc').innerHTML=''; history.replaceState(null,'','/yedili'); show('scrTop'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
-$('exitBtn').onclick=function(){ if(ST && ST.phase!=='over' && ST.phase!=='wait' && !confirm('Oyundan çıkmak istiyor musun? Yerine bilgisayar oynar; sonra Devam Et ile dönebilirsin.')) return; if(ES){ ES.close(); ES=null; } ST=null; $('disc').innerHTML=''; history.replaceState(null,'','/yedili'); show('scrTop'); };
+$('exitBtn').onclick=function(){ var git=function(){ if(ES){ ES.close(); ES=null; } ST=null; $('disc').innerHTML=''; history.replaceState(null,'','/yedili'); show('scrTop'); }; if(ST && ST.phase!=='over' && ST.phase!=='wait') (window.AO_SOR||function(a,b,c){ if(confirm(a+(b?' '+b:''))) c(); })('Oyundan çıkılsın mı?','Yerine bilgisayar oynar; sonra Devam Et ile dönebilirsin.',git); else git(); };
 $('waitLeave').onclick=function(){ post('leave',{id:TID}); leaveLocal(); };
 $('waitStart').onclick=function(){ post('start',{id:TID}); };
 function invText(){ return '🃏 Aile Oyunları — Pis Yedili ('+modeTx(ST&&ST.mode)+') masama gel: '+location.origin+'/yedili?m='+TID; }

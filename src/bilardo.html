@@ -75,7 +75,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;touch-
 <button class="btn" id="kamB" style="position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 54px);z-index:3;padding:8px 11px;font-size:14px">🎥 Üstten</button>
 <div id="ince"><button class="btn" id="sol">◀</button><button class="btn" id="sag">▶</button></div>
 <button class="btn" id="cikB">🚪</button>
-<div id="bas"><div class="ust"><button class="geri" id="basCik">🏠 Ana Menü</button><div class="bsl">🎱 BİLARDO</div><div></div></div>
+<div id="bas"><div class="ust"><button class="geri" id="basCik">🏠 Ana Menü</button><div class="bsl">🎱 BİLARDO</div><div style="text-align:right"><span id="rkChip" style="display:none;font-size:12px;font-weight:800;color:#ffe08a;background:rgba(0,0,0,.35);border-radius:10px;padding:4px 8px;white-space:nowrap"></span></div></div>
  <div class="gov">
   <div class="bol"><h3><i>1</i>Kiminle oynayacaksın?</h3><div class="kim">
     <div class="km" data-m="bot" role="button"><span class="ik">🤖</span><span style="flex:1"><b>Bilgisayara Karşı</b><small>Tek başına oyna</small>
@@ -105,6 +105,8 @@ const $ = (i) => document.getElementById(i);
 const LSg = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSs = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 function myPid() { let p = LSg('ao_pid'); if (!p) { p = Math.random().toString(36).slice(2, 12); LSs('ao_pid', p); } return p; }
 function myName() { return LSg('tb_name') || ''; }
+function rkGoster() { try { if (window.AO_RANK) AO_RANK.chip('bilardo', document.getElementById('rkChip')); } catch (x) {} }
+setTimeout(rkGoster, 1200);
 function npost(act, body) { body = body || {}; body.pid = myPid(); body.name = myName() || 'Oyuncu'; return fetch('/api/bilardo/' + act, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => ({ error: 'Bağlantı kurulamadı.' })); }
 const Q = new URLSearchParams(location.search), MID = Q.get('m');
 let OYUN = Q.get('o') === '3' || (!Q.get('o') && LSg('bil_oyun') === '3') ? '3' : '8', VAR = LSg('bil_var') === 'bant' ? 'bant' : 'serbest', ZOR = ['kolay', 'orta', 'zor'].includes(LSg('bil_zor')) ? LSg('bil_zor') : 'orta', MASA_HATA = '';
@@ -169,7 +171,9 @@ function vurusSonu3(e) { const s = O.sira, rakip = 1 - s, ok = e.temas.length >=
 function aciAyarla() { const b = B(); if (!UC || !b) return; const o = T.find(t => t.n === 17); aci = Math.atan2(o.y - b.y, o.x - b.x); }
 function sonIsle(e) { if (O.mod === 'online' && !NET.benim) { NET.simBitti = true; netUygula(); return; }
   if (UC) vurusSonu3(e); else vurusSonu(e); if (O.mod === 'online') netDurumGonder(); }
-function bitir(k, neden) { O.bitti = true; O.kaz = k; O.neden = neden; hud();
+function bitir(k, neden) { const ilk = !O.bitti || O.kaz !== k; O.bitti = true; O.kaz = k; O.neden = neden; hud();
+  /* bilgisayara karşı: kazanınca Kolay +5, Orta +10, Zor +15 (online puanı sunucu verir; aynı telefonda iki kişi puansız) */
+  if (O.mod === 'bot' && !O.puanli && myName() && window.AO_PUAN) { O.puanli = true; AO_PUAN.ekle({ name: myName(), g: 'bilardo', k: k === 0 ? 'win' : 'lose', p: k === 0 ? ({ kolay: 5, orta: 10, zor: 15 }[ZOR] || 10) : 0 }); setTimeout(rkGoster, 1500); }
   const ben = O.mod === 'online' ? NET.ben : O.mod === 'bot' ? 0 : k; $('sE').textContent = k === ben ? '🏆' : '😅';
   $('sY').textContent = (O.mod !== 'iki' && k === ben ? 'Kazandın! ' : O.ad[k] + ' kazandı! ') + neden; $('son').classList.add('on'); }
 /* ---------- 3D sahne ---------- */
@@ -403,11 +407,12 @@ document.querySelectorAll('#bas .tk').forEach(c => c.onclick = (e) => { if (e.ta
   if (SECMOD === 'online') return netAc(); basla(SECMOD); });
 $('secVar').onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); VAR = b.dataset.v; LSs('bil_var', VAR); O.hedef = VAR === 'bant' ? 5 : 10; segBoya(); };
 $('secZor').onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); ZOR = b.dataset.z; LSs('bil_zor', ZOR); segBoya(); };
-function oyunSifirla(sira) { Object.assign(O, { grup: [null, null], elde: false, bitti: false, ilkVurus: true, skor: [0, 0], kaz: -1, neden: '', sira: sira || 0 }); kur(); toplarKur(); aci = 0; aciAyarla(); $('son').classList.remove('on'); hud(); aimGuncelle(); kamHedef(true); }
+function oyunSifirla(sira) { Object.assign(O, { puanli: false, grup: [null, null], elde: false, bitti: false, ilkVurus: true, skor: [0, 0], kaz: -1, neden: '', sira: sira || 0 }); kur(); toplarKur(); aci = 0; aciAyarla(); $('son').classList.remove('on'); hud(); aimGuncelle(); kamHedef(true); }
 function basla(mod) { O.mod = mod; if (mod === 'iki') { O.ad = ['1. Oyuncu', '2. Oyuncu']; document.querySelector('#o1 .av').textContent = '2'; } else O.ad = [myName() || 'Sen', 'Bilgisayar'];
   $('bas').style.display = 'none'; oyunSifirla(0); bilgi('Açılış vuruşu: ' + O.ad[0]); }
 function cik() { const git = () => { location.href = '/'; }; if (O.mod === 'online' && NET.id) { Promise.race([npost('ayril', { id: NET.id }), new Promise(r => setTimeout(r, 1500))]).then(git); } else git(); }
-let cikT = 0; $('cikB').onclick = () => { if (Date.now() - cikT < 3000) return cik(); cikT = Date.now(); bilgi('Çıkmak için 🚪 düğmesine bir daha dokun'); };
+/* 🚪: net bir onay penceresi açar (yanlışlıkla çıkılmasın) */
+$('cikB').onclick = (e) => { e.stopPropagation(); (window.AO_SOR || ((a, b, c) => { if (confirm(a)) c(); }))('Oyundan çıkılsın mı?', O.mod === 'online' && !O.bitti ? 'Online oyunu yarıda bırakırsan Bilardo puanından 10 düşer.' : '', cik); };
 $('basCik').onclick = $('sCik').onclick = $('bkCik').onclick = cik;
 $('sYeni').onclick = () => { if (O.mod === 'online') { $('sYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } oyunSifirla(0); bilgi('Açılış vuruşu: ' + O.ad[0]); };
 window.AO_MASA = () => { if (O.mod === 'online' && NET.id) return { oyun: 'Bilardo ' + (UC ? '3 Top' : '8 Top'), masa: NET.id, bot: false, link: location.origin + '/bilardo?m=' + NET.id, kisiler: NET.seats.filter((x, i) => x && i !== NET.ben).map(x => x.name) };

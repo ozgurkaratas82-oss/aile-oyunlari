@@ -910,10 +910,10 @@ $('rollBtn').onclick=function(){ unlock(); post('/api/tavla/roll',{id:cur.id}).t
 $('rollOv').addEventListener('pointerdown',function(e){ e.stopPropagation(); });
 $('rollOv').onclick=function(e){ e.stopPropagation(); $('rollOv').classList.add('hidden'); $('rollBtn').onclick(); };
 $('undoBtn').onclick=function(){ sel=null; post('/api/tavla/undo',{id:cur.id}).then(showErr); };
-$('resignBtn').onclick=function(){ if(!confirm('Pes etmek istiyor musun? Maçı rakibin kazanır.')) return; post('/api/tavla/resign',{id:cur.id}).then(showErr); };
+$('resignBtn').onclick=function(){ (window.AO_SOR||function(a,b,c){ if(confirm(a+(b?' '+b:''))) c(); })('Pes etmek istiyor musun?','Maçı rakibin kazanır.',function(){ post('/api/tavla/resign',{id:cur.id}).then(showErr); },'Pes Et','🏳️'); };
 $('rematchBtn').onclick=function(){ post('/api/tavla/rematch',{id:cur.id}).then(showErr); };
 $('leaveBtn').onclick=function(){
-  if (myColor()){ if(!confirm('Masadan kalkmak istiyor musun?')) return; post('/api/tavla/leave',{id:cur.id}).then(function(){ curId=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} renderLobby(); }); }
+  if (myColor()){ (window.AO_SOR||function(a,b,c){ if(confirm(a+(b?' '+b:''))) c(); })('Masadan kalkılsın mı?','',function(){ post('/api/tavla/leave',{id:cur.id}).then(function(){ curId=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} renderLobby(); }); },'Kalk'); }
   else { curId=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} renderLobby(); }
 };
 window.addEventListener('resize',function(){ if(cur) renderGame(); });

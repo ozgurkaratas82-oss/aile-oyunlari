@@ -382,6 +382,22 @@ window.AO_ISIM = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
+// Bütün oyunlarda aynı "çıkılsın mı?" penceresi (telefonun küçük onay kutusu yerine)
+window.AO_SOR = function (baslik, alt, cb, evet, ikon) {
+  var o = document.getElementById('aoSorM'); if (o) o.remove();
+  var m = document.createElement('div'); m.id = 'aoSorM';
+  m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(5,10,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+  var esc = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var btn = 'flex:1;padding:12px;font-size:16px;font-weight:900;border:0;border-radius:14px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)';
+  m.innerHTML = '<div style="background:#fffdf8;border:3px solid #c99a3e;border-radius:18px;padding:18px 16px;max-width:320px;width:100%;text-align:center;color:#3b2a1d"><div style="font-size:30px">' + (ikon || '🚪') + '</div><b style="font-size:18px">' + esc(baslik) + '</b>' + (alt ? '<div style="font-size:13px;color:#8a5a20;margin-top:6px;line-height:1.35">' + esc(alt) + '</div>' : '') +
+    '<div style="display:flex;gap:10px;margin-top:14px"><button id="aoSorE" style="' + btn + ';background:#e2463a;color:#fff">' + esc(evet || 'Çık') + '</button><button id="aoSorH" style="' + btn + ';background:linear-gradient(180deg,#ffe08a,#f2bf4a);color:#3b2a1d">Devam Et</button></div></div>';
+  ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { m.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+  m.onclick = function (e) { if (e.target === m) m.remove(); };
+  (document.body || document.documentElement).appendChild(m);
+  document.getElementById('aoSorH').onclick = function (e) { e.stopPropagation(); m.remove(); };
+  document.getElementById('aoSorE').onclick = function (e) { e.stopPropagation(); m.remove(); try { cb && cb(); } catch (x) { console.error(x); } };
+};
+
 // ===== İnternetsiz oyun, telefonda saklama ve güncelleme =====
 // Puan kuyruğu: internetsiz (telefonda) kazanılan puanlar burada bekler, internet gelince sunucuya gider.
 window.AO_PUAN = (function () {

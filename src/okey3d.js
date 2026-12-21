@@ -2093,11 +2093,11 @@ setTimeout(myRank, 1200);
   btn.onclick = () => {
     unlock(); if (NET.watch) return;
     if (!myTiles.some(Boolean) || G.phase === 'over') { toast('Şu an süren bir el yok'); return; }
-    if (!confirm('Pes etmek istiyor musun? ' + (NET.on ? 'Masadan kalkarsın, yerine bilgisayar oynar.' : 'Bu el kaybedilmiş sayılır.'))) return;
+    (window.AO_SOR || function (a, b, c) { if (confirm(a + (b ? ' ' + b : ''))) c(); })('Pes etmek istiyor musun?', NET.on ? 'Masadan kalkarsın, yerine bilgisayar oynar.' : 'Bu el kaybedilmiş sayılır, puanın düşer.', () => {
     if (NET.on) { netPost('resign', {}).then(() => { LSs('okey_table', ''); location.reload(); }); return; }
     if (window.AO_PUAN) { AO_PUAN.ekle({ name: LSg('tb_name') || '', g: 'okey', k: 'penalty', p: 5 }); setTimeout(myRank, 900); } else fetch('/api/rank/okeybot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: LSg('tb_name') || '', resign: true }) }).then(() => setTimeout(myRank, 300)).catch(() => {});
     G.scores[0] = Math.max(0, G.scores[0] - 2); G.phase = 'over'; saveNext(); toast('🏳️ Pes ettin — el kaybedilmiş sayıldı, puanın düştü'); setTimeout(() => openMenu(true), 1200);
-  };
+    }, 'Pes Et', '🏳️'); };
 })();
 // okey taşını işaretlemek için çerçeve
 let OKEY_COL = 0xe11df0;
@@ -2494,7 +2494,7 @@ setInterval(() => {
 }, 250);
 
 // ---------- Düğmeler ----------
-$('dealBtn').onclick = () => { unlock(); if (!NET.on && G.busy && G.phase === 'deal') return; if (NET.on) { /* online masada kalkış animasyon sürerken de çalışır */ if (confirm('Masadan kalkmak istiyor musun? Yerine bilgisayar oynar.')) { netPost('leave', {}).then(() => { LSs('okey_table', ''); location.reload(); }); } return; } openMenu(true); };
+$('dealBtn').onclick = () => { unlock(); if (!NET.on && G.busy && G.phase === 'deal') return; if (NET.on) { /* online masada kalkış animasyon sürerken de çalışır */ (window.AO_SOR || function (a, b, c) { if (confirm(a + (b ? ' ' + b : ''))) c(); })('Masadan kalkılsın mı?', 'Yerine bilgisayar oynar.', () => { netPost('leave', {}).then(() => { LSs('okey_table', ''); location.reload(); }); }, 'Kalk'); return; } openMenu(true); };
 $('autoSeri').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortSeri(myCodes())); };
 $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !== 'deal') applyOrder(sortCift(myCodes())); };
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
@@ -2645,6 +2645,7 @@ window.AO_SIRA = () => !!(G && G.turn === 0 && G.phase !== 'over' && !NET.watch)
 window.AO_MASA = () => { const me = (LSg('tb_name') || '').toLocaleLowerCase('tr'); const L = NET.on && NET.snap ? NET.snap.seats.filter((x) => x && !x.bot).map((x) => x.name) : [];
   if (!$('startMenu').classList.contains('hidden') && $('smRoom').classList.contains('hidden')) { if ($('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', kisiler: [], bot: false, link: '' }; } /* menü açıkken: Bilgisayara Karşı seçiliyse çevrimiçi penceresi yok (arkada masa olsa bile) */
   if (!$('startMenu').classList.contains('hidden') && !$('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', lobi: true, kisiler: [], bot: false, link: dvBase() + '/okey?online=1' }; /* online giriş ekranı: sağdaki çevrimiçi penceresi burada da */
+  if (!NET.on && $('startMenu').classList.contains('hidden')) return { oyun: 'Okey', masa: 'y-okey', kisiler: [], bot: true, link: '' }; /* bilgisayara karşı oyun: çevrimiçi listesinde "🤖 bilgisayara karşı" görünsün */
   return { oyun: 'Okey', masa: NET.id ? NET.id : '', kisiler: L.filter((n) => n.toLocaleLowerCase('tr') !== me), bot: false, link: NET.id ? dvBase() + '/okey?masa=' + NET.id : '' }; };
 window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) => endHand(w, t, o, c), THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 

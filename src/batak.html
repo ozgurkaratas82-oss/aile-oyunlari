@@ -297,7 +297,7 @@ function enter(id){ TID=id; lobbyClose(); history.replaceState(null,'','/iskambi
   ES.addEventListener('lobby',function(){ /* masada değilim: katıl */ post('join',{id:id}).then(function(r){ if(!r||!r.ok){ leaveLocal(); } }); });
 }
 function leaveLocal(){ if(window.AO_IZIN) AO_IZIN.show(null); if(ES){ ES.close(); ES=null; } if(ST&&ST.mode) LSs(TK(ST.mode),null); ST=null; TID=null; $('modal').classList.add('hidden'); history.replaceState(null,'','/iskambil#batak'); show('scrBatak'); if(window.CALL&&CALL.active&&CALL.active()) try{ CALL.leave(); }catch(e){} }
-$('exitBtn').onclick=function(){ if(ST && ST.phase!=='over' && ST.phase!=='wait' && !confirm('Oyundan çıkmak istiyor musun? Yerine bilgisayar oynar; sonra Devam Et ile dönebilirsin.')) return; if(ES){ ES.close(); ES=null; } show('scrBatak'); };
+$('exitBtn').onclick=function(){ var git=function(){ if(ES){ ES.close(); ES=null; } show('scrBatak'); }; if(ST && ST.phase!=='over' && ST.phase!=='wait') (window.AO_SOR||function(a,b,c){ if(confirm(a+(b?' '+b:''))) c(); })('Oyundan çıkılsın mı?','Yerine bilgisayar oynar; sonra Devam Et ile dönebilirsin.',git); else git(); };
 $('waitLeave').onclick=function(){ post('leave',{id:TID}); leaveLocal(); };
 $('waitStart').onclick=function(){ post('start',{id:TID}); };
 function invText(){ return '🃏 Aile Oyunları — Batak ('+(ST&&ST.mode==='ihale'?'İhaleli':'Koz Maça')+') masama gel: '+location.origin+'/iskambil?m='+TID; }

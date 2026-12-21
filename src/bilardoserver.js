@@ -2,6 +2,7 @@
 // vuran oyuncu vuruşu (açı, güç, falso) gönderir, rakibin telefonu aynı vuruşu oynatır;
 // toplar durunca vuran oyuncunun telefonu son durumu (topların yeri, sıra, puan) gönderir, herkes ona eşitlenir.
 const crypto = require('crypto');
+const RK = require('./ranks.js'); // beceri puanı: online kazanan +20, kaybeden kaybetme sayısı, yarıda bırakan -10
 const tables = {};            // id -> masa
 const clients = new Set();    // { res, pid, id }
 const phOf = (pid) => crypto.createHash('sha1').update(String(pid)).digest('hex').slice(0, 10);
@@ -50,9 +51,11 @@ function api(act, b, res, json) {
     t.touched = Date.now(); for (const c of clients) if (c.id === t.id && c.pid !== pid) send(c, 'vurus', v);
     return json(res, 200, { ok: true });
   }
-  if (act === 'durum') { const d = b.durum; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 6000) return json(res, 400, { error: 'Bozuk durum.' }); t.durum = d; push(t); return json(res, 200, { ok: true }); }
+  if (act === 'durum') { const d = b.durum; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 6000) return json(res, 400, { error: 'Bozuk durum.' }); t.durum = d;
+    if (+d.kaz >= 0 && +d.kaz <= 1 && t.puanNo !== t.no && t.seats[0] && t.seats[1]) { t.puanNo = t.no; const k = +d.kaz; RK.win(t.seats[k].name, 'bilardo', 20); RK.lose(t.seats[1 - k].name, 'bilardo'); }
+    push(t); return json(res, 200, { ok: true }); }
   if (act === 'yeni') { t.no++; t.durum = null; push(t); for (const c of clients) if (c.id === t.id) send(c, 'yeni', { no: t.no }); return json(res, 200, { ok: true }); }
-  if (act === 'ayril') { t.seats[s] = null; if (!t.seats.some(Boolean)) delete tables[t.id]; else { t.durum = null; push(t); } return json(res, 200, { ok: true }); }
+  if (act === 'ayril') { if (t.durum && !(+t.durum.kaz >= 0) && t.puanNo !== t.no && t.seats[1 - s]) { t.puanNo = t.no; RK.penalty(t.seats[s].name, 10, 'bilardo'); } t.seats[s] = null; if (!t.seats.some(Boolean)) delete tables[t.id]; else { t.durum = null; push(t); } return json(res, 200, { ok: true }); }
   return json(res, 400, { error: 'Bilinmeyen işlem.' });
 }
 // boş masalar 2 saat sonra kapanır
