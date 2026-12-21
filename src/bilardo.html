@@ -282,6 +282,7 @@ const cizgiM = new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: .02, g
 const cizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), cizgiM); sahne.add(cizgi);
 const hayalet = new THREE.Mesh(new THREE.RingGeometry(R * .85, R, 24), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .7 })); hayalet.rotation.x = -Math.PI / 2; sahne.add(hayalet);
 const yonCizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#ffd45a', transparent: true, opacity: .8 })); sahne.add(yonCizgi);
+const beyazYol = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: .015, gapSize: .012, transparent: true, opacity: .75 })); sahne.add(beyazYol); /* vurduğun topun çarpmadan sonraki yolu */
 /* ---------- kamera: dik ekranda masa uzunlamasına ---------- */
 let kamMod = 'arka'; const kHedef = { p: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }, kBak = new THREE.Vector3(), kGecis = { on: false };
 function kamKur() { const dik = innerHeight > innerWidth; kam.aspect = innerWidth / innerHeight; const cv = rnd.domElement; cv.style.width = cv.style.height = ''; const W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight; kam.aspect = W / H; kam.fov = dik ? 52 : 34; kam.updateProjectionMatrix(); rnd.setSize(W, H, false); kamHedef(true); }
@@ -301,7 +302,7 @@ function kamAdim() { if (!kGecis.on) return false; kam.position.lerp(kHedef.p, .
 let aci = 0, guc = 0, hareket = false, son = 0;
 function benSirada() { return O.mod === 'online' ? (NET.basladi && O.sira === NET.ben && !NET.gelen && !NET.bekle) : !(O.mod === 'bot' && O.sira === 1); }
 function aimGuncelle() { const b = B(); const sv = (!hareket || !!darbe) && !O.bitti && (benSirada() || !!darbe);
-  istaka.visible = sv; cizgi.visible = hayalet.visible = yonCizgi.visible = sv; if (!sv) return;
+  istaka.visible = sv; cizgi.visible = hayalet.visible = yonCizgi.visible = beyazYol.visible = sv; if (!sv) return;
   istaka.position.set(b.x, R, b.y); istaka.rotation.set(0, -aci, 0); istaka.children.forEach(c => c.position.x += 0); istaka.position.x -= Math.cos(aci) * guc * .25; istaka.position.z -= Math.sin(aci) * guc * .25; istaka.visible = sv || !!darbe; istaka.rotation.z = -.1; /* arka ucu yukarıda: kenarın üstünden geçer */
   /* ilk değeceği top */
   const dx = Math.cos(aci), dy = Math.sin(aci); let enY = 9, hedef = null;
@@ -310,7 +311,13 @@ function aimGuncelle() { const b = B(); const sv = (!hareket || !!darbe) && !O.b
   const s = Math.min(enY, duvar), gx = b.x + dx * s, gy = b.y + dy * s;
   cizgi.geometry.setFromPoints([new THREE.Vector3(b.x, R * .4, b.y), new THREE.Vector3(gx, R * .4, gy)]); cizgi.computeLineDistances();
   hayalet.position.set(gx, .003, gy);
-  if (hedef && enY <= duvar) { const nx = hedef.x - gx, ny = hedef.y - gy, d = Math.hypot(nx, ny) || 1; yonCizgi.geometry.setFromPoints([new THREE.Vector3(hedef.x, R * .4, hedef.y), new THREE.Vector3(hedef.x + nx / d * .28, R * .4, hedef.y + ny / d * .28)]); yonCizgi.visible = true; } else yonCizgi.visible = false; }
+  if (hedef && enY <= duvar) { const nx = hedef.x - gx, ny = hedef.y - gy, d = Math.hypot(nx, ny) || 1, ux = nx / d, uy = ny / d;
+    yonCizgi.geometry.setFromPoints([new THREE.Vector3(hedef.x, R * .4, hedef.y), new THREE.Vector3(hedef.x + ux * .4, R * .4, hedef.y + uy * .4)]); yonCizgi.visible = true;
+    const ic = dx * ux + dy * uy, tx = dx - ic * ux, ty = dy - ic * uy, tl = Math.hypot(tx, ty); /* vurulan top çarpınca teğet yönde gider: ince vuruşta daha uzun */
+    if (tl > .02) { const L = .12 + .4 * tl; beyazYol.geometry.setFromPoints([new THREE.Vector3(gx, R * .4, gy), new THREE.Vector3(gx + tx / tl * L, R * .4, gy + ty / tl * L)]); beyazYol.computeLineDistances(); beyazYol.visible = true; } else beyazYol.visible = false; }
+  else { yonCizgi.visible = false; /* önce banda çarpacaksa: banttan sekip nereye gideceği */
+    const ex = dx ? ((dx > 0 ? LX : -LX) - Math.sign(dx) * R - b.x) / dx : 9, ey = dy ? ((dy > 0 ? LY : -LY) - Math.sign(dy) * R - b.y) / dy : 9, rx = ex <= ey ? -dx : dx, ry = ex <= ey ? dy : -dy;
+    beyazYol.geometry.setFromPoints([new THREE.Vector3(gx, R * .4, gy), new THREE.Vector3(gx + rx * .45, R * .4, gy + ry * .45)]); beyazYol.computeLineDistances(); beyazYol.visible = true; } }
 let falso = [0, 0], darbe = null;
 function vur(g, uzak) { if (hareket || O.bitti || darbe) return; if (O.mod === 'online' && !uzak) { const b = B(); NET.benim = true; npost('vurus', { id: NET.id, shot: { no: NET.k + 1, aci, g, falso, bx: b.x, by: b.y } }); } darbe = { g, t0: performance.now(), geri: Math.max(guc, g) }; iste(); }
 function vurusUygula(g) { const b = B(), v = 0.5 + g * 4.6; T.forEach(t => { t.fal = null; }); b.vx = Math.cos(aci) * v; b.vy = Math.sin(aci) * v; b.fal = { on: -falso[1] * .55, yan: falso[0] * .18, ilk: true, bant: true, dx: Math.cos(aci), dy: Math.sin(aci) };

@@ -3032,7 +3032,11 @@ body.ym .cards .btns{position:absolute!important;right:10px;bottom:10px;z-index:
 body.ym .cards .play{width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.4)!important}
 body.ym .cards .play::before{content:"\u25B6";font-size:17px;color:#fff}
 body.ym .cards .play{background:linear-gradient(180deg,#5fe08e,#20a356 55%,#13723a)!important} /* b\xFCt\xFCn oyunlarda \u25B6 ye\u015Fil */
-@media (orientation:portrait) and (max-width:900px){ body.ym:not(.t-vitrin) .cards>.card.okey:nth-last-child(6){grid-column:auto} } /* 6 oyun: 2 s\xFCtun x 3 sat\u0131r, kartlar eski boyunda */
+@media (orientation:portrait) and (max-width:900px){ /* telefon dik: \xFCstte Okey, altta Tavla (tam geni\u015Flik), arada di\u011Ferleri; hepsi ekrana s\u0131\u011Far */
+  body.ym:not(.t-vitrin) .cards{grid-template-rows:1.12fr 1fr 1fr 1.12fr!important}
+  body.ym:not(.t-vitrin) .cards>.card.tavla{grid-column:1/3!important;order:9}
+  body.ym:not(.t-vitrin) .cards>.card.okey .art>img,body.ym:not(.t-vitrin) .cards>.card.tavla .art>img{left:25%!important;right:25%!important;top:12px!important;bottom:12px!important;width:50%!important;height:calc(100% - 24px)!important}
+  body.ym:not(.t-vitrin) .cards>.card.okey .sub,body.ym:not(.t-vitrin) .cards>.card.tavla .sub,body.ym:not(.t-vitrin) .cards>.card.okey .ttl,body.ym:not(.t-vitrin) .cards>.card.tavla .ttl{right:74%} }
 body.ym .cards>.card.okey{grid-column:1/3}
 body.ym .cards .ttl::after,body.ym .cards .ttl::before{display:none!important}
 body.ym .cards .art>img{bottom:74px!important;height:calc(100% - 114px)!important}body.ym .cards .kolaj{bottom:74px!important}
@@ -3298,9 +3302,10 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
     cs.forEach(function(c){ var a=c.querySelector('.btns a'), h=a?a.getAttribute('href'):''; var r=R[h]; if(r){ c.style.setProperty('--kc',r[0]); c.style.setProperty('--ka',r[1]); }
       var im=c.querySelector('.art>img'), art=c.querySelector('.art'); var kol=art&&art.classList.contains('kol');
       if(im && !kol){ var b=document.createElement('div'); b.className='bgb'; b.style.backgroundImage='url('+im.getAttribute('src')+')'; c.querySelector('.inner').insertBefore(b,c.querySelector('.inner').firstChild); }
+      if(h==='/tavla') c.classList.add('tavla');
       if(h==='/okey'){ c.classList.add('okey'); box.insertBefore(c,box.firstChild); art.classList.add('okz0'); var z=document.createElement('div'); z.className='okz'; art.appendChild(z); }
       if(kol){ var t=art.querySelector('.tag'); if(t){ var n=art.querySelectorAll('.kolaj .kp').length; t.textContent=n+' oyun'; } } });
-    function okz(){ document.querySelectorAll('.cards .okz').forEach(function(e){ var c=e.parentNode, land=innerWidth>innerHeight||innerWidth>900, top=land?52:40, W=c.clientWidth-20, H=c.clientHeight-top-74, w=Math.max(0,Math.min(W,H*1.56)), h=w/1.56;
+    function okz(){ document.querySelectorAll('.cards .okz').forEach(function(e){ var c=e.parentNode, land=innerWidth>innerHeight||innerWidth>900, genis=!land&&!document.body.classList.contains('t-vitrin'), top=land?52:40, W=c.clientWidth-20, H=c.clientHeight-top-74; if(genis){ var L=c.clientWidth*.25, Wg=c.clientWidth*.5, Hg=c.clientHeight-24, wg=Math.max(0,Math.min(Wg,Hg*1.56)); e.style.width=wg+'px'; e.style.height=(wg/1.56)+'px'; e.style.left=(L+(Wg-wg)/2)+'px'; e.style.top=(12+(Hg-wg/1.56)/2)+'px'; return; } var w=Math.max(0,Math.min(W,H*1.56)), h=w/1.56;
       e.style.width=w+'px'; e.style.height=h+'px'; e.style.left=((c.clientWidth-w)/2)+'px'; e.style.top=(top+(H-h)/2)+'px'; }); }
     okz(); addEventListener('resize',function(){ setTimeout(okz,60); }); setTimeout(okz,400); })();
 
@@ -11262,6 +11267,7 @@ const cizgiM = new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: .02, g
 const cizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), cizgiM); sahne.add(cizgi);
 const hayalet = new THREE.Mesh(new THREE.RingGeometry(R * .85, R, 24), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .7 })); hayalet.rotation.x = -Math.PI / 2; sahne.add(hayalet);
 const yonCizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#ffd45a', transparent: true, opacity: .8 })); sahne.add(yonCizgi);
+const beyazYol = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: .015, gapSize: .012, transparent: true, opacity: .75 })); sahne.add(beyazYol); /* vurdu\u011Fun topun \xE7arpmadan sonraki yolu */
 /* ---------- kamera: dik ekranda masa uzunlamas\u0131na ---------- */
 let kamMod = 'arka'; const kHedef = { p: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }, kBak = new THREE.Vector3(), kGecis = { on: false };
 function kamKur() { const dik = innerHeight > innerWidth; kam.aspect = innerWidth / innerHeight; const cv = rnd.domElement; cv.style.width = cv.style.height = ''; const W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight; kam.aspect = W / H; kam.fov = dik ? 52 : 34; kam.updateProjectionMatrix(); rnd.setSize(W, H, false); kamHedef(true); }
@@ -11281,7 +11287,7 @@ function kamAdim() { if (!kGecis.on) return false; kam.position.lerp(kHedef.p, .
 let aci = 0, guc = 0, hareket = false, son = 0;
 function benSirada() { return O.mod === 'online' ? (NET.basladi && O.sira === NET.ben && !NET.gelen && !NET.bekle) : !(O.mod === 'bot' && O.sira === 1); }
 function aimGuncelle() { const b = B(); const sv = (!hareket || !!darbe) && !O.bitti && (benSirada() || !!darbe);
-  istaka.visible = sv; cizgi.visible = hayalet.visible = yonCizgi.visible = sv; if (!sv) return;
+  istaka.visible = sv; cizgi.visible = hayalet.visible = yonCizgi.visible = beyazYol.visible = sv; if (!sv) return;
   istaka.position.set(b.x, R, b.y); istaka.rotation.set(0, -aci, 0); istaka.children.forEach(c => c.position.x += 0); istaka.position.x -= Math.cos(aci) * guc * .25; istaka.position.z -= Math.sin(aci) * guc * .25; istaka.visible = sv || !!darbe; istaka.rotation.z = -.1; /* arka ucu yukar\u0131da: kenar\u0131n \xFCst\xFCnden ge\xE7er */
   /* ilk de\u011Fece\u011Fi top */
   const dx = Math.cos(aci), dy = Math.sin(aci); let enY = 9, hedef = null;
@@ -11290,7 +11296,13 @@ function aimGuncelle() { const b = B(); const sv = (!hareket || !!darbe) && !O.b
   const s = Math.min(enY, duvar), gx = b.x + dx * s, gy = b.y + dy * s;
   cizgi.geometry.setFromPoints([new THREE.Vector3(b.x, R * .4, b.y), new THREE.Vector3(gx, R * .4, gy)]); cizgi.computeLineDistances();
   hayalet.position.set(gx, .003, gy);
-  if (hedef && enY <= duvar) { const nx = hedef.x - gx, ny = hedef.y - gy, d = Math.hypot(nx, ny) || 1; yonCizgi.geometry.setFromPoints([new THREE.Vector3(hedef.x, R * .4, hedef.y), new THREE.Vector3(hedef.x + nx / d * .28, R * .4, hedef.y + ny / d * .28)]); yonCizgi.visible = true; } else yonCizgi.visible = false; }
+  if (hedef && enY <= duvar) { const nx = hedef.x - gx, ny = hedef.y - gy, d = Math.hypot(nx, ny) || 1, ux = nx / d, uy = ny / d;
+    yonCizgi.geometry.setFromPoints([new THREE.Vector3(hedef.x, R * .4, hedef.y), new THREE.Vector3(hedef.x + ux * .4, R * .4, hedef.y + uy * .4)]); yonCizgi.visible = true;
+    const ic = dx * ux + dy * uy, tx = dx - ic * ux, ty = dy - ic * uy, tl = Math.hypot(tx, ty); /* vurulan top \xE7arp\u0131nca te\u011Fet y\xF6nde gider: ince vuru\u015Fta daha uzun */
+    if (tl > .02) { const L = .12 + .4 * tl; beyazYol.geometry.setFromPoints([new THREE.Vector3(gx, R * .4, gy), new THREE.Vector3(gx + tx / tl * L, R * .4, gy + ty / tl * L)]); beyazYol.computeLineDistances(); beyazYol.visible = true; } else beyazYol.visible = false; }
+  else { yonCizgi.visible = false; /* \xF6nce banda \xE7arpacaksa: banttan sekip nereye gidece\u011Fi */
+    const ex = dx ? ((dx > 0 ? LX : -LX) - Math.sign(dx) * R - b.x) / dx : 9, ey = dy ? ((dy > 0 ? LY : -LY) - Math.sign(dy) * R - b.y) / dy : 9, rx = ex <= ey ? -dx : dx, ry = ex <= ey ? dy : -dy;
+    beyazYol.geometry.setFromPoints([new THREE.Vector3(gx, R * .4, gy), new THREE.Vector3(gx + rx * .45, R * .4, gy + ry * .45)]); beyazYol.computeLineDistances(); beyazYol.visible = true; } }
 let falso = [0, 0], darbe = null;
 function vur(g, uzak) { if (hareket || O.bitti || darbe) return; if (O.mod === 'online' && !uzak) { const b = B(); NET.benim = true; npost('vurus', { id: NET.id, shot: { no: NET.k + 1, aci, g, falso, bx: b.x, by: b.y } }); } darbe = { g, t0: performance.now(), geri: Math.max(guc, g) }; iste(); }
 function vurusUygula(g) { const b = B(), v = 0.5 + g * 4.6; T.forEach(t => { t.fal = null; }); b.vx = Math.cos(aci) * v; b.vy = Math.sin(aci) * v; b.fal = { on: -falso[1] * .55, yan: falso[0] * .18, ilk: true, bant: true, dx: Math.cos(aci), dy: Math.sin(aci) };
