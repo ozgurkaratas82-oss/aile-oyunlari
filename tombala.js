@@ -11160,13 +11160,18 @@ function vurusSonu(e) { const s = O.sira, rakip = 1 - s, g = O.grup[s]; let faul
   if (faul) { O.sira = rakip; O.elde = true; bilgi(msg + ' \xB7 ' + O.ad[rakip] + ' beyaz\u0131 istedi\u011Fi yere koyar'); }
   else if (!devam) { O.sira = rakip; bilgi(msg || ('S\u0131ra ' + O.ad[rakip] + "'da")); }
   else bilgi(msg || (O.ad[s] + ' devam ediyor \u{1F44D}'));
-  hud(); kamHedef(false); if (O.mod === 'bot' && O.sira === 1) setTimeout(botOyna, 900); }
+  hud(); aciAyarla(); aimGuncelle(); kamHedef(false); if (O.mod === 'bot' && O.sira === 1) setTimeout(botOyna, 900); }
 /* 3 Top (Karambol): kendi topunla iki topa da de\u011F = 1 say\u0131. 3 Bant: ikinci topa de\u011Fmeden \xF6nce en az 3 banda de\u011Fmeli */
 function vurusSonu3(e) { const s = O.sira, rakip = 1 - s, ok = e.temas.length >= 2 && (VAR !== 'bant' || e.bant2 >= 3);
   if (ok) { O.skor[s]++; if (O.skor[s] >= O.hedef) { hud(); return bitir(s, O.skor[0] + ' \u2013 ' + O.skor[1]); } bilgi('\u2705 Say\u0131! ' + O.ad[s] + ': ' + O.skor[s] + ' \xB7 devam'); }
   else { O.sira = rakip; bilgi((e.temas.length >= 2 ? '3 bant olmad\u0131' : e.temas.length ? 'Tek topa de\u011Fdi' : 'Hi\xE7bir topa de\u011Fmedi') + ' \xB7 S\u0131ra ' + O.ad[rakip] + "'da"); aciAyarla(); }
-  hud(); aimGuncelle(); kamHedef(false); if (O.mod === 'bot' && O.sira === 1) setTimeout(botOyna, 900); }
-function aciAyarla() { const b = B(); if (!UC || !b) return; const o = T.find(t => t.n === 17); aci = Math.atan2(o.y - b.y, o.x - b.x); }
+  hud(); aciAyarla(); aimGuncelle(); aimGuncelle(); kamHedef(false); if (O.mod === 'bot' && O.sira === 1) setTimeout(botOyna, 900); }
+/* s\u0131ra gelince \u0131staka kendili\u011Finden mant\u0131kl\u0131 bir topa d\xF6ner (banda bakmas\u0131n): \xF6n\xFC a\xE7\u0131k en yak\u0131n hedef top */
+function aciAyarla() { const b = B(); if (!b || b.cep) return; let H;
+  if (UC) H = T.filter(t => t !== b && !t.cep);
+  else { const g = O.grup[O.sira]; H = T.filter(t => !t.cep && t.n !== 0 && (g ? (kalan(g) ? grupMu(g, t.n) : t.n === 8) : t.n !== 8)); if (!H.length) H = T.filter(t => !t.cep && t.n !== 0); }
+  if (!H.length) return; const acik = (h) => { const vx = h.x - b.x, vy = h.y - b.y, L = Math.hypot(vx, vy) || 1; return !T.some(t => { if (t === b || t === h || t.cep) return false; const px = t.x - b.x, py = t.y - b.y, ileri = (px * vx + py * vy) / L; return ileri > 0 && ileri < L && Math.abs(px * vy - py * vx) / L < 2 * R; }); };
+  const d = (h) => Math.hypot(h.x - b.x, h.y - b.y); H.sort((x, y) => (acik(y) - acik(x)) || (d(x) - d(y))); const h = H[0]; aci = Math.atan2(h.y - b.y, h.x - b.x); }
 function sonIsle(e) { if (O.mod === 'online' && !NET.benim) { NET.simBitti = true; netUygula(); return; }
   if (UC) vurusSonu3(e); else vurusSonu(e); if (O.mod === 'online') netDurumGonder(); }
 function bitir(k, neden) { const ilk = !O.bitti || O.kaz !== k; O.bitti = true; O.kaz = k; O.neden = neden; hud();
@@ -11303,8 +11308,8 @@ function kamHedef(hemen) { const dik = innerHeight > innerWidth, b = B(); if (!O
     const ux = Math.cos(aci) >= 0 ? 1 : -1, uy = Math.sin(aci) >= 0 ? 1 : -1;
     if (dik) { kHedef.p.set(-ux * 1.55, 1.75, 0); kHedef.b.set(ux * .05, 0, 0); } else { kHedef.p.set(0, 1.55, -uy * 1.05); kHedef.b.set(0, 0, uy * .04); }
     kHedef.up.set(0, 1, 0); if (hemen) { kam.position.copy(kHedef.p); kBak.copy(kHedef.b); kam.up.copy(kHedef.up); kam.lookAt(kBak); } else kGecis.on = true; iste(); return; }
-  if (kamMod === 'arka' && !hareket && !O.bitti && benSirada() && !(O.elde && !yerlesti)) { const dx = Math.cos(aci), dy = Math.sin(aci), uz = dik ? .80 : .44; /* rakip oynarken kamera \xFCstten bakar */
-    kHedef.p.set(b.x - dx * uz, dik ? .78 : .22, b.y - dy * uz); kHedef.b.set(b.x + dx * (dik ? .50 : .36), 0, b.y + dy * (dik ? .50 : .36)); kHedef.up.set(0, 1, 0); }
+  if (kamMod === 'arka' && !hareket && !O.bitti && benSirada() && !(O.elde && !yerlesti)) { const dx = Math.cos(aci), dy = Math.sin(aci), uz = UC ? (dik ? 1.05 : .78) : (dik ? .80 : .44); /* 3 Top: b\xFCt\xFCn toplar g\xF6r\xFCnmeli, kamera daha geride ve y\xFCksekte */ /* rakip oynarken kamera \xFCstten bakar */
+    const yk = UC ? (dik ? 1.30 : .62) : (dik ? .78 : .22), il = UC ? (dik ? .95 : .62) : (dik ? .50 : .36); kHedef.p.set(b.x - dx * uz, yk, b.y - dy * uz); kHedef.b.set(b.x + dx * il, 0, b.y + dy * il); kHedef.up.set(0, 1, 0); }
   else if (dik) { const k = Math.max(1, (innerHeight / innerWidth) / 1.9); kHedef.p.set(-.3, 3.05 * k, 0); kHedef.b.set(0, 0, 0); kHedef.up.set(1, 0, 0); }
   else { kHedef.p.set(0, 2.05, .72); kHedef.b.set(0, 0, 0); kHedef.up.set(0, 1, 0); }
   if (hemen) { kam.position.copy(kHedef.p); kBak.copy(kHedef.b); kam.up.copy(kHedef.up); kam.lookAt(kBak); kGecis.on = false; } else kGecis.on = true; iste(); }
