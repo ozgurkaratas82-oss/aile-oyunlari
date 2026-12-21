@@ -44,9 +44,9 @@ function restore(name, r) { const k = key(name); if (!k || !r || typeof r !== 'o
   const c = P[k]; if (!c) { P[k] = b; save(); return true; } fix(c);
   if ((+r.v || 0) < (+c.v || 0)) return false; // yönetici sonradan puan düzeltti: eski yedek düzeltmeyi bozmasın
   let ch = false; GAMES.forEach((g) => ['pts', 'win', 'lose'].forEach((f) => { if (b.g[g][f] > c.g[g][f]) { c.g[g][f] = b.g[g][f]; ch = true; } })); if (ch) { fix(c); save(); } return ch; }
-/* ana menü unvanı: bütün oyunlardaki toplam puana göre (En iyiler listesiyle aynı) */
+/* ana menü unvanı: oynanan oyunların (puanı ya da maçı olan) puan ortalamasına göre */
 function overall(name) { const r = fix(P[key(name)]); const pl = r ? GAMES.filter((g) => r.g[g].pts || r.g[g].win || r.g[g].lose) : [];
-  const top = pl.reduce((a, g) => a + r.g[g].pts, 0); /* toplam puan: yeni bir oyuna başlamak ana unvanı düşürmez */ return Object.assign({ pts: top, games: pl.length }, level(top)); }
+  const avg = pl.length ? Math.round(pl.reduce((a, g) => a + r.g[g].pts, 0) / pl.length) : 0; return Object.assign({ pts: avg, games: pl.length }, level(avg)); }
 function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, game).pts - gs(a, game).pts).slice(0, n || 10).map((r) => { const x = gs(r, game), L = level(x.pts); return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name }; }); }
 // tek seferlik düzeltme: Özgür'ün kaybolan 160 Okey puanı geri verilir (bir kez; sonra tekrar etmez)
 upReady.then(() => { const r = rec('Özgür'); if (!r || r.fix160) return; if (r.g.okey.pts < 160) r.g.okey.pts = 160; r.fix160 = 1; fix(r); save(); });
