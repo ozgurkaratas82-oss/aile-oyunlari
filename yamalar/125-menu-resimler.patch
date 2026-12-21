@@ -1,0 +1,11 @@
+diff --git a/src/home.html b/src/home.html
+index bce644e..2f72c09 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -303,3 +303,5 @@ body.ym .cards .play{background:linear-gradient(180deg,#5fe08e,#20a356 55%,#1372
+ @media (orientation:portrait) and (max-width:900px){ /* telefon dik: üstte Okey, altta Tavla (tam genişlik), arada diğerleri; hepsi ekrana sığar */
+-  body.ym:not(.t-vitrin) .cards{grid-template-rows:1.12fr 1fr 1fr 1.12fr!important}
++  body.ym:not(.t-vitrin) .cards{grid-template-rows:.78fr 1.22fr 1.22fr .78fr!important}
++  body.ym:not(.t-vitrin) .cards .kolaj{top:38px!important;bottom:70px!important;height:auto!important}
++  body.ym:not(.t-vitrin) .cards .kolaj .kp b{font-size:9px;letter-spacing:0}
+   body.ym:not(.t-vitrin) .cards>.card.tavla{grid-column:1/3!important;order:9}
