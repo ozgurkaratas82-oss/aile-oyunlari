@@ -11058,6 +11058,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;touch-
 <div id="bilgi"></div>
 <div id="guc"><div class="ist"></div><div class="dol" id="dol"></div><div class="yz">G\xDC\xC7<br>\u2B07 \xE7ek</div></div>
 <div id="falso" title="Falso"><i id="fNok"></i></div>
+<button class="btn" id="eldeB" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 54px);z-index:3;padding:8px 11px;font-size:14px;display:none">\u270B Beyaz\u0131 Ta\u015F\u0131</button>
 <button class="btn" id="kamB" style="position:fixed;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 54px);z-index:3;padding:8px 11px;font-size:14px">\u{1F3A5} \xDCstten</button>
 <div id="ince"><button class="btn" id="sol">\u25C0</button><button class="btn" id="sag">\u25B6</button></div>
 <button class="btn" id="cikB">\u{1F6AA}</button>
@@ -11270,15 +11271,24 @@ const cizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE
 const hayalet = new THREE.Mesh(new THREE.RingGeometry(R * .85, R, 24), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .7 })); hayalet.rotation.x = -Math.PI / 2; sahne.add(hayalet);
 const yonCizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#ffd45a', transparent: true, opacity: .8 })); sahne.add(yonCizgi);
 const beyazYol = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: .015, gapSize: .012, transparent: true, opacity: .75 })); sahne.add(beyazYol); /* vurdu\u011Fun topun \xE7arpmadan sonraki yolu */
+/* telefonda (y\xFCksek \xE7\xF6z\xFCn\xFCrl\xFCk) ince \xE7izgiler g\xF6r\xFCnm\xFCyordu: \xE7izgileri kal\u0131n, yere yat\u0131k \u015Feritlerle \xE7iz */
+const kesikDoku = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 36, 4); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t; })();
+const seritG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+function serit(renk, op, kesik) { const m = new THREE.Mesh(seritG, new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: op, depthWrite: false, map: kesik ? kesikDoku.clone() : null })); m.renderOrder = 2; m.userData.kesik = kesik; sahne.add(m); return m; }
+const SERIT = [[cizgi, serit('#ffffff', .85, .035)], [yonCizgi, serit('#ffd45a', .9, 0)], [beyazYol, serit('#ffffff', .8, .027)]];
+SERIT.forEach(([l]) => { l.material.visible = false; });
+function seritEsle() { const gen = R * .28; SERIT.forEach(([l, m]) => { m.visible = l.visible; if (!l.visible) return; const p = l.geometry.attributes.position, ax = p.getX(0), az = p.getZ(0), bx = p.getX(1), bz = p.getZ(1), L = Math.hypot(bx - ax, bz - az);
+  if (L < 1e-4) { m.visible = false; return; } m.position.set((ax + bx) / 2, R * .12, (az + bz) / 2); m.rotation.y = -Math.atan2(bz - az, bx - ax); m.scale.set(L, 1, gen);
+  if (m.userData.kesik) { m.material.map.repeat.x = L / m.userData.kesik; m.material.map.needsUpdate = true; } }); }
 /* ---------- kamera: dik ekranda masa uzunlamas\u0131na ---------- */
-let kamMod = 'arka'; const kHedef = { p: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }, kBak = new THREE.Vector3(), kGecis = { on: false };
+let kamMod = 'arka', yerlesti = false; const kHedef = { p: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }, kBak = new THREE.Vector3(), kGecis = { on: false };
 function kamKur() { const dik = innerHeight > innerWidth; kam.aspect = innerWidth / innerHeight; const cv = rnd.domElement; cv.style.width = cv.style.height = ''; const W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight; kam.aspect = W / H; kam.fov = dik ? 52 : 34; kam.updateProjectionMatrix(); rnd.setSize(W, H, false); kamHedef(true); }
-function kamHedef(hemen) { const dik = innerHeight > innerWidth, b = B();
+function kamHedef(hemen) { const dik = innerHeight > innerWidth, b = B(); if (!O.elde) yerlesti = false; $('eldeB').style.display = O.elde && yerlesti && kamMod === 'arka' && benSirada() && !hareket && !O.bitti ? '' : 'none';
   if (hareket && kamMod === 'arka') { /* vuru\u015Fta kamera hafif\xE7e y\xFCkselir: cepler ve toplar g\xF6r\xFCn\xFCr; toplar durunca yine yak\u0131n \xE7ekim */
     const ux = Math.cos(aci) >= 0 ? 1 : -1, uy = Math.sin(aci) >= 0 ? 1 : -1;
     if (dik) { kHedef.p.set(-ux * 1.55, 1.75, 0); kHedef.b.set(ux * .05, 0, 0); } else { kHedef.p.set(0, 1.55, -uy * 1.05); kHedef.b.set(0, 0, uy * .04); }
     kHedef.up.set(0, 1, 0); if (hemen) { kam.position.copy(kHedef.p); kBak.copy(kHedef.b); kam.up.copy(kHedef.up); kam.lookAt(kBak); } else kGecis.on = true; iste(); return; }
-  if (kamMod === 'arka' && !hareket && !O.bitti && benSirada() && !O.elde) { const dx = Math.cos(aci), dy = Math.sin(aci), uz = dik ? .80 : .44; /* rakip oynarken kamera \xFCstten bakar */
+  if (kamMod === 'arka' && !hareket && !O.bitti && benSirada() && !(O.elde && !yerlesti)) { const dx = Math.cos(aci), dy = Math.sin(aci), uz = dik ? .80 : .44; /* rakip oynarken kamera \xFCstten bakar */
     kHedef.p.set(b.x - dx * uz, dik ? .78 : .22, b.y - dy * uz); kHedef.b.set(b.x + dx * (dik ? .50 : .36), 0, b.y + dy * (dik ? .50 : .36)); kHedef.up.set(0, 1, 0); }
   else if (dik) { const k = Math.max(1, (innerHeight / innerWidth) / 1.9); kHedef.p.set(-.3, 3.05 * k, 0); kHedef.b.set(0, 0, 0); kHedef.up.set(1, 0, 0); }
   else { kHedef.p.set(0, 2.05, .72); kHedef.b.set(0, 0, 0); kHedef.up.set(0, 1, 0); }
@@ -11288,7 +11298,8 @@ function kamAdim() { if (!kGecis.on) return false; kam.position.lerp(kHedef.p, .
 /* ---------- ni\u015Fan ve vuru\u015F ---------- */
 let aci = 0, guc = 0, hareket = false, son = 0;
 function benSirada() { return O.mod === 'online' ? (NET.basladi && O.sira === NET.ben && !NET.gelen && !NET.bekle) : !(O.mod === 'bot' && O.sira === 1); }
-function aimGuncelle() { const b = B(); const sv = (!hareket || !!darbe) && !O.bitti && (benSirada() || !!darbe);
+function aimGuncelle() { aimGuncelle0(); seritEsle(); }
+function aimGuncelle0() { const b = B(); const sv = (!hareket || !!darbe) && !O.bitti && (benSirada() || !!darbe);
   istaka.visible = sv; cizgi.visible = hayalet.visible = yonCizgi.visible = beyazYol.visible = sv; if (!sv) return;
   istaka.position.set(b.x, R, b.y); istaka.rotation.set(0, -aci, 0); istaka.children.forEach(c => c.position.x += 0); istaka.position.x -= Math.cos(aci) * guc * .25; istaka.position.z -= Math.sin(aci) * guc * .25; istaka.visible = sv || !!darbe; istaka.rotation.z = -.1; /* arka ucu yukar\u0131da: kenar\u0131n \xFCst\xFCnden ge\xE7er */
   /* ilk de\u011Fece\u011Fi top */
@@ -11311,16 +11322,17 @@ function vurusUygula(g) { const b = B(), v = 0.5 + g * 4.6; T.forEach(t => { t.f
   olaylar = { ilk: null, cep: [], bant: 0, top: b, temas: [], cbBant: 0, bant2: -1 }; hareket = true; aimGuncelle(); O.elde = false; guc = 0; $('dol').style.height = '0'; sesVur(Math.min(1, g * 1.2)); try { navigator.vibrate && navigator.vibrate(12 + g * 25); } catch (x) {} kamHedef(false); }
 { const f = $('falso'); const set = (e) => { const r = f.getBoundingClientRect(); let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1; const d = Math.hypot(x, y); if (d > .8) { x *= .8 / d; y *= .8 / d; } falso = [x, y]; $('fNok').style.left = (25 + x * 25) + 'px'; $('fNok').style.top = (25 + y * 25) + 'px'; };
   f.addEventListener('pointerdown', e => { f.setPointerCapture(e.pointerId); set(e); }); f.addEventListener('pointermove', e => { if (e.buttons || e.pressure) set(e); }); f.addEventListener('dblclick', () => { falso = [0, 0]; $('fNok').style.left = '25px'; $('fNok').style.top = '25px'; }); }
+$('eldeB').onclick = () => { yerlesti = false; kamHedef(false); };
 $('kamB').onclick = () => { kamMod = kamMod === 'arka' ? 'ust' : 'arka'; $('kamB').textContent = kamMod === 'arka' ? '\u{1F3A5} \xDCstten' : '\u{1F3A5} Istaka arkas\u0131'; kamHedef(false); };
 /* dokunma: masada parmak = ni\u015Fan; beyaz elde ise beyaz\u0131 ta\u015F\u0131 */
 const ray = new THREE.Raycaster(), fv = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), -R), nok = new THREE.Vector3();
 function masaNokta(e) { const r = rnd.domElement.getBoundingClientRect(); fv.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(fv, kam); return ray.ray.intersectPlane(duz, nok) ? [nok.x, nok.z] : null; }
 let tasi = false, parmak = false;
 let sx0 = 0, aci0 = 0;
-rnd.domElement.addEventListener('pointerdown', e => { if (hareket || O.bitti || !benSirada()) return; if (kamMod === 'arka' && !O.elde) { parmak = 'kay'; sx0 = e.clientX; aci0 = aci; return; } const p = masaNokta(e); if (!p) return; parmak = true;
+rnd.domElement.addEventListener('pointerdown', e => { if (hareket || O.bitti || !benSirada()) return; if (kamMod === 'arka' && !(O.elde && !yerlesti)) { parmak = 'kay'; sx0 = e.clientX; aci0 = aci; return; } const p = masaNokta(e); if (!p) return; parmak = true;
   if (O.elde && Math.hypot(p[0] - B().x, p[1] - B().y) < R * 4) tasi = true; else nisan(p); });
 rnd.domElement.addEventListener('pointermove', e => { if (parmak === 'kay') { aci = aci0 + (e.clientX - sx0) * .0035 * (innerHeight > innerWidth ? 1.3 : 1); aimGuncelle(); kamHedef(true); return; } if (!parmak) return; const p = masaNokta(e); if (!p) return; if (tasi) beyazKoy(p); else nisan(p); });
-addEventListener('pointerup', () => { parmak = false; tasi = false; });
+addEventListener('pointerup', () => { const t = tasi; parmak = false; tasi = false; if (t && O.elde && kamMod === 'arka') { yerlesti = true; kamHedef(false); } });
 function nisan(p) { aci = Math.atan2(p[1] - B().y, p[0] - B().x); aimGuncelle(); kamHedef(kamMod === 'arka'); }
 function beyazKoy(p) { const x = Math.max(-LX + R, Math.min(LX - R, p[0])), y = Math.max(-LY + R, Math.min(LY - R, p[1])); if (T.some(t => t !== B() && !t.cep && Math.hypot(t.x - x, t.y - y) < 2 * R + .002)) return; B().x = x; B().y = y; aimGuncelle(); iste(); }
 $('sol').onclick = () => { aci -= .006; aimGuncelle(); kamHedef(kamMod === 'arka'); }; $('sag').onclick = () => { aci += .006; aimGuncelle(); kamHedef(kamMod === 'arka'); };
