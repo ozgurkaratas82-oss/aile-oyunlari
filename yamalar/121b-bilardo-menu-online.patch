@@ -1,0 +1,194 @@
+diff --git a/src/admin.js b/src/admin.js
+index d9bdfa3..3715b24 100644
+--- a/src/admin.js
++++ b/src/admin.js
+@@ -20,3 +20,3 @@ function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if
+ const ON = {}; // anahtar -> { ad, yer, t, ids }
+-const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili' };
++const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/bilardo': 'Bilardo' };
+ function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
+@@ -89,3 +89,3 @@ function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = nu
+ const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
+-const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
++const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
+ function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== 'online').map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum })); } // online masada oynayanlar davet listesinde görünmez
+diff --git a/pb/src/bilardoserver.js b/src/bilardoserver.js
+new file mode 100644
+index 0000000..08e0b18
+--- /dev/null
++++ b/src/bilardoserver.js
+@@ -0,0 +1,61 @@
++// Aile Oyunları — Bilardo online masaları (2 kişi). Sunucu yalnızca aktarır:
++// vuran oyuncu vuruşu (açı, güç, falso) gönderir, rakibin telefonu aynı vuruşu oynatır;
++// toplar durunca vuran oyuncunun telefonu son durumu (topların yeri, sıra, puan) gönderir, herkes ona eşitlenir.
++const crypto = require('crypto');
++const tables = {};            // id -> masa
++const clients = new Set();    // { res, pid, id }
++const phOf = (pid) => crypto.createHash('sha1').update(String(pid)).digest('hex').slice(0, 10);
++function send(c, ev, d) { try { c.res.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`); } catch (e) {} }
++function online(t, pid) { for (const c of clients) if (c.id === t.id && c.pid === pid) return true; return false; }
++function seatOf(t, pid) { return t.seats.findIndex((s) => s && s.pid === pid); }
++function pub(t, pid) {
++  return { id: t.id, oyun: t.oyun, varyant: t.varyant, no: t.no, ben: seatOf(t, pid), durum: t.durum || null,
++    seats: t.seats.map((s) => (s ? { name: s.name, online: online(t, s.pid), ph: phOf(s.pid) } : null)) };
++}
++function push(t) { t.touched = Date.now(); for (const c of clients) if (c.id === t.id) send(c, 'masa', pub(t, c.pid)); }
++function yeniId() { let id; do { id = 'b' + crypto.randomBytes(3).toString('hex'); } while (tables[id]); return id; }
++const temiz = (s, n) => String(s || '').replace(/[<>]/g, '').slice(0, n);
++
++function events(req, res, url) {
++  const id = String(url.searchParams.get('id') || ''), pid = String(url.searchParams.get('pid') || '').slice(0, 40);
++  const t = tables[id];
++  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
++  res.write('retry: 3000\n\n');
++  if (!t) { send({ res }, 'yok', {}); return res.end(); }
++  const c = { res, pid, id }; clients.add(c); push(t);
++  const ka = setInterval(() => { try { res.write(': k\n\n'); } catch (e) {} }, 20000);
++  req.on('close', () => { clearInterval(ka); clients.delete(c); const tt = tables[id]; if (tt) setTimeout(() => { if (tables[id]) push(tables[id]); }, 1500); });
++}
++
++function api(act, b, res, json) {
++  const pid = String(b.pid || '').slice(0, 40), name = temiz(b.name, 20) || 'Oyuncu';
++  if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
++  if (act === 'create') {
++    const id = yeniId(), oyun = b.oyun === '3' ? '3' : '8', varyant = b.varyant === 'bant' ? 'bant' : 'serbest';
++    tables[id] = { id, oyun, varyant, no: 0, seats: [{ pid, name }, null], durum: null, touched: Date.now() };
++    return json(res, 200, { ok: true, id });
++  }
++  const t = tables[String(b.id || '')];
++  if (!t) return json(res, 404, { error: 'Bu masa kapanmış. Yeni masa aç.' });
++  if (act === 'bilgi') return json(res, 200, { ok: true, oyun: t.oyun, varyant: t.varyant });
++  let s = seatOf(t, pid);
++  if (act === 'join') {
++    if (s < 0) { const bos = t.seats.findIndex((x) => !x); if (bos < 0) return json(res, 409, { error: 'Masa dolu.' }); t.seats[bos] = { pid, name }; s = bos; }
++    else t.seats[s].name = name;
++    push(t); return json(res, 200, { ok: true, seat: s });
++  }
++  if (s < 0) return json(res, 403, { error: 'Bu masada değilsin.' });
++  if (act === 'vurus') { /* vuruşu rakibe aktar */
++    const sh = b.shot || {}; const v = { no: +sh.no || 0, aci: +sh.aci || 0, g: Math.max(0, Math.min(1, +sh.g || 0)), falso: Array.isArray(sh.falso) ? sh.falso.slice(0, 2).map(Number) : [0, 0], bx: +sh.bx || 0, by: +sh.by || 0, s };
++    t.touched = Date.now(); for (const c of clients) if (c.id === t.id && c.pid !== pid) send(c, 'vurus', v);
++    return json(res, 200, { ok: true });
++  }
++  if (act === 'durum') { const d = b.durum; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 6000) return json(res, 400, { error: 'Bozuk durum.' }); t.durum = d; push(t); return json(res, 200, { ok: true }); }
++  if (act === 'yeni') { t.no++; t.durum = null; push(t); for (const c of clients) if (c.id === t.id) send(c, 'yeni', { no: t.no }); return json(res, 200, { ok: true }); }
++  if (act === 'ayril') { t.seats[s] = null; if (!t.seats.some(Boolean)) delete tables[t.id]; else { t.durum = null; push(t); } return json(res, 200, { ok: true }); }
++  return json(res, 400, { error: 'Bilinmeyen işlem.' });
++}
++// boş masalar 2 saat sonra kapanır
++setInterval(() => { const now = Date.now(); for (const id of Object.keys(tables)) { const t = tables[id]; if (now - t.touched > 2 * 3600e3 && ![...clients].some((c) => c.id === id)) delete tables[id]; } }, 10 * 60e3).unref();
++function adminList() { return Object.values(tables).map((t) => ({ id: t.id, oyun: t.oyun === '3' ? '3 Top' : '8 Top', oyuncular: t.seats.filter(Boolean).map((s) => ({ ad: s.name })) })); }
++module.exports = { events, api, adminList };
+diff --git a/src/fs.js b/src/fs.js
+index c9206cc..107d5ed 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -578,3 +578,3 @@ window.AO_DAVET = (function () {
+     var g = D.createElement('div'); g.id = 'aoDvG';
+-    var oy = String(dv.oyun || 'oyun'), ik = /okey/i.test(oy) ? '🀄' : /tavla/i.test(oy) ? '🎲' : /batak|pişti|pisti|yedili|iskambil/i.test(oy) ? '🃏' : /tombala/i.test(oy) ? '🎱' : '🎮';
++    var oy = String(dv.oyun || 'oyun'), ik = /okey/i.test(oy) ? '🀄' : /tavla/i.test(oy) ? '🎲' : /batak|pişti|pisti|yedili|iskambil/i.test(oy) ? '🃏' : /tombala/i.test(oy) ? '🎱' : /bilardo/i.test(oy) ? '🎱' : '🎮';
+     g.innerHTML = '<div class="b"><div class="ik">' + ik + '</div><div class="kim">' + esc(dv.from) + '</div><p>seni <b>' + esc(oy) + '</b> ' + (/masa=|[?&]m=/.test(dv.yol || '') ? 'masasına' : 'oynamaya') + ' çağırıyor</p><button class="y">✅ Katıl</button><button class="n">✖ Şimdi değil</button></div>';
+@@ -604,3 +604,3 @@ window.AO_DAVET = (function () {
+   if (!uyg && (/[?#&](masa|m)=/.test(buYol) || location.pathname === '/tombala')) (window.__aoFetch || fetch)('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: buYol }) }).catch(function () {});
+-  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala' };
++  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo' };
+   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
+@@ -686,3 +686,3 @@ window.AO_DAVET = (function () {
+   var D = document, p = location.pathname;
+-  if (!/^\/(okey|tavla|batak|iskambil|pisti|yedili)/.test(p)) return;
++  if (!/^\/(okey|tavla|batak|iskambil|pisti|yedili|bilardo)/.test(p)) return;
+   function LS(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+diff --git a/src/fs.txt b/src/fs.txt
+index c9206cc..107d5ed 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -578,3 +578,3 @@ window.AO_DAVET = (function () {
+     var g = D.createElement('div'); g.id = 'aoDvG';
+-    var oy = String(dv.oyun || 'oyun'), ik = /okey/i.test(oy) ? '🀄' : /tavla/i.test(oy) ? '🎲' : /batak|pişti|pisti|yedili|iskambil/i.test(oy) ? '🃏' : /tombala/i.test(oy) ? '🎱' : '🎮';
++    var oy = String(dv.oyun || 'oyun'), ik = /okey/i.test(oy) ? '🀄' : /tavla/i.test(oy) ? '🎲' : /batak|pişti|pisti|yedili|iskambil/i.test(oy) ? '🃏' : /tombala/i.test(oy) ? '🎱' : /bilardo/i.test(oy) ? '🎱' : '🎮';
+     g.innerHTML = '<div class="b"><div class="ik">' + ik + '</div><div class="kim">' + esc(dv.from) + '</div><p>seni <b>' + esc(oy) + '</b> ' + (/masa=|[?&]m=/.test(dv.yol || '') ? 'masasına' : 'oynamaya') + ' çağırıyor</p><button class="y">✅ Katıl</button><button class="n">✖ Şimdi değil</button></div>';
+@@ -604,3 +604,3 @@ window.AO_DAVET = (function () {
+   if (!uyg && (/[?#&](masa|m)=/.test(buYol) || location.pathname === '/tombala')) (window.__aoFetch || fetch)('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: buYol }) }).catch(function () {});
+-  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala' };
++  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo' };
+   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
+@@ -686,3 +686,3 @@ window.AO_DAVET = (function () {
+   var D = document, p = location.pathname;
+-  if (!/^\/(okey|tavla|batak|iskambil|pisti|yedili)/.test(p)) return;
++  if (!/^\/(okey|tavla|batak|iskambil|pisti|yedili|bilardo)/.test(p)) return;
+   function LS(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+diff --git a/src/home.html b/src/home.html
+index 0a059c3..341427f 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -149,3 +149,3 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
+ /* === 080: 4 oyun, telefonda kaydırmasız tek ekran === */
+-.c4 .ttl{background:linear-gradient(180deg,#d24a5c,#8a1a2c)}
++.c4 .ttl{background:linear-gradient(180deg,#d24a5c,#8a1a2c)}.c5 .ttl{background:linear-gradient(180deg,#2fae66,#13703c)}
+ .art svg.artsvg{width:100%;height:100%;max-height:230px;display:block}
+@@ -248,2 +248,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
+     </div></div>
++    <div class="card c5"><div class="inner">
++      <div class="ttl">BİLARDO</div><div class="sub">8 Top · 3 Top · Online</div>
++      <div class="art"><img src="/img/u_bilardo.jpg" alt=""><span class="tag">8 Top · 3 Top</span></div>
++      <div class="btns"><a class="play g" href="/bilardo">▶ OYNA</a></div>
++    </div></div>
+   </div>
+@@ -297,2 +302,3 @@ body.ym .cards .play::before{content:"▶";font-size:17px;color:#fff}
+ body.ym .cards .play{background:linear-gradient(180deg,#5fe08e,#20a356 55%,#13723a)!important} /* bütün oyunlarda ▶ yeşil */
++@media (orientation:portrait) and (max-width:900px){ body.ym:not(.t-vitrin) .cards>.card:last-child:nth-child(even){grid-column:1/3} }
+ body.ym .cards>.card.okey{grid-column:1/3}
+@@ -367,3 +373,3 @@ html:has(body.t-vitrin),body.t-vitrin{background:linear-gradient(180deg,#1a1033,
+ body.t-vitrin .brand{color:#ffb6f0!important}
+-body.t-vitrin.ym .cards{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:2.4fr 1fr!important;grid-auto-rows:auto!important}
++body.t-vitrin.ym .cards{grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:2.4fr 1fr!important;grid-auto-rows:auto!important}
+ body.t-vitrin.ym .cards>.card.okey{grid-column:1/-1!important}
+@@ -378,3 +384,3 @@ body.t-vitrin.ym .cards>.card.okey .play{width:auto!important;padding:0 18px!imp
+ body.t-vitrin.ym .cards>.card.okey .play::before{content:"▶ Oyna";font-weight:900}
+-@media (orientation:landscape),(min-width:901px){ body.t-vitrin.ym .cards{grid-template-columns:2.2fr repeat(4,minmax(0,1fr))!important;grid-template-rows:1fr!important} body.t-vitrin.ym .cards>.card.okey{grid-column:auto!important} body.t-vitrin.ym .cards>.card:not(.okey) .ttl{font-size:12px!important} }
++@media (orientation:landscape),(min-width:901px){ body.t-vitrin.ym .cards{grid-template-columns:2.2fr repeat(5,minmax(0,1fr))!important;grid-template-rows:1fr!important} body.t-vitrin.ym .cards>.card.okey{grid-column:auto!important} body.t-vitrin.ym .cards>.card:not(.okey) .ttl{font-size:12px!important} }
+ 
+@@ -557,3 +563,3 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+   (function(){ document.body.classList.add('ym'); var cs=[].slice.call(document.querySelectorAll('.cards .card')), box=document.querySelector('.cards');
+-    var R={ '#sans':['linear-gradient(160deg,#1f8a50,#0b4226)','#36c46e'], '#masa':['linear-gradient(160deg,#6b3d17,#2a1606)','#c47a3e'], '/tavla':['linear-gradient(160deg,#5a3312,#24140a)','#c47a3e'], '/okey':['linear-gradient(160deg,#24418f,#0f1f4d)','#4a8fe8'], '/iskambil':['linear-gradient(160deg,#8a1a2c,#3d0c16)','#d24a5c'] };
++    var R={ '#sans':['linear-gradient(160deg,#1f8a50,#0b4226)','#36c46e'], '#masa':['linear-gradient(160deg,#6b3d17,#2a1606)','#c47a3e'], '/tavla':['linear-gradient(160deg,#5a3312,#24140a)','#c47a3e'], '/okey':['linear-gradient(160deg,#24418f,#0f1f4d)','#4a8fe8'], '/iskambil':['linear-gradient(160deg,#8a1a2c,#3d0c16)','#d24a5c'], '/bilardo':['linear-gradient(160deg,#13703c,#062a16)','#2fae66'] };
+     cs.forEach(function(c){ var a=c.querySelector('.btns a'), h=a?a.getAttribute('href'):''; var r=R[h]; if(r){ c.style.setProperty('--kc',r[0]); c.style.setProperty('--ka',r[1]); }
+diff --git a/src/server.js b/src/server.js
+index 9932351..af98e0c 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -28,2 +28,5 @@ const YD = require('./yediliserver.js');
+ const YEDILI_PAGE = require('./yedili.html');
++const BL = require('./bilardoserver.js');
++const BILARDO_PAGE = require('./bilardo.html');
++const BILRES = require('./bilardoresim.txt').slice(0, 15699) + require('./bilardoresim2.txt'); // ana menü bilardo resmi (kendi çizimimiz)
+ const RK = require('./ranks.js');
+@@ -77,3 +80,3 @@ function swKod() {
+   const L = {};
+-  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
++  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/bilardo': BILARDO_PAGE, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
+   for (const [k, v] of Object.entries(dosya)) L[k] = h(v);
+@@ -397,4 +400,4 @@ const server = http.createServer(async (req, res) => {
+   try {
+-    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/yonetici' || p === '/yonetim')) {
+-      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
++    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/yonetici' || p === '/yonetim')) {
++      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
+     }
+@@ -452,2 +455,3 @@ const server = http.createServer(async (req, res) => {
+     if (req.method === 'GET' && p === '/yedili/events') return YD.events(req, res, url);
++    if (req.method === 'GET' && p === '/bilardo/events') return BL.events(req, res, url);
+     if (req.method === 'GET' && p === '/api/net/url') return json(res, 200, { url: TUN.status === 'on' && TUN.url ? TUN.url : null, lan: (lanUrls()[0] || null) });
+@@ -463,2 +467,3 @@ const server = http.createServer(async (req, res) => {
+     if (req.method === 'GET' && p === '/tavlayerel.js') return sendC(req, res, JS, TAVLAY);
++    if (req.method === 'GET' && p === '/img/u_bilardo.jpg') { const b = Buffer.from(BILRES, 'base64'); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': b.length, 'Cache-Control': 'max-age=86400' }); return res.end(b); }
+     if (req.method === 'GET' && p === '/ses/caylar.mp3') { const b = Buffer.from(CAYSES, 'base64'); res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(b); }
+@@ -498,3 +503,3 @@ const server = http.createServer(async (req, res) => {
+     { const v = req.headers['x-ao-v']; // telefondaki sürüm eskiyse online masaya girmeden önce güncellensin (herkes aynı sürümle oynasın)
+-      if (v && v !== SURUM() && (/^\/api\/(okey|batak|pisti|yedili|tavla)\/(create|join)$/.test(p) || p === '/api/join')) return json(res, 409, { error: 'Yeni sürüm var. Online oynamadan önce güncelle.', guncelle: true }); }
++      if (v && v !== SURUM() && (/^\/api\/(okey|batak|pisti|yedili|tavla|bilardo)\/(create|join)$/.test(p) || p === '/api/join')) return json(res, 409, { error: 'Yeni sürüm var. Online oynamadan önce güncelle.', guncelle: true }); }
+ 
+@@ -632,2 +637,3 @@ const server = http.createServer(async (req, res) => {
+     if (p.startsWith('/api/yedili/')) return YD.api(p.slice(12), b, res, json);
++    if (p.startsWith('/api/bilardo/')) return BL.api(p.slice(13), b, res, json);
+     if (p.startsWith('/api/call/')) return CALL.api(p.slice(10), b, res, json);
