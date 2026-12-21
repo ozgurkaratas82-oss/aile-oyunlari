@@ -10985,9 +10985,9 @@ var require_bilardo = __commonJS({
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a3a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff8e6;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;touch-action:none;display:block}
-#ust{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 6px);display:flex;gap:8px;align-items:center;justify-content:center;z-index:3;pointer-events:none}
-.oy{display:flex;align-items:center;gap:6px;background:#000a;border-radius:16px;padding:5px 10px 5px 5px;font-weight:900;font-size:14px;border:2px solid transparent;transition:.2s}
+canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;touch-action:none;display:block}
+#ust{position:fixed;left:calc(env(safe-area-inset-left) + 56px);right:calc(env(safe-area-inset-right) + 8px);top:calc(env(safe-area-inset-top) + 6px);display:flex;gap:8px;align-items:center;justify-content:center;z-index:3;pointer-events:none}
+.oy{min-width:0;display:flex;align-items:center;gap:6px;background:#000a;border-radius:16px;padding:5px 10px 5px 5px;font-weight:900;font-size:14px;border:2px solid transparent;transition:.2s}
 .oy.sira{border-color:#ffd45a;box-shadow:0 0 14px #ffd45a88}
 .oy .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f5d77a;color:#3a2410;font-size:14px}
 .oy .gr{display:flex;gap:2px}.oy .gr i{width:12px;height:12px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px #0006}
@@ -11043,6 +11043,8 @@ canvas{position:fixed;inset:0;touch-action:none;display:block}
 #cvJoin,#cvBar{left:auto!important;right:calc(env(safe-area-inset-right,0px) + 10px)!important}
 #cvSelf{left:auto!important;bottom:auto!important;right:calc(env(safe-area-inset-right,0px) + 94px)!important;top:calc(env(safe-area-inset-top,0px) + 50px)!important}
 @media (max-height:430px){#bas h1{font-size:26px;margin:0}#bas .k{padding:8px}#bas .sec button{padding:5px 10px}#bas .zr{margin-top:6px}.cikis{margin-top:6px;padding:6px 12px}}
+#ust .oy>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+@media (max-width:500px){.oy{font-size:12.5px;padding:4px 8px 4px 4px;gap:4px}.oy .av{width:24px;height:24px}.oy .gr i{width:9px;height:9px}#ust{gap:5px}}
 </style></head><body>
 <div id="yuk">\u{1F3B1} Masa kuruluyor\u2026</div>
 <div id="ust"><div class="oy sira" id="o0"><div class="av">\xD6</div><span id="a0">Sen</span><div class="gr" id="g0"></div></div><div class="oy" id="o1"><div class="av" style="background:#9fd8b5">\u{1F916}</div><span id="a1">Bilgisayar</span><div class="gr" id="g1"></div></div></div>
@@ -11262,11 +11264,14 @@ const hayalet = new THREE.Mesh(new THREE.RingGeometry(R * .85, R, 24), new THREE
 const yonCizgi = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: '#ffd45a', transparent: true, opacity: .8 })); sahne.add(yonCizgi);
 /* ---------- kamera: dik ekranda masa uzunlamas\u0131na ---------- */
 let kamMod = 'arka'; const kHedef = { p: new THREE.Vector3(), b: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0) }, kBak = new THREE.Vector3(), kGecis = { on: false };
-function kamKur() { const dik = innerHeight > innerWidth; kam.aspect = innerWidth / innerHeight; kam.fov = dik ? 46 : 34; kam.updateProjectionMatrix(); rnd.setSize(innerWidth, innerHeight); kamHedef(true); }
+function kamKur() { const dik = innerHeight > innerWidth; kam.aspect = innerWidth / innerHeight; const cv = rnd.domElement; cv.style.width = cv.style.height = ''; const W = cv.clientWidth || innerWidth, H = cv.clientHeight || innerHeight; kam.aspect = W / H; kam.fov = dik ? 52 : 34; kam.updateProjectionMatrix(); rnd.setSize(W, H, false); kamHedef(true); }
 function kamHedef(hemen) { const dik = innerHeight > innerWidth, b = B();
-  if (hareket && kamMod === 'arka' && !hemen) return; /* vuru\u015F s\u0131ras\u0131nda kamera \u0131stakan\u0131n arkas\u0131nda kal\u0131r, toplar \xF6n\xFCnden akar */
-  if (kamMod === 'arka' && !hareket && !O.bitti && !(O.elde && benSirada())) { const dx = Math.cos(aci), dy = Math.sin(aci), uz = dik ? .50 : .44;
-    kHedef.p.set(b.x - dx * uz, dik ? .40 : .22, b.y - dy * uz); kHedef.b.set(b.x + dx * (dik ? .30 : .36), 0, b.y + dy * (dik ? .30 : .36)); kHedef.up.set(0, 1, 0); }
+  if (hareket && kamMod === 'arka') { /* vuru\u015Fta kamera hafif\xE7e y\xFCkselir: cepler ve toplar g\xF6r\xFCn\xFCr; toplar durunca yine yak\u0131n \xE7ekim */
+    const ux = Math.cos(aci) >= 0 ? 1 : -1, uy = Math.sin(aci) >= 0 ? 1 : -1;
+    if (dik) { kHedef.p.set(-ux * 1.55, 1.75, 0); kHedef.b.set(ux * .05, 0, 0); } else { kHedef.p.set(0, 1.55, -uy * 1.05); kHedef.b.set(0, 0, uy * .04); }
+    kHedef.up.set(0, 1, 0); if (hemen) { kam.position.copy(kHedef.p); kBak.copy(kHedef.b); kam.up.copy(kHedef.up); kam.lookAt(kBak); } else kGecis.on = true; iste(); return; }
+  if (kamMod === 'arka' && !hareket && !O.bitti && benSirada() && !O.elde) { const dx = Math.cos(aci), dy = Math.sin(aci), uz = dik ? .80 : .44; /* rakip oynarken kamera \xFCstten bakar */
+    kHedef.p.set(b.x - dx * uz, dik ? .78 : .22, b.y - dy * uz); kHedef.b.set(b.x + dx * (dik ? .50 : .36), 0, b.y + dy * (dik ? .50 : .36)); kHedef.up.set(0, 1, 0); }
   else if (dik) { const k = Math.max(1, (innerHeight / innerWidth) / 1.9); kHedef.p.set(-.3, 3.05 * k, 0); kHedef.b.set(0, 0, 0); kHedef.up.set(1, 0, 0); }
   else { kHedef.p.set(0, 2.05, .72); kHedef.b.set(0, 0, 0); kHedef.up.set(0, 1, 0); }
   if (hemen) { kam.position.copy(kHedef.p); kBak.copy(kHedef.b); kam.up.copy(kHedef.up); kam.lookAt(kBak); kGecis.on = false; } else kGecis.on = true; iste(); }
@@ -11295,7 +11300,7 @@ function vurusUygula(g) { const b = B(), v = 0.5 + g * 4.6; T.forEach(t => { t.f
 $('kamB').onclick = () => { kamMod = kamMod === 'arka' ? 'ust' : 'arka'; $('kamB').textContent = kamMod === 'arka' ? '\u{1F3A5} \xDCstten' : '\u{1F3A5} Istaka arkas\u0131'; kamHedef(false); };
 /* dokunma: masada parmak = ni\u015Fan; beyaz elde ise beyaz\u0131 ta\u015F\u0131 */
 const ray = new THREE.Raycaster(), fv = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), -R), nok = new THREE.Vector3();
-function masaNokta(e) { fv.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(fv, kam); return ray.ray.intersectPlane(duz, nok) ? [nok.x, nok.z] : null; }
+function masaNokta(e) { const r = rnd.domElement.getBoundingClientRect(); fv.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(fv, kam); return ray.ray.intersectPlane(duz, nok) ? [nok.x, nok.z] : null; }
 let tasi = false, parmak = false;
 let sx0 = 0, aci0 = 0;
 rnd.domElement.addEventListener('pointerdown', e => { if (hareket || O.bitti || !benSirada()) return; if (kamMod === 'arka' && !O.elde) { parmak = 'kay'; sx0 = e.clientX; aci0 = aci; return; } const p = masaNokta(e); if (!p) return; parmak = true;
