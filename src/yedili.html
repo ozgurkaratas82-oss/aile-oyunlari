@@ -438,7 +438,7 @@ function renderEvent(sn,old){ var L=sn.last; if(!L||!old||old.seq===sn.seq) retu
   if(t) toast(t); }
 // ---------- el sonu / puan tablosu ----------
 function scoreSheet(isEnd){ var sn=ST, e=sn.end; if(isEnd&&e.over&&window.AO_SONUC){ var ord=sn.seats.map(function(x,s){ return s; }).sort(function(a,b){ return sn.totals[a]-sn.totals[b]; }); var w0=ord[0];
-    var h0=AO_SONUC({ kazanan: sn.seats[w0].name, ben: e.winners.indexOf(sn.mySeat)>=0, sira: ord.map(function(s){ return { ad: sn.seats[s].name, puan: sn.totals[s]+' ceza', ben: s===sn.mySeat }; }), alt: sn.round+' el oynandı · en az cezası olan kazanır' })+'<button class="sbtn" id="nextB">🆕 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>';
+    var h0=AO_SONUC({ kazanan: sn.seats[w0].name, ben: e.winners.indexOf(sn.mySeat)>=0, sira: ord.map(function(s){ return { ad: sn.seats[s].name, puan: sn.totals[s]+' ceza', ben: s===sn.mySeat }; }), alt: sn.round+' el oynandı · en az cezası olan kazanır' })+'<button class="sbtn" id="nextB">🆕 Yeni Oyun</button><button class="sbtn alt" id="menuB">🚪 Oyundan Çık</button>';
     $('toast').style.opacity='0'; openSheet(h0); $('modal').dataset.lock='1'; $('nextB').onclick=function(){ this.disabled=true; this.textContent='Yeni oyun başlıyor…'; post('next',{id:TID}); }; $('menuB').onclick=function(){ post('leave',{id:TID}); leaveLocal(); }; return; }
   var h='<h2>'+(isEnd?(e.over?'Oyun bitti':sn.round+'. el bitti'):'Puan Tablosu')+'</h2><div class="sub">'+(isEnd?(nm(e.w)+' elini bitirdi'+(e.cift?' · Vale ile bitti, cezalar 2 kat!':'')):'Ceza sınırı '+sn.target+' · en az cezası olan kazanır')+'</div>';
   var mn=Math.min.apply(null,sn.totals);
@@ -448,7 +448,7 @@ function scoreSheet(isEnd){ var sn=ST, e=sn.end; if(isEnd&&e.over&&window.AO_SON
   h+='</table>';
   if(!isEnd && sn.history&&sn.history.length){ h+='<div class="sub" style="margin-top:10px">Eller</div><table><tr><th>El</th>'+sn.seats.map(function(x){ return '<th>'+esc(x.name.split(' ').slice(-1)[0])+'</th>'; }).join('')+'</tr>';
     sn.history.forEach(function(r,i){ h+='<tr><td>'+(i+1)+'</td>'+r.map(function(d){ return '<td class="'+(d?'minus':'plus')+'">'+(d?'+'+d:'0')+'</td>'; }).join('')+'</tr>'; }); h+='</table>'; }
-  if(isEnd){ h+=e.over?'<button class="sbtn" id="nextB">🔁 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>':'<button class="sbtn" id="nextB">▶ Sonraki El</button>'; }
+  if(isEnd){ h+=e.over?'<button class="sbtn" id="nextB">🔁 Yeni Oyun</button><button class="sbtn alt" id="menuB">🚪 Oyundan Çık</button>':'<button class="sbtn" id="nextB">▶ Sonraki El</button>'; }
   else h+='<button class="sbtn alt" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Kapat</button>';
   $('toast').style.opacity='0'; openSheet(h); $('modal').dataset.lock=isEnd?'1':'';
   if(isEnd){ $('nextB').onclick=function(){ this.disabled=true; this.textContent='Diğerleri bekleniyor…'; post('next',{id:TID}); };

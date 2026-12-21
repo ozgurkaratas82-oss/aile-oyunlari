@@ -4,6 +4,7 @@ window.AO_SONUC = function (o) { // o: { kazanan, ben, sira: [{ ad, puan, ben }]
     st.textContent = '.aoSon{text-align:center;margin:0 0 10px}.aoSon .kp{font-size:46px;line-height:1;animation:aoKp 1.2s ease-in-out infinite}@keyframes aoKp{50%{transform:scale(1.12) rotate(-6deg)}}' +
       '.aoSon .kz{font-size:25px;font-weight:900;margin:4px 0 2px;color:#e8a925;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.25)}.aoSon .al{font-size:12.5px;color:#a8977a;font-weight:700}' +
       '.aoSon ol{list-style:none;padding:0;margin:10px auto 0;max-width:320px;text-align:left}.aoSon li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;margin:3px 0;background:#fff7e3;font-weight:800;font-size:14.5px;color:#3a2410}' +
+      '@media (max-height:560px){.aoSon{margin-bottom:6px}.aoSon .kp{font-size:30px}.aoSon .kz{font-size:20px;margin:2px 0 0}.aoSon ol{margin-top:6px}.aoSon li{padding:3px 9px;margin:2px 0;font-size:13px}}' +
       '.aoSon li.b{background:linear-gradient(90deg,#fff1b8,#f5d77a)}.aoSon li.me{outline:2px solid #2f9e5b}.aoSon li i{font-style:normal;width:24px;text-align:center}.aoSon li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aoSon li em{font-style:normal;font-weight:900}';
     (d.head || d.documentElement).appendChild(st); }
   var e = function (x) { return String(x == null ? '' : x).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
@@ -538,22 +539,30 @@ window.AO_DAVET = (function () {
       '#aoDvM .r button{flex:none;border:0;border-radius:11px;padding:8px 12px;font-weight:900;font-size:14px;background:#1f9d55;color:#fff;cursor:pointer}#aoDvM .r button.ok{background:#e4efe5;color:#1f7a43}' +
       '#aoDvM .k{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0;padding:12px;border-radius:14px;font:inherit;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;box-sizing:border-box;background:#e9e2d4;color:#3a2410}#aoDvM .k.wa{background:#25d366;color:#fff}#aoDvM .k.x{background:none;color:#8a5a2a;font-size:15px}' +
       '#aoDvG .b{text-align:center}#aoDvG p{margin:4px 0 12px;font-size:15px}#aoDvG button{border:0;border-radius:13px;padding:12px 18px;font-weight:900;font-size:17px;margin:4px;cursor:pointer}#aoDvG .y{background:#1f9d55;color:#fff}#aoDvG .n{background:#e9dfcc;color:#5a3a1a}' +
+      '#aoDvM .b{max-height:calc(100vh - 24px);overflow:auto}#aoDvM .on .bos{font-size:13px;color:#6b7d6c;text-align:center;padding:6px}#aoDvM .on .hd{font-weight:900;font-size:14px;margin-bottom:2px}#aoDvM .r{cursor:pointer}' +
+      '#aoDvM .ks{display:flex;gap:6px}#aoDvM .ks .k{margin:4px 0;padding:10px 4px;font-size:13.5px;flex-direction:column;gap:2px}#aoDvM .ks .k span{font-size:22px}#aoDvM .alt2{font-size:12.5px;text-align:center;opacity:.75;margin:8px 0 0}' +
+      '#aoDvG .b{max-width:360px;padding:18px 16px}#aoDvG .ik{font-size:54px;line-height:1;margin:2px 0 4px;animation:aoDvZ 1s ease-in-out infinite}@keyframes aoDvZ{50%{transform:rotate(-10deg) scale(1.08)}}' +
+      '#aoDvG .kim{font-size:22px;font-weight:900;color:#1f7a43}#aoDvG .y{display:block;width:100%;font-size:20px;padding:15px;margin:6px 0 4px;box-shadow:0 4px 0 #136b39}#aoDvG .n{display:block;width:100%;font-size:15px;padding:10px}' +
       '#aoDvT{position:fixed;z-index:99994;left:50%;transform:translateX(-50%);top:calc(var(--sa_top,env(safe-area-inset-top,0px)) + 12px);background:#fff;color:#3a2410;border:2px solid #c99a3e;border-radius:14px;padding:9px 14px;font:800 15px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center}';
     (D.head || D.documentElement).appendChild(s); }
   var tT = null; function tost(t) { css(); var e = D.getElementById('aoDvT'); if (!e) { e = D.createElement('div'); e.id = 'aoDvT'; D.body.appendChild(e); } e.textContent = t; e.style.display = ''; clearTimeout(tT); tT = setTimeout(function () { e.style.display = 'none'; }, 3500); }
   function yolOf(link) { try { var u = new URL(link, location.href); return u.pathname + u.search + u.hash; } catch (e) { return ''; } }
   // Davet penceresi: üstte çevrimiçi olanlar (tek dokunuşla çağır), altta WhatsApp / SMS / link
-  function sheet(baslik, txt, link, oyun) {
+  function sheet(baslik, txt, link, oyun, kodVar) {
     css(); var o = D.getElementById('aoDvM'); if (o) o.remove();
     var d = D.createElement('div'); d.id = 'aoDvM'; var e = encodeURIComponent(txt), yol = yolOf(link);
     d.innerHTML = '<div class="b"><h3>' + esc(baslik) + '</h3>' +
       '<div class="kd" style="display:none;text-align:center;background:#fff3d6;border-radius:12px;padding:6px 8px;margin-bottom:6px;font-size:13.5px"></div>' +
-      '<div style="font-size:12.5px;text-align:center;opacity:.75;margin:2px 0 4px">Çevrimiçi olanları sağdaki 🟢 pencereden çağırabilirsin.</div>' +
-      '<a class="k wa" href="https://wa.me/?text=' + e + '">💬 WhatsApp ile gönder</a><a class="k" href="sms:?&body=' + e + '">✉️ SMS ile gönder</a>' +
-      '<button class="k" data-a="copy">🔗 Linki kopyala</button><button class="k x" data-a="close">Kapat</button></div>';
+      '<div class="on"><div class="hd">🟢 Şu an çevrimiçi — dokun, çağır</div><div class="ol"><div class="bos">Yükleniyor…</div></div></div>' +
+      '<div class="alt2">Uygulaması açık olmayanlara gönder:</div><div class="ks"><a class="k wa" href="https://wa.me/?text=' + e + '"><span>💬</span>WhatsApp</a><a class="k" href="sms:?&body=' + e + '"><span>✉️</span>SMS</a>' +
+      '<button class="k" data-a="copy"><span>🔗</span>Kopyala</button></div>' + (kodVar ? '<button class="k" data-a="kod" style="margin-top:8px">🔢 Bana davet kodu geldi</button>' : '') + '<button class="k x" data-a="close">Kapat</button></div>';
     D.body.appendChild(d);
-    d.onclick = function (ev) { if (ev.target === d) return d.remove(); var a = ev.target.closest('[data-a]'); if (!a) return;
+    post('/api/cevrimici', {}).then(function (r) { if (!D.body.contains(d)) return; var L = ((r && r.liste) || []).filter(function (x) { return x.ad !== LS('tb_name'); }), ol = d.querySelector('.ol');
+      ol.innerHTML = L.length ? L.map(function (x) { return '<div class="r" data-r="' + esc(x.ad) + '"><span class="n">' + esc(x.ad) + '<small> · ' + (x.durum === 'bot' ? '🤖 bilgisayara karşı' : esc(x.yer || '')) + '</small></span><button data-a="cagir" data-ad="' + esc(x.ad) + '">📨 Çağır</button></div>'; }).join('')
+        : '<div class="bos">Şu an çevrimiçi kimse yok. Aşağıdan WhatsApp ile gönderebilirsin.</div>'; });
+    d.onclick = function (ev) { if (ev.target === d) return d.remove(); var sr = ev.target.closest('.r[data-r]'); if (sr && !ev.target.closest('button')) { var bb = sr.querySelector('button[data-a="cagir"]'); if (bb && !bb.disabled) bb.click(); return; } var a = ev.target.closest('[data-a]'); if (!a) return;
       if (a.dataset.a === 'close') d.remove();
+      if (a.dataset.a === 'kod') { d.remove(); kodSor(); }
       if (a.dataset.a === 'copy') { try { navigator.clipboard.writeText(link).then(function () { a.textContent = '✅ Kopyalandı'; }); } catch (x) {} }
       if (a.dataset.a === 'cagir') { a.disabled = true; a.textContent = '⏳'; post('/api/davet', { kime: a.dataset.ad, yol: yol, oyun: oyun || '' }).then(function (r) { if (r && r.ok) { a.textContent = '✅ Çağrıldı'; a.className = 'ok'; } else { a.disabled = false; a.textContent = '📨 Çağır'; tost((r && r.error) || 'Gönderilemedi.'); } }); } };
     /* masa kodu: pencerede görünür ve WhatsApp/SMS mesajına yazılır (uygulaması yüklü olan kodla kendi ismiyle katılır) */
@@ -567,7 +576,8 @@ window.AO_DAVET = (function () {
   function geldi(dv) { if (acik[dv.id] || D.getElementById('aoDvG')) return; acik[dv.id] = 1; css();
     try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
     var g = D.createElement('div'); g.id = 'aoDvG';
-    g.innerHTML = '<div class="b"><h3>📨 Davet</h3><p><b>' + esc(dv.from) + '</b> seni ' + (/masa=|[?&]m=/.test(dv.yol || '') ? '<b>' + esc(dv.oyun || 'oyun') + '</b> masasına' : '<b>' + esc(dv.oyun || 'oyun') + '</b> oynamaya') + ' çağırıyor.</p><button class="y">✅ Katıl</button><button class="n">Şimdi değil</button></div>';
+    var oy = String(dv.oyun || 'oyun'), ik = /okey/i.test(oy) ? '🀄' : /tavla/i.test(oy) ? '🎲' : /batak|pişti|pisti|yedili|iskambil/i.test(oy) ? '🃏' : /tombala/i.test(oy) ? '🎱' : '🎮';
+    g.innerHTML = '<div class="b"><div class="ik">' + ik + '</div><div class="kim">' + esc(dv.from) + '</div><p>seni <b>' + esc(oy) + '</b> ' + (/masa=|[?&]m=/.test(dv.yol || '') ? 'masasına' : 'oynamaya') + ' çağırıyor</p><button class="y">✅ Katıl</button><button class="n">✖ Şimdi değil</button></div>';
     g.querySelector('.y').onclick = function () { this.textContent = '⏳ Masaya gidiyor…'; post('/api/davet/yanit', { id: dv.id, kabul: true }).then(function () { location.href = dv.yol; }); };
     g.querySelector('.n').onclick = function () { post('/api/davet/yanit', { id: dv.id, kabul: false }); g.remove(); };
     D.body.appendChild(g); }
@@ -615,7 +625,7 @@ window.AO_DAVET = (function () {
       (D.head || D.documentElement).appendChild(st); }
     P.innerHTML = '<div class="tab">🟢<span class="uz"> Çevrimiçi</span></div><div class="pn"><div class="hd"><span>🟢 Çevrimiçi</span><button>›</button></div><div class="l"><div class="bos">Yükleniyor…</div></div></div>';
     P.querySelector('.tab').onclick = function () { pAc(true); }; P.querySelector('.hd button').onclick = function () { pAc(false); };
-    P.addEventListener('click', function (ev) { var a = ev.target.closest('button[data-ad]'); if (!a || a.disabled) return; var m = window.AO_MASA && AO_MASA(); if (!m || !m.link) return;
+    P.addEventListener('click', function (ev) { var a = ev.target.closest('button[data-ad]'); if (!a) { var sr = ev.target.closest('.r'); if (sr) a = sr.querySelector('button[data-ad]'); } if (!a || a.disabled) return; var m = window.AO_MASA && AO_MASA(); if (!m || !m.link) return;
       a.disabled = true; a.textContent = '⏳'; post('/api/davet', { kime: a.dataset.ad, yol: yolOf(m.link), oyun: m.oyun || '' }).then(function (r) { if (r && r.ok) { a.textContent = '✅ Çağrıldı'; a.className = 'ok'; } else { a.disabled = false; a.textContent = '📨 Davet'; tost((r && r.error) || 'Gönderilemedi.'); } }); });
     D.body.appendChild(P); }
   function pAc(ac) { pAcik = ac; if (P) P.classList.toggle('acik', ac); if (ac) { pT = Date.now(); pYukle(); } }

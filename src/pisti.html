@@ -415,7 +415,7 @@ function scoreSheet(isEnd){ var sn=ST, e=sn.end, me=sn.myTeam, op=1-me;
   else if(!isEnd) { h+='<table><tr><th>El</th><th>'+teamName(me)+'</th><th>'+teamName(op)+'</th></tr>';
     (sn.history||[]).forEach(function(r,i){ h+='<tr><td>'+(i+1)+'</td><td class="plus">+'+r[me]+'</td><td class="plus">+'+r[op]+'</td></tr>'; });
     h+='<tr class="win"><td>Toplam</td><td>'+sn.totals[me]+'</td><td>'+sn.totals[op]+'</td></tr></table>'; }
-  if(isEnd){ h+=e.over?'<button class="sbtn" id="nextB">🆕 Yeni Oyun</button><button class="sbtn alt" id="menuB">🏠 Menüye Dön</button>':'<button class="sbtn" id="nextB">▶ Sonraki El</button>'; }
+  if(isEnd){ h+=e.over?'<button class="sbtn" id="nextB">🆕 Yeni Oyun</button><button class="sbtn alt" id="menuB">🚪 Oyundan Çık</button>':'<button class="sbtn" id="nextB">▶ Sonraki El</button>'; }
   else h+='<button class="sbtn alt" onclick="document.getElementById(\'modal\').classList.add(\'hidden\')">Kapat</button>';
   openSheet(h); $('modal').dataset.lock=isEnd?'1':'';
   if(isEnd){ $('nextB').onclick=function(){ this.disabled=true; this.textContent=e.over?'Yeni oyun başlıyor…':'Diğerleri bekleniyor…'; post('next',{id:TID}); };

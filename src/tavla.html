@@ -729,7 +729,7 @@ function showEnd(){
   var me=myColor();
   var t=cur, ord=['w','b'].sort(function(a,b){ return t.score[b]-t.score[a]; });
   var hero=window.AO_SONUC?'<div class="ecS">'+AO_SONUC({ kazanan: nameOf(t.winner), ben: !!me && t.winner===me, sira: ord.map(function(k){ return { ad: nameOf(k), puan: t.score[k]+' sayı', ben: k===me }; }), alt: t.target+' sayıya oynandı' })+'</div>':'';
-  e.innerHTML=hero+(me?'<button class="btn gold" id="ecR">🆕 Yeni Maç</button>':'')+'<a class="btn light" href="/" style="text-decoration:none">← Oyunlar</a>'; /* kazanan ekranda kalır; geri sayım yok */
+  e.innerHTML=hero+(me?'<button class="btn gold" id="ecR">🆕 Yeni Maç</button>':'')+'<a class="btn light" href="/" style="text-decoration:none">🚪 Oyundan Çık</a>'; /* kazanan ekranda kalır; geri sayım yok */
   document.body.appendChild(e); var b=$('ecR'); if(b) b.onclick=function(){ post('/api/tavla/rematch',{id:cur.id}).then(showErr); };
 }
 function carry(done){

@@ -956,6 +956,7 @@ function scoreEnd(view) { /* el sonu puan tablosu: dokununca ya da 2 sn sonra ka
     if (window.AO_SONUC) { const ord = [0, 1, 2, 3].sort((a, b) => (is101() ? G.scores[a] - G.scores[b] : G.scores[b] - G.scores[a]));
       $('scGost').innerHTML = AO_SONUC({ kazanan: NAMES[mw], ben: mw === 0, sira: ord.map((v) => ({ ad: v === 0 ? (NAMES[0] || 'Sen') : NAMES[v], puan: G.scores[v] + (is101() ? ' ceza' : ' puan'), ben: v === 0 })), alt: MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + ' el oynandı' }); }
     $('okBtn').textContent = '🆕 Yeni Oyun';
+    $('scoreModal').querySelector('.sheet').classList.add('bitti'); $('okCik').style.display = ''; /* oyun sonu: sadece kazanan + sıralama + iki düğme, kaydırmadan sığar */
     return;
   }
   let k = 2; $('okBtn').textContent = '✓ Sonraki el (' + k + ')';
@@ -967,7 +968,7 @@ function showScores101(w) {
   $('scTitle').textContent = view ? '📋 Puan tablosu' : (w < 0 ? '🤝 Ortada taş kalmadı' : (w === 0 ? '🏆 Eli bitirdin!' : '🏆 ' + NAMES[w] + ' eli bitirdi'));
   $('scSub').textContent = MODE_NAME[G.mode] + ' · ' + (G.hand + 1) + '. el' + (view ? ' sürüyor' : '') + ' · ceza puanı en düşük olan önde';
   $('okBtn').textContent = view ? '✓ Kapat' : '✓ Tamam — sonraki el';
-  $('scGost').innerHTML = '';
+  $('scGost').innerHTML = ''; $('scoreModal').querySelector('.sheet').classList.remove('bitti'); $('okCik').style.display = 'none';
   const tb = $('scRows'); tb.innerHTML = '';
   [0, 1, 2, 3].sort((a, b) => G.scores[a] - G.scores[b]).forEach((s, i) => { const tr = document.createElement('tr'); if (s === w) tr.className = 'win';
     [(i === 0 ? '👑 ' : '') + NAMES[s] + (view ? (O.opened[s] ? ' (açtı)' : '') : (O.opened[s] || s === w ? '' : ' (açamadı)')), view || !G.lastDelta ? '—' : (G.lastDelta[s] > 0 ? '+' : '') + G.lastDelta[s], String(G.scores[s])].forEach((v) => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
@@ -1297,7 +1298,7 @@ function showScores(w, how, okeyDiscard) {
   $('scTitle').textContent = view ? '📋 Puan tablosu' : (w < 0 ? '🤝 El berabere' : (w === 0 ? '🏆 Kazandın!' : '🏆 ' + NAMES[w] + ' kazandı'));
   $('scSub').textContent = (G.hand + 1) + '. el · ' + (view ? 'oyun sürüyor' : (w < 0 ? 'ortada taş kalmadı' : how));
   $('okBtn').textContent = view ? '✓ Kapat' : '✓ Tamam — sonraki el';
-  $('scGost').innerHTML = ''; const gi = document.createElement('img'); gi.src = '/img/tiles/' + G.ind + '.png'; gi.className = 'gimg';
+  $('scGost').innerHTML = ''; $('scoreModal').querySelector('.sheet').classList.remove('bitti'); $('okCik').style.display = 'none'; const gi = document.createElement('img'); gi.src = '/img/tiles/' + G.ind + '.png'; gi.className = 'gimg';
   const oi = document.createElement('img'); oi.src = '/img/tiles/' + G.okey + '.png'; oi.className = 'gimg';
   const sp = document.createElement('span'); sp.textContent = ' Gösterge  →  Okey ';
   if (G.ind && G.okey && G.indOpen) { $('scGost').appendChild(gi); $('scGost').appendChild(sp); $('scGost').appendChild(oi); }
@@ -2499,7 +2500,8 @@ $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !==
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
 $('scoreBtn').onclick = () => (is101() ? showScores101(-2) : showScores(-2, 'şu anki durum', false));
 $('scoreModal').addEventListener('click', (e) => { if (e.target.closest('button') || G.scMatch >= 0) return; $('okBtn').onclick(); }); /* oyun sonu tablosu dokununca kapanmaz */ /* tabloya dokununca da kapansın */
-$('okBtn').onclick = () => { clearInterval(G.scT); const mw = G.scMatch; G.scMatch = -1; $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; }
+$('okCik').onclick = () => { $('okCik').disabled = true; const git = () => { location.href = '/'; }; if (NET.on && NET.id) { try { LSs('okey_table', ''); } catch (e) {} Promise.race([netPost('leave', {}), new Promise((r) => setTimeout(r, 1500))]).then(git, git); } else git(); };
+$('okBtn').onclick = () => { $('scoreModal').querySelector('.sheet').classList.remove('bitti'); $('okCik').style.display = 'none'; clearInterval(G.scT); const mw = G.scMatch; G.scMatch = -1; $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; }
   if (G.phase === 'over' && mw >= 0) { machineShuffle(() => { G.busy = false; newGame(G.mode); }); return; } /* oyun bitti: yeni puan tablosuyla yeni oyun */
   if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; machineShuffle(() => { G.busy = false; deal(); }); } };
 // ---------- Kayıt: yarım kalan oyuna devam ----------
