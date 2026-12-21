@@ -1,0 +1,26 @@
+diff --git a/src/home.html b/src/home.html
+index e9a0b4c..e73bc92 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -518,3 +518,3 @@ body.t-kardan .cards .bgb{opacity:.3}
+   function rankRestore(){ return window.AO_RANK ? AO_RANK.restore(nm) : Promise.resolve(); }
+-  function loadRank(){ if(!nm) return; rankRestore().then(function(){ return fetch('/api/rank?name='+encodeURIComponent(nm)); }).then(function(r){return r.json()}).then(function(r){ var m=r.me; if(r.rec&&window.AO_RANK) AO_RANK.save(nm,r.rec); var ov=r.overall||m; $('rankChip').textContent=ov.icon+' '+ov.name+' · '+ov.pts+' puan'; window.__rank=r; }).catch(function(){}); }
++  function loadRank(){ if(!nm) return; rankRestore().then(function(){ return fetch('/api/rank?name='+encodeURIComponent(nm)); }).then(function(r){return r.json()}).then(function(r){ var m=r.me; if(r.rec&&window.AO_RANK) AO_RANK.save(nm,r.rec); var ov=r.overall||m; $('rankChip').textContent=ov.icon+' '+ov.name+' · ort. '+ov.pts+' puan'; window.__rank=r; }).catch(function(){}); }
+   $('rankChip').onclick=function(e){ e.stopPropagation(); var r=window.__rank; if(!r) return;
+@@ -522,3 +522,3 @@ body.t-kardan .cards .bgb{opacity:.3}
+     var m=r.me, h='<div class="sheet" style="background:#fffdf8;color:#3b2a1d;border-radius:20px;padding:18px;border:3px solid #c99a3e;margin:auto;max-width:420px">';
+-    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Bütün oyunlardaki toplam puanın: '+ov.pts+' puan'+(ov.next?' · '+ov.nextName+' için '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo'].filter(function(g){return G[g];}).map(function(g){ var x=G[g]; return '<tr><td><b>'+({okey:'🀄 Okey',tavla:'🎲 Tavla',tombala:'🎱 Tombala',batak:'🃏 Batak',pisti:'🃏 Pişti',yedili:'🃏 Pis Yedili',bilardo:'🎱 Bilardo'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan · '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' için '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puanı ayrı tutulur. Ana menüdeki unvan, oynadığın oyunların puan ortalamasıdır.</div>';
++    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Oyunlarının ortalaması: '+ov.pts+' puan'+(ov.next?' · '+ov.nextName+' için '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo'].filter(function(g){return G[g];}).map(function(g){ var x=G[g]; return '<tr><td><b>'+({okey:'🀄 Okey',tavla:'🎲 Tavla',tombala:'🎱 Tombala',batak:'🃏 Batak',pisti:'🃏 Pişti',yedili:'🃏 Pis Yedili',bilardo:'🎱 Bilardo'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan · '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' için '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puanı ayrı tutulur. Ana menüdeki unvan, oynadığın oyunların puan ortalamasıdır.</div>';
+     h+='<div class="lvl">'+r.levels.map(function(l){ return '<span>'+l.icon+' '+l.name+' '+l.min+'+</span>'; }).join('')+'</div>';
+diff --git a/src/ranks.js b/src/ranks.js
+index d726779..c4d3436 100644
+--- a/src/ranks.js
++++ b/src/ranks.js
+@@ -46,5 +46,5 @@ function restore(name, r) { const k = key(name); if (!k || !r || typeof r !== 'o
+   let ch = false; GAMES.forEach((g) => ['pts', 'win', 'lose'].forEach((f) => { if (b.g[g][f] > c.g[g][f]) { c.g[g][f] = b.g[g][f]; ch = true; } })); if (ch) { fix(c); save(); } return ch; }
+-/* ana menü unvanı: bütün oyunlardaki toplam puana göre (En iyiler listesiyle aynı) */
++/* ana menü unvanı: oynanan oyunların (puanı ya da maçı olan) puan ortalamasına göre */
+ function overall(name) { const r = fix(P[key(name)]); const pl = r ? GAMES.filter((g) => r.g[g].pts || r.g[g].win || r.g[g].lose) : [];
+-  const top = pl.reduce((a, g) => a + r.g[g].pts, 0); /* toplam puan: yeni bir oyuna başlamak ana unvanı düşürmez */ return Object.assign({ pts: top, games: pl.length }, level(top)); }
++  const avg = pl.length ? Math.round(pl.reduce((a, g) => a + r.g[g].pts, 0) / pl.length) : 0; return Object.assign({ pts: avg, games: pl.length }, level(avg)); }
+ function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, game).pts - gs(a, game).pts).slice(0, n || 10).map((r) => { const x = gs(r, game), L = level(x.pts); return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name }; }); }
