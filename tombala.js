@@ -3033,7 +3033,9 @@ body.ym .cards .play{width:44px!important;height:44px!important;padding:0!import
 body.ym .cards .play::before{content:"\u25B6";font-size:17px;color:#fff}
 body.ym .cards .play{background:linear-gradient(180deg,#5fe08e,#20a356 55%,#13723a)!important} /* b\xFCt\xFCn oyunlarda \u25B6 ye\u015Fil */
 @media (orientation:portrait) and (max-width:900px){ /* telefon dik: \xFCstte Okey, altta Tavla (tam geni\u015Flik), arada di\u011Ferleri; hepsi ekrana s\u0131\u011Far */
-  body.ym:not(.t-vitrin) .cards{grid-template-rows:1.12fr 1fr 1fr 1.12fr!important}
+  body.ym:not(.t-vitrin) .cards{grid-template-rows:.78fr 1.22fr 1.22fr .78fr!important}
+  body.ym:not(.t-vitrin) .cards .kolaj{top:38px!important;bottom:70px!important;height:auto!important}
+  body.ym:not(.t-vitrin) .cards .kolaj .kp b{font-size:9px;letter-spacing:0}
   body.ym:not(.t-vitrin) .cards>.card.tavla{grid-column:1/3!important;order:9}
   body.ym:not(.t-vitrin) .cards>.card.okey .art>img,body.ym:not(.t-vitrin) .cards>.card.tavla .art>img{left:25%!important;right:25%!important;top:12px!important;bottom:12px!important;width:50%!important;height:calc(100% - 24px)!important}
   body.ym:not(.t-vitrin) .cards>.card.okey .sub,body.ym:not(.t-vitrin) .cards>.card.tavla .sub,body.ym:not(.t-vitrin) .cards>.card.okey .ttl,body.ym:not(.t-vitrin) .cards>.card.tavla .ttl{right:74%} }
