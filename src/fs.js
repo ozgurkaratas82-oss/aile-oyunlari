@@ -293,7 +293,13 @@ window.AO_ISIM = (function () {
     btn.addEventListener('pointerup', function () { down = false; if (moved) { try { localStorage.setItem('ao_admbtn', JSON.stringify(pos)); } catch (x) {} } });
     btn.addEventListener('click', function (e) { if (moved) { e.stopImmediatePropagation(); e.preventDefault(); moved = false; } }, true);
     addEventListener('resize', function () { if (pos) place(pos.x * innerWidth, pos.y * innerHeight); }); }
-  function start() { css(); dilKur(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll();
+  /* 🛠️ düğmesi ve üstteki dil artık görünmez: yönetim paneli ana menüde kendi harfine (yuvarlak simge) 1,5 sn basılı tutunca açılır */
+  function gizliGiris() { var st = document.createElement('style'); st.textContent = '#aoAdmB,#aoAdmDil{display:none!important}#avatar.aoYeni{box-shadow:0 0 0 3px #e2463a,0 0 12px #e2463a}'; document.head.appendChild(st);
+    var av = document.getElementById('avatar'); if (!av) return; var t = null, bas = function (e) { clearTimeout(t); t = setTimeout(function () { t = null; try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} open(); }, 1500); }, birak = function () { clearTimeout(t); t = null; };
+    av.addEventListener('pointerdown', bas); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { av.addEventListener(ev, birak); }); av.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    av.style.webkitUserSelect = 'none'; av.style.webkitTouchCallout = 'none';
+    try { new MutationObserver(function () { av.classList.toggle('aoYeni', !!(badge && badge.textContent && badge.textContent !== '0' && getComputedStyle(badge).display !== 'none')); }).observe(badge, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (x) {} }
+  function start() { css(); dilKur(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll(); gizliGiris();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); else clearTimeout(timer); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
