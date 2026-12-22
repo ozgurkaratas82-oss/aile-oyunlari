@@ -51,7 +51,7 @@ function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, ga
 // tek seferlik düzeltme: Özgür'ün kaybolan 160 Okey puanı geri verilir (bir kez; sonra tekrar etmez)
 upReady.then(() => { const r = rec('Özgür'); if (!r || r.fix160) return; if (r.g.okey.pts < 160) r.g.okey.pts = 160; r.fix160 = 1; fix(r); save(); });
 function adjust(name, game, delta) { const r = rec(name); if (!r || !GAMES.includes(game)) return null; const x = r.g[game]; x.pts = Math.max(0, x.pts + (parseInt(delta, 10) || 0)); r.v = Date.now(); fix(r); save(); return x.pts; }
-/* Blok Yıkmaca: ailedeki en yüksek oyun puanı ve sahibi (dosya + Upstash) */
+/* Blok Patlat: ailedeki en yüksek oyun puanı ve sahibi (dosya + Upstash) */
 const BFILE = path.join(BASE, 'aile-blok.json'); let BR = { p: 0, ad: '', liste: [] }; try { BR = Object.assign(BR, JSON.parse(fs.readFileSync(BFILE, 'utf8')) || {}); } catch (e) {}
 if (!Array.isArray(BR.liste)) BR.liste = BR.ad ? [{ ad: BR.ad, p: BR.p }] : [];
 if (UP && UPT && typeof fetch === 'function') up(['GET', 'blok-rekor']).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && Array.isArray(d.liste)) d.liste.forEach(x => blokListe(x.ad, x.p)); if (d && +d.p > BR.p) { BR.p = +d.p; BR.ad = String(d.ad || '').slice(0, 30); blokListe(BR.ad, BR.p); } } catch (e) {} }).catch(() => {});

@@ -18,7 +18,7 @@ function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if 
 
 // ---- çevrimiçi oyuncular (nabız) ----
 const ON = {}; // anahtar -> { ad, yer, t, ids }
-const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Yıkmaca', '/bilardo': 'Bilardo' };
+const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/bilardo': 'Bilardo' };
 function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
 function masadaVar(id) { const now = Date.now(); return !!id && Object.values(ON).some((x) => x.masa === id && now - x.t < 30e3); } // masada çevrimiçi oyuncu var mı (son 30 sn) // durum: online masada / bilgisayara karşı / boşta
 function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, durum: x.durum || '', engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
