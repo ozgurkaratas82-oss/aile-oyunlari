@@ -3155,8 +3155,8 @@ body.t-kardan .cards .bgb{opacity:.3}
       { ad:'KIZMA B\u0130RADER', alt:'2\u20134 ki\u015Fi \xB7 Zar \xB7 Piyon', git:'', res:"<svg class=\\"ksvg\\" viewBox=\\"0 0 200 150\\" xmlns=\\"http://www.w3.org/2000/svg\\"><rect x=\\"25\\" y=\\"0\\" width=\\"150\\" height=\\"150\\" rx=\\"12\\" fill=\\"#fff6e0\\" stroke=\\"#c9a35a\\" stroke-width=\\"3\\"/><g fill=\\"#f4e3bb\\" stroke=\\"#b9934a\\" stroke-width=\\"1.5\\"><rect x=\\"88\\" y=\\"10\\" width=\\"24\\" height=\\"130\\"/><rect x=\\"35\\" y=\\"63\\" width=\\"130\\" height=\\"24\\"/></g><rect x=\\"30\\" y=\\"5\\" width=\\"45\\" height=\\"45\\" rx=\\"8\\" fill=\\"#e34b4b\\"/><rect x=\\"125\\" y=\\"5\\" width=\\"45\\" height=\\"45\\" rx=\\"8\\" fill=\\"#3b7be0\\"/><rect x=\\"30\\" y=\\"100\\" width=\\"45\\" height=\\"45\\" rx=\\"8\\" fill=\\"#f2c230\\"/><rect x=\\"125\\" y=\\"100\\" width=\\"45\\" height=\\"45\\" rx=\\"8\\" fill=\\"#36b26a\\"/><g stroke=\\"#fff\\" stroke-width=\\"2\\"><circle cx=\\"52\\" cy=\\"27\\" r=\\"8\\" fill=\\"#b52222\\"/><circle cx=\\"148\\" cy=\\"27\\" r=\\"8\\" fill=\\"#1f56b0\\"/><circle cx=\\"52\\" cy=\\"122\\" r=\\"8\\" fill=\\"#c99a10\\"/><circle cx=\\"148\\" cy=\\"122\\" r=\\"8\\" fill=\\"#1d8048\\"/></g><rect x=\\"88\\" y=\\"63\\" width=\\"24\\" height=\\"24\\" fill=\\"#fff\\"/><g transform=\\"translate(100 75) rotate(14)\\"><rect x=\\"-15\\" y=\\"-15\\" width=\\"30\\" height=\\"30\\" rx=\\"6\\" fill=\\"#fff\\" stroke=\\"#333\\" stroke-width=\\"2\\"/><circle cx=\\"-7\\" cy=\\"-7\\" r=\\"3\\"/><circle r=\\"3\\"/><circle cx=\\"7\\" cy=\\"7\\" r=\\"3\\"/></g></svg>", renk:'#e34b4b,#9b1c1c' } ] },
     masa: { ad:'MASA OYUNLARI', oy:[
       { ad:'BLOK PATLAT', alt:'Tek ki\u015Filik \xB7 Ah\u015Fap bloklar', git:'/blok', res:"<svg class=\\"ksvg\\" viewBox=\\"0 0 200 150\\" xmlns=\\"http://www.w3.org/2000/svg\\"><rect x=\\"30\\" y=\\"2\\" width=\\"140\\" height=\\"146\\" rx=\\"10\\" fill=\\"#4a2814\\" stroke=\\"#8a5a3a\\" stroke-width=\\"5\\"/><rect x=\\"38.0\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"54.2\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"70.4\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"86.6\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"102.8\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"119.0\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"135.2\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"151.4\\" y=\\"10.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"38.0\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"54.2\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"70.4\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"86.6\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"102.8\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"119.0\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"135.2\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"151.4\\" y=\\"32.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"38.0\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"54.2\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"70.4\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"86.6\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"102.8\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"119.0\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"135.2\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"151.4\\" y=\\"55.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"38.0\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"54.2\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"70.4\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"86.6\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"102.8\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"119.0\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"135.2\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"151.4\\" y=\\"77.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#ffd23a\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"38.0\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"54.2\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"70.4\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"86.6\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"102.8\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"119.0\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"135.2\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"151.4\\" y=\\"100.0\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"38.0\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"54.2\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"70.4\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"86.6\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/><rect x=\\"102.8\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"119.0\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"135.2\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"3\\" fill=\\"#e0b57c\\" stroke=\\"#9a6a36\\" stroke-width=\\"1\\"/><rect x=\\"151.4\\" y=\\"122.5\\" width=\\"14.5\\" height=\\"20.5\\" rx=\\"2\\" fill=\\"#2e1708\\"/></svg>", renk:'#c47a3e,#7a4418' },
-      { ad:'DAMA', alt:'T\xFCrk damas\u0131 \xB7 2 ki\u015Fi', git:'', res:"<svg class=\\"ksvg\\" viewBox=\\"0 0 200 150\\" xmlns=\\"http://www.w3.org/2000/svg\\"><rect x=\\"27\\" y=\\"2\\" width=\\"146\\" height=\\"146\\" rx=\\"8\\" fill=\\"#6b3d17\\"/><g><rect x=\\"32\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"32\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"32\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"32\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/></g><g stroke=\\"#000\\" stroke-opacity=\\".35\\" stroke-width=\\"1.5\\"><circle cx=\\"57.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"74.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"91.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"125.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"142.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"159.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"40.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"74.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"91.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"108.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"142.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"159.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"57.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"74.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"91.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"125.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"142.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"159.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"40.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"74.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"91.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"108.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"142.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"159.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/></g></svg>", renk:'#3d4656,#151a24' },
-      { ad:'MANGALA', alt:'Geleneksel zek\xE2 oyunu', git:'', res:"<svg class=\\"ksvg\\" viewBox=\\"0 0 200 150\\" xmlns=\\"http://www.w3.org/2000/svg\\"><rect x=\\"4\\" y=\\"30\\" width=\\"192\\" height=\\"90\\" rx=\\"40\\" fill=\\"#a0612a\\" stroke=\\"#6e3b12\\" stroke-width=\\"3\\"/><ellipse cx=\\"24\\" cy=\\"75\\" rx=\\"13\\" ry=\\"32\\" fill=\\"#6e3b12\\"/><ellipse cx=\\"176\\" cy=\\"75\\" rx=\\"13\\" ry=\\"32\\" fill=\\"#6e3b12\\"/><circle cx=\\"50\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"50\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"70\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"70\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"90\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"90\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"110\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"110\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"130\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"130\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"150\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"150\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"47.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"53.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"48.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"53.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"47.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"53.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"48.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"53.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"67.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"73.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"68.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"73.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"67.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"73.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"68.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"73.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"87.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"93.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"88.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"93.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"87.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"93.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"88.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"93.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"107.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"113.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"108.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"113.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"107.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"113.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"108.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"113.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"127.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"133.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"128.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"133.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"127.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"133.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"128.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"133.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"147.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"153.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"148.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"153.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"147.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"153.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"148.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"153.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><g fill=\\"#e8e2d2\\"><circle cx=\\"22\\" cy=\\"62\\" r=\\"3.4\\"/><circle cx=\\"27\\" cy=\\"72\\" r=\\"3.4\\"/><circle cx=\\"21\\" cy=\\"82\\" r=\\"3.4\\"/><circle cx=\\"178\\" cy=\\"66\\" r=\\"3.4\\"/><circle cx=\\"174\\" cy=\\"79\\" r=\\"3.4\\"/></g></svg>", renk:'#b8742e,#6e3b12' } ] }
+      { ad:'DAMA', alt:'T\xFCrk damas\u0131 \xB7 2 ki\u015Fi', git:'/dama', res:"<svg class=\\"ksvg\\" viewBox=\\"0 0 200 150\\" xmlns=\\"http://www.w3.org/2000/svg\\"><rect x=\\"27\\" y=\\"2\\" width=\\"146\\" height=\\"146\\" rx=\\"8\\" fill=\\"#6b3d17\\"/><g><rect x=\\"32\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"7\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"24\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"32\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"41\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"58\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"32\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"75\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"92\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"32\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"49\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"66\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"83\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"100\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"117\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"134\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"151\\" y=\\"109\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"32\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"49\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"66\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"83\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"100\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"117\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/><rect x=\\"134\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#b9773a\\"/><rect x=\\"151\\" y=\\"126\\" width=\\"17\\" height=\\"17\\" fill=\\"#f3dfb5\\"/></g><g stroke=\\"#000\\" stroke-opacity=\\".35\\" stroke-width=\\"1.5\\"><circle cx=\\"57.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"74.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"91.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"125.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"142.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"159.5\\" cy=\\"32.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"40.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"74.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"91.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"108.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"142.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"159.5\\" cy=\\"49.5\\" r=\\"6.5\\" fill=\\"#fafafa\\"/><circle cx=\\"57.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"74.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"91.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"125.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"142.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"159.5\\" cy=\\"100.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"40.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"74.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"91.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"108.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"142.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/><circle cx=\\"159.5\\" cy=\\"117.5\\" r=\\"6.5\\" fill=\\"#262626\\"/></g></svg>", renk:'#3d4656,#151a24' },
+      { ad:'MANGALA', alt:'Geleneksel zek\xE2 oyunu', git:'/mangala', res:"<svg class=\\"ksvg\\" viewBox=\\"0 0 200 150\\" xmlns=\\"http://www.w3.org/2000/svg\\"><rect x=\\"4\\" y=\\"30\\" width=\\"192\\" height=\\"90\\" rx=\\"40\\" fill=\\"#a0612a\\" stroke=\\"#6e3b12\\" stroke-width=\\"3\\"/><ellipse cx=\\"24\\" cy=\\"75\\" rx=\\"13\\" ry=\\"32\\" fill=\\"#6e3b12\\"/><ellipse cx=\\"176\\" cy=\\"75\\" rx=\\"13\\" ry=\\"32\\" fill=\\"#6e3b12\\"/><circle cx=\\"50\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"50\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"70\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"70\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"90\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"90\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"110\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"110\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"130\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"130\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"150\\" cy=\\"57\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"150\\" cy=\\"93\\" r=\\"11\\" fill=\\"#6e3b12\\"/><circle cx=\\"47.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"53.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"48.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"53.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"47.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"53.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"48.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"53.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"67.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"73.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"68.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"73.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"67.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"73.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"68.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"73.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"87.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"93.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"88.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"93.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"87.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"93.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"88.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"93.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"107.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"113.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"108.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"113.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"107.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"113.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"108.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"113.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"127.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"133.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"128.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"133.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"127.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"133.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"128.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"133.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"147.0\\" cy=\\"54.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"153.0\\" cy=\\"55.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"148.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"153.0\\" cy=\\"60.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><circle cx=\\"147.0\\" cy=\\"90.0\\" r=\\"3.4\\" fill=\\"#e8e2d2\\"/><circle cx=\\"153.0\\" cy=\\"91.0\\" r=\\"3.4\\" fill=\\"#8fd0e0\\"/><circle cx=\\"148.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#e8b96a\\"/><circle cx=\\"153.0\\" cy=\\"96.0\\" r=\\"3.4\\" fill=\\"#d9e8f0\\"/><g fill=\\"#e8e2d2\\"><circle cx=\\"22\\" cy=\\"62\\" r=\\"3.4\\"/><circle cx=\\"27\\" cy=\\"72\\" r=\\"3.4\\"/><circle cx=\\"21\\" cy=\\"82\\" r=\\"3.4\\"/><circle cx=\\"178\\" cy=\\"66\\" r=\\"3.4\\"/><circle cx=\\"174\\" cy=\\"79\\" r=\\"3.4\\"/></g></svg>", renk:'#b8742e,#6e3b12' } ] }
   };
   window.__AO_KAT = { kizma: KAT.sans.oy[1].res, blok: KAT.masa.oy[0].res, dama: KAT.masa.oy[1].res, mangala: KAT.masa.oy[2].res };
   function goster(){ var k = (location.hash || '').slice(1), e = document.getElementById('katE'); var K = KAT[k];
@@ -3253,7 +3253,7 @@ body.t-kardan .cards .bgb{opacity:.3}
   $('rankChip').onclick=function(e){ e.stopPropagation(); var r=window.__rank; if(!r) return;
     var d=$('rankModal'); if(!d){ d=document.createElement('div'); d.id='rankModal'; d.className='modal'; d.onclick=function(ev){ if(ev.target===d) d.remove(); }; document.body.appendChild(d); }
     var m=r.me, h='<div class="sheet" style="background:#fffdf8;color:#3b2a1d;border-radius:20px;padding:18px;border:3px solid #c99a3e;margin:auto;max-width:420px">';
-    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Oyunlar\u0131n\u0131n ortalamas\u0131: '+ov.pts+' puan'+(ov.next?' \xB7 '+ov.nextName+' i\xE7in '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo','blok'].filter(function(g){return G[g];}).map(function(g){ var x=G[g]; return '<tr><td><b>'+({okey:'\u{1F004} Okey',tavla:'\u{1F3B2} Tavla',tombala:'\u{1F3B1} Tombala',batak:'\u{1F0CF} Batak',pisti:'\u{1F0CF} Pi\u015Fti',yedili:'\u{1F0CF} Pis Yedili',bilardo:'\u{1F3B1} Bilardo',blok:'\u{1F9F1} Blok Patlat'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan \xB7 '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' i\xE7in '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puan\u0131 ayr\u0131 tutulur. Ana men\xFCdeki unvan, oynad\u0131\u011F\u0131n oyunlar\u0131n puan ortalamas\u0131d\u0131r.</div>';
+    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Oyunlar\u0131n\u0131n ortalamas\u0131: '+ov.pts+' puan'+(ov.next?' \xB7 '+ov.nextName+' i\xE7in '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo','blok'].filter(function(g){return G[g];}).map(function(g){ var x=G[g]; return '<tr><td><b>'+({okey:'\u{1F004} Okey',tavla:'\u{1F3B2} Tavla',tombala:'\u{1F3B1} Tombala',batak:'\u{1F0CF} Batak',pisti:'\u{1F0CF} Pi\u015Fti',yedili:'\u{1F0CF} Pis Yedili',bilardo:'\u{1F3B1} Bilardo',blok:'\u{1F9F1} Blok Patlat',dama:'\u26AB Dama',mangala:'\u{1FAA8} Mangala'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan \xB7 '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' i\xE7in '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puan\u0131 ayr\u0131 tutulur. Ana men\xFCdeki unvan, oynad\u0131\u011F\u0131n oyunlar\u0131n puan ortalamas\u0131d\u0131r.</div>';
     h+='<div class="lvl">'+r.levels.map(function(l){ return '<span>'+l.icon+' '+l.name+' '+l.min+'+</span>'; }).join('')+'</div>';
     h+='<b>\u{1F3C6} En iyiler</b><table>'+r.top.map(function(x,i){ return '<tr><td>'+(i+1)+'.</td><td>'+x.icon+' '+x.name.replace(/</g,'')+' <small style="color:#9c6f1c">'+x.lv+'</small></td><td>'+x.pts+' puan</td></tr>'; }).join('')+'</table>';
     h+='<div style="font-size:12px;color:#7d6655;margin-top:8px">Okey: eli bitiren +10 (\xE7iftten/okey atarak +5). Tavla: el +5 (mars +10), ma\xE7 +20. Bilgisayara kar\u015F\u0131 yar\u0131s\u0131. Tombala: \xE7inko +5, tombala +15. Batak, Pi\u015Fti, Pis Yedili ve Bilardo: online kazanan +20; bilgisayara kar\u015F\u0131 Kolay +5, Orta +10, Zor +15. Bilardoda online oyunu yar\u0131da b\u0131rakan \u221210.</div>';
@@ -3281,7 +3281,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
     var KJ = window.__AO_KAT || {};
     var LIST = [
       { kart: 0, oy: ['<img src="/img/u_tombala.jpg" alt="">', KJ.kizma], ad: ['TOMBALA','KIZMA B\u0130RADER'], yk: [0,1] },
-      { kart: 1, oy: [KJ.blok, KJ.dama, KJ.mangala], ad: ['BLOK PATLAT','DAMA','MANGALA'], yk: [0,1,1] },
+      { kart: 1, oy: [KJ.blok, KJ.dama, KJ.mangala], ad: ['BLOK PATLAT','DAMA','MANGALA'], yk: [0,0,0] },
       { kart: 4, oy: [fanSvg([['A','S'],['K','H'],['Q','D'],['J','C'],['10','S']],'S'), '<svg viewBox="112 14 250 220" xmlns="http://www.w3.org/2000/svg"><g transform="translate(165 165) rotate(-14)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(180 160) rotate(-5)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(195 158) rotate(6)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(232 150) rotate(12)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-32" y="-31" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#c8102e">J</text><path d="'+SP.H+'" transform="translate(-32 -26) scale(.15)" fill="#c8102e"/><path d="'+SP.H+'" transform="translate(-7 7) scale(.42)" fill="#c8102e"/></g><g transform="translate(305 70) rotate(-10)"><path d="M0-48 12-16 46-22 22 4 36 36 0 20-36 36-22 4-46-22-12-16Z" fill="#ffd23f" stroke="#c98d22" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="17" fill="#8a1a2c">P\u0130\u015ET\u0130</text></g></svg>', '<svg viewBox="96 32 270 210" xmlns="http://www.w3.org/2000/svg"><g transform="translate(160 165) rotate(-10)"><rect x="-48" y="-68" width="96" height="136" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-41" y="-44" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#1d1d1d">7</text><path d="'+SP.S+'" transform="translate(-41 -39) scale(.15)" fill="#1d1d1d"/><path d="'+SP.S+'" transform="translate(2 20) scale(.42)" fill="#1d1d1d"/></g><g transform="translate(225 160) rotate(8)"><rect x="-48" y="-68" width="96" height="136" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-41" y="-44" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#c8102e">7</text><path d="'+SP.D+'" transform="translate(-41 -39) scale(.15)" fill="#c8102e"/><path d="'+SP.D+'" transform="translate(2 20) scale(.42)" fill="#c8102e"/></g><g transform="translate(318 78)"><circle r="40" fill="#e2463a" stroke="#fff" stroke-width="5"/><text y="13" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="34" fill="#fff">+3</text></g></svg>'], ad: ['BATAK','P\u0130\u015ET\u0130','P\u0130S YED\u0130L\u0130'], yk: [0,0,0] },
       { kart: 5, oy: ['<img src="/img/bil8.jpg" alt="">', '<img src="/img/bil3.jpg" alt="">'], ad: ['8 TOP','3 TOP'], yk: [0,0] }
     ];
@@ -5312,7 +5312,7 @@ var require_ranks = __commonJS({
       { min: 1200, name: "Efsane", icon: "\u{1F451}" }
     ];
     var key = (name) => String(name || "").trim().toLocaleLowerCase("tr").replace(/^robot.*$/, "");
-    var GAMES = ["okey", "tavla", "tombala", "batak", "pisti", "yedili", "bilardo", "blok"];
+    var GAMES = ["okey", "tavla", "tombala", "batak", "pisti", "yedili", "bilardo", "blok", "dama", "mangala"];
     var nz = (v) => Math.max(0, Math.min(1e6, parseInt(v, 10) || 0));
     function fix(r) {
       if (!r) return r;
@@ -5974,7 +5974,7 @@ var require_admin = __commonJS({
       save2();
     }
     var ON = {};
-    var YER = { "/": "Ana men\xFC", "/tombala": "Tombala", "/tavla": "Tavla", "/okey": "Okey", "/iskambil": "\u0130skambil / Batak", "/batak": "Batak", "/pisti": "Pi\u015Fti", "/yedili": "Pis Yedili", "/blok": "Blok Patlat", "/bilardo": "Bilardo" };
+    var YER = { "/": "Ana men\xFC", "/tombala": "Tombala", "/tavla": "Tavla", "/okey": "Okey", "/iskambil": "\u0130skambil / Batak", "/batak": "Batak", "/pisti": "Pi\u015Fti", "/yedili": "Pis Yedili", "/blok": "Blok Patlat", "/dama": "Dama", "/mangala": "Mangala", "/bilardo": "Bilardo" };
     function nabiz(ad, ids, yer, durum, masa) {
       const k = key(ad);
       if (!k) return;
@@ -6133,12 +6133,12 @@ var require_admin = __commonJS({
     var dvSinir = {};
     var KOD = {};
     var dvSeq = 0;
-    var YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
+    var YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok|dama|mangala)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
     function oyuncular(ad) {
       const k = key(ad);
       return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== "online").map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum }));
     }
-    var IK = {};
+    var IK2 = {};
     var IKS = {};
     var ikNo = Date.now();
     function ikramEt(ad, masa, kime, tur) {
@@ -6147,21 +6147,21 @@ var require_admin = __commonJS({
       const now = Date.now(), k = key(ad);
       if (now - (IKS[k] || 0) < 4e3) return { error: "Biraz bekle, H\xFCseyin yolda!" };
       IKS[k] = now;
-      const L = (IK[masa] || []).filter((x) => now - x.t < 3e4);
+      const L = (IK2[masa] || []).filter((x) => now - x.t < 3e4);
       L.push({ id: ++ikNo, t: now, kimden: txt(ad, 20), kime: txt(kime, 20), tur });
-      IK[masa] = L.slice(-10);
+      IK2[masa] = L.slice(-10);
       return { ok: true, id: ikNo };
     }
     function ikramlar(masa, son) {
       masa = txt(masa, 40);
-      if (!masa || !IK[masa]) return [];
+      if (!masa || !IK2[masa]) return [];
       const now = Date.now();
-      IK[masa] = IK[masa].filter((x) => now - x.t < 3e4);
-      if (!IK[masa].length) {
-        delete IK[masa];
+      IK2[masa] = IK2[masa].filter((x) => now - x.t < 3e4);
+      if (!IK2[masa].length) {
+        delete IK2[masa];
         return [];
       }
-      return IK[masa].filter((x) => x.id > (+son || 0)).map((x) => ({ id: x.id, kimden: x.kimden, kime: x.kime, tur: x.tur, yas: now - x.t }));
+      return IK2[masa].filter((x) => x.id > (+son || 0)).map((x) => ({ id: x.id, kimden: x.kimden, kime: x.kime, tur: x.tur, yas: now - x.t }));
     }
     function davetEt(b) {
       const from = txt(b.ad, 20), kime = txt(b.kime, 20), yol = String(b.yol || ""), oyun = txt(b.oyun, 20) || "oyun";
@@ -12184,6 +12184,763 @@ yeniOyun();
   }
 });
 
+// src/ikiliserver.js
+var require_ikiliserver = __commonJS({
+  "src/ikiliserver.js"(exports2, module2) {
+    var crypto2 = require("crypto");
+    var RK2 = require_ranks();
+    var OYUNLAR = { dama: "Dama", mangala: "Mangala" };
+    var tables = {};
+    var clients2 = /* @__PURE__ */ new Set();
+    var phOf = (pid) => crypto2.createHash("sha1").update(String(pid)).digest("hex").slice(0, 10);
+    function send2(c, ev, d) {
+      try {
+        c.res.write(`event: ${ev}
+data: ${JSON.stringify(d)}
+
+`);
+      } catch (e) {
+      }
+    }
+    function online(t, pid) {
+      for (const c of clients2) if (c.id === t.id && c.pid === pid) return true;
+      return false;
+    }
+    function seatOf(t, pid) {
+      return t.seats.findIndex((s) => s && s.pid === pid);
+    }
+    function pub(t, pid) {
+      return {
+        id: t.id,
+        oyun: t.oyun,
+        no: t.no,
+        ilk: t.no % 2,
+        ben: seatOf(t, pid),
+        hamleler: t.hamleler,
+        bitti: t.bitti,
+        seats: t.seats.map((s) => s ? { name: s.name, online: online(t, s.pid), ph: phOf(s.pid) } : null)
+      };
+    }
+    function push(t) {
+      t.touched = Date.now();
+      for (const c of clients2) if (c.id === t.id) send2(c, "masa", pub(t, c.pid));
+    }
+    function yeniId(o) {
+      let id;
+      do {
+        id = o.charAt(0) + crypto2.randomBytes(3).toString("hex");
+      } while (tables[id]);
+      return id;
+    }
+    var temiz = (s, n) => String(s || "").replace(/[<>]/g, "").slice(0, n);
+    function events(oyun, req, res, url) {
+      const id = String(url.searchParams.get("id") || ""), pid = String(url.searchParams.get("pid") || "").slice(0, 40);
+      const t = tables[id];
+      res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", Connection: "keep-alive", "X-Accel-Buffering": "no" });
+      res.write("retry: 3000\n\n");
+      if (!t || t.oyun !== oyun) {
+        send2({ res }, "yok", {});
+        return res.end();
+      }
+      const c = { res, pid, id };
+      clients2.add(c);
+      push(t);
+      const ka = setInterval(() => {
+        try {
+          res.write(": k\n\n");
+        } catch (e) {
+        }
+      }, 2e4);
+      req.on("close", () => {
+        clearInterval(ka);
+        clients2.delete(c);
+        setTimeout(() => {
+          if (tables[id]) push(tables[id]);
+        }, 1500);
+      });
+    }
+    function api(oyun, act, b, res, json2) {
+      if (!OYUNLAR[oyun]) return json2(res, 404, { error: "Oyun yok." });
+      const pid = String(b.pid || "").slice(0, 40), name = temiz(b.name, 20) || "Oyuncu";
+      if (!pid) return json2(res, 400, { error: "Kimlik yok." });
+      if (act === "create") {
+        const id = yeniId(oyun);
+        tables[id] = { id, oyun, no: 0, seats: [{ pid, name }, null], hamleler: [], bitti: null, touched: Date.now() };
+        return json2(res, 200, { ok: true, id });
+      }
+      const t = tables[String(b.id || "")];
+      if (!t || t.oyun !== oyun) return json2(res, 404, { error: "Bu masa kapanm\u0131\u015F. Yeni masa a\xE7." });
+      let s = seatOf(t, pid);
+      if (act === "join") {
+        if (s < 0) {
+          const bos = t.seats.findIndex((x) => !x);
+          if (bos < 0) return json2(res, 409, { error: "Masa dolu." });
+          t.seats[bos] = { pid, name };
+          s = bos;
+        } else t.seats[s].name = name;
+        push(t);
+        return json2(res, 200, { ok: true, seat: s });
+      }
+      if (s < 0) return json2(res, 403, { error: "Bu masada de\u011Filsin." });
+      if (act === "hamle") {
+        if (+b.no !== t.no) return json2(res, 409, { error: "Eski oyun." });
+        if (+b.i !== t.hamleler.length) return json2(res, 409, { error: "S\u0131ra kar\u0131\u015Ft\u0131.", hamleler: t.hamleler });
+        const h = b.h;
+        if (h == null || JSON.stringify(h).length > 400) return json2(res, 400, { error: "Bozuk hamle." });
+        t.hamleler.push({ s, h });
+        t.touched = Date.now();
+        for (const c of clients2) if (c.id === t.id) send2(c, "hamle", { no: t.no, i: t.hamleler.length - 1, s, h });
+        return json2(res, 200, { ok: true });
+      }
+      if (act === "bitti") {
+        if (+b.no !== t.no || t.bitti) return json2(res, 200, { ok: true });
+        const k = +b.kaz;
+        t.bitti = { kaz: k === 0 || k === 1 ? k : -1 };
+        if (t.seats[0] && t.seats[1] && (k === 0 || k === 1)) {
+          RK2.win(t.seats[k].name, oyun, 20);
+          RK2.lose(t.seats[1 - k].name, oyun);
+        }
+        push(t);
+        return json2(res, 200, { ok: true });
+      }
+      if (act === "yeni") {
+        if (t.hamleler.length && !t.bitti && t.seats[1 - s]) {
+          RK2.penalty(t.seats[s].name, 10, oyun);
+        }
+        t.no++;
+        t.hamleler = [];
+        t.bitti = null;
+        push(t);
+        return json2(res, 200, { ok: true });
+      }
+      if (act === "ayril") {
+        if (t.hamleler.length && !t.bitti && t.seats[1 - s]) {
+          t.bitti = { kaz: 1 - s, terk: true };
+          RK2.penalty(t.seats[s].name, 10, oyun);
+          RK2.win(t.seats[1 - s].name, oyun, 20);
+        }
+        t.seats[s] = null;
+        if (!t.seats.some(Boolean)) delete tables[t.id];
+        else push(t);
+        return json2(res, 200, { ok: true });
+      }
+      return json2(res, 400, { error: "Bilinmeyen i\u015Flem." });
+    }
+    setInterval(() => {
+      const now = Date.now();
+      for (const id of Object.keys(tables)) {
+        const t = tables[id];
+        if (now - t.touched > 2 * 36e5 && ![...clients2].some((c) => c.id === id)) delete tables[id];
+      }
+    }, 10 * 6e4).unref();
+    function adminList() {
+      return Object.values(tables).map((t) => ({ id: t.id, oyun: OYUNLAR[t.oyun], oyuncular: t.seats.filter(Boolean).map((s) => ({ ad: s.name })) }));
+    }
+    module2.exports = { events, api, adminList };
+  }
+});
+
+// src/dama.html
+var require_dama = __commonJS({
+  "src/dama.html"(exports2, module2) {
+    module2.exports = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a160a">
+<title>Dama</title>
+<style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
+</head>
+<body>
+<div id="yuk">\u26AB Dama y\xFCkleniyor\u2026</div>
+<script src="/fs.js"></script>
+<script src="/call.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* T\xDCRK DAMASI \u2014 kendi \xE7izimimiz. \u015Earj dostu: ekran yaln\u0131zca bir \u015Fey k\u0131p\u0131rdarken \xE7izilir. */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { cerceve, tak, cin, titre } from '/ikili.js';
+
+/* ================= KURALLAR (T\xFCrk damas\u0131) =================
+   Kare: r*8+c. Beyaz (+1) r=1,2 s\u0131ralar\u0131nda ba\u015Flar, ileri = r artar. Siyah (-1) r=5,6.
+   Ta\u015F: 1 / -1, Dama: 2 / -2. Ta\u015Flar ileri ve yana gider (geri ve \xE7apraz yok).
+   Almak zorunludur ve en \xE7ok ta\u015F alan yol se\xE7ilmelidir; al\u0131nan ta\u015F hemen kalkar.
+   Dama d\xFCz \xE7izgide istedi\u011Fi kadar gider; arada bo\u015Fluk olsa da tek ta\u015F\u0131n \xFCst\xFCnden atlay\u0131p ard\u0131ndaki bo\u015F karelerden birine iner;
+   art arda al\u0131rken geldi\u011Fi y\xF6ne geri d\xF6nemez. Son s\u0131raya varan ta\u015F, hamle bitince dama olur. */
+const DIR4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const ic = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+function atlamalar(B, sq, yan, dama, sonD, yol, al, out) {
+  const r = sq >> 3, c = sq & 7; let buldu = false;
+  const dirs = dama ? DIR4 : [[yan, 0], [0, 1], [0, -1]];
+  for (const [dr, dc] of dirs) {
+    if (dama && sonD && dr === -sonD[0] && dc === -sonD[1]) continue;
+    if (!dama) { const r1 = r + dr, c1 = c + dc, r2 = r + 2 * dr, c2 = c + 2 * dc; if (!ic(r2, c2)) continue; const a = r1 * 8 + c1, b = r2 * 8 + c2;
+      if (B[a] * yan < 0 && B[b] === 0) { const p = B[sq], q = B[a]; B[sq] = 0; B[a] = 0; B[b] = p; yol.push(b); al.push(a);
+        atlamalar(B, b, yan, false, [dr, dc], yol, al, out); yol.pop(); al.pop(); B[b] = 0; B[a] = q; B[sq] = p; buldu = true; } }
+    else { let rr = r + dr, cc = c + dc; while (ic(rr, cc) && B[rr * 8 + cc] === 0) { rr += dr; cc += dc; }
+      if (!ic(rr, cc) || B[rr * 8 + cc] * yan >= 0) continue; const a = rr * 8 + cc; let lr = rr + dr, lc = cc + dc;
+      while (ic(lr, lc) && B[lr * 8 + lc] === 0) { const b = lr * 8 + lc, p = B[sq], q = B[a]; B[sq] = 0; B[a] = 0; B[b] = p; yol.push(b); al.push(a);
+        atlamalar(B, b, yan, true, [dr, dc], yol, al, out); yol.pop(); al.pop(); B[b] = 0; B[a] = q; B[sq] = p; buldu = true; lr += dr; lc += dc; } }
+  }
+  if (!buldu && al.length) out.push({ yol: yol.slice(), al: al.slice() });
+}
+function hamleler(B, yan) {
+  const al = []; for (let sq = 0; sq < 64; sq++) if (B[sq] * yan > 0) atlamalar(B, sq, yan, Math.abs(B[sq]) === 2, null, [sq], [], al);
+  if (al.length) { const m = Math.max(...al.map((h) => h.al.length)), g = new Set(); return al.filter((h) => { const k = h.yol.join(','); if (h.al.length !== m || g.has(k)) return false; g.add(k); return true; }); }
+  const L = [];
+  for (let sq = 0; sq < 64; sq++) { const p = B[sq]; if (p * yan <= 0) continue; const r = sq >> 3, c = sq & 7;
+    if (Math.abs(p) === 1) { for (const [dr, dc] of [[yan, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (ic(rr, cc) && B[rr * 8 + cc] === 0) L.push({ yol: [sq, rr * 8 + cc], al: [] }); } }
+    else for (const [dr, dc] of DIR4) { let rr = r + dr, cc = c + dc; while (ic(rr, cc) && B[rr * 8 + cc] === 0) { L.push({ yol: [sq, rr * 8 + cc], al: [] }); rr += dr; cc += dc; } } }
+  return L;
+}
+function uygula(S, h) { const B = S.B, p = B[h.yol[0]], son = h.yol[h.yol.length - 1]; B[h.yol[0]] = 0; for (const a of h.al) B[a] = 0; B[son] = p;
+  let terfi = false; if (Math.abs(p) === 1 && (son >> 3) === (p > 0 ? 7 : 0)) { B[son] = p * 2; terfi = true; }
+  S.sessiz = h.al.length ? 0 : S.sessiz + 1; S.yan = -S.yan; S.n++; return terfi; }
+function yeniDurum() { const B = new Int8Array(64); for (let c = 0; c < 8; c++) { B[8 + c] = B[16 + c] = 1; B[40 + c] = B[48 + c] = -1; } return { B, yan: 1, sessiz: 0, n: 0 }; }
+function sonuc(S) { const L = hamleler(S.B, S.yan); let w = 0, b = 0, wd = 0, bd = 0; for (const p of S.B) { if (p > 0) { w++; if (p === 2) wd++; } else if (p < 0) { b++; if (p === -2) bd++; } }
+  if (!L.length) return { kaz: -S.yan, neden: (S.yan > 0 ? w : b) ? 'Hamle yapacak yer kalmad\u0131' : 'B\xFCt\xFCn ta\u015Flar al\u0131nd\u0131' };
+  if (w === 1 && b === 1 && wd && bd) return { kaz: 0, neden: '\u0130ki dama kald\u0131' };
+  if (S.sessiz >= 60) return { kaz: 0, neden: '30 hamledir ta\u015F al\u0131nmad\u0131' };
+  return null; }
+
+/* ---------- bilgisayar: alfa-beta arama ---------- */
+function deger(B) { let v = 0; for (let sq = 0; sq < 64; sq++) { const p = B[sq]; if (!p) continue; const r = sq >> 3, c = sq & 7, mer = 3.5 - Math.abs(c - 3.5);
+    if (p === 1) v += 100 + r * r * 1.6 + mer; else if (p === -1) v -= 100 + (7 - r) * (7 - r) * 1.6 + mer; else if (p === 2) v += 330; else v -= 330; } return v; }
+function ara(S, der, a, b, son) { const L = hamleler(S.B, S.yan);
+  if (!L.length) return -100000 - der;
+  if (der <= 0 && (!L[0].al.length || son > 5)) return deger(S.B) * S.yan;
+  if (L[0].al.length) L.sort((x, y) => y.al.length - x.al.length);
+  let en = -1e9; for (const h of L) { const B0 = S.B.slice(), y0 = S.yan, s0 = S.sessiz; uygula(S, h); const v = -ara(S, der - 1, -b, -a, son + 1); S.B = B0; S.yan = y0; S.sessiz = s0; S.n--;
+    if (v > en) en = v; if (v > a) a = v; if (a >= b) break; }
+  return en; }
+function botSec(S, zor) { const L = hamleler(S.B, S.yan); if (L.length === 1) return L[0];
+  if (zor === 'kolay' && Math.random() < .35) return L[Math.floor(Math.random() * L.length)];
+  const der = zor === 'kolay' ? 1 : zor === 'orta' ? 3 : 5; let en = -1e9, sec = [];
+  for (const h of L) { const T = { B: S.B.slice(), yan: S.yan, sessiz: S.sessiz, n: S.n }; uygula(T, h); const v = -ara(T, der - 1, -1e9, 1e9, 0) + Math.random() * 3; if (v > en) { en = v; sec = [h]; } }
+  return sec[0]; }
+
+/* ================= 3D TAHTA ================= */
+const rnd = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+rnd.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rnd.shadowMap.enabled = true; rnd.shadowMap.type = THREE.PCFSoftShadowMap; rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = 1.05;
+document.body.appendChild(rnd.domElement);
+const sahne = new THREE.Scene(); sahne.background = new THREE.Color('#1c0e06');
+const pm = new THREE.PMREMGenerator(rnd); sahne.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .55;
+const kam = new THREE.PerspectiveCamera(38, 1, .1, 200);
+sahne.add(new THREE.HemisphereLight('#fff2dc', '#2a160a', .5));
+const gunes = new THREE.DirectionalLight('#fff0d6', 2.2); gunes.position.set(-6, 14, 5); gunes.castShadow = true; gunes.shadow.mapSize.set(1024, 1024);
+Object.assign(gunes.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 40 }); gunes.shadow.bias = -.0006; gunes.shadow.radius = 3; sahne.add(gunes);
+const yukle = new THREE.TextureLoader(); function doku(u, tekrar) { const t = yukle.load(u, () => iste()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (tekrar) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(tekrar[0], tekrar[1]); } return t; }
+
+/* kareler: a\xE7\u0131k ak\xE7aa\u011Fa\xE7 / koyu ceviz, damarl\u0131 (kendi \xE7izimimiz) */
+const TS = new URLSearchParams(location.search).get('t') || 'sedef'; /* tahta g\xF6r\xFCn\xFCm\xFC: dogal, lux, deri, sedef */
+const KR = { dogal: ['#f2e4c6', '#e6d2ac', '#b77b3c', '#9a6230'], lux: ['#f0dcb4', '#e2c896', '#5b3520', '#43240f'], sedef: ['#f3e6c8', '#e4cfa4', '#6e4224', '#52301a'], deri: ['#efe4cf', '#e3d4b8', '#2e5b47', '#234836'] }[TS] || ['#f2e4c6', '#e6d2ac', '#b77b3c', '#9a6230'];
+function sedefKare(g, x, y, k, rn) { /* mermerimsi sedef: beyaz zemin, gri bulutlar ve ince, dallanan damarlar; hafif inci yans\u0131mas\u0131 (kendi \xE7izimimiz) */
+  const b = g.createLinearGradient(x, y, x + k, y + k); b.addColorStop(0, '#eceae4'); b.addColorStop(.5, '#dcdcd7'); b.addColorStop(1, '#efebe3'); g.fillStyle = b; g.fillRect(x, y, k, k);
+  g.save(); g.beginPath(); g.rect(x, y, k, k); g.clip();
+  for (let i = 0; i < 7; i++) { const cx = x + rn() * k, cy = y + rn() * k, gr = g.createRadialGradient(cx, cy, 0, cx, cy, k * (.25 + rn() * .35)); gr.addColorStop(0, \`rgba(150,152,155,\${.1 + rn() * .14})\`); gr.addColorStop(1, 'rgba(150,152,155,0)'); g.fillStyle = gr; g.fillRect(x, y, k, k); }
+  const damar = (px, py, a, uz, w, al) => { g.strokeStyle = \`rgba(95,98,104,\${al})\`; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(px, py);
+    for (let t = 0; t < uz; t += 5) { a += (rn() - .5) * .5; px += Math.cos(a) * 5; py += Math.sin(a) * 5; g.lineTo(px, py); if (w > 1 && rn() < .03) { g.stroke(); damar(px, py, a + (rn() < .5 ? .8 : -.8), uz * .45, w * .55, al * .8); g.strokeStyle = \`rgba(95,98,104,\${al})\`; g.lineWidth = w; g.beginPath(); g.moveTo(px, py); } } g.stroke(); };
+  for (let i = 0; i < 3; i++) damar(x + rn() * k, y + rn() * k * .2, .6 + rn() * 1.6, k * (1 + rn()), 1.6 + rn() * 2.2, .35 + rn() * .3);
+  for (let i = 0; i < 4; i++) damar(x + rn() * k, y + rn() * k, rn() * 6.28, k * .5, .7 + rn() * .8, .2 + rn() * .2);
+  const R = ['255,215,225', '205,228,255', '215,255,232']; for (let i = 0; i < 4; i++) { g.strokeStyle = \`rgba(\${R[i % 3]},\${.18 + rn() * .15})\`; g.lineWidth = 8 + rn() * 14; g.beginPath(); const o = rn() * k; g.moveTo(x, y + o); for (let t = 0; t <= k; t += 8) g.lineTo(x + t, y + o + Math.sin(t / 40 + i) * 8); g.stroke(); } /* inci yans\u0131mas\u0131 */
+  { const p = g.createLinearGradient(x, y, x + k, y + k); p.addColorStop(0, 'rgba(255,255,255,0)'); p.addColorStop(.38, 'rgba(255,255,255,0)'); p.addColorStop(.47, 'rgba(255,255,255,.85)'); p.addColorStop(.53, 'rgba(255,255,255,.85)'); p.addColorStop(.62, 'rgba(255,255,255,0)'); p.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = p; g.fillRect(x, y, k, k);
+    const q = g.createRadialGradient(x + k * .28, y + k * .25, 0, x + k * .28, y + k * .25, k * .45); q.addColorStop(0, 'rgba(255,255,255,.75)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(x, y, k, k); } /* cilal\u0131 mermer parlamas\u0131 */
+  g.restore(); }
+function abanozKare(g, x, y, k, rn) { g.fillStyle = '#16110f'; g.fillRect(x, y, k, k); for (let i = 0; i < 22; i++) { g.strokeStyle = \`rgba(\${rn() < .5 ? '90,60,40' : '0,0,0'},\${.15 + rn() * .25})\`; g.lineWidth = .6 + rn() * 2; g.beginPath(); const o = rn() * k; g.moveTo(x, y + o); for (let t = 0; t <= k; t += 8) g.lineTo(x + t, y + o + Math.sin(t / 30 + i) * 2); g.stroke(); }
+  const p = g.createLinearGradient(x, y, x + k, y + k); p.addColorStop(0, 'rgba(255,255,255,.06)'); p.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = p; g.fillRect(x, y, k, k); }
+function tahtaDoku() { const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), k = S / 8;
+  let rs = 7; const rn = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < 8; r++) for (let cc = 0; cc < 8; cc++) { const acik = (r + cc) % 2 === 1, x = cc * k, y = (7 - r) * k;
+    const gr = g.createLinearGradient(x, y, x + k, y + k); if (acik) { gr.addColorStop(0, KR[0]); gr.addColorStop(1, KR[1]); } else { gr.addColorStop(0, KR[2]); gr.addColorStop(1, KR[3]); }
+    g.fillStyle = gr; g.fillRect(x, y, k, k); const yatay = (r + cc) % 2 === 0;
+    if (TS === 'sedef') { const ara = 7; acik ? sedefKare(g, x + ara / 2, y + ara / 2, k - ara, rn) : abanozKare(g, x + ara / 2, y + ara / 2, k - ara, rn); continue; }
+    if (TS === 'deri') { for (let i = 0; i < 900; i++) { g.fillStyle = \`rgba(\${acik ? '120,90,50' : '0,0,0'},\${.04 + rn() * .06})\`; g.beginPath(); g.arc(x + rn() * k, y + rn() * k, .6 + rn() * 1.6, 0, 7); g.fill(); }
+      g.strokeStyle = acik ? 'rgba(150,115,70,.55)' : 'rgba(235,215,170,.55)'; g.setLineDash([7, 6]); g.lineWidth = 2; g.strokeRect(x + 9, y + 9, k - 18, k - 18); g.setLineDash([]); continue; }
+    for (let i = 0; i < 26; i++) { g.strokeStyle = acik ? \`rgba(170,120,60,\${.05 + rn() * .09})\` : \`rgba(70,35,10,\${.12 + rn() * .16})\`; g.lineWidth = .6 + rn() * 1.8; g.beginPath(); const o = rn() * k, a = 2 + rn() * 4, f = rn() * 6;
+      for (let t = 0; t <= k; t += 6) { const w = Math.sin(t / k * Math.PI * 2 + f) * a; yatay ? (t ? g.lineTo(x + t, y + o + w) : g.moveTo(x + t, y + o + w)) : (t ? g.lineTo(x + o + w, y + t) : g.moveTo(x + o + w, y + t)); } g.stroke(); } }
+  if (TS === 'sedef') { g.fillStyle = '#7a4a22'; for (let i = 0; i <= 8; i++) { g.fillRect(i * k - 3.5, 0, 7, S); g.fillRect(0, i * k - 3.5, S, 7); } g.fillStyle = '#c99a4a'; for (let i = 0; i <= 8; i++) { g.fillRect(i * k - 1, 0, 2, S); g.fillRect(0, i * k - 1, S, 2); } } /* kareler aras\u0131 g\xFCl a\u011Fac\u0131 + pirin\xE7 tel */
+  else { g.strokeStyle = 'rgba(60,30,8,.5)'; g.lineWidth = 2.5; } if (TS !== 'sedef') for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * k, 0); g.lineTo(i * k, S); g.stroke(); g.beginPath(); g.moveTo(0, i * k); g.lineTo(S, i * k); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const masa = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: doku('/img/felt.jpg', [3, 3]), color: '#c9d8c4', roughness: .55 }));
+masa.position.y = -.42; masa.receiveShadow = true; sahne.add(masa);
+/* \xE7er\xE7eve: g\xF6r\xFCn\xFCme g\xF6re */
+function sedefCerceve() { const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); let rs = 11; const rn = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+  abanozKare(g, 0, 0, S, rn); const b = 8.04 / 9.5 * S, o = (S - b) / 2; /* o: kenar \u015Feridi geni\u015Fli\u011Fi */
+  const inci = (x, y, w, h) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); sedefKare(g, x, y, Math.max(w, h), rn); g.restore(); };
+  const serit = (u, v) => { /* u: d\u0131\u015Ftan i\xE7e ba\u015Flang\u0131\xE7, v: kal\u0131nl\u0131k; d\xF6rt kenar */ inci(u, u, S - 2 * u, v); inci(u, S - u - v, S - 2 * u, v); inci(u, u, v, S - 2 * u); inci(S - u - v, u, v, S - 2 * u); };
+  serit(o * .16, o * .05); serit(o * .84, o * .05); /* d\u0131\u015F ve i\xE7 ince sedef \u015Ferit; en d\u0131\u015Fta abanoz kal\u0131r */
+  const d0 = o * .26, d1 = o * .79, h = d1 - d0, n = 19, adim = (S - 2 * d0) / n;
+  const desen = document.createElement('canvas'); desen.width = desen.height = S; const q = desen.getContext('2d'); sedefKare(q, 0, 0, S, rn); const P = g.createPattern(desen, 'no-repeat');
+  const dis = (cizgi) => { g.save(); g.fillStyle = P; for (let i = 0; i < n; i++) { const a = d0 + i * adim; cizgi(a); } g.restore(); };
+  /* her kenarda iki s\u0131ra \xFC\xE7gen: d\u0131\u015F s\u0131ra i\xE7e, i\xE7 s\u0131ra d\u0131\u015Fa bakar (testere di\u015Fi) */
+  const kenar = (don) => { g.save(); g.translate(S / 2, S / 2); g.rotate(don); g.translate(-S / 2, -S / 2); g.fillStyle = P;
+    for (let i = 0; i < n; i++) { const a = d0 + i * adim; g.beginPath(); g.moveTo(a, d0); g.lineTo(a + adim, d0); g.lineTo(a + adim / 2, d0 + h * .44); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(a + adim / 2, d1); g.lineTo(a + adim * 1.5, d1); g.lineTo(a + adim, d0 + h * .56); g.closePath(); if (i < n - 1) g.fill(); }
+    g.strokeStyle = '#c99a4a'; g.lineWidth = 2; g.beginPath(); g.moveTo(d0, d0 - 3); g.lineTo(S - d0, d0 - 3); g.moveTo(d0, d1 + 3); g.lineTo(S - d0, d1 + 3); g.stroke(); g.restore(); };
+  [0, Math.PI / 2, Math.PI, Math.PI * 1.5].forEach(kenar);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const cerM = TS === 'lux' ? new THREE.MeshPhysicalMaterial({ map: doku('/img/walnut_photo.jpg', [1, 2]), color: '#8a5a3a', roughness: .3, clearcoat: 1, clearcoatRoughness: .08 })
+  : TS === 'deri' ? new THREE.MeshPhysicalMaterial({ color: '#1e1a18', roughness: .45, clearcoat: .6, clearcoatRoughness: .3 })
+  : TS === 'sedef' ? new THREE.MeshPhysicalMaterial({ map: sedefCerceve(), roughness: .25, clearcoat: 1, clearcoatRoughness: .1, iridescence: .35, iridescenceIOR: 1.45, iridescenceThicknessRange: [250, 600] })
+  : new THREE.MeshPhysicalMaterial({ map: doku('/img/tablewood.jpg', [1.2, 2.4]), color: '#f0d2a0', roughness: .4, clearcoat: .55, clearcoatRoughness: .25 });
+const cerc = new THREE.Mesh(new RoundedBoxGeometry(9.5, .5, 9.5, 4, .18), cerM); cerc.position.y = -.2; cerc.castShadow = cerc.receiveShadow = true; sahne.add(cerc);
+const ust = new THREE.Mesh(new THREE.BoxGeometry(8.04, .06, 8.04), [cerM, cerM, new THREE.MeshPhysicalMaterial({ map: tahtaDoku(), iridescence: TS === 'sedef' ? .45 : 0, iridescenceIOR: 1.45, iridescenceThicknessRange: [250, 600], roughness: TS === 'deri' ? .7 : TS === 'sedef' ? .12 : .4, clearcoat: TS === 'deri' ? .1 : TS === 'lux' || TS === 'sedef' ? 1 : .55, clearcoatRoughness: TS === 'lux' ? .12 : TS === 'sedef' ? .04 : .3, envMapIntensity: TS === 'sedef' ? 2.4 : 1 }), cerM, cerM, cerM]);
+ust.position.y = .03; ust.receiveShadow = true; sahne.add(ust);
+/* kakma \xE7er\xE7eve \u015Feridi */
+{ const m = TS === 'dogal' ? new THREE.MeshStandardMaterial({ color: '#5a3416', roughness: .5 }) : new THREE.MeshPhysicalMaterial({ color: '#d9ad4a', metalness: 1, roughness: .28 }); /* l\xFCks g\xF6r\xFCn\xFCmlerde pirin\xE7 kakma */ [[0, 4.12, 8.36, .1], [0, -4.12, 8.36, .1], [4.12, 0, .1, 8.36], [-4.12, 0, .1, 8.36]].forEach(([x, z, w, d]) => { const s = new THREE.Mesh(new THREE.BoxGeometry(w, .012, d), m); s.position.set(x, .056, z); sahne.add(s); }); }
+let yazilar = null; const UST = .06;
+const pcv = document.createElement('canvas'); pcv.width = 256; pcv.height = 16; { const g = pcv.getContext('2d'), gr = g.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.42, 'rgba(255,250,235,.5)'); gr.addColorStop(.5, 'rgba(255,255,255,1)'); gr.addColorStop(.58, 'rgba(255,250,235,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 16); }
+rnd.localClippingEnabled = true; const parlakM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pcv), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0,
+  clippingPlanes: [new THREE.Plane(new THREE.Vector3(1, 0, 0), 4.02), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 4.02), new THREE.Plane(new THREE.Vector3(0, 0, 1), 4.02), new THREE.Plane(new THREE.Vector3(0, 0, -1), 4.02)] }); /* yaln\u0131z tahtan\u0131n \xFCst\xFCnde */
+const parlak = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 14).rotateX(-Math.PI / 2), parlakM); parlak.rotation.y = -Math.PI / 4; parlak.position.y = UST + .003; parlak.visible = false;
+function parlat() { return; /* kullan\u0131c\u0131 istemedi: kayan \u0131\u015F\u0131k yok */ if (TS !== 'sedef') return; const t0 = performance.now(); parlak.visible = true; FX.push((now) => { const q = Math.min(1, (now - t0) / 900); parlak.position.x = -7 + q * 14; parlak.position.z = 0; parlakM.opacity = Math.sin(q * Math.PI); if (q >= 1) { parlak.visible = false; return false; } return true; }); iste(); }
+{ const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), k = 8.04 / 9.4 * 1024 / 8, o = (1024 - k * 8) / 2; g.fillStyle = TS === 'dogal' ? 'rgba(70,38,12,.85)' : TS === 'sedef' ? 'rgba(0,0,0,0)' : '#e8c46a'; g.font = '900 34px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i < 8; i++) { const h = 'ABCDEFGH'[i], x = o + k * i + k / 2; g.fillText(h, x, o / 2 + 2); g.fillText(h, x, 1024 - o / 2 + 2); const n = String(8 - i), y = o + k * i + k / 2; g.fillText(n, o / 2, y); g.fillText(n, 1024 - o / 2, y); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const p = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 9.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); p.position.y = .051; sahne.add(p); yazilar = p; }
+const kx = (sq) => (sq & 7) - 3.5, kz = (sq) => 3.5 - (sq >> 3);
+
+/* ta\u015F: torna i\u015Fi, kenar\u0131 oluklu, \xFCst\xFC halkal\u0131 */
+const tasG = (() => { /* b\xFCy\xFCk, kenar\u0131 yuvarlak torna g\xF6vde; \xFCst y\xFCz\xFC ayr\u0131 oyma kapak */
+  const P = [[0, 0], [.4, 0], [.445, .02], [.462, .06], [.455, .095], [.462, .13], [.452, .17], [.43, .198], [.4, .205], [0, .205]].map(([x, y]) => new THREE.Vector2(x, y));
+  const g = new THREE.LatheGeometry(P, 64); g.computeVertexNormals(); return g; })();
+/* oyma halkalar: her olu\u011Fun i\xE7i g\xF6lgeli, kenar\u0131 \u0131\u015F\u0131kl\u0131 \xE7izilir; ayn\u0131 desen kabartma haritas\u0131 olur (\u0131\u015F\u0131kta ger\xE7ekten oyuk g\xF6r\xFCn\xFCr) */
+function oymaDoku(taban, damarR, oluk, isik, koyu) { const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), m = S / 2;
+  const bc = document.createElement('canvas'); bc.width = bc.height = S; const b = bc.getContext('2d'); b.fillStyle = '#fff'; b.fillRect(0, 0, S, S);
+  g.fillStyle = taban; g.fillRect(0, 0, S, S); /* hafif damar */
+  for (let i = 0; i < 30; i++) { g.strokeStyle = damarR; g.globalAlpha = .05 + Math.random() * .08; g.lineWidth = 1 + Math.random() * 2; g.beginPath(); const y = Math.random() * S; g.moveTo(0, y); for (let x = 0; x <= S; x += 16) g.lineTo(x, y + Math.sin(x / 50 + i) * 5); g.stroke(); } g.globalAlpha = 1;
+  const kenar = g.createRadialGradient(m, m, m * .82, m, m, m); kenar.addColorStop(0, 'rgba(0,0,0,0)'); kenar.addColorStop(1, koyu ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.22)'); g.fillStyle = kenar; g.fillRect(0, 0, S, S); /* pahl\u0131 kenar */
+  for (const f of [.2, .36, .52, .68, .84]) { const r = m * f, w = 9;
+    const gr = g.createRadialGradient(m, m, r - w, m, m, r + w); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.3, oluk); gr.addColorStop(.55, oluk); gr.addColorStop(.75, isik); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(m, m, r + w, 0, 7); g.arc(m, m, Math.max(0, r - w), 0, 7, true); g.fill();
+    b.strokeStyle = '#000'; b.lineWidth = 9; b.beginPath(); b.arc(m, m, r, 0, 7); b.stroke(); b.strokeStyle = '#777'; b.lineWidth = 15; b.globalAlpha = .5; b.beginPath(); b.arc(m, m, r, 0, 7); b.stroke(); b.globalAlpha = 1; }
+  const gb = g.createRadialGradient(m, m, 0, m, m, m * .09); gb.addColorStop(0, oluk); gb.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gb; g.beginPath(); g.arc(m, m, m * .09, 0, 7); g.fill(); /* ortada k\xFC\xE7\xFCk g\xF6z */
+  b.fillStyle = '#000'; b.beginPath(); b.arc(m, m, m * .05, 0, 7); b.fill();
+  const t = new THREE.CanvasTexture(c), bt = new THREE.CanvasTexture(bc); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = bt.anisotropy = 8; return [t, bt]; }
+const kapakG = new THREE.CircleGeometry(.43, 64).rotateX(-Math.PI / 2);
+function damar(a, b) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = a; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 40; i++) { g.strokeStyle = b; g.globalAlpha = .08 + Math.random() * .14; g.lineWidth = .5 + Math.random() * 2; g.beginPath(); const y = Math.random() * 256; g.moveTo(0, y); for (let x = 0; x <= 256; x += 16) g.lineTo(x, y + Math.sin(x / 40 + i) * 4); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+/* ta\u015Flar Tavla'daki ah\u015Fap pullarla ayn\u0131: oyma desenli ah\u015Fap \xFCst y\xFCz (kabartma haritas\u0131yla ger\xE7ek oyuk), mat ah\u015Fap g\xF6vde */
+function dokuB(u) { const t = yukle.load(u, () => iste()); t.anisotropy = 8; return t; }
+const beyazM = new THREE.MeshPhysicalMaterial({ map: damar('#e2c59a', '#a8773f'), roughness: .62, clearcoat: .18, clearcoatRoughness: .4 });
+const siyahM = new THREE.MeshPhysicalMaterial({ map: doku('/img/walnut.jpg', [2, 1]), color: '#6a5040', roughness: .6, clearcoat: .2, clearcoatRoughness: .4 });
+const beyazK = new THREE.MeshPhysicalMaterial({ map: doku('/img/tv_pw.jpg'), color: '#d2b292', bumpMap: dokuB('/img/tv_pbump.png'), bumpScale: 2.2, roughness: .62, envMapIntensity: .5, clearcoat: .18, clearcoatRoughness: .4 });
+const siyahK = new THREE.MeshPhysicalMaterial({ map: doku('/img/tv_pd.jpg'), color: '#f0e0d0', bumpMap: dokuB('/img/tv_pbump2.png'), bumpScale: 2.2, roughness: .62, envMapIntensity: .5, clearcoat: .18, clearcoatRoughness: .4 });
+function govde(p) { const g = new THREE.Group(), a = new THREE.Mesh(tasG, p > 0 ? beyazM : siyahM), k = new THREE.Mesh(kapakG, p > 0 ? beyazK : siyahK); a.castShadow = a.receiveShadow = true; k.position.y = .206; k.receiveShadow = true; g.add(a, k); return g; }
+function tas(p) { const g = new THREE.Group(); g.add(govde(p));
+  if (Math.abs(p) === 2) damaYap(g, p); return g; }
+function damaYap(g, p) { if (g.userData.dama) return; g.userData.dama = true; const b = govde(p); b.position.y = .21; b.rotation.y = 1; g.add(b);
+  const t = new THREE.Mesh(new THREE.TorusGeometry(.17, .025, 8, 32).rotateX(Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#e6b84a', metalness: 1, roughness: .25 })); t.position.y = .425; g.add(t); }
+/* se\xE7im ve hedef i\u015Faretleri */
+const isaretG = new THREE.RingGeometry(.3, .44, 40).rotateX(-Math.PI / 2), noktaG = new THREE.CircleGeometry(.16, 32).rotateX(-Math.PI / 2);
+const secM = new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: .9, depthWrite: false }), hedM = new THREE.MeshBasicMaterial({ color: '#5cff8a', transparent: true, opacity: .75, depthWrite: false }),
+  zorM = new THREE.MeshBasicMaterial({ color: '#ff7a3c', transparent: true, opacity: .75, depthWrite: false }), izM = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .35, depthWrite: false });
+const isaretler = new THREE.Group(); sahne.add(isaretler);
+function isaretTemizle() { while (isaretler.children.length) isaretler.remove(isaretler.children[0]); }
+function isaret(sq, g, m, y = UST + .004) { const o = new THREE.Mesh(g, m); o.position.set(kx(sq), y, kz(sq)); isaretler.add(o); return o; }
+
+/* ---------- \xE7izim (yaln\u0131zca gerekince) ---------- */
+let istek = false; const FX = []; function iste() { if (!istek) { istek = true; requestAnimationFrame(ciz); } }
+function ciz(now) { istek = false; let d = false; for (let i = FX.length - 1; i >= 0; i--) if (!FX[i](now)) FX.splice(i, 1); if (FX.length) d = true; rnd.render(sahne, kam); if (d) iste(); }
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+function hareket(o, x1, z1, sure, yay, y1 = UST) { return new Promise((res) => { const x0 = o.position.x, z0 = o.position.z, y0 = o.position.y, t0 = performance.now();
+  FX.push((now) => { const q = Math.min(1, (now - t0) / sure), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; o.position.set(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e + Math.sin(q * Math.PI) * yay, z0 + (z1 - z0) * e); if (q >= 1) { res(); return false; } return true; }); iste(); }); }
+
+/* ---------- kamera: oyuncu kendi taraf\u0131ndan bakar ---------- */
+let bakan = 1, kamA = 0, kamH = 0; /* siyah taraf\u0131ndan bak\u0131nca harfler de d\xF6ner */
+function duzen() { const W = innerWidth, H = innerHeight; rnd.setSize(W, H, false); kam.aspect = W / H;
+  const egim = THREE.MathUtils.degToRad(W > H ? 38 : 30), tan = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2)), gen = 10.2 / 2, yuk = (W > H ? 10.4 : 11.6) / 2 * Math.cos(egim) + (W > H ? .3 : .9);
+  const d = Math.max(gen / (tan * kam.aspect), yuk / (tan * (1 - (W > H ? 70 : 150) / H)));
+  kamH = egim; const s = bakan; if (yazilar) yazilar.rotation.y = s > 0 ? 0 : Math.PI; kam.position.set(0, d * Math.cos(egim), s * d * Math.sin(egim)); kam.up.set(0, 1, 0); kam.lookAt(0, 0, s * .35); kam.updateProjectionMatrix(); iste(); }
+addEventListener('resize', duzen);
+function kamDon(s) { if (s === bakan) return; const a0 = bakan > 0 ? 0 : Math.PI, a1 = s > 0 ? 0 : Math.PI, t0 = performance.now(); bakan = s;
+  const p = kam.position.clone(), R = Math.hypot(p.x, p.z), Y = p.y;
+  FX.push((now) => { const q = Math.min(1, (now - t0) / 700), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2, a = a0 + (a1 - a0) * e; kam.position.set(Math.sin(a) * R, Y, Math.cos(a) * R); kam.lookAt(Math.sin(a) * .35, 0, Math.cos(a) * .35); if (q >= 1) duzen(); return q < 1; }); iste(); }
+
+/* ================= OYUN ================= */
+let S = yeniDurum(), M = new Array(64).fill(null), ilkS = 0, alinan = [0, 0], acik = false, sec = -1, L = [];
+const tepsi = [[], []];
+const seatOf = (yan) => (yan > 0 ? ilkS : 1 - ilkS); /* beyaz, ilk ba\u015Flayan oyuncudur */
+function kur() { for (const m of M) if (m) sahne.remove(m); for (const t of tepsi) { for (const m of t) sahne.remove(m); t.length = 0; } M = new Array(64).fill(null);
+  for (let sq = 0; sq < 64; sq++) if (S.B[sq]) { const m = tas(S.B[sq]); m.position.set(kx(sq), UST, kz(sq)); sahne.add(m); M[sq] = m; } iste(); }
+function tepsiyeKoy(m, seat, anim) { const n = tepsi[seat].length, sg = seat === ilkS ? 1 : -1, x = sg * (-4 + n * .53), z = sg * 5.3, y = -.42; /* al\u0131nan ta\u015Flar alan oyuncunun \xF6n\xFCne dizilir */
+  tepsi[seat].push(m); if (anim) return hareket(m, x, z, 420, 1.2, y); m.position.set(x, y, z); return Promise.resolve(); }
+async function oyna(h, anim) {
+  const yol = h.yol, seat = seatOf(S.yan), m = M[yol[0]], yan = S.yan;
+  /* hamlenin do\u011Frulu\u011Funu kurallardan bul (online gelenler dahil) */
+  const ok = hamleler(S.B, S.yan).find((x) => x.yol.join(',') === yol.join(',')); if (!ok) { console.warn('ge\xE7ersiz hamle', h); return; }
+  isaretTemizle(); sec = -1; const alT = ok.al.map((a) => M[a]); const terfi = uygula(S, ok);
+  M[yol[0]] = null; for (const a of ok.al) M[a] = null; M[yol[yol.length - 1]] = m; alinan[seat] += ok.al.length;
+  if (!anim) { m.position.set(kx(yol[yol.length - 1]), UST, kz(yol[yol.length - 1])); alT.forEach((t) => tepsiyeKoy(t, seat, false)); if (terfi) damaYap(m, S.B[yol[yol.length - 1]]); iste(); return; }
+  for (let i = 1; i < yol.length; i++) { const hedef = yol[i]; await hareket(m, kx(hedef), kz(hedef), ok.al.length ? 340 : 260, ok.al.length ? .55 : .12); tak(.9, ok.al.length ? .9 : 1);
+    if (ok.al.length) { const t = alT[i - 1]; titre(25); cin(520 + i * 90, .12, .06, 'triangle'); tepsiyeKoy(t, seat, true).then(() => tak(.5, 1.3)); await bekle(90); } }
+  if (terfi) { damaYap(m, S.B[yol[yol.length - 1]]); cin(784, .2, .12); cin(1175, .35, .12, 'sine', .12); A.bilgi('\u{1F451} Dama oldu!', 1500); }
+  if (ok.al.length >= 3) A.bilgi('\u{1F525} ' + ok.al.length + ' ta\u015F birden!', 1600);
+  iste(); await bekle(120); }
+
+/* ---------- dokunma ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), -UST - .1), nok = new THREE.Vector3();
+function kare(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, kam); if (!ray.ray.intersectPlane(duz, nok)) return -1; const c = Math.round(nok.x + 3.5), r = Math.round(3.5 - nok.z); return ic(r, c) ? r * 8 + c : -1; }
+function goster() { isaretTemizle(); if (!acik) return; const zorunlu = L.length && L[0].al.length;
+  if (sec < 0) { if (zorunlu) new Set(L.map((h) => h.yol[0])).forEach((sq) => isaret(sq, isaretG, zorM)); iste(); return; }
+  isaret(sec, isaretG, secM); for (const h of L) if (h.yol[0] === sec) { for (let i = 1; i < h.yol.length - 1; i++) isaret(h.yol[i], noktaG, izM); isaret(h.yol[h.yol.length - 1], noktaG, hedM, UST + .006); } iste(); }
+let kalkan = null;
+function kaldir(sq, yukari) { const m = M[sq]; if (!m) return; if (kalkan && kalkan !== m) hareket(kalkan, kalkan.position.x, kalkan.position.z, 120, 0, UST); kalkan = yukari ? m : null; hareket(m, m.position.x, m.position.z, 120, 0, yukari ? UST + .2 : UST); }
+rnd.domElement.addEventListener('pointerdown', (e) => { if (!acik) return; const sq = kare(e); if (sq < 0) return;
+  const benim = L.some((h) => h.yol[0] === sq);
+  if (sec >= 0) { const H = L.filter((h) => h.yol[0] === sec && h.yol[h.yol.length - 1] === sq); if (H.length) { const h = H[0]; kalkan = null; A.hamle({ yol: h.yol }); return; } }
+  if (benim) { if (sec >= 0) kaldir(sec, false); sec = sq; kaldir(sq, true); tak(.4, 1.6); goster(); return; }
+  if (S.B[sq] * S.yan > 0 && L.length && L[0].al.length) A.bilgi('Ta\u015F almak zorunlu: turuncu halkal\u0131 ta\u015Flardan biriyle al', 2200);
+  if (sec >= 0) kaldir(sec, false); sec = -1; goster(); });
+
+const G = { kod: 'dama', ad: 'Dama', ikon: '\u26AB', alt: 'T\xFCrk damas\u0131 \xB7 2 ki\u015Filik', taraf: ['Beyaz', 'Siyah'], renk: ['#f3e4c4', '#3a2a24'],
+  kurallar: '\u2022 Ta\u015Flar bir kare ileri ya da yana gider; geri ve \xE7apraz gitmez.<br>\u2022 Rakip ta\u015F\u0131n \xFCst\xFCnden atlay\u0131p arkas\u0131ndaki bo\u015F kareye inerek al\u0131rs\u0131n. Almak zorunludur; en \xE7ok ta\u015F alan yolu se\xE7melisin.<br>\u2022 Son s\u0131raya varan ta\u015F <b>dama</b> olur: d\xFCz \xE7izgide istedi\u011Fi kadar ileri, geri, yana gider ve uzaktan al\u0131r.<br>\u2022 Rakibin b\xFCt\xFCn ta\u015Flar\u0131n\u0131 alan ya da onu k\u0131p\u0131rdayamaz b\u0131rakan kazan\u0131r.',
+  yeni(ilk) { ilkS = ilk; S = yeniDurum(); alinan = [0, 0]; sec = -1; isaretTemizle(); G.renk[ilk] = '#f3e4c4'; G.renk[1 - ilk] = '#3a2a24'; G.taraf = ilk === 0 ? ['Beyaz', 'Siyah'] : ['Siyah', 'Beyaz']; kur(); },
+  oyna, sira: () => seatOf(S.yan), bitti: () => { const b = sonuc(S); if (!b) return null; return { kaz: b.kaz === 0 ? -1 : seatOf(b.kaz), neden: b.neden }; },
+  bot: (zor) => new Promise((r) => setTimeout(() => r({ yol: botSec({ B: S.B.slice(), yan: S.yan, sessiz: S.sessiz, n: S.n }, zor).yol }), 30)),
+  girdi(a) { acik = a; L = a ? hamleler(S.B, S.yan) : []; if (!a && sec >= 0) { kaldir(sec, false); sec = -1; } goster(); },
+  yon(seat) { const yan = seat === ilkS ? 1 : -1; if (yan !== bakan) kamDon(yan); },
+  bilgi(seat) { const yan = seat === ilkS ? 1 : -1; let n = 0; for (const p of S.B) if (p * yan > 0) n++; return (yan > 0 ? '\u26AA ' : '\u26AB ') + n + ' ta\u015F' + (alinan[seat] ? ' \xB7 ald\u0131 ' + alinan[seat] : ''); } };
+const A = cerceve(G);
+sahne.add(parlak); kur(); duzen(); document.getElementById('yuk').remove(); A.hud(); A.baslat();
+window.__dama = { parlat: () => parlat(), cer: () => cerM.map && cerM.map.image && cerM.map.image.toDataURL ? cerM.map.image.toDataURL('image/png') : null, S: () => S, hamleler: () => hamleler(S.B, S.yan), A, G, ciz: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); } };
+</script>
+</body>
+</html>
+`;
+  }
+});
+
+// src/mangala.html
+var require_mangala = __commonJS({
+  "src/mangala.html"(exports2, module2) {
+    module2.exports = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a160a">
+<title>Mangala</title>
+<style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
+</head>
+<body>
+<div id="yuk">\u{1FAA8} Mangala y\xFCkleniyor\u2026</div>
+<script src="/fs.js"></script>
+<script src="/call.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* MANGALA \u2014 kendi \xE7izimimiz: oyulmu\u015F ceviz tahta, renkli cam ta\u015Flar. \u015Earj dostu: yaln\u0131zca hareket varken \xE7izer. */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { cerceve, tak, cin, titre } from '/ikili.js';
+
+/* ================= KURALLAR =================
+   Kuyular: 0-5 birinci oyuncunun (soldan sa\u011Fa), 6 onun hazinesi; 7-12 ikinci oyuncunun, 13 onun hazinesi. Ta\u015Flar saat y\xF6n\xFCn\xFCn tersine da\u011F\u0131l\u0131r.
+   \u2022 Kuyudaki b\xFCt\xFCn ta\u015Flar al\u0131n\u0131r; ilki ayn\u0131 kuyuya b\u0131rak\u0131l\u0131r, kalanlar birer birer sonrakilere. Kuyuda tek ta\u015F varsa yan\u0131ndaki kuyuya ge\xE7er.
+   \u2022 Rakibin hazinesine ta\u015F b\u0131rak\u0131lmaz. Son ta\u015F kendi hazinene d\xFC\u015Ferse bir kez daha oynars\u0131n.
+   \u2022 Son ta\u015F rakibin kuyusundaki ta\u015F say\u0131s\u0131n\u0131 \xE7ift yaparsa o kuyudaki b\xFCt\xFCn ta\u015Flar senin olur.
+   \u2022 Son ta\u015F kendi bo\u015F kuyuna d\xFC\u015Ferse ve kar\u015F\u0131s\u0131nda ta\u015F varsa, o ta\u015Flarla birlikte hazinene al\u0131rs\u0131n.
+   \u2022 Bir oyuncunun kuyular\u0131 bo\u015Fal\u0131nca oyun biter; kuyular\u0131 bo\u015Falan, rakibin kuyular\u0131nda kalan ta\u015Flar\u0131 da al\u0131r. Hazinesinde \xE7ok ta\u015F olan kazan\u0131r. */
+const HZ = [6, 13];
+const sonra = (j, yan) => { j = (j + 1) % 14; if (j === HZ[1 - yan]) j = (j + 1) % 14; return j; };
+const kendi = (j, yan) => (yan === 0 ? j >= 0 && j <= 5 : j >= 7 && j <= 12);
+function yeniDurum() { const P = new Array(14).fill(4); P[6] = P[13] = 0; return { P, yan: 0, bitti: false }; }
+function oyna(S, i) { /* i: oynayan\u0131n kendi kuyusu 0-5 */
+  const P = S.P, yan = S.yan, idx = yan * 7 + i; let n = P[idx]; if (!n || S.bitti) return null; P[idx] = 0; const dus = []; let j = idx;
+  if (n === 1) { j = sonra(idx, yan); P[j]++; dus.push(j); } else { P[idx] = 1; dus.push(idx); for (let k = 1; k < n; k++) { j = sonra(j, yan); P[j]++; dus.push(j); } }
+  const son = j, ekstra = son === HZ[yan]; let al = null;
+  if (!ekstra) { if (!kendi(son, yan) && son !== HZ[1 - yan] && P[son] % 2 === 0) { al = { kuyu: [son], n: P[son], neden: 'cift' }; P[HZ[yan]] += P[son]; P[son] = 0; }
+    else if (kendi(son, yan) && P[son] === 1 && P[12 - son] > 0) { const k = 12 - son; al = { kuyu: [k, son], n: P[k] + 1, neden: 'bos' }; P[HZ[yan]] += P[k] + 1; P[k] = 0; P[son] = 0; } }
+  let bitis = null; const t0 = P.slice(0, 6).reduce((a, b) => a + b, 0), t1 = P.slice(7, 13).reduce((a, b) => a + b, 0);
+  if (!t0 || !t1) { const bos = !t0 ? 0 : 1, kuyu = []; for (let k = 0; k < 6; k++) { const q = (1 - bos) * 7 + k; if (P[q]) kuyu.push(q); } bitis = { kim: bos, kuyu, n: !t0 ? t1 : t0 }; P[HZ[bos]] += bitis.n; for (const q of kuyu) P[q] = 0; S.bitti = true; }
+  if (!ekstra && !S.bitti) S.yan = 1 - yan;
+  return { idx, dus, ekstra, al, bitis, yan }; }
+const oynanir = (S) => { const L = []; for (let i = 0; i < 6; i++) if (S.P[S.yan * 7 + i]) L.push(i); return L; };
+
+/* ---------- bilgisayar: alfa-beta (ayn\u0131 oyuncu tekrar oynarsa i\u015Faret de\u011Fi\u015Fmez) ---------- */
+function ara(S, der, a, b) { if (S.bitti || der <= 0) { const y = S.yan; return (S.P[HZ[y]] - S.P[HZ[1 - y]]) * 10 + (S.bitti ? (S.P[HZ[y]] > S.P[HZ[1 - y]] ? 500 : S.P[HZ[y]] < S.P[HZ[1 - y]] ? -500 : 0) : 0); }
+  let en = -1e9; for (const i of oynanir(S)) { const T = { P: S.P.slice(), yan: S.yan, bitti: false }, r = oyna(T, i); const v = r.ekstra && !T.bitti ? ara(T, der - 1, a, b) : -ara(T, der - 1, -b, -a);
+    if (v > en) en = v; if (v > a) a = v; if (a >= b) break; } return en; }
+function botSec(S, zor) { const L = oynanir(S); if (zor === 'kolay' && Math.random() < .4) return L[Math.floor(Math.random() * L.length)];
+  const der = zor === 'kolay' ? 2 : zor === 'orta' ? 5 : 8; let en = -1e9, sec = L[0];
+  for (const i of L) { const T = { P: S.P.slice(), yan: S.yan, bitti: false }, r = oyna(T, i); const v = (r.ekstra && !T.bitti ? ara(T, der - 1, -1e9, 1e9) : -ara(T, der - 1, -1e9, 1e9)) + Math.random() * 2; if (v > en) { en = v; sec = i; } } return sec; }
+
+/* ================= 3D ================= */
+const rnd = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+rnd.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rnd.shadowMap.enabled = true; rnd.shadowMap.type = THREE.PCFSoftShadowMap; rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = 1.05;
+document.body.appendChild(rnd.domElement);
+const sahne = new THREE.Scene(); sahne.background = new THREE.Color('#1c0e06');
+const pm = new THREE.PMREMGenerator(rnd); sahne.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .6;
+const kam = new THREE.PerspectiveCamera(36, 1, .1, 200);
+sahne.add(new THREE.HemisphereLight('#fff2dc', '#2a160a', .55));
+const gunes = new THREE.DirectionalLight('#fff0d6', 2.1); gunes.position.set(-5, 13, 6); gunes.castShadow = true; gunes.shadow.mapSize.set(1024, 1024);
+Object.assign(gunes.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 }); gunes.shadow.bias = -.0006; gunes.shadow.radius = 3; sahne.add(gunes);
+const yukle = new THREE.TextureLoader(); function doku(u, tekrar) { const t = yukle.load(u, () => iste()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (tekrar) t.repeat.set(tekrar[0], tekrar[1]); return t; }
+const masa = new THREE.Mesh(new THREE.PlaneGeometry(70, 70).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: doku('/img/felt.jpg', [3, 3]), color: '#c9d8c4', roughness: .55 }));
+masa.position.y = -.62; masa.receiveShadow = true; sahne.add(masa);
+
+/* kuyu ve hazine yerleri */
+const AR = 1.56, KZ = 1.08, KR = .56;
+const kuyuXZ = (j) => j === 6 ? [5.75, 0] : j === 13 ? [-5.75, 0] : j < 6 ? [-3.9 + j * AR, KZ] : [3.9 - (j - 7) * AR, -KZ];
+/* oyulmu\u015F tahta: delikli \u015Fekil + i\xE7ine oyuk kaseler */
+const tahtaM = new THREE.MeshPhysicalMaterial({ map: doku('/img/walnut_photo.jpg', [.16, .1]), color: '#c88a5c', roughness: .36, clearcoat: .65, clearcoatRoughness: .22 });
+const icM = new THREE.MeshPhysicalMaterial({ map: doku('/img/walnut_photo.jpg', [1.4, 1]), color: '#7a4a2c', roughness: .55, clearcoat: .3, side: THREE.BackSide });
+{ const W = 13.6, D = 4.7, r = 1.6, s = new THREE.Shape(); s.moveTo(-W / 2 + r, -D / 2); s.lineTo(W / 2 - r, -D / 2); s.quadraticCurveTo(W / 2, -D / 2, W / 2, -D / 2 + r); s.lineTo(W / 2, D / 2 - r); s.quadraticCurveTo(W / 2, D / 2, W / 2 - r, D / 2); s.lineTo(-W / 2 + r, D / 2); s.quadraticCurveTo(-W / 2, D / 2, -W / 2, D / 2 - r); s.lineTo(-W / 2, -D / 2 + r); s.quadraticCurveTo(-W / 2, -D / 2, -W / 2 + r, -D / 2);
+  for (let j = 0; j < 14; j++) { const [x, z] = kuyuXZ(j), h = new THREE.Path(); if (j === 6 || j === 13) { const hw = .62, hl = 1.55; h.absarc(x, -z + hl - hw, hw, 0, Math.PI, false); h.absarc(x, -z - hl + hw, hw, Math.PI, Math.PI * 2, false); } else h.absarc(x, -z, KR, 0, Math.PI * 2, true); s.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 3, curveSegments: 40 }); g.rotateX(-Math.PI / 2); g.translate(0, -.5, 0);
+  const m = new THREE.Mesh(g, tahtaM); m.castShadow = m.receiveShadow = true; sahne.add(m);
+  for (let j = 0; j < 14; j++) { const [x, z] = kuyuXZ(j), hz = j === 6 || j === 13; const k = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), icM);
+    k.scale.set(hz ? .62 : KR, .4, hz ? 1.55 : KR); k.position.set(x, .08, z); k.receiveShadow = true; sahne.add(k); } }
+const TABAN = -.24; /* kase dibine yak\u0131n ta\u015F y\xFCksekli\u011Fi */
+
+/* ta\u015Flar: renkli cam \xE7ak\u0131l */
+const RENK = ['#2f7de1', '#e23b3b', '#25b04a', '#f2c230', '#8e44c9', '#f07a24', '#14b3b8', '#e04f9b'];
+const tasMat = RENK.map((c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, metalness: 0, sheen: .4, sheenColor: new THREE.Color('#ffffff'), envMapIntensity: 1.2 }));
+const tasG = new THREE.SphereGeometry(.2, 20, 14); tasG.scale(1, .66, .9); /* iri, belirgin cam ta\u015F */
+const TAS = []; for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(tasG, tasMat[i % 8]); m.castShadow = true; m.rotation.y = Math.random() * 6.28; sahne.add(m); TAS.push(m); }
+let ICI = Array.from({ length: 14 }, () => []); /* her kuyudaki ta\u015F nesneleri */
+function yuva(j, k) { const [x, z] = kuyuXZ(j); if (j === 6 || j === 13) { const sat = Math.floor(k / 3), s = k % 3, kat = Math.floor(sat / 8); return [x + (s - 1) * .36 + (kat % 2) * .14, TABAN + .04 + kat * .16, z + ((sat % 8) - 3.5) * .36]; }
+  const kat = Math.floor(k / 7), q = k % 7, a = q * 2.399 + kat * .7, r = q === 0 ? 0 : .2 + Math.sqrt(q) * .07; return [x + Math.cos(a) * r, TABAN + .03 + kat * .15 + (r * r * .45), z + Math.sin(a) * r]; }
+function dizKuyu(j) { ICI[j].forEach((m, k) => { const [x, y, z] = yuva(j, k); m.position.set(x, y, z); }); }
+
+/* say\u0131lar: her kuyunun yan\u0131nda, okunakl\u0131 */
+function sayiSprite() { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(.62, .62, 1); s.renderOrder = 5; s.userData = { c, t, v: -1 }; sahne.add(s); return s; }
+const SAYI = Array.from({ length: 14 }, (_, j) => { const s = sayiSprite(), [x, z] = kuyuXZ(j); if (j === 6 || j === 13) s.position.set(x, 1.0, 0); else s.position.set(x, .45, z + (j < 6 ? 1 : -1) * .95); return s; });
+function sayiYaz(j, v, parla) { const s = SAYI[j], u = s.userData; if (u.v === v && u.p === parla) return; u.v = v; u.p = parla; const g = u.c.getContext('2d'); g.clearRect(0, 0, 128, 128);
+  g.fillStyle = parla ? 'rgba(255,211,77,.95)' : 'rgba(30,14,6,.78)'; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = parla ? '#fff' : '#c99a62'; g.stroke();
+  g.fillStyle = parla ? '#3b2206' : '#fff3d6'; g.font = '900 58px -apple-system,Segoe UI,Roboto,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), 64, 68); u.t.needsUpdate = true; }
+function sayilar() { for (let j = 0; j < 14; j++) sayiYaz(j, S.P[j], acik && kendi(j, S.yan) && S.P[j] > 0); iste(); }
+/* oynanabilir kuyu \u0131\u015F\u0131\u011F\u0131 */
+const halkaM = new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: .75, depthWrite: false });
+const HALKA = Array.from({ length: 14 }, (_, j) => { const [x, z] = kuyuXZ(j), m = new THREE.Mesh(new THREE.RingGeometry(KR + .02, KR + .12, 40).rotateX(-Math.PI / 2), halkaM); m.position.set(x, .095, z); m.visible = false; sahne.add(m); return m; });
+
+/* ---------- \xE7izim ---------- */
+let istek = false; const FX = []; function iste() { if (!istek) { istek = true; requestAnimationFrame(ciz); } }
+function ciz(now) { istek = false; for (let i = FX.length - 1; i >= 0; i--) if (!FX[i](now)) FX.splice(i, 1); rnd.render(sahne, kam); if (FX.length) iste(); }
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+function ucur(m, x1, y1, z1, sure, yay) { return new Promise((res) => { const x0 = m.position.x, y0 = m.position.y, z0 = m.position.z, t0 = performance.now();
+  FX.push((now) => { const q = Math.min(1, (now - t0) / sure), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; m.position.set(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e + Math.sin(q * Math.PI) * yay, z0 + (z1 - z0) * e); if (q >= 1) { res(); return false; } return true; }); iste(); }); }
+
+/* ---------- kamera: dikey ekranda tahta boyuna durur, kendi kuyular\u0131n sa\u011Fda, hazinen yukar\u0131da ---------- */
+let bakan = 0;
+function duzen() { const W = innerWidth, H = innerHeight, dik = H > W; rnd.setSize(W, H, false); kam.aspect = W / H; const tan = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2)), s = bakan === 0 ? 1 : -1;
+  if (dik) { const eg = THREE.MathUtils.degToRad(16), d = Math.max(3.55 / (tan * kam.aspect), 7.3 / (tan * (1 - 170 / H))); kam.position.set(-s * d * Math.sin(eg), d * Math.cos(eg), 0); kam.up.set(0, 1, 0); kam.lookAt(-s * .25, 0, 0); }
+  else { const eg = THREE.MathUtils.degToRad(34), d = Math.max(7.25 / (tan * kam.aspect), 3.4 / (tan * (1 - 90 / H))); kam.position.set(0, d * Math.cos(eg), s * d * Math.sin(eg)); kam.up.set(0, 1, 0); kam.lookAt(0, 0, s * .3); }
+  kam.updateProjectionMatrix(); iste(); }
+addEventListener('resize', duzen);
+
+/* ================= OYUN ================= */
+let S = yeniDurum(), ilkS = 0, acik = false;
+const yanOf = (seat) => (seat === ilkS ? 0 : 1), seatOf = (yan) => (yan === 0 ? ilkS : 1 - ilkS);
+function kur() { ICI = Array.from({ length: 14 }, () => []); let t = 0; for (let j = 0; j < 14; j++) for (let k = 0; k < S.P[j]; k++) ICI[j].push(TAS[t++]); for (let j = 0; j < 14; j++) dizKuyu(j); sayilar(); }
+async function oynaG(h, anim) { const i = h.k; const yan = S.yan, seat = seatOf(yan); const r = oyna(S, i); if (!r) { console.warn('ge\xE7ersiz', h); return; }
+  HALKA.forEach((m) => (m.visible = false));
+  if (!anim) { kur(); return; }
+  /* kuyudaki ta\u015Flar\u0131 avu\xE7la */
+  const el = ICI[r.idx].splice(0); const [ax, az] = kuyuXZ(r.idx); tak(.6, .8);
+  await Promise.all(el.map((m, k) => ucur(m, ax + (k % 3 - 1) * .14, .9 + Math.floor(k / 3) * .1, az + (Math.floor(k / 3) % 2) * .1, 260, 0)));
+  for (let k = 0; k < r.dus.length; k++) { const j = r.dus[k], m = el[k]; ICI[j].push(m); const [x, y, z] = yuva(j, ICI[j].length - 1);
+    await ucur(m, x, y, z, 210, .5); tak(.75, j === HZ[yan] ? .75 : 1.05 + Math.random() * .2, 0, 1.6); sayiYaz(j, ICI[j].length, false); sayiYaz(r.idx, ICI[r.idx].length, false); iste(); }
+  if (r.ekstra) { A.bilgi('\u{1F3AF} Hazineye d\xFC\u015Ft\xFC \xB7 Bir daha oyna!', 1800); cin(880, .18, .1); cin(1175, .25, .1, 'sine', .1); }
+  const topla = async (kuyular, hedef) => { const H = []; for (const q of kuyular) H.push(...ICI[q].splice(0)); for (const m of H) { ICI[hedef].push(m); const [x, y, z] = yuva(hedef, ICI[hedef].length - 1); ucur(m, x, y, z, 520, 1.4); await bekle(45); } await bekle(560); tak(.9, .7); };
+  if (r.al) { await bekle(200); A.bilgi(r.al.neden === 'cift' ? '\u{1F4B0} \xC7ift yapt\u0131n \xB7 ' + r.al.n + ' ta\u015F senin!' : '\u{1F4B0} Bo\u015F kuyu \xB7 kar\u015F\u0131daki ' + (r.al.n - 1) + ' ta\u015F + 1 senin!', 1900); titre(30); cin(660, .15, .1); cin(990, .3, .1, 'sine', .12); await topla(r.al.kuyu, HZ[yan]); }
+  if (r.bitis) { await bekle(250); await topla(r.bitis.kuyu, HZ[r.bitis.kim]); }
+  dizKuyu(HZ[0]); dizKuyu(HZ[1]); sayilar(); await bekle(150); }
+
+/* ---------- dokunma ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), nok = new THREE.Vector3();
+rnd.domElement.addEventListener('pointerdown', (e) => { if (!acik) return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, kam); if (!ray.ray.intersectPlane(duz, nok)) return;
+  let en = -1, ed = 1e9; for (let k = 0; k < 6; k++) { const j = S.yan * 7 + k, [x, z] = kuyuXZ(j), d = Math.hypot(nok.x - x, nok.z - z); if (d < ed) { ed = d; en = k; } }
+  if (ed > .95) return; if (!S.P[S.yan * 7 + en]) { A.bilgi('Bu kuyu bo\u015F', 1200); return; } A.hamle({ k: en }); });
+
+const G = { kod: 'mangala', ad: 'Mangala', ikon: '\u{1FAA8}', alt: 'Geleneksel T\xFCrk zek\xE2 oyunu \xB7 2 ki\u015Filik', taraf: ['1. Oyuncu', '2. Oyuncu'], renk: ['#ffd34d', '#9fd8f5'],
+  kurallar: '\u2022 Kendi taraf\u0131ndaki bir kuyuya dokun: ta\u015Flar al\u0131n\u0131r, ilki ayn\u0131 kuyuya, kalanlar sa\u011Fa do\u011Fru birer birer b\u0131rak\u0131l\u0131r (kuyuda tek ta\u015F varsa yan kuyuya ge\xE7er).<br>\u2022 Son ta\u015F <b>kendi hazinene</b> d\xFC\u015Ferse bir kez daha oynars\u0131n.<br>\u2022 Son ta\u015F rakibin kuyusunu <b>\xE7ift</b> yaparsa o kuyudaki ta\u015Flar\u0131n hepsi senin.<br>\u2022 Son ta\u015F kendi <b>bo\u015F</b> kuyuna d\xFC\u015Ferse kar\u015F\u0131s\u0131ndaki ta\u015Flar\u0131 da al\u0131rs\u0131n.<br>\u2022 Bir taraf bo\u015Fal\u0131nca oyun biter; kuyular\u0131 bo\u015Falan, rakipte kalan ta\u015Flar\u0131 da al\u0131r. Hazinesi dolu olan kazan\u0131r.',
+  yeni(ilk) { ilkS = ilk; S = yeniDurum(); kur(); },
+  oyna: oynaG, sira: () => seatOf(S.yan),
+  bitti() { if (!S.bitti) return null; const a = S.P[HZ[0]], b = S.P[HZ[1]]; return { kaz: a === b ? -1 : seatOf(a > b ? 0 : 1), neden: 'Hazine: ' + Math.max(a, b) + ' \u2013 ' + Math.min(a, b) }; },
+  bot: (zor) => new Promise((r) => setTimeout(() => r({ k: botSec({ P: S.P.slice(), yan: S.yan, bitti: S.bitti }, zor) }), 30)),
+  girdi(a) { acik = a; for (let j = 0; j < 14; j++) HALKA[j].visible = a && kendi(j, S.yan) && S.P[j] > 0; sayilar(); },
+  yon(seat) { const y = yanOf(seat); if (y !== bakan) { bakan = y; duzen(); } },
+  bilgi(seat) { return '\u{1F4B0} Hazine ' + S.P[HZ[yanOf(seat)]]; } };
+const A = cerceve(G);
+kur(); duzen(); document.getElementById('yuk').remove(); A.hud(); A.baslat();
+window.__mangala = { S: () => S, A, G, ciz: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); } };
+</script>
+</body>
+</html>
+`;
+  }
+});
+
+// src/ikili.js.txt
+var require_ikili_js = __commonJS({
+  "src/ikili.js.txt"(exports2, module2) {
+    module2.exports = `/* Aile Oyunlar\u0131 \u2014 iki ki\u015Filik masa oyunlar\u0131 (Dama, Mangala) i\xE7in ortak \xE7er\xE7eve:
+   giri\u015F ekran\u0131 (bilgisayara kar\u015F\u0131 / online / ayn\u0131 telefonda), \xFCst bilgi, oyun sonu, online masa, davet, g\xF6r\xFCnt\xFCl\xFC g\xF6r\xFC\u015Fme, puan.
+   Oyunun kendisi (kurallar, 3D tahta, bilgisayar oyuncusu) her oyunun kendi sayfas\u0131nda. */
+const $ = (i) => document.getElementById(i);
+export const LSg = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+export const LSs = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+export function myPid() { let p = LSg('ao_pid'); if (!p) { p = Math.random().toString(36).slice(2, 12); LSs('ao_pid', p); } return p; }
+export function myName() { return LSg('tb_name') || ''; }
+
+/* ---------- ses: k\u0131sa, telefonda duyulan tahta/ta\u015F sesleri ---------- */
+let AC = null;
+export function sesAc() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); } catch (e) {} }
+['pointerdown', 'touchend', 'keydown'].forEach((e) => addEventListener(e, sesAc, { passive: true }));
+export let SES = LSg('ikili_ses') !== '0';
+export function tak(hacim = 1, perde = 1, gec = 0, sert = 1) { if (!SES || !AC || AC.state !== 'running') return; const t = AC.currentTime + gec, sr = AC.sampleRate, n = Math.floor(sr * .12), b = AC.createBuffer(1, n, sr), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) { const q = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - q, 6 * sert) + Math.sin(i / sr * 2 * Math.PI * 900 * perde) * Math.pow(1 - q, 9) * .8; }
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1500 * perde; f.Q.value = 1.4; v.gain.value = .9 * hacim; s.connect(f).connect(v).connect(AC.destination); s.start(t); }
+export function cin(f = 880, sure = .25, hacim = .12, tip = 'sine', gec = 0) { if (!SES || !AC || AC.state !== 'running') return; const t = AC.currentTime + gec, o = AC.createOscillator(), v = AC.createGain(); o.type = tip; o.frequency.setValueAtTime(f, t); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(hacim, t + .01); v.gain.exponentialRampToValueAtTime(.0001, t + sure); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + sure + .02); }
+export const titre = (d) => { try { if (navigator.vibrate) navigator.vibrate(d); } catch (x) {} };
+
+const CSS = \`
+html,body{margin:0;height:100%;overflow:hidden;background:#2a160a;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+html,body{position:fixed;inset:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ib{border:0;border-radius:14px;padding:7px 10px;font-size:18px;font-weight:900;background:linear-gradient(180deg,#ffe08a,#f2bf4a);color:#3b2a1d;box-shadow:0 4px 0 #a5762a;cursor:pointer;font-family:inherit}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 #a5762a}
+#iU{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 8px);display:flex;align-items:center;gap:8px;padding:0 10px;z-index:3}
+#iU .bos{flex:1}
+.oc{display:flex;align-items:center;gap:7px;background:linear-gradient(180deg,#24100a,#3a1e0e);border:3px solid #a87656;border-radius:16px;padding:4px 10px 4px 4px;color:#fff3d6;min-width:0;max-width:38vw;box-shadow:0 4px 10px rgba(0,0,0,.4);transition:box-shadow .2s,border-color .2s}
+.oc.sira{border-color:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.45),0 4px 14px rgba(0,0,0,.5)}
+.oc .av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#3b2206;flex:none;font-size:15px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.oc .ad{font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc .bl{font-size:12px;font-weight:800;color:#ffd34d;white-space:nowrap}
+.oc .yz{min-width:0}
+#iA{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;z-index:3;pointer-events:none}
+#iBilgi{background:rgba(20,10,4,.82);color:#fff3d6;border:2px solid #a87656;border-radius:14px;padding:7px 14px;font-weight:800;font-size:14px;max-width:88vw;text-align:center;opacity:0;transition:opacity .25s}
+#iBilgi.on{opacity:1}
+.ekran{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(15,7,2,.72);padding:16px}
+.ekran.on{display:flex}
+.kart{width:100%;max-width:360px;background:linear-gradient(180deg,#fff7e6,#f3dfb8);border:4px solid #a87656;border-radius:22px;padding:18px 16px;color:#3b2a1d;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.kart h1{margin:0 0 4px;font-size:30px;font-weight:900;letter-spacing:.5px}
+.kart p{margin:4px 0 12px;font-weight:700;color:#7a5a3a;font-size:14px}
+.kart .bt{display:block;width:100%;margin:9px 0;padding:13px 10px;border:0;border-radius:16px;font-size:17px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.kart .bt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bt.y{background:linear-gradient(180deg,#36c46e,#13803f)} .bt.m{background:linear-gradient(180deg,#4a8fe8,#2559b8)} .bt.t{background:linear-gradient(180deg,#e8a33a,#b86d12)} .bt.g{background:linear-gradient(180deg,#9a8574,#6b5646)}
+.seg{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}
+.seg button{flex:1;border:2px solid #c99a62;background:#fffaf0;color:#7a5a3a;border-radius:12px;padding:7px 4px;font-weight:900;font-size:14px;font-family:inherit}
+.seg button.on{background:#ffd34d;border-color:#b8860b;color:#3b2206}
+#iSon h1{font-size:34px} #iSon .ik{font-size:64px;line-height:1;margin-bottom:6px}
+#iKur{font-size:12.5px;color:#7a5a3a;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;margin:6px 0 2px;line-height:1.35;display:none}
+#iKur.on{display:block}
+#aoBdB{top:auto!important;left:auto!important;right:calc(env(safe-area-inset-right) + 12px)!important;bottom:calc(env(safe-area-inset-bottom) + 14px)!important}
+\`;
+
+/* oyun: { kod:'dama', ad:'Dama', ikon:'\u26AB', kurallar:'\u2026', renk:['#..','#..'], taraf:['Beyaz','Siyah'],
+   yeni(ilk), oyna(h, anim) \u2192 Promise, sira(), bitti() \u2192 null|{kaz,neden}, bot(zor) \u2192 Promise<h>, girdi(acik), yon(seat), bilgi(seat) \u2192 k\u0131sa metin } */
+export function cerceve(G) {
+  const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  const div = document.createElement('div'); div.innerHTML = \`
+<div id="iU"><button class="ib" id="iCik" title="\xC7\u0131k">\u{1F6AA}</button>
+  <div class="oc" id="o0"><div class="av"></div><div class="yz"><div class="ad"></div><div class="bl"></div></div></div><div class="bos"></div>
+  <div class="oc" id="o1"><div class="av"></div><div class="yz"><div class="ad"></div><div class="bl"></div></div></div>
+  <button class="ib" id="iSes">\u{1F50A}</button></div>
+<div id="iA"><div id="iBilgi"></div></div>
+<div class="ekran on" id="iBas"><div class="kart"><div style="font-size:52px;line-height:1">\${G.ikon}</div><h1>\${G.ad}</h1><p>\${G.alt}</p>
+  <div class="seg" id="iZor"><button data-z="kolay">Kolay</button><button data-z="orta">Orta</button><button data-z="zor">Zor</button></div>
+  <button class="bt y" id="iBot">\u{1F916} Bilgisayara Kar\u015F\u0131</button>
+  <button class="bt m" id="iOn">\u{1F310} Online Oyna (Davet Et)</button>
+  <button class="bt t" id="iIki">\u{1F465} Ayn\u0131 Telefonda \u0130ki Ki\u015Fi</button>
+  <button class="bt g" id="iKurB">\u{1F4D6} Nas\u0131l Oynan\u0131r?</button><div id="iKur">\${G.kurallar}</div>
+  <button class="bt g" id="iBasCik">\u{1F3E0} Ana Men\xFC</button></div></div>
+<div class="ekran" id="iBekle"><div class="kart"><div style="font-size:46px">\u23F3</div><h1 style="font-size:24px">Rakip Bekleniyor</h1><p id="iBkY">Arkada\u015F\u0131na davet g\xF6nder; linke dokununca masaya gelir.</p>
+  <button class="bt y" id="iDavet">\u{1F4E8} Davet G\xF6nder</button><button class="bt g" id="iBkCik">\u{1F3E0} Vazge\xE7</button></div></div>
+<div class="ekran" id="iSon"><div class="kart"><div class="ik" id="iSonI">\u{1F3C6}</div><h1 id="iSonB">Kazand\u0131n!</h1><p id="iSonA"></p>
+  <button class="bt y" id="iYeni">\u{1F195} Yeni Oyun</button><button class="bt g" id="iSonCik">\u{1F3E0} Oyundan \xC7\u0131k</button></div></div>\`;
+  document.body.appendChild(div);
+
+  const Q = new URLSearchParams(location.search), MID = Q.get('m');
+  const K = { mod: null, zor: ['kolay', 'orta', 'zor'].includes(LSg(G.kod + '_zor')) ? LSg(G.kod + '_zor') : 'orta', ad: ['Sen', 'Bilgisayar'], ben: 0, mesgul: false, puanli: false, bittiG: false };
+  const NET = { id: null, ben: -1, seats: [], es: null, no: -1, n: 0, kuyruk: [], cagri: '' };
+  let bT = 0;
+  function bilgi(t, sure) { const e = $('iBilgi'); e.textContent = t; e.classList.add('on'); clearTimeout(bT); if (sure !== 0) bT = setTimeout(() => e.classList.remove('on'), sure || 2600); }
+  function zorBoya() { document.querySelectorAll('#iZor button').forEach((b) => b.classList.toggle('on', b.dataset.z === K.zor)); }
+  zorBoya(); $('iZor').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; K.zor = b.dataset.z; LSs(G.kod + '_zor', K.zor); zorBoya(); };
+  $('iKurB').onclick = () => $('iKur').classList.toggle('on');
+  const sesBoya = () => { $('iSes').textContent = SES ? '\u{1F50A}' : '\u{1F507}'; }; sesBoya();
+  $('iSes').onclick = (e) => { e.stopPropagation(); SES = !SES; LSs('ikili_ses', SES ? '1' : '0'); sesBoya(); };
+
+  function hud() { const s = G.sira(); [0, 1].forEach((i) => { const o = $('o' + i); o.querySelector('.av').textContent = (K.ad[i] || '?').charAt(0).toLocaleUpperCase('tr'); o.querySelector('.av').style.background = G.renk[i];
+      o.querySelector('.ad').textContent = K.ad[i] || ''; o.querySelector('.bl').textContent = G.bilgi(i); o.classList.toggle('sira', !K.bittiG && s === i); });
+    /* kendi oyuncun hep solda */ const sol = K.mod === 'online' ? Math.max(0, NET.ben) : 0; $('iU').insertBefore($('o' + sol), $('iU').children[1]); }
+  const yerelMi = (s) => K.mod === 'iki' || (K.mod === 'bot' && s === 0) || (K.mod === 'online' && s === NET.ben);
+
+  /* s\u0131radaki hamleyi bekle: yerel oyuncuysa dokunmay\u0131 a\xE7, bilgisayarsa d\xFC\u015F\xFCn, online rakipse bekle */
+  function sonraki() { hud(); const b = G.bitti(); if (b) return sonGoster(b); const s = G.sira();
+    if (yerelMi(s)) { if (K.mod === 'iki') G.yon(s); G.girdi(true); bilgi(K.mod === 'iki' ? 'S\u0131ra: ' + K.ad[s] : 'S\u0131ra sende', 1600); }
+    else if (K.mod === 'bot') { G.girdi(false); bilgi('Bilgisayar d\xFC\u015F\xFCn\xFCyor\u2026', 0); const t0 = performance.now();
+      G.bot(K.zor).then((h) => setTimeout(() => { $('iBilgi').classList.remove('on'); uygula(h, true); }, Math.max(0, 650 - (performance.now() - t0)))); }
+    else { G.girdi(false); const o = NET.seats[s]; bilgi(o && !o.online ? o.name + ' ba\u011Flant\u0131s\u0131 koptu, bekleniyor\u2026' : 'S\u0131ra: ' + (K.ad[s] || 'Rakip'), 0); netAkit(); } }
+  async function uygula(h, anim) { K.mesgul = true; G.girdi(false); await G.oyna(h, anim); K.mesgul = false; sonraki(); }
+  /* oyunun kendisi yerel oyuncunun hamlesini buraya verir */
+  function hamle(h) { if (K.mesgul || K.bittiG || !yerelMi(G.sira())) return false;
+    if (K.mod === 'online') { const i = NET.n; NET.n++; npost('hamle', { id: NET.id, no: NET.no, i, h }).then((r) => { if (r && r.error && r.hamleler) { /* s\u0131ra kar\u0131\u015Ft\u0131ysa masadan yeniden kur */ netKur(NET.no, r.hamleler); } }); }
+    uygula(h, true); return true; }
+
+  function sonGoster(b) { K.bittiG = true; G.girdi(false); hud(); const ben = K.mod === 'online' ? NET.ben : 0;
+    const kazandim = K.mod !== 'iki' && b.kaz === ben, ber = b.kaz < 0;
+    $('iSonI').textContent = ber ? '\u{1F91D}' : K.mod === 'iki' ? '\u{1F3C6}' : kazandim ? '\u{1F3C6}' : '\u{1F614}';
+    $('iSonB').textContent = ber ? 'Berabere' : K.mod === 'iki' ? K.ad[b.kaz] + ' Kazand\u0131!' : kazandim ? 'Kazand\u0131n!' : 'Kaybettin';
+    $('iSonA').textContent = (b.neden || '') + (K.mod === 'bot' && kazandim ? ' \xB7 +' + ({ kolay: 5, orta: 10, zor: 15 }[K.zor]) + ' puan' : K.mod === 'online' && kazandim ? ' \xB7 +20 puan' : '');
+    if (!ber && K.mod !== 'iki') { if (kazandim) { cin(660, .2, .14); cin(880, .25, .14, 'sine', .15); cin(1320, .4, .12, 'sine', .3); titre([40, 60, 40]); } else cin(330, .5, .12, 'triangle'); }
+    if (K.mod === 'bot' && !K.puanli && myName() && window.AO_PUAN) { K.puanli = true; AO_PUAN.ekle({ name: myName(), g: G.kod, k: kazandim ? 'win' : 'lose', p: kazandim ? ({ kolay: 5, orta: 10, zor: 15 }[K.zor] || 10) : 0 }); }
+    if (K.mod === 'online' && NET.id) npost('bitti', { id: NET.id, no: NET.no, kaz: b.kaz });
+    setTimeout(() => $('iSon').classList.add('on'), 900); }
+
+  function basla(mod) { K.mod = mod; K.bittiG = false; K.puanli = false; $('iBas').classList.remove('on'); $('iSon').classList.remove('on');
+    K.ad = mod === 'iki' ? ['1. Oyuncu', '2. Oyuncu'] : [myName() || 'Sen', 'Bilgisayar']; if (mod === 'iki') K.ad = G.taraf.slice();
+    const ilk = 0; G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
+  function cik() { const git = () => { location.href = '/'; }; if (K.mod === 'online' && NET.id) Promise.race([npost('ayril', { id: NET.id }), new Promise((r) => setTimeout(r, 1500))]).then(git); else git(); }
+  $('iCik').onclick = (e) => { e.stopPropagation(); if (!K.mod) return cik(); (window.AO_SOR || ((a, b, c) => { if (confirm(a)) c(); }))('Oyundan \xE7\u0131k\u0131ls\u0131n m\u0131?', K.mod === 'online' && !K.bittiG ? 'Online oyunu yar\u0131da b\u0131rak\u0131rsan ' + G.ad + ' puan\u0131ndan 10 d\xFC\u015Fer.' : '', cik); };
+  $('iBasCik').onclick = $('iSonCik').onclick = $('iBkCik').onclick = cik;
+  $('iBot').onclick = () => basla('bot'); $('iIki').onclick = () => basla('iki'); $('iOn').onclick = () => netAc();
+  $('iYeni').onclick = () => { if (K.mod === 'online') { $('iYeni').textContent = '\u23F3'; npost('yeni', { id: NET.id }); return; } basla(K.mod); };
+
+  /* ---------- online ---------- */
+  function npost(act, body) { body = body || {}; body.pid = myPid(); body.name = myName() || 'Oyuncu'; return fetch('/api/' + G.kod + '/' + act, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ error: 'Ba\u011Flant\u0131 kurulamad\u0131.' })); }
+  function isimIste() { let n = myName(); if (!n) { n = (prompt('Ad\u0131n ne? (rakibin bu ad\u0131 g\xF6recek)') || '').trim().slice(0, 20); if (!n) return false; LSs('tb_name', n); } return true; }
+  function netAc() { if (!isimIste()) return; npost('create', {}).then((r) => { if (!r || !r.ok) return bilgi((r && r.error) || 'Masa a\xE7\u0131lamad\u0131.'); history.replaceState(null, '', '/' + G.kod + '?m=' + r.id); netBaglan(r.id); }); }
+  function netKatil(id) { if (!isimIste()) return; npost('join', { id }).then((r) => { if (!r || !r.ok) { $('iBas').classList.add('on'); history.replaceState(null, '', '/' + G.kod); return bilgi((r && r.error) || 'Masaya girilemedi.'); } netBaglan(id); }); }
+  const davetLink = () => location.origin + '/' + G.kod + '?m=' + NET.id;
+  $('iDavet').onclick = () => { const l = davetLink(), t = G.ikon + ' ' + G.ad + ' oynayal\u0131m! Bu linke dokun, masaya gel: ' + l; if (window.AO_DAVET && AO_DAVET.sheet) AO_DAVET.sheet('\u{1F4E8} Davet Et', t, l, G.ad, false); else if (navigator.share) navigator.share({ text: t }).catch(() => {}); else location.href = 'https://wa.me/?text=' + encodeURIComponent(t); };
+  function netBaglan(id) { NET.id = id; K.mod = 'online'; $('iBas').classList.remove('on'); $('iBekle').classList.add('on'); if (NET.es) NET.es.close();
+    const es = NET.es = new EventSource('/' + G.kod + '/events?id=' + encodeURIComponent(id) + '&pid=' + encodeURIComponent(myPid()));
+    es.addEventListener('masa', (ev) => { try { netMasa(JSON.parse(ev.data)); } catch (x) { console.error(x); } });
+    es.addEventListener('hamle', (ev) => { try { const d = JSON.parse(ev.data); if (d.no === NET.no && d.i >= NET.n) { NET.kuyruk.push(d); netAkit(); } } catch (x) {} });
+    es.addEventListener('yok', () => { es.close(); NET.id = null; K.mod = null; $('iBekle').classList.remove('on'); $('iBas').classList.add('on'); history.replaceState(null, '', '/' + G.kod); bilgi('Bu masa kapanm\u0131\u015F. Yeni masa a\xE7abilirsin.'); }); }
+  /* gelen rakip hamlelerini s\u0131rayla, animasyonla oynat */
+  function netAkit() { if (K.mesgul || !NET.kuyruk.length) return; NET.kuyruk.sort((a, b) => a.i - b.i); const d = NET.kuyruk[0]; if (d.i < NET.n) { NET.kuyruk.shift(); return netAkit(); } if (d.i > NET.n) return;
+    NET.kuyruk.shift(); NET.n++; uygula(d.h, true); }
+  function netKur(no, hamleler) { NET.no = no; NET.n = 0; NET.kuyruk = []; K.bittiG = false; K.mesgul = false; $('iSon').classList.remove('on'); $('iYeni').textContent = '\u{1F195} Yeni Oyun';
+    G.yeni(no % 2); G.yon(Math.max(0, NET.ben)); for (const x of hamleler) { G.oyna(x.h, false); NET.n++; } sonraki(); }
+  function netMasa(d) { NET.ben = d.ben; NET.seats = d.seats; const iki = d.seats.every(Boolean);
+    K.ad = d.seats.map((x, i) => (x ? x.name : 'Rakip'));
+    if (!iki && NET.no < 0) { $('iBekle').classList.add('on'); $('iBkY').textContent = d.ben === 0 ? 'Arkada\u015F\u0131na davet g\xF6nder; linke dokununca masaya gelir.' : 'Masa sahibinin d\xF6nmesi bekleniyor\u2026'; hud(); return; }
+    $('iBekle').classList.remove('on');
+    if (d.no !== NET.no || d.hamleler.length < NET.n) netKur(d.no, d.hamleler);
+    else if (d.hamleler.length > NET.n + NET.kuyruk.length) { d.hamleler.forEach((x, i) => { if (i >= NET.n && !NET.kuyruk.some((q) => q.i === i)) NET.kuyruk.push({ no: d.no, i, s: x.s, h: x.h }); }); netAkit(); }
+    const o = d.seats[1 - NET.ben]; if (!o) bilgi('Rakip masadan ayr\u0131ld\u0131', 0); else if (!o.online) bilgi(o.name + ' ba\u011Flant\u0131s\u0131 koptu, bekleniyor\u2026', 0);
+    if (d.bitti && d.bitti.terk && !K.bittiG) { sonGoster({ kaz: d.bitti.kaz, neden: 'Rakip oyundan ayr\u0131ld\u0131' }); }
+    hud(); cagriKur(); }
+  function cagriKur() { if (!window.CALL || !NET.id || !NET.seats.every(Boolean)) return; const room = G.kod + ':' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
+    CALL.setup({ room, name: myName() || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(130, innerWidth * .28, innerHeight * .25 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 150, w }; } }); CALL.setRoom(room); }
+  window.AO_MASA = () => { if (K.mod === 'online' && NET.id) return { oyun: G.ad, masa: NET.id, bot: false, link: davetLink(), kisiler: NET.seats.filter((x, i) => x && i !== NET.ben).map((x) => x.name) };
+    const basta = !K.mod; return { oyun: G.ad, masa: basta ? '' : 'y-' + G.kod, bot: true, kisiler: [], lobi: basta, kapali: true, link: location.origin + '/' + G.kod }; };
+
+  const A = { hamle, bilgi, hud, K, NET, yerelMi, basla };
+  A.baslat = () => { if (MID) netKatil(MID); };
+  return A;
+}
+`;
+  }
+});
+
 // src/bilkart8a.txt
 var require_bilkart8a = __commonJS({
   "src/bilkart8a.txt"(exports2, module2) {
@@ -13264,7 +14021,7 @@ window.AO_DAVET = (function () {
   var uyg = !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
   var buYol = location.pathname + location.search + location.hash;
   if (!uyg && (/[?#&](masa|m)=/.test(buYol) || location.pathname === '/tombala')) (window.__aoFetch || fetch)('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: buYol }) }).catch(function () {});
-  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pi\u015Fti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat' };
+  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pi\u015Fti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat', dama: 'Dama', mangala: 'Mangala' };
   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
     (window.__aoFetch || fetch)('/api/davet/izim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.yol || D.getElementById('aoDvG')) return; var yol = r.yol, simdi = location.pathname + location.search + location.hash; if (simdi === yol) { izSil(); return; }
@@ -13654,6 +14411,10 @@ var YEDILI_PAGE = require_yedili();
 var BL = require_bilardoserver();
 var BILARDO_PAGE = require_bilardo();
 var BLOK_PAGE = require_blok();
+var IK = require_ikiliserver();
+var DAMA_PAGE = require_dama();
+var MANGALA_PAGE = require_mangala();
+var IKILIJS = require_ikili_js();
 var duzelt64 = (t, F) => F.slice().reverse().reduce((s, [a, b, r]) => s.slice(0, a) + r + s.slice(b), t);
 var BK8 = duzelt64(require_bilkart8a() + require_bilkart8b(), [[1363, 1364, "C"], [1366, 1367, "M"]]);
 var BK3 = duzelt64(require_bilkart3a() + require_bilkart3b(), [[1899, 1900, "C"], [1902, 1903, "E"], [2445, 2446, ""], [2447, 2447, "E"]]);
@@ -13742,7 +14503,7 @@ function swKod() {
   if (SWC) return SWC;
   const h = (v) => crypto.createHash("sha1").update(v).digest("hex").slice(0, 12);
   const L = {};
-  const dosya = { "/": HOME, "/okey": OKEY_PAGE, "/tavla": TAVLA_PAGE, "/iskambil": BATAK_PAGE, "/pisti": PISTI_PAGE, "/pistiyerel.js": PISTIY, "/yedili": YEDILI_PAGE, "/bilardo": BILARDO_PAGE, "/blok": BLOK_PAGE, "/yediliyerel.js": YEDILIY, "/rot.js": ROTJS, "/fs.js": FSJS, "/call.js": CALLJS, "/three.js": THREEJS, "/okey3d.js": OKEY3D, "/tavla3d.js": TAVLA3D, "/tavlayerel.js": TAVLAY, "/batakyerel.js": BATAKY, "/manifest.webmanifest": MANIFEST };
+  const dosya = { "/": HOME, "/okey": OKEY_PAGE, "/tavla": TAVLA_PAGE, "/iskambil": BATAK_PAGE, "/pisti": PISTI_PAGE, "/pistiyerel.js": PISTIY, "/yedili": YEDILI_PAGE, "/bilardo": BILARDO_PAGE, "/blok": BLOK_PAGE, "/dama": DAMA_PAGE, "/mangala": MANGALA_PAGE, "/ikili.js": IKILIJS, "/yediliyerel.js": YEDILIY, "/rot.js": ROTJS, "/fs.js": FSJS, "/call.js": CALLJS, "/three.js": THREEJS, "/okey3d.js": OKEY3D, "/tavla3d.js": TAVLA3D, "/tavlayerel.js": TAVLAY, "/batakyerel.js": BATAKY, "/manifest.webmanifest": MANIFEST };
   for (const [k, v] of Object.entries(dosya)) L[k] = h(v);
   for (const n of ["180", "192", "512"]) L["/icon-" + n + ".png"] = h(ICONS[n]);
   const RH = {};
@@ -14236,8 +14997,8 @@ var server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
   try {
-    if (req.method === "GET" && (p === "/" || p === "/tombala" || p === "/tavla" || p === "/okey" || p === "/batak" || p === "/iskambil" || p === "/pisti" || p === "/yedili" || p === "/bilardo" || p === "/blok" || p === "/yonetici" || p === "/yonetim")) {
-      return sendC(req, res, "text/html; charset=utf-8", p === "/" ? HOME : p === "/tavla" ? TAVLA_PAGE : p === "/okey" ? OKEY_PAGE : p === "/batak" || p === "/iskambil" ? BATAK_PAGE : p === "/pisti" ? PISTI_PAGE : p === "/yedili" ? YEDILI_PAGE : p === "/bilardo" ? BILARDO_PAGE : p === "/blok" ? BLOK_PAGE : p === "/yonetim" ? YONETIM_PAGE : PAGE);
+    if (req.method === "GET" && (p === "/" || p === "/tombala" || p === "/tavla" || p === "/okey" || p === "/batak" || p === "/iskambil" || p === "/pisti" || p === "/yedili" || p === "/bilardo" || p === "/blok" || p === "/dama" || p === "/mangala" || p === "/yonetici" || p === "/yonetim")) {
+      return sendC(req, res, "text/html; charset=utf-8", p === "/" ? HOME : p === "/tavla" ? TAVLA_PAGE : p === "/okey" ? OKEY_PAGE : p === "/batak" || p === "/iskambil" ? BATAK_PAGE : p === "/pisti" ? PISTI_PAGE : p === "/yedili" ? YEDILI_PAGE : p === "/bilardo" ? BILARDO_PAGE : p === "/blok" ? BLOK_PAGE : p === "/dama" ? DAMA_PAGE : p === "/mangala" ? MANGALA_PAGE : p === "/yonetim" ? YONETIM_PAGE : PAGE);
     }
     const icon = /^\/icon-(180|192|512)\.png$/.exec(p);
     if (req.method === "GET" && icon) {
@@ -14297,6 +15058,8 @@ var server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/pisti/events") return PS.events(req, res, url);
     if (req.method === "GET" && p === "/yedili/events") return YD.events(req, res, url);
     if (req.method === "GET" && p === "/bilardo/events") return BL.events(req, res, url);
+    if (req.method === "GET" && (p === "/dama/events" || p === "/mangala/events")) return IK.events(p.slice(1, -7), req, res, url);
+    if (req.method === "GET" && p === "/ikili.js") return sendC(req, res, JS, IKILIJS);
     if (req.method === "GET" && p === "/api/blok/rekor") return json(res, 200, RK.blokRekor());
     if (req.method === "GET" && p === "/api/net/url") return json(res, 200, { url: TUN.status === "on" && TUN.url ? TUN.url : null, lan: lanUrls()[0] || null });
     if (req.method === "GET" && p === "/call/events") return CALL.events(req, res, url);
@@ -14395,7 +15158,7 @@ var server = http.createServer(async (req, res) => {
     const b = await body(req);
     {
       const v = req.headers["x-ao-v"];
-      if (v && v !== SURUM() && (/^\/api\/(okey|batak|pisti|yedili|tavla|bilardo)\/(create|join)$/.test(p) || p === "/api/join")) return json(res, 409, { error: "Yeni s\xFCr\xFCm var. Online oynamadan \xF6nce g\xFCncelle.", guncelle: true });
+      if (v && v !== SURUM() && (/^\/api\/(okey|batak|pisti|yedili|tavla|bilardo|dama|mangala)\/(create|join)$/.test(p) || p === "/api/join")) return json(res, 409, { error: "Yeni s\xFCr\xFCm var. Online oynamadan \xF6nce g\xFCncelle.", guncelle: true });
     }
     if (p === "/api/join") {
       const name = cleanName(b.name);
@@ -14504,7 +15267,7 @@ var server = http.createServer(async (req, res) => {
     if (p === "/api/isim/kod") return json(res, 200, await NM.kod(b.ad, b.ids));
     if (p === "/api/blok/rekor") return json(res, 200, { ok: RK.blokKaydet(b.ad, b.p), rekor: RK.blokRekor() });
     if (p === "/api/stat") {
-      if (["okey", "tavla", "batak", "pisti", "yedili", "bilardo", "blok"].includes(b.g)) STAT.hit(b.g, "bot");
+      if (["okey", "tavla", "batak", "pisti", "yedili", "bilardo", "blok", "dama", "mangala"].includes(b.g)) STAT.hit(b.g, "bot");
       return json(res, 200, { ok: true });
     }
     if (p === "/api/rank/yerel") {
@@ -14515,7 +15278,7 @@ var server = http.createServer(async (req, res) => {
           const id = String(x && x.id || "").slice(0, 40);
           if (!id) continue;
           al.push(id);
-          if (!izin || YEREL_ID.has(id) || !["okey", "tavla", "batak", "pisti", "yedili", "bilardo", "blok"].includes(x.g)) continue;
+          if (!izin || YEREL_ID.has(id) || !["okey", "tavla", "batak", "pisti", "yedili", "bilardo", "blok", "dama", "mangala"].includes(x.g)) continue;
           YEREL_ID.add(id);
           if (YEREL_ID.size > 5e3) YEREL_ID.delete(YEREL_ID.values().next().value);
           const pt = Math.max(0, Math.min(30, Math.round(+x.p || 0)));
@@ -14658,6 +15421,10 @@ var server = http.createServer(async (req, res) => {
     if (p.startsWith("/api/pisti/")) return PS.api(p.slice(11), b, res, json);
     if (p.startsWith("/api/yedili/")) return YD.api(p.slice(12), b, res, json);
     if (p.startsWith("/api/bilardo/")) return BL.api(p.slice(13), b, res, json);
+    {
+      const m = /^\/api\/(dama|mangala)\/(\w+)$/.exec(p);
+      if (m) return IK.api(m[1], m[2], b, res, json);
+    }
     if (p.startsWith("/api/call/")) return CALL.api(p.slice(10), b, res, json);
     if ((p === "/api/net/start" || p === "/api/net/stop") && CLOUD) return json(res, 200, { ok: true });
     if (p === "/api/net/start" || p === "/api/net/stop") {
