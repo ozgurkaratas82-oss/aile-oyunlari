@@ -11634,10 +11634,10 @@ rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); rnd.shadowMap.enabled = true; 
 rnd.outputColorSpace = THREE.SRGBColorSpace; rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = .95;
 document.body.appendChild(rnd.domElement);
 const sahne = new THREE.Scene(); sahne.background = null;
-const kam = new THREE.PerspectiveCamera(12, 1, .1, 400);
+const kam = new THREE.PerspectiveCamera(+(new URLSearchParams(location.search).get('fov')) || 55, /* geni\u015F a\xE7\u0131: kenardaki bloklar\u0131n yan y\xFCzleri g\xF6r\xFCn\xFCr, derinlik hissi */ 1, .1, 400);
 sahne.environment = new THREE.PMREMGenerator(rnd).fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .55;
 sahne.add(new THREE.HemisphereLight('#fff4e0', '#3a2414', .45));
-const gunes = new THREE.DirectionalLight('#fff1d8', 2.3); gunes.position.set(-7, 9, -5); gunes.castShadow = true;
+const gunes = new THREE.DirectionalLight('#fff1d8', 2.3); gunes.position.set(...((new URLSearchParams(location.search).get('gp') || '-9,6,-7').split(',').map(Number))); gunes.castShadow = true;
 gunes.shadow.mapSize.set(1024, 1024); Object.assign(gunes.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); gunes.shadow.bias = -.0008; sahne.add(gunes);
 
 /* ah\u015Fap dokular (kendi \xE7izimimiz) */
@@ -11690,7 +11690,7 @@ function oyukKur() { while (tahta.children.length > 1) tahta.remove(tahta.childr
 const masa = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: zeminDoku, color: '#b88462', roughness: .45 })); masa.rotation.x = -Math.PI / 2; masa.position.y = -.08; masa.receiveShadow = true; sahne.add(masa);
 
 /* bloklar */
-const blokG = new RoundedBoxGeometry(.9, .62, .9, 4, .13); /* kal\u0131n, yuvarlak kenarl\u0131 3D tahta blok */
+const QP = new URLSearchParams(location.search), blokG = new RoundedBoxGeometry(.9, +QP.get('bh') || 1, .9, 4, +QP.get('bv') || .22); /* uzun, yuvarlak kenarl\u0131 3D blok */ /* kal\u0131n, yuvarlak kenarl\u0131 3D tahta blok */
 const blokMat = blokDoku.map(t => new THREE.MeshPhysicalMaterial({ map: t, bumpMap: t, bumpScale: 1.6, roughness: .55, metalness: 0, clearcoat: .3, clearcoatRoughness: .3, envMapIntensity: .22, color: '#ffffff' })); /* vernikli: \u0131\u015F\u0131k \xFCst\xFCnde kayar */
 /* ---------- TEMALAR: ceviz, buz/k\u0131\u015F, mermer, gece \u0131\u015F\u0131kl\u0131 (neon) ---------- */
 function tuval(W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H || W; return [c, c.getContext('2d')]; }
@@ -11943,7 +11943,7 @@ function zincir() { if (bitti) { kilitleniyor = false; return; } const sat = [];
 
 /* ekran d\xFCzeni: oyun alan\u0131 puan\u0131n alt\u0131ndan en alta yak\u0131n iner; altta s\u0131radaki kutusu + d\xFC\u011Fmeler */
 function duzen() { const W = EW(), H = EH(); rnd.setSize(W, H, false); kam.aspect = W / H;
-  const mx = [-4.72, 4.72], mz = [-NR / 2 - .4, NR / 2 + 3.2], gw = mx[1] - mx[0], gh = mz[1] - mz[0], tan = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2)), egim = 0; /* dimdik, tepeden: tahta e\u011Fik g\xF6r\xFCnmesin */
+  const mx = [-4.72, 4.72], mz = [-NR / 2 - .4, NR / 2 + 3.2], gw = mx[1] - mx[0], gh = mz[1] - mz[0], tan = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2)), egim = THREE.MathUtils.degToRad(+QP.get('egim') || 0); /* dimdik, tepeden: tahta e\u011Fik g\xF6r\xFCnmesin */
   const ust = 84 / H, d = Math.max(gw / (2 * tan * kam.aspect), gh / (2 * tan * (1 - ust * 1.3))), Hv = 2 * d * tan, ust2 = Hv * ust * 1.15;
   const ustK = -NR / 2 - .8, altK = NR / 2 + .75, tz = Hv / 2 + ustK - ust2, alt = tz + Hv / 2, kz = Math.max(altK + 1.5, (altK + alt) / 2);
   KUTU_Y = [0, kz]; { kam.updateProjectionMatrix(); kam.updateMatrixWorld(); } kam.position.set(0, d * Math.cos(egim), tz + d * Math.sin(egim)); kam.lookAt(0, 0, tz); kam.updateProjectionMatrix(); kam.updateMatrixWorld();
@@ -11958,7 +11958,14 @@ let dok = null;
 rnd.domElement.addEventListener('pointerdown', (e) => { if (durdu) { devam(); dok = null; return; } if (bitti || !aktif) return; const z = zemin(e.clientX, e.clientY); if (!z) return; dok = { x0: e.clientX, y0: e.clientY, t0: performance.now(), wx: z.x, col: aktif.x, oynadi: false, indi: false, ySon: e.clientY }; try { rnd.domElement.setPointerCapture(e.pointerId); } catch (x) {} });
 rnd.domElement.addEventListener('pointermove', (e) => { if (!dok || !aktif) return; const z = zemin(e.clientX, e.clientY); if (!z) return;
   if (Math.abs(e.clientX - dok.x0) > 8) dok.oynadi = true;
-  const hed = dok.col + Math.round(z.x - dok.wx); let guv = 6; while (aktif.x !== hed && guv-- > 0) { if (!kay(Math.sign(hed - aktif.x))) break; }
+  /* a\u015Fa\u011F\u0131 \xE7ekerken parma\u011F\u0131n istemeden yana kaymas\u0131 par\xE7ay\u0131 oynatmas\u0131n: hareket \xE7o\u011Funlukla dikse yan kayma yok say\u0131l\u0131r */
+  const ddx = e.clientX - (dok.px ?? e.clientX), ddy = e.clientY - (dok.py ?? e.clientY), zx = dok.zx ?? z.x; dok.px = e.clientX; dok.py = e.clientY; dok.zx = z.x;
+  { const dzx = z.x - zx; /* a\u015Fa\u011F\u0131 \xE7ekerken yandaki sapma birikir; ancak bir s\xFCtundan fazla bilerek kayd\u0131r\u0131l\u0131rsa uygulan\u0131r */
+    if (!dok.yan && ddy > 2 && Math.abs(ddx) < ddy * 1.5) { dok.sap = (dok.sap || 0) + dzx; if (Math.abs(dok.sap) < .6) dok.wx += dzx; else { dok.wx -= dok.sap - dzx; dok.sap = 0; dok.yan = true; } } /* bilerek \xE7apraz \xE7ekiyor: bundan sonra parma\u011F\u0131 birebir izler */
+    else if (dok.sap) { dok.wx -= dok.sap; dok.sap = 0; } } /* yana belirgin hareket: biriken sapma da say\u0131l\u0131r */
+  /* s\xFCtun s\u0131n\u0131r\u0131nda titremesin: bir sonraki s\xFCtuna ge\xE7mek i\xE7in \xE7izgiyi biraz a\u015Fmak gerekir */
+  const f = dok.col + (z.x - dok.wx); let hed = aktif.x; if (f - aktif.x > .62) hed = aktif.x + Math.floor(f - aktif.x + .38); else if (aktif.x - f > .62) hed = aktif.x - Math.floor(aktif.x - f + .38);
+  let guv = 6; while (aktif.x !== hed && guv-- > 0) { if (!kay(Math.sign(hed - aktif.x))) break; }
   /* a\u015Fa\u011F\u0131 \xE7ekince h\u0131zl\u0131 iner: parmak her ~22 piksel a\u015Fa\u011F\u0131 indik\xE7e par\xE7a bir sat\u0131r iner; dibe var\u0131nca yerine oturur */
   while (aktif && e.clientY - dok.ySon > 26) { dok.ySon += 26; if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; puan += 1; konumla(); hayalGoster(); } else { dok.ySon = e.clientY; break; } } /* dipte hemen oturmaz: parmak bas\u0131l\u0131yken sa\u011Fa-sola kayd\u0131rabilirsin */
   if (e.clientY < dok.ySon) dok.ySon = e.clientY;
