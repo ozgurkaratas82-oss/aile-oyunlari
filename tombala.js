@@ -11660,8 +11660,11 @@ const esik = (n) => 250 * n * (n - 1); const seviye = () => { let n = 1; while (
 function svGoster() { const n = seviye(); $('svS').textContent = n + ' \xB7 ' + esik(n + 1) + ' puanda ' + (n + 1); }
 const aralik = () => Math.max(140, 860 - (seviye() - 1) * 80);
 let durdu = false, dusT = null; function zamanla() { clearTimeout(dusT); if (!bitti && aktif && !document.hidden && !durdu) dusT = setTimeout(adim, aralik()); }
-function adim() { if (!aktif || bitti || anim || durdu) { zamanla(); return; } if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; konumla(); zamanla(); } else kilitle(); }
-function kay(d) { if (!aktif || bitti) return false; if (!bos(aktif.p, aktif.x + d, aktif.y)) return false; aktif.x += d; konumla(); hayalGoster(); return true; }
+let dipT = 0;
+function adim() { if (!aktif || bitti || anim || durdu) { zamanla(); return; } if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; dipT = 0; konumla(); zamanla(); return; }
+  /* dibe de\u011Fdi: parmak h\xE2l\xE2 bas\u0131l\u0131ysa en \xE7ok 1,5 sn bekler (yana kayd\u0131rma f\u0131rsat\u0131), parmak kalk\u0131nca oturur */
+  if (dok && (dipT ? performance.now() - dipT < 1500 : (dipT = performance.now()))) { clearTimeout(dusT); dusT = setTimeout(adim, 150); return; } dipT = 0; kilitle(); }
+function kay(d) { if (!aktif || bitti) return false; if (!bos(aktif.p, aktif.x + d, aktif.y)) return false; aktif.x += d; if (dipT) dipT = performance.now(); /* her kayd\u0131rmada bekleme s\xFCresi yenilenir */ konumla(); hayalGoster(); return true; }
 function birak() { if (!aktif || bitti) return; let n = 0; while (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; n++; } puan += n; konumla(); clearTimeout(dusT); setTimeout(kilitle, 120); }
 let kilitleniyor = false;
 function kilitle() { if (!aktif || kilitleniyor) return; kilitleniyor = true; const a = aktif; aktif = null; hayalTemizle(); clearTimeout(dusT);
@@ -11697,11 +11700,11 @@ rnd.domElement.addEventListener('pointermove', (e) => { if (!dok || !aktif) retu
   if (Math.abs(e.clientX - dok.x0) > 8) dok.oynadi = true;
   const hed = dok.col + Math.round(z.x - dok.wx); let guv = 6; while (aktif.x !== hed && guv-- > 0) { if (!kay(Math.sign(hed - aktif.x))) break; }
   /* a\u015Fa\u011F\u0131 \xE7ekince h\u0131zl\u0131 iner: parmak her ~22 piksel a\u015Fa\u011F\u0131 indik\xE7e par\xE7a bir sat\u0131r iner; dibe var\u0131nca yerine oturur */
-  while (aktif && e.clientY - dok.ySon > 22) { dok.ySon += 22; if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; puan += 1; konumla(); zamanla(); } else { dok = null; kilitle(); hud(); return; } } /* yerine oturunca bir sonraki par\xE7a i\xE7in parma\u011F\u0131 kald\u0131r\u0131p yeniden dokun */
+  while (aktif && e.clientY - dok.ySon > 26) { dok.ySon += 26; if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; puan += 1; konumla(); hayalGoster(); } else { dok.ySon = e.clientY; break; } } /* dipte hemen oturmaz: parmak bas\u0131l\u0131yken sa\u011Fa-sola kayd\u0131rabilirsin */
   if (e.clientY < dok.ySon) dok.ySon = e.clientY;
   });
 /* ekrana bir kez dokununca (kayd\u0131rmadan) oyun durur; tekrar dokununca devam eder */
-const parmakKalk = (e) => { const d = dok; dok = null; if (d && !d.oynadi && Math.abs(e.clientY - d.y0) < 12 && performance.now() - d.t0 < 300) durdur(); };
+const parmakKalk = (e) => { const d = dok; dok = null; if (aktif && !bos(aktif.p, aktif.x, aktif.y + 1)) { clearTimeout(dusT); dusT = setTimeout(adim, 250); } if (d && !d.oynadi && Math.abs(e.clientY - d.y0) < 12 && performance.now() - d.t0 < 300) durdur(); };
 rnd.domElement.addEventListener('pointerup', parmakKalk); rnd.domElement.addEventListener('pointercancel', () => { dok = null; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(dusT); else zamanla(); });
 
