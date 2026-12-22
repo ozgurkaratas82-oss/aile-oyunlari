@@ -1,0 +1,91 @@
+diff --git a/src/blok.html b/src/blok.html
+index 9c77844..182809a 100644
+--- a/src/blok.html
++++ b/src/blok.html
+@@ -9,2 +9,7 @@
+   canvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;display:block}
++  #svBan{position:fixed;left:50%;top:40%;z-index:6;pointer-events:none;text-align:center;transform:translate(-50%,-50%) scale(.3);opacity:0;color:#fff;font-weight:900;text-shadow:0 4px 0 #6a3208,0 0 30px rgba(255,190,60,.9),0 8px 24px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .35s}
++  #svBan.on{transform:translate(-50%,-50%) scale(1);opacity:1}
++  #svBan small{display:block;font-size:26px;letter-spacing:8px;color:#ffe08a}
++  #svBan b{display:block;font-size:120px;line-height:1;background:linear-gradient(180deg,#fff7c8,#ffc23a 55%,#e07a10);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a3208) drop-shadow(0 0 18px rgba(255,180,40,.8))}
++  #svBan i{display:inline-block;margin-top:6px;font-style:normal;font-size:18px;background:rgba(20,10,4,.75);border:2px solid #ffd34d;border-radius:14px;padding:5px 14px;text-shadow:none}
+   #tgec{position:fixed;left:0;right:0;top:0;height:118%;z-index:1;pointer-events:none;transform:translateY(100%);transition:transform .6s cubic-bezier(.5,0,.3,1),opacity .55s ease}
+@@ -156,4 +161,23 @@ function mermerCiz(g, W, H, taban, damar, r, kalin) { g.fillStyle = taban; g.fil
+   for (let i = 0; i < 7; i++) { let x = r() * W, y = -10; g.strokeStyle = damar; g.lineWidth = (.6 + r() * 2.4) * kalin; g.globalAlpha = .25 + r() * .4; g.beginPath(); g.moveTo(x, y); while (y < H + 10) { x += (r() - .5) * 46; y += 10 + r() * 24; g.lineTo(x, y); } g.stroke(); } g.globalAlpha = 1; }
++/* yeni blok görünümleri (seviye atlayınca sırayla gelir): gerçek ahşap, mücevher, oymalı ahşap, cilalı mermer */
++const AHS = []; ['/img/walnut_photo.jpg', '/img/tablewood.jpg', '/img/walnut.jpg'].forEach((u, k) => resimYukle(u).then((m) => { AHS[k] = m;
++  if (AHS.filter(Boolean).length === 3) { for (const ad of ['agac', 'oyma']) { if (DOKU_ON[ad] && DOKU_ON[ad].eksik) { delete DOKU_ON[ad]; if (TEMA_AD === ad) temaUygula(ad, true); } } } }));
++function stilCiz(bs, i) { const W = 256, [c, g] = cvs(W);
++  const MRK = ['#e23b3b', '#2f7de1', '#25b04a', '#f2b51e', '#8e44c9', '#f07a24', '#14b3b8', '#e04f9b'], MER = ['#f2f0ea', '#2c6b4f', '#24262b', '#d9a7a0', '#c9b89a', '#7d8fa3'];
++  if (bs === 'ahsap' || bs === 'oyma') { const m = AHS[i % 3]; if (m) { const sx = (i * 97) % Math.max(1, m.width - 300), sy = (i * 53) % Math.max(1, m.height - 300); g.drawImage(m, sx, sy, Math.min(300, m.width), Math.min(300, m.height), 0, 0, W, W); } else { g.fillStyle = ['#a8683a', '#d8a868', '#5a3418'][i % 3]; g.fillRect(0, 0, W, W); }
++    g.fillStyle = ['rgba(255,220,170,.08)', 'rgba(120,60,20,.12)', 'rgba(255,255,255,0)'][i % 3]; g.fillRect(0, 0, W, W); pah(g, W, 'rgba(40,18,5,.55)', 'rgba(255,240,210,.45)');
++    if (bs === 'oyma') { motif(g, W, 'rgba(35,14,3,.85)'); g.globalAlpha = .5; g.translate(2, 2); motif(g, W, 'rgba(255,230,190,.5)'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; } }
++  if (bs === 'mucevher') { const k = MRK[i % 8]; g.fillStyle = k; g.fillRect(0, 0, W, W);
++    const iz = g.createLinearGradient(0, 0, W, W); iz.addColorStop(0, 'rgba(255,255,255,.3)'); iz.addColorStop(.45, 'rgba(255,255,255,0)'); iz.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = iz; g.fillRect(0, 0, W, W);
++    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 6; g.strokeRect(30, 30, W - 60, W - 60); const ic = g.createRadialGradient(W * .35, W * .3, 4, W * .35, W * .3, W * .5); ic.addColorStop(0, 'rgba(255,255,255,.45)'); ic.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = ic; g.fillRect(36, 36, W - 72, W - 72);
++    pah(g, W, 'rgba(0,0,0,.45)', 'rgba(255,255,255,.6)'); }
++  if (bs === 'mermer') { const k = MER[i % 6]; g.fillStyle = k; g.fillRect(0, 0, W, W); let s0 = i * 31 + 5; const rn = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647;
++    for (let q = 0; q < 6; q++) { const gr = g.createRadialGradient(rn() * W, rn() * W, 0, rn() * W, rn() * W, W * .5); gr.addColorStop(0, 'rgba(255,255,255,.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, W); }
++    const koyu = i % 6 === 2 || i % 6 === 1; for (let q = 0; q < 6; q++) { g.strokeStyle = koyu ? `rgba(230,225,215,${.25 + rn() * .4})` : `rgba(80,70,65,${.2 + rn() * .35})`; g.lineWidth = .8 + rn() * 2.5; g.beginPath(); let x = rn() * W, y = 0, a = 1.2 + rn() * .6; g.moveTo(x, y); while (y < W && x > -20 && x < W + 20) { a += (rn() - .5) * .5; x += Math.cos(a) * 6; y += Math.sin(a) * 6; g.lineTo(x, y); } g.stroke(); }
++    const p = g.createLinearGradient(0, 0, W, W); p.addColorStop(.4, 'rgba(255,255,255,0)'); p.addColorStop(.5, 'rgba(255,255,255,.35)'); p.addColorStop(.6, 'rgba(255,255,255,0)'); g.fillStyle = p; g.fillRect(0, 0, W, W); pah(g, W, 'rgba(0,0,0,.35)', 'rgba(255,255,255,.4)'); }
++  return texOf(c); }
+ const BICIM = {
+-  mermer: (seed) => { const [c, g] = tuval(256), r = rnd0(seed); mermerCiz(g, 256, 256, r() < .25 ? '#e3d8c6' : '#f1efeb', r() < .3 ? '#b8923c' : '#7c7f86', r, 1); pahCiz(g, 256, 'rgba(255,255,255,.7)'); return doku(c); },
++  agac: (seed) => stilCiz('ahsap', seed - 1), oyma: (seed) => stilCiz('oyma', seed - 1), mucevher: (seed) => stilCiz('mucevher', seed - 1),
++  mermer: (seed) => stilCiz('mermer', seed - 1),
++  mermerEski: (seed) => { const [c, g] = tuval(256), r = rnd0(seed); mermerCiz(g, 256, 256, r() < .25 ? '#e3d8c6' : '#f1efeb', r() < .3 ? '#b8923c' : '#7c7f86', r, 1); pahCiz(g, 256, 'rgba(255,255,255,.7)'); return doku(c); },
+   /* buz küpü: ortası derin mavi, kenarları buzlu beyaz; çatlaklar, hava kabarcıkları, parlak yansıma şeridi */
+@@ -181,2 +205,5 @@ const BICIM = {
+ const ZEMIN = {
++  agac: () => zeminDoku, oyma: () => zeminDoku,
++  mucevher: () => { const [c, g] = tuval(512), r = rnd0(5); const gr = g.createRadialGradient(256, 200, 20, 256, 256, 420); gr.addColorStop(0, '#3a2466'); gr.addColorStop(1, '#120a22'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
++    for (let i = 0; i < 2500; i++) { g.fillStyle = 'rgba(' + (r() < .5 ? '90,60,150' : '10,5,25') + ',.35)'; g.fillRect(r() * 512, r() * 512, 1.5, 1.5); } return doku(c, 2); }, /* kadife */
+   mermer: () => { const [c, g] = tuval(512); mermerCiz(g, 512, 512, '#4f535b', '#c9ced8', rnd0(3), 1.6); return doku(c, 3); },
+@@ -195,4 +222,7 @@ const TEMA = {
+   ceviz: { ad: 'Ceviz', ikon: '🪵', bg: '#3e200c', zr: '#b88462', ke: '#c99470', oy: '#3a200e', ku: '#6e4026', yd: { r: .55, cc: .3, env: .22, em: 0 } },
++  agac: { ad: 'Gerçek Ahşap', ikon: '🌳', bg: '#3a1e0c', zr: '#c08a62', ke: '#d0a070', oy: '#341a0a', ku: '#6a3c22', yd: { r: .5, cc: .45, env: .35, em: 0, bump: 1 } },
++  mucevher: { ad: 'Mücevher', ikon: '💎', bg: '#1a1030', zr: '#ffffff', ke: '#7a5ac8', oy: '#120a22', ku: '#2a1a4a', yd: { r: .2, cc: 1, env: .45, em: 0, bump: 1 } },
++  oyma: { ad: 'Oymalı Ahşap', ikon: '🏺', bg: '#2a1608', zr: '#a87048', ke: '#b8865a', oy: '#24120a', ku: '#5a3420', yd: { r: .5, cc: .45, env: .35, em: 0, bump: 1 } },
+   buz: { ad: 'Buz / Kış', ikon: '❄️', bg: '#9fd0ea', zr: '#ffffff', ke: '#f4fbff', oy: '#10446e', ku: '#2a6a9a', manzara: 1, yd: { r: .05, cc: 1, env: .9, em: 0, buz: 1 } },
+-  mermer: { ad: 'Mermer', ikon: '🏛️', bg: '#2a2c31', zr: '#ffffff', ke: '#e8e6e2', oy: '#18191d', ku: '#3a3d44', yd: { r: .38, cc: .3, env: .14, em: 0 } },
++  mermer: { ad: 'Mermer', ikon: '🏛️', bg: '#2a2c31', zr: '#ffffff', ke: '#e8e6e2', oy: '#18191d', ku: '#3a3d44', yd: { r: .1, cc: 1, env: .9, em: 0 } },
+   altin: { ad: 'Altın', ikon: '👑', bg: '#140a05', zr: '#ffffff', ke: '#e8b84a', oy: '#0e0704', ku: '#3a240e', yd: { r: .35, cc: .3, env: .12, em: 0, mt: .25 } },
+@@ -225,3 +255,3 @@ const podyum = new THREE.Group(); { const t = (() => { const [c, g] = tuval(512)
+ function temaUygula(ad, oto) { TEMA_AD = ad; if (!oto) LSs('blok_tema', ad); const T = TEMA[ad]; document.documentElement.style.backgroundColor = document.body.style.backgroundColor = T.bg; document.body.style.backgroundSize = 'cover'; document.body.style.backgroundPosition = 'center bottom';
+-  if (!DOKU_ON[ad]) DOKU_ON[ad] = ad === 'ceviz' ? { z: zeminDoku, b: blokDoku } : { z: ZEMIN[ad](), b: Array.from({ length: 12 }, (_, i) => BICIM[ad](i + 1)) };
++  if (!DOKU_ON[ad]) DOKU_ON[ad] = ad === 'ceviz' ? { z: zeminDoku, b: blokDoku } : { z: ZEMIN[ad](), b: Array.from({ length: 12 }, (_, i) => BICIM[ad](i + 1)), eksik: (ad === 'agac' || ad === 'oyma') && AHS.filter(Boolean).length < 3 };
+   const D = DOKU_ON[ad]; ARKA.set(T.bg); sahne.background = T.manzara ? null : ARKA; masa.visible = !T.manzara; document.body.style.backgroundImage = T.manzara ? 'url(' + manzara() + ')' : ''; masa.material.map = D.z; masa.material.color.set(T.zr); masa.material.needsUpdate = true;
+@@ -230,3 +260,3 @@ function temaUygula(ad, oto) { TEMA_AD = ad; if (!oto) LSs('blok_tema', ad); con
+   if (typeof kutuMat !== 'undefined') { kutuMat.color.set(T.ku); kutuMat.map = ad === 'ceviz' ? cevizDoku : null; kutuMat.needsUpdate = true; }
+-  blokMat.forEach((m, i) => { const t = D.b[i % D.b.length]; m.map = t; m.bumpMap = ad === 'ceviz' ? t : null; m.roughness = T.yd.r; m.metalness = T.yd.mt || 0; m.clearcoat = T.yd.cc; m.envMapIntensity = T.yd.env; /* buz: saydam cam kabuk */ m.transmission = 0; m.transparent = !!T.yd.buz; m.opacity = T.yd.buz ? .62 : 1; m.depthWrite = !T.yd.buz; m.thickness = .9; m.ior = 1.31; m.attenuationColor.set('#2f95dc'); m.attenuationDistance = .45; m.specularIntensity = T.yd.buz ? 1 : .5; m.sheen = 0;
++  blokMat.forEach((m, i) => { const t = D.b[i % D.b.length]; m.map = t; m.bumpMap = ad === 'ceviz' || T.yd.bump ? t : null; m.roughness = T.yd.r; m.metalness = T.yd.mt || 0; m.clearcoat = T.yd.cc; m.envMapIntensity = T.yd.env; /* buz: saydam cam kabuk */ m.transmission = 0; m.transparent = !!T.yd.buz; m.opacity = T.yd.buz ? .62 : 1; m.depthWrite = !T.yd.buz; m.thickness = .9; m.ior = 1.31; m.attenuationColor.set('#2f95dc'); m.attenuationDistance = .45; m.specularIntensity = T.yd.buz ? 1 : .5; m.sheen = 0;
+     m.emissiveMap = T.yd.em || T.yd.buz ? t : null; m.emissive.set(T.yd.em ? '#ffffff' : T.yd.buz ? '#2f8fd0' : '#000000'); m.emissiveIntensity = T.yd.em || (T.yd.buz ? .3 : 0); m.needsUpdate = true; });
+@@ -289,4 +319,7 @@ let desenBekle = 0, depremV = false, svGor = 1; /* en son kutlanan seviye: düş
+    tahta tepeye yakınsa ödül olarak bloklar aşağıya iner, fazlası patlar */
++/* seviye yazısı: büyük, ayrı bir pano (diğer yazılar üstüne binmez) */
++function seviyeYazi(sv, alt) { let e = $('svBan'); if (!e) { e = document.createElement('div'); e.id = 'svBan'; document.body.appendChild(e); }
++  e.innerHTML = '<small>SEVİYE</small><b>' + sv + '</b><i>' + alt + '</i>'; e.className = ''; void e.offsetWidth; e.className = 'on'; clearTimeout(e._t); e._t = setTimeout(() => e.className = '', 2600); }
+ function seviyeAtla() { if (bitti) { depremV = false; return; } const sv = seviye();
+-  yaziGoster('Seviye ' + sv + '!', 4, 'Deprem! Bloklar yer değiştiriyor…'); konfetiAt(60); tik(880, .2, .12, 'sine'); setTimeout(() => tik(1320, .35, .12, 'sine'), 140);
++  { const K = Object.keys(TEMA), yeni = OTO_TEMA ? TEMA[K[(K.indexOf(TEMA_AD) + 1) % K.length]] : null; seviyeYazi(sv, yeni ? yeni.ikon + ' ' + yeni.ad : 'Bloklar yer değiştiriyor!'); } konfetiAt(60); tik(880, .2, .12, 'sine'); setTimeout(() => tik(1320, .35, .12, 'sine'), 140);
+   sars(.75, 1500, 14); gurle(1.6); titre([60, 40, 60, 40, 80, 40, 120, 60, 80]);
+@@ -620,3 +653,3 @@ muzB(); $('muzB').onclick = () => { MUZ = !MUZ; LSs('blok_muzik', MUZ ? '1' : '0
+ gorevGoster();
+-const TEMA_RENK = { ceviz: 'linear-gradient(135deg,#8a5428,#4a2510)', buz: 'linear-gradient(135deg,#8fd0f5,#1d3c5c)', mermer: 'linear-gradient(135deg,#f1efeb,#5a5e66)', altin: 'linear-gradient(135deg,#ffe08a,#a8740e 60%,#1a0e08)', seker: 'linear-gradient(135deg,#ff9ec7,#94d4ff)', lav: 'linear-gradient(135deg,#ff7a00,#231510 65%)', uzay: 'linear-gradient(135deg,#7a3cff,#05040f 60%,#00c2ff)', neon: 'linear-gradient(135deg,#ff2bd6,#06060e 60%,#00f0ff)' };
++const TEMA_RENK = { ceviz: 'linear-gradient(135deg,#8a5428,#4a2510)', agac: 'linear-gradient(135deg,#d8a868,#6a3a1c)', mucevher: 'linear-gradient(135deg,#e23b3b,#2f7de1 50%,#25b04a)', oyma: 'linear-gradient(135deg,#b8865a,#3a1c08)', buz: 'linear-gradient(135deg,#8fd0f5,#1d3c5c)', mermer: 'linear-gradient(135deg,#f1efeb,#5a5e66)', altin: 'linear-gradient(135deg,#ffe08a,#a8740e 60%,#1a0e08)', seker: 'linear-gradient(135deg,#ff9ec7,#94d4ff)', lav: 'linear-gradient(135deg,#ff7a00,#231510 65%)', uzay: 'linear-gradient(135deg,#7a3cff,#05040f 60%,#00c2ff)', neon: 'linear-gradient(135deg,#ff2bd6,#06060e 60%,#00f0ff)' };
+ $('tms').innerHTML = Object.keys(TEMA).map(k => '<div class="tm" data-t="' + k + '" style="background:' + TEMA_RENK[k] + '"><i>' + TEMA[k].ikon + '</i>' + TEMA[k].ad + '</div>').join('');
+@@ -629,2 +662,14 @@ temaUygula(TEMA_AD);
+ $('cik2B').onclick = cik; $('yeniB').onclick = yeniOyun; sesB(); $('sesB').onclick = () => { SES = !SES; LSs('blok_ses', SES ? '1' : '0'); sesB(); if (SES) { sesAc(); setTimeout(sesTak, 50); } };
++/* ---- blok görünümü önizlemesi (seçim için): ahsap, mucevher, oyma, mermer ---- */
++function resimYukle(u) { return new Promise((r) => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = u; }); }
++function cvs(n) { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d')]; }
++function texOf(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
++function pah(g, W, koyu, acik) { const p = 18; /* kenar pahı: üst-sol ışıklı, alt-sağ gölgeli */
++  const u = g.createLinearGradient(0, 0, 0, p); u.addColorStop(0, acik); u.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = u; g.fillRect(0, 0, W, p);
++  const l = g.createLinearGradient(0, 0, p, 0); l.addColorStop(0, acik); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, p, W);
++  const d = g.createLinearGradient(0, W - p, 0, W); d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, koyu); g.fillStyle = d; g.fillRect(0, W - p, W, p);
++  const r = g.createLinearGradient(W - p, 0, W, 0); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, koyu); g.fillStyle = r; g.fillRect(W - p, 0, p, W); }
++function motif(g, W, renk, n) { g.save(); g.translate(W / 2, W / 2); g.strokeStyle = renk; g.lineWidth = 7; g.lineCap = 'round';
++  for (let k = 0; k < 8; k++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(0, 14); g.quadraticCurveTo(22, 40, 0, 72); g.quadraticCurveTo(-22, 40, 0, 14); g.stroke(); }
++  g.beginPath(); g.arc(0, 0, 12, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 92, 0, 7); g.stroke(); g.restore(); }
+ window.__blok = { foto: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); }, gecis: (a) => temaGecis(a), seviyeAtla: () => { depremV = true; seviyeAtla(); }, karistir: () => karistir(), temizle: (r) => { const n = temizle(r, []); return n; }, puanVer: (p) => { puan = p; hud(); }, ates: () => atesBaslat(), tehlike: () => tehlikeKontrol(), sandik: () => sandikAc(), ozel: (tur) => { if (!aktif) return; const a = aktif, y = parcaYap(a.p, false, { i: 0, tur }); y.k = 1; y.x = a.x; y.y = a.y; sahne.remove(a.g); aktif = y; konumla(true); iste(); }, gorev: () => GOREV, liste: () => LISTE, desen: (k) => desenEkle(k), kur: (L) => { for (let r = 0; r < NR; r++) for (let c = 0; c < N; c++) { if (IZ[r][c]) sahne.remove(IZ[r][c]); IZ[r][c] = null; G[r][c] = 0; } L.forEach(([r, c]) => { r = NR - 1 - r; G[r][c] = 1; const m = blok(r * 7 + c); m.position.set(c - 3.5, .31, r - OR); sahne.add(m); IZ[r][c] = m; }); hayalGoster(); iste(); }, G: () => G, puan: () => puan, aktif: () => aktif && { x: aktif.x, y: aktif.y, p: aktif.p }, kay, birak, adim };
