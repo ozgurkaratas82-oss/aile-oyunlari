@@ -1,0 +1,24 @@
+diff --git a/src/blok.html b/src/blok.html
+index 25e11e9..11a81e0 100644
+--- a/src/blok.html
++++ b/src/blok.html
+@@ -163,4 +163,7 @@ const aralik = () => Math.max(140, 860 - (seviye() - 1) * 80);
+ let durdu = false, dusT = null; function zamanla() { clearTimeout(dusT); if (!bitti && aktif && !document.hidden && !durdu) dusT = setTimeout(adim, aralik()); }
+-function adim() { if (!aktif || bitti || anim || durdu) { zamanla(); return; } if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; konumla(); zamanla(); } else kilitle(); }
+-function kay(d) { if (!aktif || bitti) return false; if (!bos(aktif.p, aktif.x + d, aktif.y)) return false; aktif.x += d; konumla(); hayalGoster(); return true; }
++let dipT = 0;
++function adim() { if (!aktif || bitti || anim || durdu) { zamanla(); return; } if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; dipT = 0; konumla(); zamanla(); return; }
++  /* dibe değdi: parmak hâlâ basılıysa en çok 1,5 sn bekler (yana kaydırma fırsatı), parmak kalkınca oturur */
++  if (dok && (dipT ? performance.now() - dipT < 1500 : (dipT = performance.now()))) { clearTimeout(dusT); dusT = setTimeout(adim, 150); return; } dipT = 0; kilitle(); }
++function kay(d) { if (!aktif || bitti) return false; if (!bos(aktif.p, aktif.x + d, aktif.y)) return false; aktif.x += d; if (dipT) dipT = performance.now(); /* her kaydırmada bekleme süresi yenilenir */ konumla(); hayalGoster(); return true; }
+ function birak() { if (!aktif || bitti) return; let n = 0; while (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; n++; } puan += n; konumla(); clearTimeout(dusT); setTimeout(kilitle, 120); }
+@@ -200,3 +203,3 @@ rnd.domElement.addEventListener('pointermove', (e) => { if (!dok || !aktif) retu
+   /* aşağı çekince hızlı iner: parmak her ~22 piksel aşağı indikçe parça bir satır iner; dibe varınca yerine oturur */
+-  while (aktif && e.clientY - dok.ySon > 22) { dok.ySon += 22; if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; puan += 1; konumla(); zamanla(); } else { dok = null; kilitle(); hud(); return; } } /* yerine oturunca bir sonraki parça için parmağı kaldırıp yeniden dokun */
++  while (aktif && e.clientY - dok.ySon > 26) { dok.ySon += 26; if (bos(aktif.p, aktif.x, aktif.y + 1)) { aktif.y++; puan += 1; konumla(); hayalGoster(); } else { dok.ySon = e.clientY; break; } } /* dipte hemen oturmaz: parmak basılıyken sağa-sola kaydırabilirsin */
+   if (e.clientY < dok.ySon) dok.ySon = e.clientY;
+@@ -204,3 +207,3 @@ rnd.domElement.addEventListener('pointermove', (e) => { if (!dok || !aktif) retu
+ /* ekrana bir kez dokununca (kaydırmadan) oyun durur; tekrar dokununca devam eder */
+-const parmakKalk = (e) => { const d = dok; dok = null; if (d && !d.oynadi && Math.abs(e.clientY - d.y0) < 12 && performance.now() - d.t0 < 300) durdur(); };
++const parmakKalk = (e) => { const d = dok; dok = null; if (aktif && !bos(aktif.p, aktif.x, aktif.y + 1)) { clearTimeout(dusT); dusT = setTimeout(adim, 250); } if (d && !d.oynadi && Math.abs(e.clientY - d.y0) < 12 && performance.now() - d.t0 < 300) durdur(); };
+ rnd.domElement.addEventListener('pointerup', parmakKalk); rnd.domElement.addEventListener('pointercancel', () => { dok = null; });
