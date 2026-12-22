@@ -632,5 +632,13 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
     var sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone; if (sa) return;
     var w = null; try { w = window.open('/okey', '_blank'); } catch (x) {} if (w) e.preventDefault(); }); });
 </script>
+<script>
+/* Blok Yıkmaca: ailede biri yeni rekor yaptıysa ana menüde bir kez göster */
+(function(){ try { fetch('/api/blok/rekor').then(function(r){ return r.json(); }).then(function(d){ if(!d || !d.p || !d.ad) return; var ben = localStorage.getItem('tb_name') || '', gor = +(localStorage.getItem('blok_rekor_gordum') || 0);
+  if (d.p <= gor) return; localStorage.setItem('blok_rekor_gordum', d.p); if (d.ad === ben || !gor) return;
+  var t = document.createElement('div'); t.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%) translateY(-140%);z-index:9999;background:linear-gradient(180deg,#5e3214,#3a1d0a);color:#ffe08a;border:3px solid #f0c27a;border-radius:16px;padding:10px 16px;font:800 15px -apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .45s;max-width:90vw;text-align:center';
+  t.textContent = '👑 ' + d.ad + ' Blok Yıkmaca’da yeni rekor yaptı: ' + d.p; t.onclick = function(){ location.href = '/blok'; }; document.body.appendChild(t);
+  setTimeout(function(){ t.style.transform = 'translateX(-50%) translateY(0)'; }, 400); setTimeout(function(){ t.style.transform = 'translateX(-50%) translateY(-140%)'; setTimeout(function(){ t.remove(); }, 600); }, 6000); }).catch(function(){}); } catch (e) {} })();
+</script>
 </body>
 </html>

@@ -52,9 +52,13 @@ function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, ga
 upReady.then(() => { const r = rec('Özgür'); if (!r || r.fix160) return; if (r.g.okey.pts < 160) r.g.okey.pts = 160; r.fix160 = 1; fix(r); save(); });
 function adjust(name, game, delta) { const r = rec(name); if (!r || !GAMES.includes(game)) return null; const x = r.g[game]; x.pts = Math.max(0, x.pts + (parseInt(delta, 10) || 0)); r.v = Date.now(); fix(r); save(); return x.pts; }
 /* Blok Yıkmaca: ailedeki en yüksek oyun puanı ve sahibi (dosya + Upstash) */
-const BFILE = path.join(BASE, 'aile-blok.json'); let BR = { p: 0, ad: '' }; try { BR = JSON.parse(fs.readFileSync(BFILE, 'utf8')) || BR; } catch (e) {}
-if (UP && UPT && typeof fetch === 'function') up(['GET', 'blok-rekor']).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && +d.p > BR.p) BR = { p: +d.p, ad: String(d.ad || '').slice(0, 30) }; } catch (e) {} }).catch(() => {});
+const BFILE = path.join(BASE, 'aile-blok.json'); let BR = { p: 0, ad: '', liste: [] }; try { BR = Object.assign(BR, JSON.parse(fs.readFileSync(BFILE, 'utf8')) || {}); } catch (e) {}
+if (!Array.isArray(BR.liste)) BR.liste = BR.ad ? [{ ad: BR.ad, p: BR.p }] : [];
+if (UP && UPT && typeof fetch === 'function') up(['GET', 'blok-rekor']).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && Array.isArray(d.liste)) d.liste.forEach(x => blokListe(x.ad, x.p)); if (d && +d.p > BR.p) { BR.p = +d.p; BR.ad = String(d.ad || '').slice(0, 30); blokListe(BR.ad, BR.p); } } catch (e) {} }).catch(() => {});
+/* aile rekor tablosu: herkesin en iyi puanı, ilk 5 */
+function blokListe(ad, p) { ad = String(ad || '').trim().slice(0, 30); p = Math.floor(+p || 0); if (!ad || p <= 0 || p > 1e7) return false; const v = BR.liste.find(x => x.ad === ad);
+  if (v) { if (p <= v.p) return false; v.p = p; } else BR.liste.push({ ad, p }); BR.liste.sort((a, b) => b.p - a.p); BR.liste = BR.liste.slice(0, 5); return true; }
 function blokRekor() { return BR; }
-function blokKaydet(ad, p) { p = Math.floor(+p || 0); ad = String(ad || '').trim().slice(0, 30); if (!ad || p <= BR.p || p > 1e7) return false; BR = { p, ad };
-  try { fs.writeFileSync(BFILE, JSON.stringify(BR)); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'blok-rekor', JSON.stringify(BR)]).catch(() => {}); return true; }
+function blokKaydet(ad, p) { p = Math.floor(+p || 0); ad = String(ad || '').trim().slice(0, 30); if (!ad || p <= 0 || p > 1e7) return false; const listede = blokListe(ad, p), rek = p > BR.p; if (rek) { BR.p = p; BR.ad = ad; }
+  if (!listede && !rek) return false; try { fs.writeFileSync(BFILE, JSON.stringify(BR)); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'blok-rekor', JSON.stringify(BR)]).catch(() => {}); return rek; }
 module.exports = { blokRekor, blokKaydet, adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
