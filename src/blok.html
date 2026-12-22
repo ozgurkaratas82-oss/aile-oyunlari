@@ -289,7 +289,11 @@ let desenBekle = 0, depremV = false, svGor = 1; /* en son kutlanan seviye: düş
    tahta tepeye yakınsa ödül olarak bloklar aşağıya iner, fazlası patlar */
 function seviyeAtla() { if (bitti) { depremV = false; return; } const sv = seviye();
   yaziGoster('Seviye ' + sv + '!', 4, 'Deprem! Bloklar yer değiştiriyor…'); konfetiAt(60); tik(880, .2, .12, 'sine'); setTimeout(() => tik(1320, .35, .12, 'sine'), 140);
-  sars(.32, 1500); gurle(1.5); titre([50, 40, 50, 40, 50, 40, 90]);
+  sars(.75, 1500, 14); gurle(1.6); titre([60, 40, 60, 40, 80, 40, 120, 60, 80]);
+  { const t0 = performance.now(), Z = []; for (let r = 0; r < NR; r++) for (let c = 0; c < N; c++) if (IZ[r][c]) Z.push({ m: IZ[r][c], f: Math.random() * 6.28, h: .15 + Math.random() * .35 }); /* her blok yerinde zıplar, sallanır */
+    Z.forEach((o, i) => { if (i % 4 === 0) tozAt(o.m.position.x, o.m.position.z, 1, .8, '#e8dccb'); });
+    FX.push(now => { const q = (now - t0) / 880; if (q >= 1) { Z.forEach(o => { o.m.position.y = .31; o.m.rotation.set(0, 0, 0); }); return false; } const g = 1 - q;
+      Z.forEach(o => { o.m.position.y = .31 + Math.abs(Math.sin(now / 55 + o.f)) * o.h * g; o.m.rotation.x = Math.sin(now / 47 + o.f) * .12 * g; o.m.rotation.z = Math.cos(now / 61 + o.f) * .12 * g; }); return true; }); }
   if (OTO_TEMA) { const K = Object.keys(TEMA); setTimeout(() => temaGecis(K[(K.indexOf(TEMA_AD) + 1) % K.length], true), 150); }
   desenBekle = sv >= 4 ? 1 : 0; /* karıştırma zaten zorlaştırıyor; ileri seviyede alttan bir sıra da gelir */
   setTimeout(karistir, 950); iste(); }
@@ -412,7 +416,8 @@ rnd.domElement.addEventListener('pointermove', (e) => { if (!dok || !aktif) retu
   if (e.clientY < dok.ySon) dok.ySon = e.clientY;
   });
 /* ekrana bir kez dokununca (kaydırmadan) oyun durur; tekrar dokununca devam eder */
-const parmakKalk = (e) => { const d = dok; dok = null; if (aktif && !bos(aktif.p, aktif.x, aktif.y + 1)) { clearTimeout(dusT); dusT = setTimeout(adim, 250); } if (d && !d.oynadi && Math.abs(e.clientY - d.y0) < 12 && performance.now() - d.t0 < 300) durdur(); };
+function dolacak() { if (!aktif) return 0; const S = new Set(); aktif.p.forEach(([dc, dr]) => S.add((aktif.y + dr) * N + aktif.x + dc)); let k = 0; for (let r = 0; r < NR; r++) { let tam = true; for (let c = 0; c < N; c++) if (!G[r][c] && !S.has(r * N + c)) { tam = false; break; } if (tam) k++; } return k; }
+const parmakKalk = (e) => { const d = dok; dok = null; if (d && aktif && !bos(aktif.p, aktif.x, aktif.y + 1)) { const k = dolacak(); titre(k ? [40, 50, 40, 50, 80] : 14); } /* iPhone: titreşim ancak parmak kalkarken çalışır */ if (aktif && !bos(aktif.p, aktif.x, aktif.y + 1)) { clearTimeout(dusT); dusT = setTimeout(adim, 250); } if (d && !d.oynadi && Math.abs(e.clientY - d.y0) < 12 && performance.now() - d.t0 < 300) durdur(); };
 rnd.domElement.addEventListener('pointerup', parmakKalk); rnd.domElement.addEventListener('pointercancel', () => { dok = null; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(dusT); else zamanla(); });
 
@@ -440,10 +445,22 @@ const isikDoku = (() => { const c = document.createElement('canvas'); c.width = 
 /* satır dolunca altın parıltısı: üstünde küçük yıldızlar ışıldar (hafif, sayısı sınırlı) */
 const yildizDoku = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 30); r.addColorStop(0, 'rgba(255,255,240,1)'); r.addColorStop(.25, 'rgba(255,230,150,.55)'); r.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   g.fillStyle = '#fffbe8'; g.beginPath(); g.moveTo(32, 2); g.quadraticCurveTo(35, 29, 62, 32); g.quadraticCurveTo(35, 35, 32, 62); g.quadraticCurveTo(29, 35, 2, 32); g.quadraticCurveTo(29, 29, 32, 2); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-const yildizMat = new THREE.SpriteMaterial({ map: yildizDoku, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
-function isilti(L, t0) { const ad = Math.min(36, L.length * 2); for (let q = 0; q < ad; q++) { const o = L[Math.floor(Math.random() * L.length)], sp = new THREE.Sprite(yildizMat), bit = t0 + 380 + o.gec, faz = Math.random() * 6.28, hz = 9 + Math.random() * 7, b = .32 + Math.random() * .3;
+const yildizMat = new THREE.SpriteMaterial({ map: yildizDoku, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }); /* paylaşılan: her yıldız kendi kopyasını alır */
+function isilti(L, t0) { const ad = Math.min(64, L.length * 4); for (let q = 0; q < ad; q++) { const o = L[Math.floor(Math.random() * L.length)], sp = new THREE.Sprite(yildizMat.clone()), bit = t0 + 380 + o.gec, faz = Math.random() * 6.28, hz = 8 + Math.random() * 9, b = .5 + Math.random() * .55;
     sp.position.set(o.c - 3.5 + (Math.random() - .5) * .8, .75 + Math.random() * .25, o.r - OR + (Math.random() - .5) * .8); sp.scale.setScalar(.001); sahne.add(sp);
-    FX.push(now => { if (now >= bit) { sahne.remove(sp); return false; } const p = Math.max(0, Math.sin((now - t0) / 1000 * hz + faz)); sp.scale.setScalar(.001 + b * p * p); return true; }); } }
+    FX.push(now => { if (now >= bit + 140) { sahne.remove(sp); sp.material.dispose(); return false; } const p = Math.max(0, Math.sin((now - t0) / 1000 * hz + faz)); sp.scale.setScalar(.001 + b * p * p); sp.material.rotation = faz + (now - t0) / 400; return true; }); } }
+/* toz ve duman bulutu (patlama ve deprem) */
+const tozDoku = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(235,220,200,.85)'); r.addColorStop(.5, 'rgba(200,180,155,.4)'); r.addColorStop(1, 'rgba(180,160,140,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+let tozSay = 0;
+function tozAt(x, z, adet, buyuk, renk) { for (let q = 0; q < adet && tozSay < 40; q++) { tozSay++; const m = new THREE.SpriteMaterial({ map: tozDoku, color: renk || '#ffffff', transparent: true, depthWrite: false, opacity: .8 }), sp = new THREE.Sprite(m), t0 = performance.now() + Math.random() * 120, sure = 700 + Math.random() * 600,
+    a = Math.random() * 6.28, h = (.4 + Math.random() * 1.2) * buyuk, b0 = (.5 + Math.random() * .6) * buyuk; sp.position.set(x + (Math.random() - .5) * .6, .5 + Math.random() * .3, z + (Math.random() - .5) * .6); sp.scale.setScalar(.001); sahne.add(sp);
+  FX.push(now => { const q = (now - t0) / sure; if (q < 0) return true; if (q >= 1) { sahne.remove(sp); m.dispose(); tozSay--; return false; } const e = 1 - (1 - q) * (1 - q); sp.position.x += Math.cos(a) * h * .012 * (1 - q); sp.position.z += Math.sin(a) * h * .012 * (1 - q); sp.position.y += .01;
+    sp.scale.setScalar(b0 * (.5 + e * 1.6)); m.opacity = .75 * (1 - q) * Math.min(1, q * 6); m.rotation = q * 1.5; return true; }); } }
+function flas(g) { const f = document.createElement('div'); f.style.cssText = 'position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 50% 55%,rgba(255,250,225,' + g + '),rgba(255,210,120,' + (g * .4) + ') 45%,rgba(0,0,0,0) 80%)'; document.body.appendChild(f);
+  f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out' }).onfinish = () => f.remove(); }
+/* satır boyunca kayan parlak ışık (altın parıltısı) */
+function parlakSupur(r, t0, gec) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.05).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: isikDoku, color: '#fff6d0', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); m.position.set(-5, .72, r - OR); sahne.add(m);
+  FX.push(now => { const q = (now - t0 - gec) / 360; if (q < 0) return true; if (q >= 1) { sahne.remove(m); m.geometry.dispose(); m.material.dispose(); return false; } m.position.x = -4.6 + q * 9.2; m.material.opacity = Math.sin(q * Math.PI) * .95; return true; }); }
 /* patlama anı: yere yayılan şok halkası ve parlama */
 const halkaG = new THREE.RingGeometry(.55, .8, 48).rotateX(-Math.PI / 2), parlaG = new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2);
 function sokDalga(x, z, renk, g) { const t0 = performance.now(), h = new THREE.Mesh(halkaG, new THREE.MeshBasicMaterial({ color: renk, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })),
@@ -451,19 +468,24 @@ function sokDalga(x, z, renk, g) { const t0 = performance.now(), h = new THREE.M
   FX.push(now => { const q = Math.min(1, (now - t0) / 480), e = 1 - (1 - q) * (1 - q); h.scale.setScalar(.6 + e * (2.1 + g * 1.1)); h.material.opacity = (1 - q) * .75; p.scale.setScalar(1.2 + e * (1.5 + g)); p.material.opacity = Math.max(0, 1 - q * 1.8);
     if (q >= 1) { sahne.remove(h, p); h.material.dispose(); p.material.dispose(); return false; } return true; }); }
 /* patlama sesi: kısa, tok bir gümleme (bloklar kırılırken) */
-function bum(n, gec) { if (!SES || !AC || AC.state !== 'running') return; const t = AC.currentTime + (gec || 0), o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150 + n * 8, t); o.frequency.exponentialRampToValueAtTime(42, t + .32);
-  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(Math.min(.55, .28 + n * .07), t + .012); v.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + .42);
-  const sr = AC.sampleRate, b = AC.createBuffer(1, Math.floor(sr * .25), sr), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5);
-  const ns = AC.createBufferSource(), f = AC.createBiquadFilter(), nv = AC.createGain(); ns.buffer = b; f.type = 'lowpass'; f.frequency.value = 900; nv.gain.value = .35; ns.connect(f).connect(nv).connect(AC.destination); ns.start(t); }
+function bum(n, gec) { if (!SES || !AC || AC.state !== 'running') return; const t = AC.currentTime + (gec || 0), sr = AC.sampleRate, ana = AC.createGain(); ana.gain.value = Math.min(1.2, .7 + n * .12);
+  const sk = AC.createDynamicsCompressor(); sk.threshold.value = -18; sk.ratio.value = 6; ana.connect(sk).connect(AC.destination); /* telefon hoparlöründe de güçlü duyulsun */
+  const o = AC.createOscillator(), v = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(260 + n * 15, t); o.frequency.exponentialRampToValueAtTime(70, t + .3); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.9, t + .008); v.gain.exponentialRampToValueAtTime(.0001, t + .38); o.connect(v).connect(ana); o.start(t); o.stop(t + .4);
+  const L = Math.floor(sr * (.45 + n * .06)), b = AC.createBuffer(1, L, sr), d = b.getChannelData(0); for (let i = 0; i < L; i++) { const q = i / L; d[i] = (Math.random() * 2 - 1) * (q < .02 ? 1 : Math.pow(1 - q, 3)) * (Math.random() < .004 ? 3 : 1); } /* gümleme + çatırtı */
+  const ns = AC.createBufferSource(), f = AC.createBiquadFilter(), nv = AC.createGain(); ns.buffer = b; f.type = 'lowpass'; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(380, t + .35); nv.gain.value = 1.1; ns.connect(f).connect(nv).connect(ana); ns.start(t);
+  const c = AC.createBufferSource(), cf = AC.createBiquadFilter(), cv = AC.createGain(), cb = AC.createBuffer(1, Math.floor(sr * .05), sr), cd = cb.getChannelData(0); for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / cd.length, 4); c.buffer = cb; cf.type = 'highpass'; cf.frequency.value = 1800; cv.gain.value = .8; c.connect(cf).connect(cv).connect(ana); c.start(t); /* kırılma çıtırtısı */
+  for (let i = 0; i < 4 + n; i++) tok(.5, .7 + Math.random() * .6, (gec || 0) + .25 + Math.random() * .5); /* yere düşen parçalar */ }
 /* deprem gürlemesi: seviye atlarken alçak, titrek uğultu */
 function gurle(sure) { if (!SES || !AC || AC.state !== 'running') return; const t = AC.currentTime, sr = AC.sampleRate, b = AC.createBuffer(1, Math.floor(sr * sure), sr), d = b.getChannelData(0); let y = 0;
-  for (let i = 0; i < d.length; i++) { y = y * .985 + (Math.random() * 2 - 1) * .15; const q = i / d.length; d[i] = y * Math.min(1, q * 8) * Math.pow(1 - q, 1.4) * (.75 + .25 * Math.sin(i / sr * 52)); }
-  const s0 = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(); s0.buffer = b; f.type = 'lowpass'; f.frequency.value = 160; v.gain.value = 2.2; s0.connect(f).connect(v).connect(AC.destination); s0.start(t); }
+  for (let i = 0; i < d.length; i++) { y = y * .9 + (Math.random() * 2 - 1) * .5; const q = i / d.length, z = i / sr; d[i] = y * Math.min(1, q * 10) * Math.pow(1 - q, 1.2) * (.55 + .45 * Math.abs(Math.sin(z * 19))) * (Math.random() < .002 ? 2.5 : 1); }
+  const s0 = AC.createBufferSource(), f = AC.createBiquadFilter(), v = AC.createGain(), sk = AC.createDynamicsCompressor(); s0.buffer = b; f.type = 'bandpass'; f.frequency.value = 220; f.Q.value = .7; v.gain.value = 3; sk.threshold.value = -20; sk.ratio.value = 8;
+  s0.connect(f).connect(v).connect(sk).connect(AC.destination); s0.start(t);
+  for (let i = 0; i < 12; i++) tok(.55, .55 + Math.random() * .5, .1 + Math.random() * (sure - .3)); /* tahtada takırdayan bloklar */ }
 function isikSerit(sat, idx, renk) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: isikDoku, color: renk, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   if (sat) { m.position.set(0, .7, idx - OR); m.scale.set(N + .5, 1, 1.15); } else { m.rotation.y = Math.PI / 2; m.position.set(idx - 3.5, .7, 0); m.scale.set(NR + .5, 1, 1.15); } sahne.add(m); const t0 = performance.now();
   FX.push(now => { const k = (now - t0) / 450; if (k >= 1) { sahne.remove(m); return false; } m.material.opacity = Math.sin(k * Math.PI); m.material.map.offset.x = .5 - k; return true; }); }
 /* ekran sarsıntısı */
-let salla = null; function sars(g, d) { if (salla && salla.g > g && performance.now() - salla.t0 < (salla.d || 420) * .5) return; salla = { g, t0: performance.now(), d: d || 420 }; }
+let salla = null; function sars(g, d, sayfa) { if (salla && salla.g > g && performance.now() - salla.t0 < (salla.d || 420) * .5) return; salla = { g, t0: performance.now(), d: d || 420, sayfa: sayfa || 0 }; }
 /* puan sayacı yukarı sayar */
 /* istatistikler ve rozetler (telefonda saklanır) */
 let IST = (() => { try { return Object.assign({ satir: 0, zincir: 0, bomba: 0, oyun: 0, enIyi: 0, sv: 1, roz: [] }, JSON.parse(LSg('blok_ist') || '{}')); } catch (x) { return { satir: 0, zincir: 0, bomba: 0, oyun: 0, enIyi: 0, sv: 1, roz: [] }; } })();
@@ -507,7 +529,8 @@ function temizle(sat, sut, ek) { const n = sat.length + sut.length, ekS = ek ? e
   let ox = 0, oz = 0, sandikVar = false; const L = []; sil.forEach(q => { const r = Math.floor(q / N), c = q % N; if (IZ[r][c] && IZ[r][c].userData.sandik) sandikVar = true; ox += c - 3.5; oz += r - OR; L.push({ m: IZ[r][c], r, c, gec: (Math.abs(r - OR) + Math.abs(c - 3.5)) * 14 }); G[r][c] = 0; IZ[r][c] = null; });
   if (sandikVar) sandikAc(); ox /= sil.size; oz /= sil.size; L.forEach(o => { altinYap(o.m); });
   sat.forEach(r => isikSerit(true, r, S.renk)); sut.forEach(c => isikSerit(false, c, S.renk));
-  anim = { L, t0: performance.now(), S, ox, oz }; isilti(L, anim.t0); bum(Math.max(n, ekS ? 3 : 1), .38); setTimeout(() => sars(Math.max(S.s || 0, .07 + Math.min(5, n) * .03)), 380); if (S.konfeti) konfetiAt(150);
+  anim = { L, t0: performance.now(), S, ox, oz }; isilti(L, anim.t0); sat.forEach((r, i) => parlakSupur(r, anim.t0, i * 50)); const gn = Math.max(n, ekS ? 3 : 1); bum(gn, .38);
+  setTimeout(() => { sars(Math.max(S.s || 0, .16 + Math.min(5, gn) * .07), 380 + gn * 60, 4 + gn * 2.5); flas(Math.min(.55, .22 + gn * .08)); tozAt(ox, oz, 4 + gn * 3, 1 + gn * .25); }, 380); if (S.konfeti) konfetiAt(150);
   titre(ek && ek.tur === 'bomba' ? [40, 30, 90] : Math.min(120, 25 + n * 20)); istSay(n, ek);
   ucanPuan(ox, oz, '+' + kaz + (ates ? ' 🔥x2' : '')); if (S.ad && n) yaziGoster(S.ad, Math.min(5, n), n >= 5 ? n + ' sıra birden!' : ''); sesKir(Math.max(n, ekS ? 3 : 0));
   if (n && seri > 1) { const b = $('seri'); b.textContent = '🔥 Seri x' + seri; b.style.display = 'block'; b.animate([{ transform: 'translateX(-50%) scale(1.5)' }, { transform: 'translateX(-50%) scale(1)' }], 300); } else if (n) $('seri').style.display = 'none';
@@ -554,18 +577,19 @@ const sesKir = (n) => { const k = Math.min(10, 3 + n * 2); for (let i = 0; i < k
 let istek = false; function iste() { if (!istek) { istek = true; requestAnimationFrame(ciz); } }
 let onceki = 0;
 function ciz(now) { istek = false; if (document.hidden) return; const dt = Math.min(.05, onceki ? (now - onceki) / 1000 : .016); onceki = now; let devam = false;
-  if (anim) { let bitmedi = false; const S = anim.S; anim.L.forEach(o => { const k = (now - anim.t0 - 380 - o.gec) / 420; if (k < 0) { bitmedi = true; const p = (now - anim.t0) / 380; o.m.material.emissiveIntensity = .6 + Math.sin(Math.min(1, p) * Math.PI * 3) * .5; o.m.position.y = .31 + Math.sin(Math.min(1, p) * Math.PI) * .12; return; }
+  if (anim) { let bitmedi = false; const S = anim.S; anim.L.forEach(o => { const k = (now - anim.t0 - 380 - o.gec) / 600; if (k < 0) { bitmedi = true; const p = (now - anim.t0) / 380; o.m.material.emissiveIntensity = .6 + Math.sin(Math.min(1, p) * Math.PI * 3) * .5; o.m.position.y = .31 + Math.sin(Math.min(1, p) * Math.PI) * .12; return; }
       if (k < 1) { bitmedi = true;
-        if (!o.at) { o.at = 1; yongaAt(o.c - 3.5, o.r - OR, Math.round(S.y / 2), S.g * 1.25); const dx = o.c - 3.5 - anim.ox, dz = o.r - OR - anim.oz, uz = Math.hypot(dx, dz) || 1, h = 1.4 + Math.random() * 1.2;
-          o.vx = dx / uz * h + (Math.random() - .5) * 1.2; o.vz = dz / uz * h + (Math.random() - .5) * 1.2; o.x0 = o.m.position.x; o.z0 = o.m.position.z; o.rs = (Math.random() - .5) * 12; if (!anim.sw) { anim.sw = 1; sokDalga(anim.ox, anim.oz, S.renk, S.g); } }
+        if (!o.at) { o.at = 1; yongaAt(o.c - 3.5, o.r - OR, Math.round(S.y / 1.5), S.g * 1.5); const dx = o.c - 3.5 - anim.ox, dz = o.r - OR - anim.oz, uz = Math.hypot(dx, dz) || 1, h = 1.4 + Math.random() * 1.2;
+          o.vx = dx / uz * h + (Math.random() - .5) * 1.2; o.vz = dz / uz * h + (Math.random() - .5) * 1.2; o.x0 = o.m.position.x; o.z0 = o.m.position.z; o.rs = (Math.random() - .5) * 14; o.vy0 = Math.random() * 1.5; if (!anim.sw) { anim.sw = 1; sokDalga(anim.ox, anim.oz, S.renk, S.g); } }
         if (k < .16) o.m.scale.setScalar(1 + k / .16 * .32); /* önce şişer */
-        else { const u = (k - .16) / .84; o.m.position.x = o.x0 + o.vx * u * 1.5; o.m.position.z = o.z0 + o.vz * u * 1.5; o.m.position.y = .31 + Math.sin(u * Math.PI * .85) * (1.1 + S.g * .4); o.m.rotation.x = u * o.rs; o.m.rotation.y = u * o.rs * .7; o.m.scale.setScalar(Math.max(.001, 1.32 * (1 - u) * (1 - u * .4))); } }
+        else { const u = (k - .16) / .84; o.m.position.x = o.x0 + o.vx * u * 1.5; o.m.position.z = o.z0 + o.vz * u * 1.5; o.m.position.y = .31 + Math.sin(u * Math.PI * .6) * (2.6 + S.g * 1.1 + o.vy0); /* parçalar kameraya doğru savrulur */ o.m.rotation.x = u * o.rs; o.m.rotation.y = u * o.rs * .7; o.m.scale.setScalar(Math.max(.001, 1.32 * (1 - u * u))); } }
       else if (o.m.parent) sahne.remove(o.m); });
     if (!bitmedi) anim = null; else devam = true; }
   for (let q = FX.length - 1; q >= 0; q--) if (!FX[q](now)) FX.splice(q, 1); if (FX.length) devam = true;
   if (parcaGuncelle(dt)) devam = true;
-  let sx = 0, sz = 0; if (salla) { const k = (now - salla.t0) / salla.d; if (k >= 1) salla = null; else { const a = salla.g * (1 - k); sx = (Math.random() - .5) * a; sz = (Math.random() - .5) * a; devam = true; } }
-  kam.position.x += sx; kam.position.z += sz; rnd.render(sahne, kam); kam.position.x -= sx; kam.position.z -= sz;
+  let sx = 0, sz = 0, rz = 0; if (salla) { const k = (now - salla.t0) / salla.d; if (k >= 1) { salla = null; document.body.style.translate = ''; document.body.style.rotate = ''; } else { const a = salla.g * Math.pow(1 - k, 1.3); sx = (Math.random() - .5) * a; sz = (Math.random() - .5) * a; rz = (Math.random() - .5) * a * .05; devam = true;
+      if (salla.sayfa) { const p = salla.sayfa * (1 - k); document.body.style.translate = ((Math.random() - .5) * p).toFixed(1) + 'px ' + ((Math.random() - .5) * p).toFixed(1) + 'px'; document.body.style.rotate = ((Math.random() - .5) * p * .06).toFixed(2) + 'deg'; } } }
+  kam.position.x += sx; kam.position.z += sz; kam.rotateZ(rz); rnd.render(sahne, kam); kam.rotateZ(-rz); kam.position.x -= sx; kam.position.z -= sz;
   if (devam) iste(); else onceki = 0; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) iste(); });
 
@@ -596,7 +620,7 @@ function panelAc(e) { if (e) e.stopPropagation(); if (!bitti && !durdu) { durdu 
 $('temB').onclick = panelAc; $('otoT').checked = OTO_TEMA; $('otoT').onchange = () => { OTO_TEMA = $('otoT').checked; LSs('blok_oto_tema', OTO_TEMA ? '1' : '0'); }; $('pnlK').onclick = (e) => { e.stopPropagation(); $('pnl').style.display = 'none'; }; $('pnl').addEventListener('pointerdown', e => e.stopPropagation());
 temaUygula(TEMA_AD);
 $('cik2B').onclick = cik; $('yeniB').onclick = yeniOyun; sesB(); $('sesB').onclick = () => { SES = !SES; LSs('blok_ses', SES ? '1' : '0'); sesB(); if (SES) { sesAc(); setTimeout(sesTak, 50); } };
-window.__blok = { gecis: (a) => temaGecis(a), seviyeAtla: () => { depremV = true; seviyeAtla(); }, karistir: () => karistir(), temizle: (r) => { const n = temizle(r, []); return n; }, puanVer: (p) => { puan = p; hud(); }, ates: () => atesBaslat(), tehlike: () => tehlikeKontrol(), sandik: () => sandikAc(), ozel: (tur) => { if (!aktif) return; const a = aktif, y = parcaYap(a.p, false, { i: 0, tur }); y.k = 1; y.x = a.x; y.y = a.y; sahne.remove(a.g); aktif = y; konumla(true); iste(); }, gorev: () => GOREV, liste: () => LISTE, desen: (k) => desenEkle(k), kur: (L) => { for (let r = 0; r < NR; r++) for (let c = 0; c < N; c++) { if (IZ[r][c]) sahne.remove(IZ[r][c]); IZ[r][c] = null; G[r][c] = 0; } L.forEach(([r, c]) => { r = NR - 1 - r; G[r][c] = 1; const m = blok(r * 7 + c); m.position.set(c - 3.5, .31, r - OR); sahne.add(m); IZ[r][c] = m; }); hayalGoster(); iste(); }, G: () => G, puan: () => puan, aktif: () => aktif && { x: aktif.x, y: aktif.y, p: aktif.p }, kay, birak, adim };
+window.__blok = { foto: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); }, gecis: (a) => temaGecis(a), seviyeAtla: () => { depremV = true; seviyeAtla(); }, karistir: () => karistir(), temizle: (r) => { const n = temizle(r, []); return n; }, puanVer: (p) => { puan = p; hud(); }, ates: () => atesBaslat(), tehlike: () => tehlikeKontrol(), sandik: () => sandikAc(), ozel: (tur) => { if (!aktif) return; const a = aktif, y = parcaYap(a.p, false, { i: 0, tur }); y.k = 1; y.x = a.x; y.y = a.y; sahne.remove(a.g); aktif = y; konumla(true); iste(); }, gorev: () => GOREV, liste: () => LISTE, desen: (k) => desenEkle(k), kur: (L) => { for (let r = 0; r < NR; r++) for (let c = 0; c < N; c++) { if (IZ[r][c]) sahne.remove(IZ[r][c]); IZ[r][c] = null; G[r][c] = 0; } L.forEach(([r, c]) => { r = NR - 1 - r; G[r][c] = 1; const m = blok(r * 7 + c); m.position.set(c - 3.5, .31, r - OR); sahne.add(m); IZ[r][c] = m; }); hayalGoster(); iste(); }, G: () => G, puan: () => puan, aktif: () => aktif && { x: aktif.x, y: aktif.y, p: aktif.p }, kay, birak, adim };
 yeniOyun();
 </script>
 </body>

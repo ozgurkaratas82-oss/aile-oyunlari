@@ -566,11 +566,12 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       [].forEach.call(k.children, function(x, i){ x.style.gridColumn = ''; }); var last = n % best.col; if (last && best.col === 2 && last === 1) k.lastElementChild.style.gridColumn = '1 / 3'; }); }
     /* oyun adları ve alt yazılar kutuya sığsın: taşarsa yazı küçülür, kesilmez */
     function sigdir(){
-      document.querySelectorAll('.kolaj .kp b').forEach(function(b){ b.style.fontSize = ''; b.style.letterSpacing = ''; if (!b.offsetWidth) return;
+      document.querySelectorAll('.kolaj .kp b').forEach(function(b){ b.style.fontSize = ''; b.style.letterSpacing = ''; b.style.whiteSpace = ''; b.style.textAlign = ''; b.style.lineHeight = ''; if (!b.offsetWidth) return;
         var rb = b.classList.contains('rb'), w = (rb ? b.clientWidth : b.parentNode.clientWidth) - 8, f = parseFloat(getComputedStyle(b).fontSize), g = 0, r = document.createRange();
         var yw = function(){ r.selectNodeContents(b); return r.getBoundingClientRect().width; }; /* yazının gerçek genişliği */
         if (yw() <= w) return; b.style.letterSpacing = '0';
-        while (yw() > w && f > 7 && g++ < 40){ f -= .5; b.style.setProperty('font-size', f + 'px', 'important'); } });
+        while (yw() > w && f > 7.5 && g++ < 40){ f -= .5; b.style.setProperty('font-size', f + 'px', 'important'); }
+        if (yw() > w && b.textContent.indexOf(' ') > 0){ b.style.setProperty('font-size', '8.5px', 'important'); b.style.setProperty('white-space', 'normal', 'important'); b.style.textAlign = 'center'; b.style.lineHeight = '1'; } }); /* iki kelimeli ad çok küçülmesin: iki satıra iner */
       document.querySelectorAll('body.ym .cards .ttl').forEach(function(b){ b.style.removeProperty('font-size'); if (!b.offsetWidth) return; var f = parseFloat(getComputedStyle(b).fontSize), g = 0;
         while (b.scrollWidth > b.clientWidth + 1 && f > 12 && g++ < 30){ f -= 1; b.style.setProperty('font-size', f + 'px', 'important'); } }); /* başlık kelimesi kesilmesin */
       /* alt yazı tek satıra sığmazsa sondaki oyun adları düşer; yarım kelime (…) kalmaz */
@@ -578,6 +579,9 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         while (b.scrollWidth > b.clientWidth + 1 && p.length > 1){ p.pop(); b.textContent = p.join(' · '); } }); }
     var diz0 = diz; diz = function(){ diz0(); sigdir(); };
     diz(); addEventListener('resize', function(){ setTimeout(diz, 60); }); setTimeout(diz, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(diz);
+    /* telefon sayfayı geç yerleştirirse (resimler, alt çubuk) kutu boyu değişir: dizilim ve yazı boyu yeniden hesaplanır */
+    if (window.ResizeObserver) { var roT = 0; var ro = new ResizeObserver(function(){ if (roT) return; roT = requestAnimationFrame(function(){ roT = 0; diz(); }); }); document.querySelectorAll('.kolaj').forEach(function(k){ ro.observe(k); }); }
+    addEventListener('load', function(){ setTimeout(diz, 100); }); addEventListener('pageshow', function(){ setTimeout(diz, 100); }); setTimeout(diz, 1500);
   })();
   document.documentElement.style.setProperty('--kn', document.querySelectorAll('.cards .card').length);
   /* yeni şık menü: kart renkleri, bulanık arka plan, Okey öne ve geniş, ıstaka kendi oranında */
