@@ -11560,7 +11560,7 @@ rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); rnd.shadowMap.enabled = true; 
 rnd.outputColorSpace = THREE.SRGBColorSpace; rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = .95;
 document.body.appendChild(rnd.domElement);
 const sahne = new THREE.Scene(); sahne.background = new THREE.Color('#3e200c');
-const kam = new THREE.PerspectiveCamera(24, 1, .1, 200);
+const kam = new THREE.PerspectiveCamera(12, 1, .1, 400);
 sahne.environment = new THREE.PMREMGenerator(rnd).fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .55;
 sahne.add(new THREE.HemisphereLight('#fff4e0', '#3a2414', .45));
 const gunes = new THREE.DirectionalLight('#fff1d8', 2.3); gunes.position.set(-7, 9, -5); gunes.castShadow = true;
@@ -11684,7 +11684,7 @@ function zincir() { if (bitti) { kilitleniyor = false; return; } const sat = [];
 
 /* ekran d\xFCzeni: oyun alan\u0131 puan\u0131n alt\u0131ndan en alta yak\u0131n iner; altta s\u0131radaki kutusu + d\xFC\u011Fmeler */
 function duzen() { const W = EW(), H = EH(); rnd.setSize(W, H, false); kam.aspect = W / H;
-  const mx = [-4.72, 4.72], mz = [-NR / 2 - .4, NR / 2 + 3.2], gw = mx[1] - mx[0], gh = mz[1] - mz[0], tan = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2)), egim = .2;
+  const mx = [-4.72, 4.72], mz = [-NR / 2 - .4, NR / 2 + 3.2], gw = mx[1] - mx[0], gh = mz[1] - mz[0], tan = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2)), egim = 0; /* dimdik, tepeden: tahta e\u011Fik g\xF6r\xFCnmesin */
   const ust = 84 / H, d = Math.max(gw / (2 * tan * kam.aspect), gh / (2 * tan * (1 - ust * 1.3))), Hv = 2 * d * tan, ust2 = Hv * ust * 1.15;
   const ustK = -NR / 2 - .8, altK = NR / 2 + .75, tz = Hv / 2 + ustK - ust2, alt = tz + Hv / 2, kz = Math.max(altK + 1.5, (altK + alt) / 2);
   KUTU_Y = [0, kz]; kam.position.set(0, d * Math.cos(egim), tz + d * Math.sin(egim)); kam.lookAt(0, 0, tz); kam.updateProjectionMatrix(); kam.updateMatrixWorld();
