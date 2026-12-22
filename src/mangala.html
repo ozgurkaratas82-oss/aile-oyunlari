@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a160a">
+<title>Mangala</title>
+<style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
+</head>
+<body>
+<div id="yuk">🪨 Mangala yükleniyor…</div>
+<script src="/fs.js"></script>
+<script src="/call.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* MANGALA — kendi çizimimiz: oyulmuş ceviz tahta, renkli cam taşlar. Şarj dostu: yalnızca hareket varken çizer. */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { cerceve, tak, cin, titre } from '/ikili.js';
+
+/* ================= KURALLAR =================
+   Kuyular: 0-5 birinci oyuncunun (soldan sağa), 6 onun hazinesi; 7-12 ikinci oyuncunun, 13 onun hazinesi. Taşlar saat yönünün tersine dağılır.
+   • Kuyudaki bütün taşlar alınır; ilki aynı kuyuya bırakılır, kalanlar birer birer sonrakilere. Kuyuda tek taş varsa yanındaki kuyuya geçer.
+   • Rakibin hazinesine taş bırakılmaz. Son taş kendi hazinene düşerse bir kez daha oynarsın.
+   • Son taş rakibin kuyusundaki taş sayısını çift yaparsa o kuyudaki bütün taşlar senin olur.
+   • Son taş kendi boş kuyuna düşerse ve karşısında taş varsa, o taşlarla birlikte hazinene alırsın.
+   • Bir oyuncunun kuyuları boşalınca oyun biter; kuyuları boşalan, rakibin kuyularında kalan taşları da alır. Hazinesinde çok taş olan kazanır. */
+const HZ = [6, 13];
+const sonra = (j, yan) => { j = (j + 1) % 14; if (j === HZ[1 - yan]) j = (j + 1) % 14; return j; };
+const kendi = (j, yan) => (yan === 0 ? j >= 0 && j <= 5 : j >= 7 && j <= 12);
+function yeniDurum() { const P = new Array(14).fill(4); P[6] = P[13] = 0; return { P, yan: 0, bitti: false }; }
+function oyna(S, i) { /* i: oynayanın kendi kuyusu 0-5 */
+  const P = S.P, yan = S.yan, idx = yan * 7 + i; let n = P[idx]; if (!n || S.bitti) return null; P[idx] = 0; const dus = []; let j = idx;
+  if (n === 1) { j = sonra(idx, yan); P[j]++; dus.push(j); } else { P[idx] = 1; dus.push(idx); for (let k = 1; k < n; k++) { j = sonra(j, yan); P[j]++; dus.push(j); } }
+  const son = j, ekstra = son === HZ[yan]; let al = null;
+  if (!ekstra) { if (!kendi(son, yan) && son !== HZ[1 - yan] && P[son] % 2 === 0) { al = { kuyu: [son], n: P[son], neden: 'cift' }; P[HZ[yan]] += P[son]; P[son] = 0; }
+    else if (kendi(son, yan) && P[son] === 1 && P[12 - son] > 0) { const k = 12 - son; al = { kuyu: [k, son], n: P[k] + 1, neden: 'bos' }; P[HZ[yan]] += P[k] + 1; P[k] = 0; P[son] = 0; } }
+  let bitis = null; const t0 = P.slice(0, 6).reduce((a, b) => a + b, 0), t1 = P.slice(7, 13).reduce((a, b) => a + b, 0);
+  if (!t0 || !t1) { const bos = !t0 ? 0 : 1, kuyu = []; for (let k = 0; k < 6; k++) { const q = (1 - bos) * 7 + k; if (P[q]) kuyu.push(q); } bitis = { kim: bos, kuyu, n: !t0 ? t1 : t0 }; P[HZ[bos]] += bitis.n; for (const q of kuyu) P[q] = 0; S.bitti = true; }
+  if (!ekstra && !S.bitti) S.yan = 1 - yan;
+  return { idx, dus, ekstra, al, bitis, yan }; }
+const oynanir = (S) => { const L = []; for (let i = 0; i < 6; i++) if (S.P[S.yan * 7 + i]) L.push(i); return L; };
+
+/* ---------- bilgisayar: alfa-beta (aynı oyuncu tekrar oynarsa işaret değişmez) ---------- */
+function ara(S, der, a, b) { if (S.bitti || der <= 0) { const y = S.yan; return (S.P[HZ[y]] - S.P[HZ[1 - y]]) * 10 + (S.bitti ? (S.P[HZ[y]] > S.P[HZ[1 - y]] ? 500 : S.P[HZ[y]] < S.P[HZ[1 - y]] ? -500 : 0) : 0); }
+  let en = -1e9; for (const i of oynanir(S)) { const T = { P: S.P.slice(), yan: S.yan, bitti: false }, r = oyna(T, i); const v = r.ekstra && !T.bitti ? ara(T, der - 1, a, b) : -ara(T, der - 1, -b, -a);
+    if (v > en) en = v; if (v > a) a = v; if (a >= b) break; } return en; }
+function botSec(S, zor) { const L = oynanir(S); if (zor === 'kolay' && Math.random() < .4) return L[Math.floor(Math.random() * L.length)];
+  const der = zor === 'kolay' ? 2 : zor === 'orta' ? 5 : 8; let en = -1e9, sec = L[0];
+  for (const i of L) { const T = { P: S.P.slice(), yan: S.yan, bitti: false }, r = oyna(T, i); const v = (r.ekstra && !T.bitti ? ara(T, der - 1, -1e9, 1e9) : -ara(T, der - 1, -1e9, 1e9)) + Math.random() * 2; if (v > en) { en = v; sec = i; } } return sec; }
+
+/* ================= 3D ================= */
+const rnd = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
+rnd.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rnd.shadowMap.enabled = true; rnd.shadowMap.type = THREE.PCFSoftShadowMap; rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = 1.05;
+document.body.appendChild(rnd.domElement);
+const sahne = new THREE.Scene(); sahne.background = new THREE.Color('#1c0e06');
+const pm = new THREE.PMREMGenerator(rnd); sahne.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .6;
+const kam = new THREE.PerspectiveCamera(36, 1, .1, 200);
+sahne.add(new THREE.HemisphereLight('#fff2dc', '#2a160a', .55));
+const gunes = new THREE.DirectionalLight('#fff0d6', 2.1); gunes.position.set(-5, 13, 6); gunes.castShadow = true; gunes.shadow.mapSize.set(1024, 1024);
+Object.assign(gunes.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 }); gunes.shadow.bias = -.0006; gunes.shadow.radius = 3; sahne.add(gunes);
+const yukle = new THREE.TextureLoader(); function doku(u, tekrar) { const t = yukle.load(u, () => iste()); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (tekrar) t.repeat.set(tekrar[0], tekrar[1]); return t; }
+const masa = new THREE.Mesh(new THREE.PlaneGeometry(70, 70).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: doku('/img/felt.jpg', [3, 3]), color: '#c9d8c4', roughness: .55 }));
+masa.position.y = -.62; masa.receiveShadow = true; sahne.add(masa);
+
+/* kuyu ve hazine yerleri */
+const AR = 1.56, KZ = 1.08, KR = .56;
+const kuyuXZ = (j) => j === 6 ? [5.75, 0] : j === 13 ? [-5.75, 0] : j < 6 ? [-3.9 + j * AR, KZ] : [3.9 - (j - 7) * AR, -KZ];
+/* oyulmuş tahta: delikli şekil + içine oyuk kaseler */
+const tahtaM = new THREE.MeshPhysicalMaterial({ map: doku('/img/walnut_photo.jpg', [.16, .1]), color: '#c88a5c', roughness: .36, clearcoat: .65, clearcoatRoughness: .22 });
+const icM = new THREE.MeshPhysicalMaterial({ map: doku('/img/walnut_photo.jpg', [1.4, 1]), color: '#7a4a2c', roughness: .55, clearcoat: .3, side: THREE.BackSide });
+{ const W = 13.6, D = 4.7, r = 1.6, s = new THREE.Shape(); s.moveTo(-W / 2 + r, -D / 2); s.lineTo(W / 2 - r, -D / 2); s.quadraticCurveTo(W / 2, -D / 2, W / 2, -D / 2 + r); s.lineTo(W / 2, D / 2 - r); s.quadraticCurveTo(W / 2, D / 2, W / 2 - r, D / 2); s.lineTo(-W / 2 + r, D / 2); s.quadraticCurveTo(-W / 2, D / 2, -W / 2, D / 2 - r); s.lineTo(-W / 2, -D / 2 + r); s.quadraticCurveTo(-W / 2, -D / 2, -W / 2 + r, -D / 2);
+  for (let j = 0; j < 14; j++) { const [x, z] = kuyuXZ(j), h = new THREE.Path(); if (j === 6 || j === 13) { const hw = .62, hl = 1.55; h.absarc(x, -z + hl - hw, hw, 0, Math.PI, false); h.absarc(x, -z - hl + hw, hw, Math.PI, Math.PI * 2, false); } else h.absarc(x, -z, KR, 0, Math.PI * 2, true); s.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .08, bevelSize: .08, bevelSegments: 3, curveSegments: 40 }); g.rotateX(-Math.PI / 2); g.translate(0, -.5, 0);
+  const m = new THREE.Mesh(g, tahtaM); m.castShadow = m.receiveShadow = true; sahne.add(m);
+  for (let j = 0; j < 14; j++) { const [x, z] = kuyuXZ(j), hz = j === 6 || j === 13; const k = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), icM);
+    k.scale.set(hz ? .62 : KR, .4, hz ? 1.55 : KR); k.position.set(x, .08, z); k.receiveShadow = true; sahne.add(k); } }
+const TABAN = -.24; /* kase dibine yakın taş yüksekliği */
+
+/* taşlar: renkli cam çakıl */
+const RENK = ['#2f7de1', '#e23b3b', '#25b04a', '#f2c230', '#8e44c9', '#f07a24', '#14b3b8', '#e04f9b'];
+const tasMat = RENK.map((c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: .12, clearcoat: 1, clearcoatRoughness: .05, metalness: 0, sheen: .4, sheenColor: new THREE.Color('#ffffff'), envMapIntensity: 1.2 }));
+const tasG = new THREE.SphereGeometry(.2, 20, 14); tasG.scale(1, .66, .9); /* iri, belirgin cam taş */
+const TAS = []; for (let i = 0; i < 48; i++) { const m = new THREE.Mesh(tasG, tasMat[i % 8]); m.castShadow = true; m.rotation.y = Math.random() * 6.28; sahne.add(m); TAS.push(m); }
+let ICI = Array.from({ length: 14 }, () => []); /* her kuyudaki taş nesneleri */
+function yuva(j, k) { const [x, z] = kuyuXZ(j); if (j === 6 || j === 13) { const sat = Math.floor(k / 3), s = k % 3, kat = Math.floor(sat / 8); return [x + (s - 1) * .36 + (kat % 2) * .14, TABAN + .04 + kat * .16, z + ((sat % 8) - 3.5) * .36]; }
+  const kat = Math.floor(k / 7), q = k % 7, a = q * 2.399 + kat * .7, r = q === 0 ? 0 : .2 + Math.sqrt(q) * .07; return [x + Math.cos(a) * r, TABAN + .03 + kat * .15 + (r * r * .45), z + Math.sin(a) * r]; }
+function dizKuyu(j) { ICI[j].forEach((m, k) => { const [x, y, z] = yuva(j, k); m.position.set(x, y, z); }); }
+
+/* sayılar: her kuyunun yanında, okunaklı */
+function sayiSprite() { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); s.scale.set(.62, .62, 1); s.renderOrder = 5; s.userData = { c, t, v: -1 }; sahne.add(s); return s; }
+const SAYI = Array.from({ length: 14 }, (_, j) => { const s = sayiSprite(), [x, z] = kuyuXZ(j); if (j === 6 || j === 13) s.position.set(x, 1.0, 0); else s.position.set(x, .45, z + (j < 6 ? 1 : -1) * .95); return s; });
+function sayiYaz(j, v, parla) { const s = SAYI[j], u = s.userData; if (u.v === v && u.p === parla) return; u.v = v; u.p = parla; const g = u.c.getContext('2d'); g.clearRect(0, 0, 128, 128);
+  g.fillStyle = parla ? 'rgba(255,211,77,.95)' : 'rgba(30,14,6,.78)'; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = parla ? '#fff' : '#c99a62'; g.stroke();
+  g.fillStyle = parla ? '#3b2206' : '#fff3d6'; g.font = '900 58px -apple-system,Segoe UI,Roboto,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v), 64, 68); u.t.needsUpdate = true; }
+function sayilar() { for (let j = 0; j < 14; j++) sayiYaz(j, S.P[j], acik && kendi(j, S.yan) && S.P[j] > 0); iste(); }
+/* oynanabilir kuyu ışığı */
+const halkaM = new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true, opacity: .75, depthWrite: false });
+const HALKA = Array.from({ length: 14 }, (_, j) => { const [x, z] = kuyuXZ(j), m = new THREE.Mesh(new THREE.RingGeometry(KR + .02, KR + .12, 40).rotateX(-Math.PI / 2), halkaM); m.position.set(x, .095, z); m.visible = false; sahne.add(m); return m; });
+
+/* ---------- çizim ---------- */
+let istek = false; const FX = []; function iste() { if (!istek) { istek = true; requestAnimationFrame(ciz); } }
+function ciz(now) { istek = false; for (let i = FX.length - 1; i >= 0; i--) if (!FX[i](now)) FX.splice(i, 1); rnd.render(sahne, kam); if (FX.length) iste(); }
+const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+function ucur(m, x1, y1, z1, sure, yay) { return new Promise((res) => { const x0 = m.position.x, y0 = m.position.y, z0 = m.position.z, t0 = performance.now();
+  FX.push((now) => { const q = Math.min(1, (now - t0) / sure), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; m.position.set(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e + Math.sin(q * Math.PI) * yay, z0 + (z1 - z0) * e); if (q >= 1) { res(); return false; } return true; }); iste(); }); }
+
+/* ---------- kamera: dikey ekranda tahta boyuna durur, kendi kuyuların sağda, hazinen yukarıda ---------- */
+let bakan = 0;
+function duzen() { const W = innerWidth, H = innerHeight, dik = H > W; rnd.setSize(W, H, false); kam.aspect = W / H; const tan = Math.tan(THREE.MathUtils.degToRad(kam.fov / 2)), s = bakan === 0 ? 1 : -1;
+  if (dik) { const eg = THREE.MathUtils.degToRad(16), d = Math.max(3.55 / (tan * kam.aspect), 7.3 / (tan * (1 - 170 / H))); kam.position.set(-s * d * Math.sin(eg), d * Math.cos(eg), 0); kam.up.set(0, 1, 0); kam.lookAt(-s * .25, 0, 0); }
+  else { const eg = THREE.MathUtils.degToRad(34), d = Math.max(7.25 / (tan * kam.aspect), 3.4 / (tan * (1 - 90 / H))); kam.position.set(0, d * Math.cos(eg), s * d * Math.sin(eg)); kam.up.set(0, 1, 0); kam.lookAt(0, 0, s * .3); }
+  kam.updateProjectionMatrix(); iste(); }
+addEventListener('resize', duzen);
+
+/* ================= OYUN ================= */
+let S = yeniDurum(), ilkS = 0, acik = false;
+const yanOf = (seat) => (seat === ilkS ? 0 : 1), seatOf = (yan) => (yan === 0 ? ilkS : 1 - ilkS);
+function kur() { ICI = Array.from({ length: 14 }, () => []); let t = 0; for (let j = 0; j < 14; j++) for (let k = 0; k < S.P[j]; k++) ICI[j].push(TAS[t++]); for (let j = 0; j < 14; j++) dizKuyu(j); sayilar(); }
+async function oynaG(h, anim) { const i = h.k; const yan = S.yan, seat = seatOf(yan); const r = oyna(S, i); if (!r) { console.warn('geçersiz', h); return; }
+  HALKA.forEach((m) => (m.visible = false));
+  if (!anim) { kur(); return; }
+  /* kuyudaki taşları avuçla */
+  const el = ICI[r.idx].splice(0); const [ax, az] = kuyuXZ(r.idx); tak(.6, .8);
+  await Promise.all(el.map((m, k) => ucur(m, ax + (k % 3 - 1) * .14, .9 + Math.floor(k / 3) * .1, az + (Math.floor(k / 3) % 2) * .1, 260, 0)));
+  for (let k = 0; k < r.dus.length; k++) { const j = r.dus[k], m = el[k]; ICI[j].push(m); const [x, y, z] = yuva(j, ICI[j].length - 1);
+    await ucur(m, x, y, z, 210, .5); tak(.75, j === HZ[yan] ? .75 : 1.05 + Math.random() * .2, 0, 1.6); sayiYaz(j, ICI[j].length, false); sayiYaz(r.idx, ICI[r.idx].length, false); iste(); }
+  if (r.ekstra) { A.bilgi('🎯 Hazineye düştü · Bir daha oyna!', 1800); cin(880, .18, .1); cin(1175, .25, .1, 'sine', .1); }
+  const topla = async (kuyular, hedef) => { const H = []; for (const q of kuyular) H.push(...ICI[q].splice(0)); for (const m of H) { ICI[hedef].push(m); const [x, y, z] = yuva(hedef, ICI[hedef].length - 1); ucur(m, x, y, z, 520, 1.4); await bekle(45); } await bekle(560); tak(.9, .7); };
+  if (r.al) { await bekle(200); A.bilgi(r.al.neden === 'cift' ? '💰 Çift yaptın · ' + r.al.n + ' taş senin!' : '💰 Boş kuyu · karşıdaki ' + (r.al.n - 1) + ' taş + 1 senin!', 1900); titre(30); cin(660, .15, .1); cin(990, .3, .1, 'sine', .12); await topla(r.al.kuyu, HZ[yan]); }
+  if (r.bitis) { await bekle(250); await topla(r.bitis.kuyu, HZ[r.bitis.kim]); }
+  dizKuyu(HZ[0]); dizKuyu(HZ[1]); sayilar(); await bekle(150); }
+
+/* ---------- dokunma ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), nok = new THREE.Vector3();
+rnd.domElement.addEventListener('pointerdown', (e) => { if (!acik) return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, kam); if (!ray.ray.intersectPlane(duz, nok)) return;
+  let en = -1, ed = 1e9; for (let k = 0; k < 6; k++) { const j = S.yan * 7 + k, [x, z] = kuyuXZ(j), d = Math.hypot(nok.x - x, nok.z - z); if (d < ed) { ed = d; en = k; } }
+  if (ed > .95) return; if (!S.P[S.yan * 7 + en]) { A.bilgi('Bu kuyu boş', 1200); return; } A.hamle({ k: en }); });
+
+const G = { kod: 'mangala', ad: 'Mangala', ikon: '🪨', alt: 'Geleneksel Türk zekâ oyunu · 2 kişilik', taraf: ['1. Oyuncu', '2. Oyuncu'], renk: ['#ffd34d', '#9fd8f5'],
+  kurallar: '• Kendi tarafındaki bir kuyuya dokun: taşlar alınır, ilki aynı kuyuya, kalanlar sağa doğru birer birer bırakılır (kuyuda tek taş varsa yan kuyuya geçer).<br>• Son taş <b>kendi hazinene</b> düşerse bir kez daha oynarsın.<br>• Son taş rakibin kuyusunu <b>çift</b> yaparsa o kuyudaki taşların hepsi senin.<br>• Son taş kendi <b>boş</b> kuyuna düşerse karşısındaki taşları da alırsın.<br>• Bir taraf boşalınca oyun biter; kuyuları boşalan, rakipte kalan taşları da alır. Hazinesi dolu olan kazanır.',
+  yeni(ilk) { ilkS = ilk; S = yeniDurum(); kur(); },
+  oyna: oynaG, sira: () => seatOf(S.yan),
+  bitti() { if (!S.bitti) return null; const a = S.P[HZ[0]], b = S.P[HZ[1]]; return { kaz: a === b ? -1 : seatOf(a > b ? 0 : 1), neden: 'Hazine: ' + Math.max(a, b) + ' – ' + Math.min(a, b) }; },
+  bot: (zor) => new Promise((r) => setTimeout(() => r({ k: botSec({ P: S.P.slice(), yan: S.yan, bitti: S.bitti }, zor) }), 30)),
+  girdi(a) { acik = a; for (let j = 0; j < 14; j++) HALKA[j].visible = a && kendi(j, S.yan) && S.P[j] > 0; sayilar(); },
+  yon(seat) { const y = yanOf(seat); if (y !== bakan) { bakan = y; duzen(); } },
+  bilgi(seat) { return '💰 Hazine ' + S.P[HZ[yanOf(seat)]]; } };
+const A = cerceve(G);
+kur(); duzen(); document.getElementById('yuk').remove(); A.hud(); A.baslat();
+window.__mangala = { S: () => S, A, G, ciz: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); } };
+</script>
+</body>
+</html>
