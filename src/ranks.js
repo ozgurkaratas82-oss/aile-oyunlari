@@ -19,7 +19,7 @@ const LEVELS = [
 ];
 const key = (name) => String(name || '').trim().toLocaleLowerCase('tr').replace(/^robot.*$/, '');
 // Puan HER OYUN İÇİN AYRI tutulur: g.okey, g.tavla, g.batak … (eski tek puan, kazanılan oyun sayısına göre bölünüp taşınır)
-const GAMES = ['okey', 'tavla', 'tombala', 'batak', 'pisti', 'yedili', 'bilardo'];
+const GAMES = ['okey', 'tavla', 'tombala', 'batak', 'pisti', 'yedili', 'bilardo', 'blok'];
 const nz = (v) => Math.max(0, Math.min(1e6, parseInt(v, 10) || 0));
 function fix(r) { if (!r) return r; if (!r.g) { r.g = {}; const o = nz(r.okey), t = nz(r.tavla), tot = o + t, p = nz(r.pts);
     /* eski tek puan Okey'de gösteriliyordu: Okey puanı olarak kalır; Tavla puanı bundan sonra ayrı birikir */
@@ -51,4 +51,10 @@ function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, ga
 // tek seferlik düzeltme: Özgür'ün kaybolan 160 Okey puanı geri verilir (bir kez; sonra tekrar etmez)
 upReady.then(() => { const r = rec('Özgür'); if (!r || r.fix160) return; if (r.g.okey.pts < 160) r.g.okey.pts = 160; r.fix160 = 1; fix(r); save(); });
 function adjust(name, game, delta) { const r = rec(name); if (!r || !GAMES.includes(game)) return null; const x = r.g[game]; x.pts = Math.max(0, x.pts + (parseInt(delta, 10) || 0)); r.v = Date.now(); fix(r); save(); return x.pts; }
-module.exports = { adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
+/* Blok Yıkmaca: ailedeki en yüksek oyun puanı ve sahibi (dosya + Upstash) */
+const BFILE = path.join(BASE, 'aile-blok.json'); let BR = { p: 0, ad: '' }; try { BR = JSON.parse(fs.readFileSync(BFILE, 'utf8')) || BR; } catch (e) {}
+if (UP && UPT && typeof fetch === 'function') up(['GET', 'blok-rekor']).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && +d.p > BR.p) BR = { p: +d.p, ad: String(d.ad || '').slice(0, 30) }; } catch (e) {} }).catch(() => {});
+function blokRekor() { return BR; }
+function blokKaydet(ad, p) { p = Math.floor(+p || 0); ad = String(ad || '').trim().slice(0, 30); if (!ad || p <= BR.p || p > 1e7) return false; BR = { p, ad };
+  try { fs.writeFileSync(BFILE, JSON.stringify(BR)); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'blok-rekor', JSON.stringify(BR)]).catch(() => {}); return true; }
+module.exports = { blokRekor, blokKaydet, adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
