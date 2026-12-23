@@ -30,6 +30,7 @@ const BL = require('./bilardoserver.js');
 const BILARDO_PAGE = require('./bilardo.html');
 const BLOK_PAGE = require('./blok.html');
 const IK = require('./ikiliserver.js'); // Dama ve Mangala online masaları
+const KZ = require('./kizmaserver.js'); // Kızma Birader online masaları (2–6 kişi)
 const DAMA_PAGE = require('./dama.html');
 const MANGALA_PAGE = require('./mangala.html');
 const KIZMA_PAGE = require('./kizma.html');
@@ -465,6 +466,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/yedili/events') return YD.events(req, res, url);
     if (req.method === 'GET' && p === '/bilardo/events') return BL.events(req, res, url);
     if (req.method === 'GET' && (p === '/dama/events' || p === '/mangala/events')) return IK.events(p.slice(1, -7), req, res, url);
+    if (req.method === 'GET' && p === '/kizma/events') return KZ.events(req, res, url);
     if (req.method === 'GET' && p === '/ikili.js') return sendC(req, res, JS, IKILIJS);
     { const m = /^\/model\/(\w+)\.glb$/.exec(p); if (req.method === 'GET' && m && MODEL_BUF[m[1]]) { res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Cache-Control': 'public, max-age=604800', 'Content-Length': MODEL_BUF[m[1]].length }); return res.end(MODEL_BUF[m[1]]); } }
     if (req.method === 'GET' && p === '/api/blok/rekor') return json(res, 200, RK.blokRekor());
@@ -653,6 +655,7 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/yedili/')) return YD.api(p.slice(12), b, res, json);
     if (p.startsWith('/api/bilardo/')) return BL.api(p.slice(13), b, res, json);
     { const m = /^\/api\/(dama|mangala)\/(\w+)$/.exec(p); if (m) return IK.api(m[1], m[2], b, res, json); }
+    { const m = /^\/api\/kizma\/(\w+)$/.exec(p); if (m) return KZ.api(m[1], b, res, json); }
     if (p.startsWith('/api/call/')) return CALL.api(p.slice(10), b, res, json);
 
     // ---- İnternetten davet ----

@@ -614,6 +614,7 @@ const sesKir = (n) => { const k = Math.min(10, 3 + n * 2); for (let i = 0; i < k
   for (let i = 0; i < Math.min(5, n + 1); i++) setTimeout(() => tik(560 + i * 140 + n * 30, .18, .09, 'triangle'), i * 60); if (n >= 3) setTimeout(() => tik(1320, .45, .1, 'sine'), 380); };
 
 /* ---------- çizim ---------- */
+window.AO_DURAKLAT = () => true; /* Blok Patlat tek kişilik */
 let istek = false; function iste() { if (!istek) { istek = true; requestAnimationFrame(ciz); } }
 let onceki = 0;
 function ciz(now) { istek = false; if (document.hidden) return; const dt = Math.min(.05, onceki ? (now - onceki) / 1000 : .016); onceki = now; let devam = false;
@@ -638,8 +639,8 @@ const cik = () => { puanYaz(); location.href = '/'; };
 $('cikB').onclick = () => (window.AO_SOR || ((a, b, c) => { if (confirm(a)) c(); }))('Oyundan çıkılsın mı?', puan ? 'Bu oyundaki puanın kaybolur. Rekorun saklı kalır.' : '', cik);
 function durdur(e) { if (e) e.stopPropagation(); if (bitti) return; if (durdu) { devam(); return; } durdu = true; clearTimeout(dusT); $('puan').classList.add('dur'); } /* uyarı çıkmaz, oyun sessizce durur */
 function devam(e) { if (e) e.stopPropagation(); if (!durdu) return; durdu = false; $('puan').classList.remove('dur'); zamanla(); }
-$('puan').onclick = durdur;
-document.addEventListener('visibilitychange', () => { if (document.hidden && !bitti) durdur(); }); /* telefon kilitlenince/uygulamadan çıkınca da durur */
+$('puan').onclick = (e) => { if (e) e.stopPropagation(); if (window.AO_DUR) AO_DUR.durdur(); else durdur(e); }; /* puan kutusuna dokun: oyun tamamen durur (ekrana dokununca devam) */
+document.addEventListener('visibilitychange', () => { if (document.hidden && !bitti && !window.AO_DUR) durdur(); }); /* telefon kilitlenince/uygulamadan çıkınca da durur */
 /* hafif ahşap tınılı müzik (marimba gibi): kapalı başlar, 🎵 ile açılır */
 let MUZ = LSg('blok_muzik') === '1', muzT = null, muzAdim = 0; const muzB = () => { $('muzB').style.opacity = MUZ ? 1 : .45; };
 const NOTA = [0, 2, 4, 7, 9, 12, 14, 16], AKOR = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]];

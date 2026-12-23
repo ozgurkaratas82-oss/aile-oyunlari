@@ -835,3 +835,49 @@ window.AO_DAVET = (function () {
     (function sira() { if (!kuyruk.length) return; if (mesgul) { setTimeout(sira, 1500); return; } oynat(kuyruk.shift()); if (kuyruk.length) setTimeout(sira, 6000); })(); } };
   if (D.body) kur(); else D.addEventListener('DOMContentLoaded', kur);
 })();
+
+/* ---------- DURAKLAT (⏸): online olmayan oyunlarda. Durunca bütün sayaçlar, çizim döngüleri, sesler ve CSS hareketleri bekler: şarj neredeyse hiç harcanmaz.
+   Ekrana dokununca kaldığı yerden devam eder. Uygulamadan çıkınca (arka plana alınca) da kendiliğinden durur. ---------- */
+(function () {
+  if (window.__aoDur) return; window.__aoDur = 1; var D = document, YOL = location.pathname;
+  if (!/^\/(okey|tavla|iskambil|pisti|yedili|bilardo|blok|dama|mangala|kizma)\/?$/.test(YOL)) return;
+  /* Blok Patlat'taki gibi: üstteki oyuncu/puan kutusuna bir dokunuş oyunu durdurur (kâğıt oyunlarında kenardaki ⏸ düğmesi) */
+  var HEDEF = { '/blok': '#puan' }[YOL.replace(/\/$/, '')] || null; /* Blok'ta puan kutusu da durdurur */
+  var dur = false, bekleyen = [], ACler = [], oST = window.setTimeout, oSI = window.setInterval, oRAF = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : null;
+  window.setTimeout = function (f, ms) { var a = Array.prototype.slice.call(arguments, 2); if (typeof f !== 'function') return oST(f, ms); return oST(function () { if (dur) bekleyen.push(function () { f.apply(null, a); }); else f.apply(null, a); }, ms); };
+  window.setInterval = function (f, ms) { var a = Array.prototype.slice.call(arguments, 2); if (typeof f !== 'function') return oSI(f, ms); return oSI(function () { if (!dur) f.apply(null, a); }, ms); };
+  if (oRAF) window.requestAnimationFrame = function (f) { if (dur) { bekleyen.push(function () { oRAF(f); }); return 0; } return oRAF(f); };
+  ['AudioContext', 'webkitAudioContext'].forEach(function (n) { var A = window[n]; if (!A) return; var Y = function () { var c = new (Function.prototype.bind.apply(A, [null].concat(Array.prototype.slice.call(arguments))))(); ACler.push(c); return c; }; Y.prototype = A.prototype; window[n] = Y; });
+  /* oyun durdurulabilir mi: sayfa kendisi söyleyebilir (AO_DURAKLAT), yoksa masa bilgisinden: masa yoksa (giriş ekranı) ya da online ise hayır */
+  function olur() { try { if (window.AO_DURAKLAT) return !!window.AO_DURAKLAT(); var m = window.AO_MASA && window.AO_MASA(); if (!m || !m.masa) return false; if (m.bot === false) return false;
+      if (/^\/(iskambil|pisti|yedili)/.test(YOL)) return /^y/.test(m.masa); return true; } catch (e) { return false; } }
+  var bt, ek;
+  var durT = 0; function durdur() { if (dur || !olur()) return; dur = true; durT = Date.now(); D.documentElement.classList.add('aoDur'); ACler.forEach(function (c) { try { if (c.state === 'running') c.suspend(); } catch (e) {} }); ek.style.display = 'flex'; }
+  function devam() { if (!dur) return; dur = false; D.documentElement.classList.remove('aoDur'); ek.style.display = 'none'; ACler.forEach(function (c) { try { c.resume(); } catch (e) {} }); var L = bekleyen; bekleyen = []; L.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
+  function kur() {
+    var st = D.createElement('style'); st.textContent = 'html.aoDur *,html.aoDur *::before,html.aoDur *::after{animation-play-state:paused!important;transition:none!important}'
+      + '#aoDurB{position:fixed;left:0;top:44%;z-index:9998;border:0;border-radius:0 14px 14px 0;padding:12px 11px 12px 8px;font-size:20px;font-weight:900;background:linear-gradient(180deg,#ffe08a,#f2bf4a);color:#3b2a1d;box-shadow:0 4px 0 #a5762a,0 6px 14px rgba(0,0,0,.35);display:none;cursor:pointer;font-family:inherit}'
+      + '#aoDurE{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,6,4,.78);color:#fff3d6;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:20px;-webkit-user-select:none;user-select:none}'
+      + '#aoDurE b{font-size:64px;line-height:1}#aoDurE h2{margin:0;font-size:28px;font-weight:900;color:#ffe08a}#aoDurE p{margin:0;font-size:16px;font-weight:700;opacity:.9}';
+    D.head.appendChild(st);
+    bt = D.createElement('button'); bt.id = 'aoDurB'; bt.textContent = '⏸'; bt.title = 'Oyunu durdur'; bt.onclick = function (e) { e.stopPropagation(); durdur(); }; D.body.appendChild(bt);
+    ek = D.createElement('div'); ek.id = 'aoDurE'; ek.innerHTML = '<b>⏸</b><h2>Oyun Durdu</h2><p>Devam etmek için ekrana dokun</p>';
+    /* durunca ekrana ilk dokunuş oyuna gitmez, sadece devam ettirir (pencere seviyesinde en önce yakalanır) */
+    var yeniBitti = 0; ['pointerdown', 'touchstart', 'mousedown', 'pointerup', 'touchend', 'mouseup', 'click'].forEach(function (n) { window.addEventListener(n, function (e) { if (!dur && Date.now() - yeniBitti > 400) return; e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation(); if (dur && Date.now() - durT > 500 && (n === 'pointerdown' || n === 'touchstart' || n === 'mousedown')) { yeniBitti = Date.now(); devam(); } /* durduran dokunuşun kendisi hemen devam ettirmesin */ }, { capture: true, passive: false }); });
+    D.body.appendChild(ek);
+    if (HEDEF) window.addEventListener('pointerdown', function (e) { if (dur || !e.target.closest || !e.target.closest(HEDEF) || !olur()) return; e.preventDefault(); e.stopImmediatePropagation(); durdur(); }, true);
+    /* bütün oyunlarda: ekranın ortasına kısa tek dokunuş oyunu durdurur (sürükleme ve uzun basma durdurmaz) */
+    var bas = null; window.addEventListener('pointerdown', function (e) { bas = dur ? null : { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
+    window.addEventListener('pointermove', function (e) { if (bas && bas.id === e.pointerId && Math.hypot(e.clientX - bas.x, e.clientY - bas.y) > 14) bas = null; }, true);
+    window.addEventListener('pointerup', function (e) { var b = bas; bas = null; if (!b || dur || b.id !== e.pointerId || Date.now() - b.t > 350) return; var W = innerWidth, H = innerHeight;
+      if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
+      if (olur()) durdur(); }, true);
+    var ipucu = false; oSI(function () { var g = olur(); bt.style.display = 'none'; if (!g && dur) devam();
+      if (g && !ipucu) { ipucu = true; try { var n = +(localStorage.getItem('ao_durIp2') || 0); if (n < 3) { localStorage.setItem('ao_durIp2', n + 1); var t = D.createElement('div'); t.textContent = '⏸ Durdurmak için ekranın ortasına dokun';
+        t.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:9997;background:rgba(20,10,4,.85);color:#ffe08a;font:800 14px -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:8px 14px;border-radius:12px;pointer-events:none;transition:opacity .5s';
+        D.body.appendChild(t); oST(function () { t.style.opacity = '0'; oST(function () { t.remove(); }, 600); }, 3200); } } catch (e) {} } }, 1000); /* online'a geçince ya da oyun bitince durdurma kapanır */ /* online'a geçince ya da oyun bitince düğme gizlenir */
+    D.addEventListener('visibilitychange', function () { if (D.hidden) durdur(); }); /* uygulamadan çıkınca kendiliğinden durur */
+  }
+  if (D.body) kur(); else D.addEventListener('DOMContentLoaded', kur);
+  window.AO_DUR = { durdur: durdur, devam: devam, durdu: function () { return dur; } };
+})();

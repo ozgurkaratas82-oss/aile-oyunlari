@@ -2642,6 +2642,7 @@ setTimeout(() => { if (autoJoinFromLink()) return; if (/[?&]online=1/.test(locat
 
 // yönetici çekmecesi sıra bende olunca küçülsün; şikâyette masadaki kişiler listelensin
 window.AO_SIRA = () => !!(G && G.turn === 0 && G.phase !== 'over' && !NET.watch);
+window.AO_DURAKLAT = () => !NET.on && ['deal', 'dice', 'draw', 'discard'].includes(G.phase);
 window.AO_MASA = () => { const me = (LSg('tb_name') || '').toLocaleLowerCase('tr'); const L = NET.on && NET.snap ? NET.snap.seats.filter((x) => x && !x.bot).map((x) => x.name) : [];
   if (!$('startMenu').classList.contains('hidden') && $('smRoom').classList.contains('hidden')) { if ($('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', kisiler: [], bot: false, link: '' }; } /* menü açıkken: Bilgisayara Karşı seçiliyse çevrimiçi penceresi yok (arkada masa olsa bile) */
   if (!$('startMenu').classList.contains('hidden') && !$('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', lobi: true, kisiler: [], bot: false, link: dvBase() + '/okey?online=1' }; /* online giriş ekranı: sağdaki çevrimiçi penceresi burada da */
