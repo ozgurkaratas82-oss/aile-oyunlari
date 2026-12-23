@@ -101,6 +101,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;touch-
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { yaziTura } from '/ikili.js';
 const $ = (i) => document.getElementById(i);
 const LSg = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSs = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 function myPid() { let p = LSg('ao_pid'); if (!p) { p = Math.random().toString(36).slice(2, 12); LSs('ao_pid', p); } return p; }
@@ -420,12 +421,16 @@ $('secVar').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 $('secZor').onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); ZOR = b.dataset.z; LSs('bil_zor', ZOR); segBoya(); };
 function oyunSifirla(sira) { Object.assign(O, { puanli: false, grup: [null, null], elde: false, bitti: false, ilkVurus: true, skor: [0, 0], kaz: -1, neden: '', sira: sira || 0 }); kur(); toplarKur(); aci = 0; aciAyarla(); $('son').classList.remove('on'); hud(); aimGuncelle(); kamHedef(true); }
 function basla(mod) { O.mod = mod; if (mod === 'iki') { O.ad = ['1. Oyuncu', '2. Oyuncu']; document.querySelector('#o1 .av').textContent = '2'; } else O.ad = [myName() || 'Sen', 'Bilgisayar'];
-  $('bas').style.display = 'none'; oyunSifirla(0); bilgi('Açılış vuruşu: ' + O.ad[0]); }
+  $('bas').style.display = 'none'; oyunSifirla(0); O.bitti = true; /* ilk oyunda açılışı yazı tura belirler */
+  yaziTura(O.ad, ['#f5d77a', '#9fd8b5']).then((ilk) => acilis(ilk)); }
+/* açılış vuruşu: ilk oyunda yazı turayı kazanan, sonrakilerde geçen oyunu kazanan */
+function acilis(ilk, kazandi) { oyunSifirla(ilk); bilgi((kazandi ? 'Geçen oyunu ' + O.ad[ilk] + ' kazandı · ' : '') + 'Açılış vuruşu: ' + O.ad[ilk] + (O.mod === 'online' && ilk === NET.ben ? ' (sen)' : ''));
+  if (O.mod === 'bot' && ilk === 1) setTimeout(botOyna, 1200); }
 function cik() { const git = () => { location.href = '/'; }; if (O.mod === 'online' && NET.id) { Promise.race([npost('ayril', { id: NET.id }), new Promise(r => setTimeout(r, 1500))]).then(git); } else git(); }
 /* 🚪: net bir onay penceresi açar (yanlışlıkla çıkılmasın) */
 $('cikB').onclick = (e) => { e.stopPropagation(); (window.AO_SOR || ((a, b, c) => { if (confirm(a)) c(); }))('Oyundan çıkılsın mı?', O.mod === 'online' && !O.bitti ? 'Online oyunu yarıda bırakırsan Bilardo puanından 10 düşer.' : '', cik); };
 $('basCik').onclick = $('sCik').onclick = $('bkCik').onclick = cik;
-$('sYeni').onclick = () => { if (O.mod === 'online') { $('sYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } oyunSifirla(0); bilgi('Açılış vuruşu: ' + O.ad[0]); };
+$('sYeni').onclick = () => { if (O.mod === 'online') { $('sYeni').textContent = '⏳'; npost('yeni', { id: NET.id, kaz: O.kaz }); return; } if (O.kaz === 0 || O.kaz === 1) acilis(O.kaz, true); else basla(O.mod); };
 window.AO_MASA = () => { if (O.mod === 'online' && NET.id) return { oyun: 'Bilardo ' + (UC ? '3 Top' : '8 Top'), masa: NET.id, bot: false, link: location.origin + '/bilardo?m=' + NET.id, kisiler: NET.seats.filter((x, i) => x && i !== NET.ben).map(x => x.name) };
   const basta = $('bas').style.display !== 'none'; return { oyun: 'Bilardo', masa: basta ? '' : 'y-bilardo', bot: true, kisiler: [], lobi: basta, kapali: true, link: location.origin + '/bilardo' }; };
 /* ---------- online: vuruş aktarılır, son durum vurandan gelir ---------- */
@@ -444,8 +449,9 @@ function netMasa(d) { NET.ben = d.ben; NET.seats = d.seats; const iki = d.seats.
   O.ad = d.seats.map((x, i) => x ? x.name : (i ? 'Rakip' : '?')); ['o0', 'o1'].forEach((id, i) => { const av = document.querySelector('#' + id + ' .av'); av.textContent = (O.ad[i] || '?').charAt(0).toLocaleUpperCase('tr'); av.style.background = UC ? (i ? '#f2c200' : '#fbf9f2') : (i ? '#9fd8b5' : '#f5d77a'); });
   if (!iki && !NET.basladi) { $('bekle').classList.add('on'); $('bkY').textContent = d.ben === 0 ? 'Arkadaşına davet gönder; linke dokununca masaya gelir.' : 'Masa sahibinin dönmesi bekleniyor…'; return; }
   $('bekle').classList.remove('on');
-  if (!NET.basladi || d.no !== NET.oyunNo) { NET.basladi = true; NET.oyunNo = d.no; NET.k = 0; NET.gelen = null; NET.benim = false; oyunSifirla(d.no % 2); $('sYeni').textContent = '🆕 Yeni Oyun';
-    if (d.durum) { NET.gelen = d.durum; netUygula(); } else bilgi('Açılış vuruşu: ' + O.ad[O.sira] + (O.sira === NET.ben ? ' (sen)' : '')); }
+  if (!NET.basladi || d.no !== NET.oyunNo) { NET.basladi = true; NET.oyunNo = d.no; NET.k = 0; NET.gelen = null; NET.benim = false; oyunSifirla(d.ilk != null ? d.ilk : d.no % 2); $('sYeni').textContent = '🆕 Yeni Oyun';
+    if (d.durum) { NET.gelen = d.durum; netUygula(); } else if (d.para != null && NET.zarNo !== d.no) { NET.zarNo = d.no; O.bitti = true; yaziTura(O.ad, ['#f5d77a', '#9fd8b5'], d.para).then(() => { if (!NET.gelen && NET.oyunNo === d.no) acilis(d.ilk); }); }
+    else bilgi((d.no > 0 && d.ilk != null && d.para == null ? 'Geçen oyunu ' + O.ad[O.sira] + ' kazandı · ' : '') + 'Açılış vuruşu: ' + O.ad[O.sira] + (O.sira === NET.ben ? ' (sen)' : '')); }
   else if (d.durum && d.durum.k > NET.k) { NET.gelen = d.durum; netUygula(); }
   const o = d.seats[1 - NET.ben]; if (!o) bilgi('Rakip masadan ayrıldı'); else if (!o.online) bilgi(o.name + ' bağlantısı koptu, bekleniyor…');
   hud(); cagriKur(); }

@@ -113,7 +113,7 @@ function api(act, b) {
   const seat = tSeat(t, uid);
   if (act === 'join') return seat ? R(200, { ok: true }) : R(400, { error: 'Masa dolu.' });
   if (act === 'leave') { clearTimeout(tTimers[t.id]); delete tavla[t.id]; broadcastTavla(); return R(200, { ok: true }); }
-  if (act === 'rematch') { if (!seat || t.phase !== 'matchover') return R(400, { error: 'Şu an yapılamaz.' }); t.score = { w: 0, b: 0 }; tStartGame(t); return R(200, { ok: true }); }
+  if (act === 'rematch') { if (!seat || t.phase !== 'matchover') return R(400, { error: 'Şu an yapılamaz.' }); t.score = { w: 0, b: 0 }; tStartGame(t, t.winner || undefined); /* rövanş: geçen maçı kazanan başlar */ return R(200, { ok: true }); }
   if (!seat) return R(400, { error: 'Bu masada oyuncu değilsin.' });
   if (act === 'roll' && t.phase === 'opening') {
     if (t.opening[seat]) return R(400, { error: 'Zarını attın, rakibi bekle.' });

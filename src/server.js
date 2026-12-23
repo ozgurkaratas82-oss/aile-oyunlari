@@ -867,7 +867,7 @@ function tavlaApi(act, b, res) {
   }
   if (act === 'rematch') {
     if (!seat || t.phase !== 'matchover') return json(res, 400, { error: 'Şu an yapılamaz.' });
-    t.score = { w: 0, b: 0 }; tStartGame(t); return json(res, 200, { ok: true });
+    t.score = { w: 0, b: 0 }; tStartGame(t, t.winner || undefined); /* rövanş: geçen maçı kazanan başlar */ return json(res, 200, { ok: true });
   }
   if (!seat) return json(res, 400, { error: 'Bu masada oyuncu değilsin.' });
   if (act === 'cheat' && process.env.TAVLA_TEST) { // yalnızca test: eli bitmek üzere kur

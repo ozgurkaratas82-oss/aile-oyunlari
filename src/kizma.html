@@ -77,6 +77,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { zarYarisi } from '/ikili.js';
 const $ = (i) => document.getElementById(i);
 const LSg = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSs = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
@@ -221,12 +222,21 @@ async function figur(renkAd, figAd) { const G = new THREE.Group(); G.add(kaide(R
   if (s) { const c = s.clone(true); c.traverse((m) => { if (m.isMesh) { const pt = m.material.userData.pt; m.material = m.material.clone(); m.material.color.set(renkAd === 'beyaz' ? '#e9e4d8' : RENK[renkAd]); patina(m.material, Object.assign({}, pt, renkAd === 'beyaz' ? { rk: .5, alt: .12 } : {})); if (MAT_ACIK(RENK[renkAd])) Object.assign(m.material, { roughness: .85, clearcoat: 0, envMapIntensity: .3 }); } }); G.add(c); } return G; }
 
 /* ---------- zar ---------- */
-function zarYuz(n) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, 256, 256);
+/* gerçek zar: fildişi kemik rengi, oyuk (içe çökük) noktalar, 1 kırmızı; kabartma haritası noktaları çukur gösterir */
+function zarYuz(n) { const Z = 256, cv = document.createElement('canvas'), bc = document.createElement('canvas'); cv.width = cv.height = bc.width = bc.height = Z; const g = cv.getContext('2d'), b = bc.getContext('2d');
+  const zg = g.createRadialGradient(Z * .35, Z * .3, 10, Z / 2, Z / 2, Z * .75); zg.addColorStop(0, '#fffdf6'); zg.addColorStop(.6, '#f4ecda'); zg.addColorStop(1, '#e2d3b2'); g.fillStyle = zg; g.fillRect(0, 0, Z, Z);
+  for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(170,140,90,${Math.random() * .05})`; g.beginPath(); g.arc(Math.random() * Z, Math.random() * Z, 2 + Math.random() * 10, 0, 7); g.fill(); }
+  b.fillStyle = '#ffffff'; b.fillRect(0, 0, Z, Z);
   const N = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[n];
-  N.forEach(([a, b]) => { const x = 58 + a * 70, y = 58 + b * 70, gr = g.createRadialGradient(x - 6, y - 6, 2, x, y, 24); gr.addColorStop(0, '#3a3a3a'); gr.addColorStop(1, '#0c0c0c'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshPhysicalMaterial({ map: t, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }); }
+  N.forEach(([a, c]) => { const x = 58 + a * 70, y = 58 + c * 70, r = n === 1 ? 30 : 21;
+    const gr = g.createRadialGradient(x + r * .25, y + r * .3, 1, x, y, r); /* çukurun içi: üst kenar gölgede, alt kenar ışık alır */
+    if (n === 1) { gr.addColorStop(0, '#d8343a'); gr.addColorStop(.75, '#8e0f16'); gr.addColorStop(1, '#4a0508'); } else { gr.addColorStop(0, '#3c3a38'); gr.addColorStop(.75, '#121110'); gr.addColorStop(1, '#000'); }
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 1, .2, 2.6); g.stroke();
+    const bg = b.createRadialGradient(x, y, 0, x, y, r + 2); bg.addColorStop(0, '#000'); bg.addColorStop(.8, '#222'); bg.addColorStop(1, '#fff'); b.fillStyle = bg; b.beginPath(); b.arc(x, y, r + 2, 0, 7); b.fill(); });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const bt = new THREE.CanvasTexture(bc);
+  return new THREE.MeshPhysicalMaterial({ map: t, bumpMap: bt, bumpScale: 3, roughness: .32, clearcoat: .7, clearcoatRoughness: .2, sheen: .2, sheenColor: new THREE.Color('#fff4dc') }); }
 
-const zar = new THREE.Mesh(new RoundedBoxGeometry(.72, .72, .72, 5, .12), [1, 6, 2, 5, 3, 4].map(zarYuz)); zar.castShadow = true; zar.position.set(0, .45, 0); sahne.add(zar);
+const zar = new THREE.Mesh(new RoundedBoxGeometry(.72, .72, .72, 6, .1), [1, 6, 2, 5, 3, 4].map(zarYuz)); zar.castShadow = true; zar.receiveShadow = true; zar.position.set(0, .41, 0); sahne.add(zar);
 const YUZ = { 1: [0, 0, Math.PI / 2], 6: [0, 0, -Math.PI / 2], 2: [0, 0, 0], 5: [Math.PI, 0, 0], 3: [-Math.PI / 2, 0, 0], 4: [Math.PI / 2, 0, 0] }; /* bu yüz üste gelsin */
 
 /* ---------- ses ---------- */
@@ -277,10 +287,17 @@ function botSec(k, L) { if (ZOR === 'kolay' && Math.random() < .5) return L[Math
 
 async function zarAt() { if (mesgul || bitti) return; mesgul = true; $('zarBt').classList.remove('on'); const o = O[sira]; zarD = 1 + Math.floor(Math.random() * 6);
   /* zar havaya atılır, döner ve sayısı üste gelir */
-  const t0 = performance.now(), q0 = zar.quaternion.clone(), hed = new THREE.Quaternion().setFromEuler(new THREE.Euler(...YUZ[zarD])).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28)),
-    eks = new THREE.Vector3(Math.random() - .5, .4, Math.random() - .5).normalize(); tak(.6, .8);
-  await new Promise((res) => FX.push((now) => { const q = Math.min(1, (now - t0) / 750), e = 1 - Math.pow(1 - q, 3); zar.position.y = .45 + Math.sin(q * Math.PI) * 2.2;
-    zar.quaternion.copy(q0).slerp(hed, e); if (q < .85) zar.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(eks, (1 - q) * 14)); if (q >= 1) { zar.quaternion.copy(hed); tak(1, .7); tak(.6, 1, .08); res(); return false; } return true; }) && iste());
+  /* zar oyuncunun tarafından ortaya atılır: havalanır, takla atarak iki üç kez seker, kayıp durur */
+  const t0 = performance.now(), sure = 1250, [tx, tz] = TCX[o.k], tl = Math.hypot(tx, tz), bx = tx / tl * 1.75, bz = tz / tl * 1.75, ex = (Math.random() - .5) * .5, ez = (Math.random() - .5) * .5,
+    hed = new THREE.Quaternion().setFromEuler(new THREE.Euler(...YUZ[zarD])).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28)),
+    eks = new THREE.Vector3(-(ez - bz), 0, ex - bx).normalize(), q0 = zar.quaternion.clone(), SEK = [[0, .42, 1.5], [.42, .7, .5], [.7, .86, .16], [.86, 1, 0]]; let vurdu = 0;
+  zar.position.set(bx, .9, bz); tak(.5, 1.2);
+  await new Promise((res) => FX.push((now) => { const q = Math.min(1, (now - t0) / sure), e = 1 - Math.pow(1 - q, 2.2);
+    zar.position.x = bx + (ex - bx) * e; zar.position.z = bz + (ez - bz) * e;
+    const si = SEK.findIndex(([a, b]) => q >= a && q < b), [a, b, h] = SEK[si < 0 ? 3 : si], l = (q - a) / (b - a); zar.position.y = .41 + (si === 0 ? .5 * (1 - l) + h * Math.sin(l * Math.PI) : h * Math.sin(Math.min(1, l) * Math.PI));
+    if (si > vurdu && si <= 3) { vurdu = si; tak(1 - si * .2, .75 + si * .1); titre(8); } /* her sekişte tık */
+    const don = (1 - e) * 22; zar.quaternion.copy(q0).slerp(hed, Math.min(1, Math.pow(q, 1.6) * 1.05)); if (q < .9) zar.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(eks, don * (1 - q / .9)));
+    if (q >= 1) { zar.quaternion.copy(hed); zar.position.set(ex, .41, ez); tak(.6, 1, .05); res(); return false; } return true; }) && iste());
   const L = hamleler(o.k, zarD);
   if (!L.length) { const hepsiEvde = S[o.k].every((p) => p < 0 || p >= TUR);
     if (hepsiEvde && zarD !== 6 && ++haklar < 3) { mesaj(`${zarD} geldi · ${3 - haklar} hakkın kaldı`); mesgul = false; return devam(false); }
@@ -305,7 +322,8 @@ async function oyna(h) { mesgul = true; secilecek = null; isaretle(null); const 
 function sonraki() { sira = (sira + 1) % O.length; haklar = 0; devam(true); }
 function devam(yeniSira) { hud(); const o = O[sira]; if (yeniSira) { mesaj(o.bot ? `${o.ad} oynuyor…` : (O.filter((x) => !x.bot).length > 1 ? `Sıra: ${o.ad} · zarı at` : 'Sıra sende · zarı at')); if (!o.bot && O.filter((x) => !x.bot).length > 1) { bakis = BAKIS[o.k]; duzen(); } }
   if (o.bot) setTimeout(zarAt, 650); else $('zarBt').classList.add('on'); }
-function bitir(o) { bitti = true; hud(); $('zarBt').classList.remove('on'); const insan = O.filter((x) => !x.bot), kaz = !o.bot;
+let sonKazRenk = null;
+function bitir(o) { bitti = true; sonKazRenk = o.k; hud(); $('zarBt').classList.remove('on'); const insan = O.filter((x) => !x.bot), kaz = !o.bot;
   $('sonI').textContent = kaz ? '🏆' : '😔'; $('sonB').textContent = insan.length > 1 ? o.ad + ' Kazandı!' : kaz ? 'Kazandın!' : o.ad + ' Kazandı'; const pp = { kolay: 5, orta: 10, zor: 15 }[ZOR];
   $('sonA').textContent = insan.length === 1 ? (kaz ? '+' + pp + ' puan' : 'Bir dahaki sefere!') : 'Tebrikler!';
   if (insan.length === 1 && window.AO_PUAN && LSg('tb_name')) AO_PUAN.ekle({ name: LSg('tb_name'), g: 'kizma', k: kaz ? 'win' : 'lose', p: kaz ? pp : 0 });
@@ -358,7 +376,11 @@ async function baslat() { const P = OYS.slice(0, SAYI); if (P.some((o) => o.tip 
   const benAd = LSg('tb_name') || 'Sen', insanSay = P.filter((o) => o.tip === 'ben').length; let bn = 0;
   O = P.slice().sort((a, b) => SIRA.indexOf(a.renk) - SIRA.indexOf(b.renk)).map((o) => ({ k: o.renk, fig: o.fig, bot: o.tip === 'bot', ad: o.tip === 'bot' ? FIG[o.fig].ad + ' (🤖)' : insanSay > 1 ? FIG[o.fig].ad : benAd }));
   for (const o of O) { S[o.k] = [-1, -1, -1, -1]; M[o.k] = []; for (let i = 0; i < 4; i++) { const f = await figur(o.k, o.fig); const [x, z] = pozXZ(o.k, -1, i); f.position.set(x, 0, z); f.rotation.y = Math.atan2(-x, -z); sahne.add(f); M[o.k].push(f); } }
-  const ilkBen = O.find((o) => !o.bot); bakis = BAKIS[ilkBen.k]; duzen(); bitti = false; sira = 0; haklar = 0; try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
+  const ilkBen = O.find((o) => !o.bot); bakis = BAKIS[ilkBen.k]; duzen(); bitti = false; haklar = 0; iste();
+  /* kim başlar: ilk oyunda herkes zar atar, en büyük atan başlar; sonraki oyunda geçen oyunu kazanan başlar */
+  const kazI = O.findIndex((o) => o.k === sonKazRenk);
+  if (kazI >= 0) { sira = kazI; mesaj(`Geçen oyunu ${O[kazI].ad} kazandı · o başlıyor`); await bekle(1200); }
+  else { mesaj(''); sira = await zarYarisi(O.map((o) => o.ad), O.map((o) => RENK[o.k])); } try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
 $('basla').onclick = baslat;
 window.AO_MASA = () => ({ oyun: 'Kızma Birader', masa: $('bas').classList.contains('on') ? '' : 'y-kizma', bot: true, kisiler: [], lobi: $('bas').classList.contains('on'), kapali: true, link: location.origin + '/kizma' });
 liste(); duzen(); $('yuk').remove();

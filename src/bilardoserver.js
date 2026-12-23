@@ -10,10 +10,11 @@ function send(c, ev, d) { try { c.res.write(`event: ${ev}\ndata: ${JSON.stringif
 function online(t, pid) { for (const c of clients) if (c.id === t.id && c.pid === pid) return true; return false; }
 function seatOf(t, pid) { return t.seats.findIndex((s) => s && s.pid === pid); }
 function pub(t, pid) {
-  return { id: t.id, oyun: t.oyun, varyant: t.varyant, no: t.no, ben: seatOf(t, pid), durum: t.durum || null,
+  return { id: t.id, oyun: t.oyun, varyant: t.varyant, no: t.no, ilk: t.ilk, para: t.para, ben: seatOf(t, pid), durum: t.durum || null,
     seats: t.seats.map((s) => (s ? { name: s.name, online: online(t, s.pid), ph: phOf(s.pid) } : null)) };
 }
 function push(t) { t.touched = Date.now(); for (const c of clients) if (c.id === t.id) send(c, 'masa', pub(t, c.pid)); }
+/* açılışı kim yapar: ilk oyunda yazı tura (0 = yazı → 1. oyuncu, 1 = tura → 2. oyuncu); sonraki oyunda son kazanan açar */
 function yeniId() { let id; do { id = 'b' + crypto.randomBytes(3).toString('hex'); } while (tables[id]); return id; }
 const temiz = (s, n) => String(s || '').replace(/[<>]/g, '').slice(0, n);
 
@@ -33,7 +34,7 @@ function api(act, b, res, json) {
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
   if (act === 'create') {
     const id = yeniId(), oyun = b.oyun === '3' ? '3' : '8', varyant = b.varyant === 'bant' ? 'bant' : 'serbest';
-    tables[id] = { id, oyun, varyant, no: 0, seats: [{ pid, name }, null], durum: null, touched: Date.now() };
+    const pz = Math.random() < .5 ? 0 : 1; tables[id] = { id, oyun, varyant, no: 0, ilk: pz, para: pz, seats: [{ pid, name }, null], durum: null, touched: Date.now() };
     return json(res, 200, { ok: true, id });
   }
   const t = tables[String(b.id || '')];
@@ -54,7 +55,7 @@ function api(act, b, res, json) {
   if (act === 'durum') { const d = b.durum; if (!d || typeof d !== 'object' || JSON.stringify(d).length > 6000) return json(res, 400, { error: 'Bozuk durum.' }); t.durum = d;
     if (+d.kaz >= 0 && +d.kaz <= 1 && t.puanNo !== t.no && t.seats[0] && t.seats[1]) { t.puanNo = t.no; const k = +d.kaz; RK.win(t.seats[k].name, 'bilardo', 20); RK.lose(t.seats[1 - k].name, 'bilardo'); }
     push(t); return json(res, 200, { ok: true }); }
-  if (act === 'yeni') { t.no++; t.durum = null; push(t); for (const c of clients) if (c.id === t.id) send(c, 'yeni', { no: t.no }); return json(res, 200, { ok: true }); }
+  if (act === 'yeni') { { const k = t.durum && +t.durum.kaz >= 0 ? +t.durum.kaz : +b.kaz; if (k === 0 || k === 1) { t.ilk = k; t.para = null; } else { t.ilk = t.para = Math.random() < .5 ? 0 : 1; } } t.no++; t.durum = null; push(t); for (const c of clients) if (c.id === t.id) send(c, 'yeni', { no: t.no }); return json(res, 200, { ok: true }); }
   if (act === 'ayril') { if (t.durum && !(+t.durum.kaz >= 0) && t.puanNo !== t.no && t.seats[1 - s]) { t.puanNo = t.no; RK.penalty(t.seats[s].name, 10, 'bilardo'); } t.seats[s] = null; if (!t.seats.some(Boolean)) delete tables[t.id]; else { t.durum = null; push(t); } return json(res, 200, { ok: true }); }
   return json(res, 400, { error: 'Bilinmeyen işlem.' });
 }

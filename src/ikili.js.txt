@@ -103,7 +103,7 @@ export function cerceve(G) {
     if (K.mod === 'online') { const i = NET.n; NET.n++; npost('hamle', { id: NET.id, no: NET.no, i, h }).then((r) => { if (r && r.error && r.hamleler) { /* sıra karıştıysa masadan yeniden kur */ netKur(NET.no, r.hamleler); } }); }
     uygula(h, true); return true; }
 
-  function sonGoster(b) { K.bittiG = true; G.girdi(false); hud(); const ben = K.mod === 'online' ? NET.ben : 0;
+  function sonGoster(b) { K.bittiG = true; K.sonKaz = b.kaz; G.girdi(false); hud(); const ben = K.mod === 'online' ? NET.ben : 0;
     const kazandim = K.mod !== 'iki' && b.kaz === ben, ber = b.kaz < 0;
     $('iSonI').textContent = ber ? '🤝' : K.mod === 'iki' ? '🏆' : kazandim ? '🏆' : '😔';
     $('iSonB').textContent = ber ? 'Berabere' : K.mod === 'iki' ? K.ad[b.kaz] + ' Kazandı!' : kazandim ? 'Kazandın!' : 'Kaybettin';
@@ -113,14 +113,17 @@ export function cerceve(G) {
     if (K.mod === 'online' && NET.id) npost('bitti', { id: NET.id, no: NET.no, kaz: b.kaz });
     setTimeout(() => $('iSon').classList.add('on'), 900); }
 
-  function basla(mod) { K.mod = mod; K.bittiG = false; K.puanli = false; $('iBas').classList.remove('on'); $('iSon').classList.remove('on');
-    K.ad = mod === 'iki' ? ['1. Oyuncu', '2. Oyuncu'] : [myName() || 'Sen', 'Bilgisayar']; if (mod === 'iki') K.ad = G.taraf.slice();
-    const ilk = 0; G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
+  /* ilk oyunda başlayanı zar belirler; "Yeni Oyun"da önceki oyunu kazanan başlar (berabere biterse yine zar) */
+  async function basla(mod, rovans) { K.mod = mod; K.bittiG = false; K.puanli = false; K.mesgul = true; $('iBas').classList.remove('on'); $('iSon').classList.remove('on');
+    K.ad = mod === 'iki' ? ['1. Oyuncu', '2. Oyuncu'] : [myName() || 'Sen', 'Bilgisayar']; let ilk;
+    if (rovans && K.sonKaz >= 0) { ilk = K.sonKaz; bilgi(`Geçen oyunu ${K.ad[ilk]} kazandı · ${K.ad[ilk]} başlıyor`, 2400); }
+    else ilk = await zarYarisi(K.ad, ['#ffd34d', '#4a8fe8']);
+    K.mesgul = false; if (mod === 'iki') { G.yeni(ilk); K.ad = G.taraf.slice(); } else G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
   function cik() { const git = () => { location.href = '/'; }; if (K.mod === 'online' && NET.id) Promise.race([npost('ayril', { id: NET.id }), new Promise((r) => setTimeout(r, 1500))]).then(git); else git(); }
   $('iCik').onclick = (e) => { e.stopPropagation(); if (!K.mod) return cik(); (window.AO_SOR || ((a, b, c) => { if (confirm(a)) c(); }))('Oyundan çıkılsın mı?', K.mod === 'online' && !K.bittiG ? 'Online oyunu yarıda bırakırsan ' + G.ad + ' puanından 10 düşer.' : '', cik); };
   $('iBasCik').onclick = $('iSonCik').onclick = $('iBkCik').onclick = cik;
   $('iBot').onclick = () => basla('bot'); $('iIki').onclick = () => basla('iki'); $('iOn').onclick = () => netAc();
-  $('iYeni').onclick = () => { if (K.mod === 'online') { $('iYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } basla(K.mod); };
+  $('iYeni').onclick = () => { if (K.mod === 'online') { $('iYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } basla(K.mod, true); };
 
   /* ---------- online ---------- */
   function npost(act, body) { body = body || {}; body.pid = myPid(); body.name = myName() || 'Oyuncu'; return fetch('/api/' + G.kod + '/' + act, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({ error: 'Bağlantı kurulamadı.' })); }
@@ -137,13 +140,16 @@ export function cerceve(G) {
   /* gelen rakip hamlelerini sırayla, animasyonla oynat */
   function netAkit() { if (K.mesgul || !NET.kuyruk.length) return; NET.kuyruk.sort((a, b) => a.i - b.i); const d = NET.kuyruk[0]; if (d.i < NET.n) { NET.kuyruk.shift(); return netAkit(); } if (d.i > NET.n) return;
     NET.kuyruk.shift(); NET.n++; uygula(d.h, true); }
-  function netKur(no, hamleler) { NET.no = no; NET.n = 0; NET.kuyruk = []; K.bittiG = false; K.mesgul = false; $('iSon').classList.remove('on'); $('iYeni').textContent = '🆕 Yeni Oyun';
-    G.yeni(no % 2); G.yon(Math.max(0, NET.ben)); for (const x of hamleler) { G.oyna(x.h, false); NET.n++; } sonraki(); }
+  function netKur(no, hamleler, ilk, turlar) { if (ilk == null) ilk = NET.ilk != null ? NET.ilk : no % 2; NET.ilk = ilk;
+    if (turlar && !hamleler.length && NET.zarNo !== no) { NET.zarNo = no; NET.no = no; K.mesgul = true; NET.zarda = true; zarYarisi(K.ad, ['#ffd34d', '#4a8fe8'], turlar).then(() => { K.mesgul = false; NET.zarda = false; netKur(no, NET.sonHamle || [], ilk); }); return; }
+    NET.no = no; NET.n = 0; NET.kuyruk = []; K.bittiG = false; K.mesgul = false; $('iSon').classList.remove('on'); $('iYeni').textContent = '🆕 Yeni Oyun';
+    G.yeni(ilk); G.yon(Math.max(0, NET.ben)); for (const x of hamleler) { G.oyna(x.h, false); NET.n++; } sonraki(); }
   function netMasa(d) { NET.ben = d.ben; NET.seats = d.seats; const iki = d.seats.every(Boolean);
     K.ad = d.seats.map((x, i) => (x ? x.name : 'Rakip'));
     if (!iki && NET.no < 0) { $('iBekle').classList.add('on'); $('iBkY').textContent = d.ben === 0 ? 'Arkadaşına davet gönder; linke dokununca masaya gelir.' : 'Masa sahibinin dönmesi bekleniyor…'; hud(); return; }
     $('iBekle').classList.remove('on');
-    if (d.no !== NET.no || d.hamleler.length < NET.n) netKur(d.no, d.hamleler);
+    NET.sonHamle = d.hamleler; if (NET.zarda && NET.zarNo === d.no) { hud(); return; }
+    if (d.no !== NET.no || d.hamleler.length < NET.n) { if (d.no !== NET.no && d.no > 0 && !d.zar && d.ilk != null) bilgi(`Geçen oyunu ${K.ad[d.ilk]} kazandı · ${K.ad[d.ilk]} başlıyor`, 2400); netKur(d.no, d.hamleler, d.ilk, d.zar); }
     else if (d.hamleler.length > NET.n + NET.kuyruk.length) { d.hamleler.forEach((x, i) => { if (i >= NET.n && !NET.kuyruk.some((q) => q.i === i)) NET.kuyruk.push({ no: d.no, i, s: x.s, h: x.h }); }); netAkit(); }
     const o = d.seats[1 - NET.ben]; if (!o) bilgi('Rakip masadan ayrıldı', 0); else if (!o.online) bilgi(o.name + ' bağlantısı koptu, bekleniyor…', 0);
     if (d.bitti && d.bitti.terk && !K.bittiG) { sonGoster({ kaz: d.bitti.kaz, neden: 'Rakip oyundan ayrıldı' }); }
@@ -157,3 +163,85 @@ export function cerceve(G) {
   A.baslat = () => { if (MID) netKatil(MID); };
   return A;
 }
+
+/* ---------- kim başlar: herkes bir zar atar, en büyük atan başlar; eşitlikte yalnız eşit atanlar yeniden atar ----------
+   adlar: oyuncu adları, renkler: rozet renkleri, turlar (isteğe bağlı, online): [[a,b,..], [..]] sunucunun attığı zarlar.
+   Dönen söz: başlayan oyuncunun sırası. Gerçek görünümlü fildişi zar: oyuk siyah noktalar, yuvarlak köşeler, dönerek düşer. */
+const ZCSS = `
+#zYar{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,6,2,.74);padding:14px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#zYar .zk0{width:100%;max-width:440px;background:linear-gradient(180deg,#fff7e6,#f3dfb8);border:4px solid #a87656;border-radius:22px;padding:16px 12px;text-align:center;color:#3b2a1d;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#zYar h2{margin:0 0 2px;font-size:22px;font-weight:900}
+#zYar .zalt{font-weight:800;color:#7a5a3a;font-size:13.5px;min-height:19px}
+#zYar .zs{display:flex;flex-wrap:wrap;gap:16px 18px;justify-content:center;margin:16px 0 8px;perspective:700px}
+#zYar .zo{display:flex;flex-direction:column;align-items:center;gap:10px;width:84px;transition:opacity .3s,transform .3s}
+#zYar .zo.dis{opacity:.32;transform:scale(.9)}
+#zYar .zo.kaz .zad{background:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.5)}
+#zYar .zad{font-weight:900;font-size:12.5px;padding:3px 8px;border-radius:10px;background:#fffaf0;border:2px solid #c99a62;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
+#zYar .zad b{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.25)}
+#zYar .zn{font-size:22px;font-weight:900;height:24px;color:#3b2206}
+#zYar .zkp{width:60px;height:60px;position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(24deg)}
+#zYar .zy{position:absolute;inset:0;border-radius:11px;background:radial-gradient(circle at 32% 26%,#fffef9 0,#f6efdf 45%,#e4d6b8 100%);box-shadow:inset 0 0 0 1px rgba(150,120,70,.35),inset -4px -5px 9px rgba(140,105,55,.28);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-sizing:border-box;backface-visibility:hidden}
+#zYar .zy i{width:11px;height:11px;border-radius:50%;place-self:center;background:radial-gradient(circle at 45% 38%,#3a3a3a 0,#0a0a0a 70%);box-shadow:inset 0 2px 2px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.7)}
+#zYar .zy.k1 i{background:radial-gradient(circle at 45% 38%,#d63a3a 0,#7a0a0a 75%);width:14px;height:14px}
+#zYar .golge{width:54px;height:10px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin-top:-4px}
+`;
+const ZYUZ = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+const ZKONUM = { 1: 'translateZ(30px)', 6: 'rotateY(180deg) translateZ(30px)', 2: 'rotateY(90deg) translateZ(30px)', 5: 'rotateY(-90deg) translateZ(30px)', 3: 'rotateX(90deg) translateZ(30px)', 4: 'rotateX(-90deg) translateZ(30px)' };
+const ZGOSTER = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] }; /* bu yüz öne gelsin: [X, Y] derece */
+const zarHTML = () => Object.keys(ZYUZ).map((n) => `<div class="zy k${n}" style="transform:${ZKONUM[n]}">${ZYUZ[n].map((c) => `<i style="grid-row:${Math.ceil(c / 3)};grid-column:${(c - 1) % 3 + 1}"></i>`).join('')}</div>`).join('');
+export function zarYarisi(adlar, renkler, turlar) {
+  if (!document.getElementById('zCss')) { const st = document.createElement('style'); st.id = 'zCss'; st.textContent = ZCSS; document.head.appendChild(st); }
+  const n = adlar.length, bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'); d.id = 'zYar';
+  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🎲</div><h2>Kim Başlıyor?</h2><div class="zalt">Herkes zar atıyor, en büyük atan başlar</div><div class="zs">${adlar.map((a, i) => `<div class="zo" id="zo${i}"><div class="zkp" id="zk${i}">${zarHTML()}</div><div class="golge"></div><div class="zn" id="zn${i}"></div><div class="zad"><b style="background:${(renkler && renkler[i]) || '#ccc'}"></b>${String(a).replace(/[<>&]/g, '')}</div></div>`).join('')}</div></div>`;
+  document.body.appendChild(d);
+  return new Promise(async (res) => { let aday = [...Array(n).keys()], tur = 0; const don = { x: [], y: [] }; for (let i = 0; i < n; i++) { don.x[i] = -18; don.y[i] = 24; }
+    await bek(450);
+    for (;;) { const sonuc = {}; tak(.8, .8); titre(15);
+      aday.forEach((i, j) => { const v = turlar && turlar[tur] ? turlar[tur][i] : 1 + Math.floor(Math.random() * 6); sonuc[i] = v; const [gx, gy] = ZGOSTER[v];
+        /* birkaç tam tur dönerek düşsün, sonunda hafif yamuk dursun (gerçek zar gibi) */
+        don.x[i] = Math.ceil((don.x[i] + 720) / 360) * 360 + gx + (j % 2 ? -14 : 12); don.y[i] = Math.ceil((don.y[i] + 1080) / 360) * 360 + gy + (j % 2 ? 18 : -16);
+        const k = document.getElementById('zk' + i); k.style.transition = `transform ${1.15 + j * .12}s cubic-bezier(.15,.75,.25,1)`; k.style.transform = `translateY(-6px) rotateX(${don.x[i]}deg) rotateY(${don.y[i]}deg)`;
+        document.getElementById('zn' + i).textContent = ''; });
+      await bek(1250 + aday.length * 120); tak(1, .7); tak(.6, 1, .07);
+      aday.forEach((i) => { document.getElementById('zn' + i).textContent = sonuc[i]; });
+      const en = Math.max(...aday.map((i) => sonuc[i])), ust = aday.filter((i) => sonuc[i] === en);
+      aday.forEach((i) => { if (!ust.includes(i)) document.getElementById('zo' + i).classList.add('dis'); });
+      if (ust.length === 1) { const b = ust[0]; document.getElementById('zo' + b).classList.add('kaz'); d.querySelector('.zalt').textContent = `${adlar[b]} başlıyor! 🎉`; cin(660, .18, .12); cin(990, .3, .12, 'sine', .12); titre([30, 40, 30]);
+        await bek(1700); d.style.transition = 'opacity .3s'; d.style.opacity = '0'; await bek(320); d.remove(); return res(b); }
+      d.querySelector('.zalt').textContent = 'Eşit geldi! ' + ust.map((i) => adlar[i]).join(' ve ') + ' yeniden atıyor'; await bek(1300); aday = ust; tur++; } }); }
+/* sunucu da aynı kuralla zar atar (online masalar için) */
+export function zarTurlari(n) { const T = []; let aday = [...Array(n).keys()]; for (;;) { const r = Array(n).fill(0); aday.forEach((i) => { r[i] = 1 + Math.floor(Math.random() * 6); }); T.push(r); const en = Math.max(...aday.map((i) => r[i])), ust = aday.filter((i) => r[i] === en); if (ust.length === 1) return { turlar: T, ilk: ust[0] }; aday = ust; } }
+
+/* ---------- yazı tura: 1. oyuncu YAZI, 2. oyuncu TURA; para havaya atılır, dönerek düşer. sonuc (isteğe bağlı, online): 0 = yazı, 1 = tura ---------- */
+const PCSS = `
+#pYar{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,6,2,.74);padding:14px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#pYar .zk0{width:100%;max-width:380px;background:linear-gradient(180deg,#fff7e6,#f3dfb8);border:4px solid #a87656;border-radius:22px;padding:16px 12px;text-align:center;color:#3b2a1d;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#pYar h2{margin:0 0 2px;font-size:22px;font-weight:900}
+#pYar .zalt{font-weight:800;color:#7a5a3a;font-size:13.5px;min-height:19px}
+#pYar .sah{height:190px;display:flex;align-items:flex-end;justify-content:center;perspective:600px}
+#pYar .para{width:96px;height:96px;position:relative;transform-style:preserve-3d;transform:translateY(0) rotateX(0deg)}
+#pYar .py{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#6b4a0a;letter-spacing:1px;
+  background:radial-gradient(circle at 35% 30%,#fff3b0 0,#f2cf5a 35%,#c99a1e 70%,#8a6410 100%);box-shadow:inset 0 0 0 5px #d9b040,inset 0 0 0 7px #8a6410,inset 0 0 0 9px #f5da78,0 6px 14px rgba(0,0,0,.35)}
+#pYar .py b{font-size:17px;text-shadow:0 1px 0 rgba(255,240,180,.8)} #pYar .py i{font-style:normal;font-size:28px;line-height:1;color:#8a6410}
+#pYar .py.t{transform:rotateX(180deg)}
+#pYar .golge{width:80px;height:12px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin:6px auto 0;transition:transform .2s}
+#pYar .zs{display:flex;gap:14px;justify-content:center;margin:12px 0 4px}
+#pYar .zad{font-weight:900;font-size:13px;padding:5px 10px;border-radius:12px;background:#fffaf0;border:2px solid #c99a62;display:flex;align-items:center;gap:6px;transition:all .3s}
+#pYar .zad b{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.25)}
+#pYar .zad.kaz{background:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.5)} #pYar .zad.dis{opacity:.35}
+`;
+export function yaziTura(adlar, renkler, sonuc) {
+  if (!document.getElementById('pCss')) { const st = document.createElement('style'); st.id = 'pCss'; st.textContent = PCSS; document.head.appendChild(st); }
+  const bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'), s = sonuc === 0 || sonuc === 1 ? sonuc : (Math.random() < .5 ? 0 : 1), ad = (x) => String(x).replace(/[<>&]/g, ''); d.id = 'pYar';
+  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🪙</div><h2>Yazı mı Tura mı?</h2><div class="zalt">Para atılıyor, kazanan açılış vuruşunu yapar</div>
+    <div class="sah"><div><div class="para" id="pPara"><div class="py"><i>✦</i><b>YAZI</b></div><div class="py t"><i>☾</i><b>TURA</b></div></div><div class="golge" id="pGol"></div></div></div>
+    <div class="zs"><div class="zad" id="pa0"><b style="background:${renkler[0]}"></b>${ad(adlar[0])}: Yazı</div><div class="zad" id="pa1"><b style="background:${renkler[1]}"></b>${ad(adlar[1])}: Tura</div></div></div>`;
+  document.body.appendChild(d);
+  return new Promise(async (res) => { await bek(600); const p = d.querySelector('#pPara'), gl = d.querySelector('#pGol'), t0 = performance.now(), sure = 1500, tur = 7 * 360 + (s ? 180 : 0);
+    tak(.7, 1.6); titre(10);
+    await new Promise((r) => { const f = (now) => { const q = Math.min(1, (now - t0) / sure), y = Math.sin(q * Math.PI) * 120, e = 1 - Math.pow(1 - q, 2); p.style.transform = `translateY(${-y}px) rotateX(${e * tur}deg) rotateZ(${Math.sin(q * 6) * 8}deg)`; gl.style.transform = `scale(${1 - y / 200})`;
+      if (q < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); setTimeout(r, sure + 400); });
+    p.style.transform = `rotateX(${tur}deg)`; tak(1, 1.4); tak(.6, 1.9, .08); cin(1320, .12, .06, 'sine', .02);
+    d.querySelector('#pa' + s).classList.add('kaz'); d.querySelector('#pa' + (1 - s)).classList.add('dis');
+    d.querySelector('.zalt').textContent = `${s ? 'TURA' : 'YAZI'} geldi! ${adlar[s]} açıyor 🎱`; cin(660, .18, .12); cin(990, .3, .12, 'sine', .12); titre([30, 40, 30]);
+    await bek(1800); d.style.transition = 'opacity .3s'; d.style.opacity = '0'; await bek(320); d.remove(); res(s); }); }

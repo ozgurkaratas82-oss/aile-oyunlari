@@ -11,10 +11,12 @@ function send(c, ev, d) { try { c.res.write(`event: ${ev}\ndata: ${JSON.stringif
 function online(t, pid) { for (const c of clients) if (c.id === t.id && c.pid === pid) return true; return false; }
 function seatOf(t, pid) { return t.seats.findIndex((s) => s && s.pid === pid); }
 function pub(t, pid) {
-  return { id: t.id, oyun: t.oyun, no: t.no, ilk: t.no % 2, ben: seatOf(t, pid), hamleler: t.hamleler, bitti: t.bitti,
+  return { id: t.id, oyun: t.oyun, no: t.no, ilk: t.ilk, zar: t.zar, ben: seatOf(t, pid), hamleler: t.hamleler, bitti: t.bitti,
     seats: t.seats.map((s) => (s ? { name: s.name, online: online(t, s.pid), ph: phOf(s.pid) } : null)) };
 }
 function push(t) { t.touched = Date.now(); for (const c of clients) if (c.id === t.id) send(c, 'masa', pub(t, c.pid)); }
+/* kim başlar: iki oyuncu zar atar, büyük atan başlar; eşitse yeniden (her tur gönderilir, ekranda aynı zarlar görünür) */
+function zarAt2() { const T = []; for (;;) { const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); T.push([a, b]); if (a !== b) return { turlar: T, ilk: a > b ? 0 : 1 }; } }
 function yeniId(o) { let id; do { id = o.charAt(0) + crypto.randomBytes(3).toString('hex'); } while (tables[id]); return id; }
 const temiz = (s, n) => String(s || '').replace(/[<>]/g, '').slice(0, n);
 
@@ -35,7 +37,7 @@ function api(oyun, act, b, res, json) {
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
   if (act === 'create') {
     const id = yeniId(oyun);
-    tables[id] = { id, oyun, no: 0, seats: [{ pid, name }, null], hamleler: [], bitti: null, touched: Date.now() };
+    const z = zarAt2(); tables[id] = { id, oyun, no: 0, ilk: z.ilk, zar: z.turlar, seats: [{ pid, name }, null], hamleler: [], bitti: null, touched: Date.now() };
     return json(res, 200, { ok: true, id });
   }
   const t = tables[String(b.id || '')];
@@ -61,7 +63,7 @@ function api(oyun, act, b, res, json) {
     if (t.seats[0] && t.seats[1] && (k === 0 || k === 1)) { RK.win(t.seats[k].name, oyun, 20); RK.lose(t.seats[1 - k].name, oyun); }
     push(t); return json(res, 200, { ok: true });
   }
-  if (act === 'yeni') { if (t.hamleler.length && !t.bitti && t.seats[1 - s]) { RK.penalty(t.seats[s].name, 10, oyun); } t.no++; t.hamleler = []; t.bitti = null; push(t); return json(res, 200, { ok: true }); }
+  if (act === 'yeni') { if (t.hamleler.length && !t.bitti && t.seats[1 - s]) { RK.penalty(t.seats[s].name, 10, oyun); } { const k = t.bitti ? t.bitti.kaz : -1; if (k === 0 || k === 1) { t.ilk = k; t.zar = null; } else { const z = zarAt2(); t.ilk = z.ilk; t.zar = z.turlar; } } t.no++; t.hamleler = []; t.bitti = null; push(t); return json(res, 200, { ok: true }); }
   if (act === 'ayril') {
     if (t.hamleler.length && !t.bitti && t.seats[1 - s]) { t.bitti = { kaz: 1 - s, terk: true }; RK.penalty(t.seats[s].name, 10, oyun); RK.win(t.seats[1 - s].name, oyun, 20); }
     t.seats[s] = null; if (!t.seats.some(Boolean)) delete tables[t.id]; else push(t); return json(res, 200, { ok: true });
