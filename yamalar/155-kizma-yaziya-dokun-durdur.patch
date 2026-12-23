@@ -1,0 +1,43 @@
+diff --git a/src/fs.js b/src/fs.js
+index 5343852..7f5b2e3 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -869,3 +869,3 @@ window.AO_DAVET = (function () {
+     /* bütün oyunlarda: ekranın ortasına kısa tek dokunuş oyunu durdurur (sürükleme ve uzun basma durdurmaz) */
+-    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunuş oyuna aittir, durdurmaz */
++    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !window.AO_DUR_NOKTA && !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunuş oyuna aittir, durdurmaz */
+       bas = dur || hamle ? null : { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
+@@ -873,3 +873,5 @@ window.AO_DAVET = (function () {
+     window.addEventListener('pointerup', function (e) { var b = bas; bas = null; if (!b || dur || b.id !== e.pointerId || Date.now() - b.t > 350) return; var W = innerWidth, H = innerHeight;
+-      if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
++      var nk = window.AO_DUR_NOKTA; /* oyun kendi durdurma noktasını verirse (Kızma: Karataş Family yazısı) sadece oraya dokununca durur */
++      if (nk) { var ic = false; try { ic = !!nk(b.x, b.y); } catch (x) {} if (!ic) return; }
++      else if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
+       if (olur()) durdur(); }, true);
+diff --git a/src/fs.txt b/src/fs.txt
+index 5343852..7f5b2e3 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -869,3 +869,3 @@ window.AO_DAVET = (function () {
+     /* bütün oyunlarda: ekranın ortasına kısa tek dokunuş oyunu durdurur (sürükleme ve uzun basma durdurmaz) */
+-    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunuş oyuna aittir, durdurmaz */
++    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !window.AO_DUR_NOKTA && !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunuş oyuna aittir, durdurmaz */
+       bas = dur || hamle ? null : { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
+@@ -873,3 +873,5 @@ window.AO_DAVET = (function () {
+     window.addEventListener('pointerup', function (e) { var b = bas; bas = null; if (!b || dur || b.id !== e.pointerId || Date.now() - b.t > 350) return; var W = innerWidth, H = innerHeight;
+-      if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
++      var nk = window.AO_DUR_NOKTA; /* oyun kendi durdurma noktasını verirse (Kızma: Karataş Family yazısı) sadece oraya dokununca durur */
++      if (nk) { var ic = false; try { ic = !!nk(b.x, b.y); } catch (x) {} if (!ic) return; }
++      else if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
+       if (olur()) durdur(); }, true);
+diff --git a/src/kizma.html b/src/kizma.html
+index ee2edeb..4e0efcd 100644
+--- a/src/kizma.html
++++ b/src/kizma.html
+@@ -568,2 +568,6 @@ function cagriKur() { if (!window.CALL || !NET.id || NET.seats.filter((x) => x &
+   CALL.setup({ room, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(120, innerWidth * .26, innerHeight * .22 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 170, w }; } }); CALL.setRoom(room); }
++window.AO_DUR_NOKTA = (x, y) => { /* sadece ortadaki Karataş Family yazısına dokununca durur */
++  if (secilecek) return false; /* taş seçerken dokunuş her zaman taşa gider */
++  const r = new THREE.Raycaster(), v = new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), p = new THREE.Vector3();
++  r.setFromCamera(v, kam); if (!r.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -.05), p)) return false; return Math.hypot(p.x, p.z) < 1.35; };
+ window.AO_SIRA_BENDE = () => !!secilecek; /* taş seçerken ortaya dokunmak durdurmaz */
