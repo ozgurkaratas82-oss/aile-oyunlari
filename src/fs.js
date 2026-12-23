@@ -867,7 +867,8 @@ window.AO_DAVET = (function () {
     D.body.appendChild(ek);
     if (HEDEF) window.addEventListener('pointerdown', function (e) { if (dur || !e.target.closest || !e.target.closest(HEDEF) || !olur()) return; e.preventDefault(); e.stopImmediatePropagation(); durdur(); }, true);
     /* bütün oyunlarda: ekranın ortasına kısa tek dokunuş oyunu durdurur (sürükleme ve uzun basma durdurmaz) */
-    var bas = null; window.addEventListener('pointerdown', function (e) { bas = dur ? null : { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
+    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunuş oyuna aittir, durdurmaz */
+      bas = dur || hamle ? null : { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
     window.addEventListener('pointermove', function (e) { if (bas && bas.id === e.pointerId && Math.hypot(e.clientX - bas.x, e.clientY - bas.y) > 14) bas = null; }, true);
     window.addEventListener('pointerup', function (e) { var b = bas; bas = null; if (!b || dur || b.id !== e.pointerId || Date.now() - b.t > 350) return; var W = innerWidth, H = innerHeight;
       if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;

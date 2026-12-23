@@ -566,6 +566,7 @@ $('sonLobi').onclick = () => { npost('lobi', { id: NET.id }); };
 /* görüntülü / sesli görüşme: masadakiler (2 kişi olunca) */
 function cagriKur() { if (!window.CALL || !NET.id || NET.seats.filter((x) => x && !x.gitti).length < 2) return; const room = 'kizma:' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
   CALL.setup({ room, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(120, innerWidth * .26, innerHeight * .22 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 170, w }; } }); CALL.setRoom(room); }
+window.AO_SIRA_BENDE = () => !!secilecek; /* taş seçerken ortaya dokunmak durdurmaz */
 window.AO_DURAKLAT = () => !NET.on && O.length > 0 && !bitti && !$('bas').classList.contains('on'); /* online hariç */
 window.AO_MASA = () => NET.on && NET.id ? { oyun: 'Kızma Birader', masa: NET.id, bot: false, link: davetLink(), kisiler: NET.seats.filter((x, i) => x && !x.gitti && i !== NET.ben).map((x) => x.name) }
   : { oyun: 'Kızma Birader', masa: $('bas').classList.contains('on') ? '' : 'y-kizma', bot: true, kisiler: [], lobi: $('bas').classList.contains('on'), kapali: true, link: location.origin + '/kizma' };

@@ -156,6 +156,7 @@ export function cerceve(G) {
     hud(); cagriKur(); }
   function cagriKur() { if (!window.CALL || !NET.id || !NET.seats.every(Boolean)) return; const room = G.kod + ':' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
     CALL.setup({ room, name: myName() || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(130, innerWidth * .28, innerHeight * .25 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 150, w }; } }); CALL.setRoom(room); }
+  window.AO_SIRA_BENDE = () => !K.mesgul && !K.bittiG && (K.mod === 'iki' || G.sira() === 0);
   window.AO_DURAKLAT = () => !!K.mod && K.mod !== 'online' && !K.bittiG;
   window.AO_MASA = () => { if (K.mod === 'online' && NET.id) return { oyun: G.ad, masa: NET.id, bot: false, link: davetLink(), kisiler: NET.seats.filter((x, i) => x && i !== NET.ben).map((x) => x.name) };
     const basta = !K.mod; return { oyun: G.ad, masa: basta ? '' : 'y-' + G.kod, bot: true, kisiler: [], lobi: basta, kapali: true, link: location.origin + '/' + G.kod }; };

@@ -393,6 +393,7 @@ buildBoard();
 
 /* ---------- Çizim ---------- */
 window.AO_SIRA=function(){ if(!cur) return false; var me=myColor(); return !!me && (cur.turn===me && (cur.phase==='roll'||cur.phase==='move')); };
+window.AO_SIRA_BENDE=function(){ var b=$('meBox'); return !!(b && b.classList.contains('turn')); };
 window.AO_DURAKLAT=function(){ return !!(cur && cur.yerel && cur.phase !== 'matchover'); };
 window.AO_MASA=function(){ if(!cur) return { oyun:'Tavla', masa:'', kisiler:[], lobi: !$('vLobby').classList.contains('hidden'), kapali: true, link: dvBase()+'/tavla' }; var me=myColor(), L=[]; ['w','b'].forEach(function(c){ if(c!==me && cur.players[c] && !cur.players[c].bot) L.push(cur.players[c].name); }); return { oyun:'Tavla', masa:cur.id, kisiler:L, bot: !!(cur.yerel || (cur.players.w&&cur.players.w.bot) || (cur.players.b&&cur.players.b.bot)), link: dvBase()+'/tavla#masa='+cur.id }; };
 function myColor(){ if(!cur) return null; if(cur.players.w&&cur.players.w.uid===uid) return 'w'; if(cur.players.b&&cur.players.b.uid===uid) return 'b'; return null; }

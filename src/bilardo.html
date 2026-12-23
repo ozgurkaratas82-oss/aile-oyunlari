@@ -431,6 +431,7 @@ function cik() { const git = () => { location.href = '/'; }; if (O.mod === 'onli
 $('cikB').onclick = (e) => { e.stopPropagation(); (window.AO_SOR || ((a, b, c) => { if (confirm(a)) c(); }))('Oyundan çıkılsın mı?', O.mod === 'online' && !O.bitti ? 'Online oyunu yarıda bırakırsan Bilardo puanından 10 düşer.' : '', cik); };
 $('basCik').onclick = $('sCik').onclick = $('bkCik').onclick = cik;
 $('sYeni').onclick = () => { if (O.mod === 'online') { $('sYeni').textContent = '⏳'; npost('yeni', { id: NET.id, kaz: O.kaz }); return; } if (O.kaz === 0 || O.kaz === 1) acilis(O.kaz, true); else basla(O.mod); };
+window.AO_SIRA_BENDE = () => !O.bitti && (O.mod === 'iki' || O.sira === 0); /* nişan alırken durmasın */
 window.AO_DURAKLAT = () => !!O.mod && O.mod !== 'online' && !O.bitti && $('bas').style.display === 'none';
 window.AO_MASA = () => { if (O.mod === 'online' && NET.id) return { oyun: 'Bilardo ' + (UC ? '3 Top' : '8 Top'), masa: NET.id, bot: false, link: location.origin + '/bilardo?m=' + NET.id, kisiler: NET.seats.filter((x, i) => x && i !== NET.ben).map(x => x.name) };
   const basta = $('bas').style.display !== 'none'; return { oyun: 'Bilardo', masa: basta ? '' : 'y-bilardo', bot: true, kisiler: [], lobi: basta, kapali: true, link: location.origin + '/bilardo' }; };
