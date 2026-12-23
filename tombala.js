@@ -13680,6 +13680,10 @@ $('sonLobi').onclick = () => { npost('lobi', { id: NET.id }); };
 /* g\xF6r\xFCnt\xFCl\xFC / sesli g\xF6r\xFC\u015Fme: masadakiler (2 ki\u015Fi olunca) */
 function cagriKur() { if (!window.CALL || !NET.id || NET.seats.filter((x) => x && !x.gitti).length < 2) return; const room = 'kizma:' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
   CALL.setup({ room, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(120, innerWidth * .26, innerHeight * .22 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 170, w }; } }); CALL.setRoom(room); }
+window.AO_DUR_NOKTA = (x, y) => { /* sadece ortadaki Karata\u015F Family yaz\u0131s\u0131na dokununca durur */
+  if (secilecek) return false; /* ta\u015F se\xE7erken dokunu\u015F her zaman ta\u015Fa gider */
+  const r = new THREE.Raycaster(), v = new THREE.Vector2(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), p = new THREE.Vector3();
+  r.setFromCamera(v, kam); if (!r.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -.05), p)) return false; return Math.hypot(p.x, p.z) < 1.35; };
 window.AO_SIRA_BENDE = () => !!secilecek; /* ta\u015F se\xE7erken ortaya dokunmak durdurmaz */
 window.AO_DURAKLAT = () => !NET.on && O.length > 0 && !bitti && !$('bas').classList.contains('on'); /* online hari\xE7 */
 window.AO_MASA = () => NET.on && NET.id ? { oyun: 'K\u0131zma Birader', masa: NET.id, bot: false, link: davetLink(), kisiler: NET.seats.filter((x, i) => x && !x.gitti && i !== NET.ben).map((x) => x.name) }
@@ -15285,11 +15289,13 @@ window.AO_DAVET = (function () {
     D.body.appendChild(ek);
     if (HEDEF) window.addEventListener('pointerdown', function (e) { if (dur || !e.target.closest || !e.target.closest(HEDEF) || !olur()) return; e.preventDefault(); e.stopImmediatePropagation(); durdur(); }, true);
     /* b\xFCt\xFCn oyunlarda: ekran\u0131n ortas\u0131na k\u0131sa tek dokunu\u015F oyunu durdurur (s\xFCr\xFCkleme ve uzun basma durdurmaz) */
-    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunu\u015F oyuna aittir, durdurmaz */
+    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !window.AO_DUR_NOKTA && !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunu\u015F oyuna aittir, durdurmaz */
       bas = dur || hamle ? null : { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
     window.addEventListener('pointermove', function (e) { if (bas && bas.id === e.pointerId && Math.hypot(e.clientX - bas.x, e.clientY - bas.y) > 14) bas = null; }, true);
     window.addEventListener('pointerup', function (e) { var b = bas; bas = null; if (!b || dur || b.id !== e.pointerId || Date.now() - b.t > 350) return; var W = innerWidth, H = innerHeight;
-      if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
+      var nk = window.AO_DUR_NOKTA; /* oyun kendi durdurma noktas\u0131n\u0131 verirse (K\u0131zma: Karata\u015F Family yaz\u0131s\u0131) sadece oraya dokununca durur */
+      if (nk) { var ic = false; try { ic = !!nk(b.x, b.y); } catch (x) {} if (!ic) return; }
+      else if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
       if (olur()) durdur(); }, true);
     var ipucu = false; oSI(function () { var g = olur(); bt.style.display = 'none'; if (!g && dur) devam();
       if (g && !ipucu) { ipucu = true; try { var n = +(localStorage.getItem('ao_durIp2') || 0); if (n < 3) { localStorage.setItem('ao_durIp2', n + 1); var t = D.createElement('div'); t.textContent = '\u23F8 Durdurmak i\xE7in ekran\u0131n ortas\u0131na dokun';

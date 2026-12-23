@@ -867,11 +867,13 @@ window.AO_DAVET = (function () {
     D.body.appendChild(ek);
     if (HEDEF) window.addEventListener('pointerdown', function (e) { if (dur || !e.target.closest || !e.target.closest(HEDEF) || !olur()) return; e.preventDefault(); e.stopImmediatePropagation(); durdur(); }, true);
     /* bütün oyunlarda: ekranın ortasına kısa tek dokunuş oyunu durdurur (sürükleme ve uzun basma durdurmaz) */
-    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunuş oyuna aittir, durdurmaz */
+    var bas = null; window.addEventListener('pointerdown', function (e) { var hamle = false; try { hamle = !window.AO_DUR_NOKTA && !!(window.AO_SIRA_BENDE && window.AO_SIRA_BENDE()); } catch (x) {} /* oyun senden hamle bekliyorsa dokunuş oyuna aittir, durdurmaz */
       bas = dur || hamle ? null : { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId }; }, true);
     window.addEventListener('pointermove', function (e) { if (bas && bas.id === e.pointerId && Math.hypot(e.clientX - bas.x, e.clientY - bas.y) > 14) bas = null; }, true);
     window.addEventListener('pointerup', function (e) { var b = bas; bas = null; if (!b || dur || b.id !== e.pointerId || Date.now() - b.t > 350) return; var W = innerWidth, H = innerHeight;
-      if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
+      var nk = window.AO_DUR_NOKTA; /* oyun kendi durdurma noktasını verirse (Kızma: Karataş Family yazısı) sadece oraya dokununca durur */
+      if (nk) { var ic = false; try { ic = !!nk(b.x, b.y); } catch (x) {} if (!ic) return; }
+      else if (Math.abs(b.x - W / 2) > W * .2 || Math.abs(b.y - H / 2) > H * .13) return; if (e.target.closest && e.target.closest('button,a,input,select,textarea,[contenteditable],.ekran.on,.modal:not(.hidden)')) return;
       if (olur()) durdur(); }, true);
     var ipucu = false; oSI(function () { var g = olur(); bt.style.display = 'none'; if (!g && dur) devam();
       if (g && !ipucu) { ipucu = true; try { var n = +(localStorage.getItem('ao_durIp2') || 0); if (n < 3) { localStorage.setItem('ao_durIp2', n + 1); var t = D.createElement('div'); t.textContent = '⏸ Durdurmak için ekranın ortasına dokun';
