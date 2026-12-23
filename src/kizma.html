@@ -74,7 +74,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <button class="bt g" id="kurB">📖 Nasıl Oynanır?</button>
   <div id="kurallar">• Sıra sende olunca zarı at. <b>6</b> atarsan evden bir taşını başlangıç deliğine çıkarabilirsin; 6 atan bir kez daha atar.<br>• Bütün taşların evdeyse 6 için 3 hakkın var.<br>• Taşın, zardaki sayı kadar ilerler. Rakibin taşının üstüne gelirsen onu evine gönderirsin: <b>kızdırdın!</b><br>• Tahtayı dolaşan taş kendi renkli yoluna girer; oraya tam sayıyla girilir, kendi taşının üstünden atlanmaz.<br>• Dört taşını da kendi yoluna ilk sokan kazanır.</div>
   <button class="bt g" id="anaB">🏠 Ana Menü</button>
-  <div id="emek">3D modeller (CC BY 4.0, sadeleştirildi): Şahlanan at – PropShop™ · Ateş Boğası – Atahan3D · T-Rex – savounited · Fil – Rukh3D · Aslan ve kartal heykelleri – serbest lisanslı (Sketchfab) · Deve – 3dzip · Gergedan – lantra · Yeniçeri – Miniatures-With-Personality · Samuray – swbasmx · Savaşçı – PIXERWAR · Gemi – ikreinin · Klasik araba – Comrade1280 · Şövalye heykeli – Noobozkurt (CC0). Tahta ve zar kendi çizimimiz.</div>
+  <div id="emek">3D modeller (CC BY 4.0, sadeleştirildi): Şahlanan at – PropShop™ · Ateş Boğası – Atahan3D · T-Rex – savounited · Fil – Rukh3D · Aslan ve kartal heykelleri – serbest lisanslı (Sketchfab) · Deve – 3dzip · Gergedan – lantra · Yeniçeri – Miniatures-With-Personality · Samuray – swbasmx · Savaşçı – PIXERWAR · Gemi – ikreinin · Klasik araba – Comrade1280 · Şövalye heykeli – Noobozkurt (CC0) · Yeniçeri Ağası – Ded Makar. Tahta ve zar kendi çizimimiz.</div>
 </div></div>
 <div class="ekran" id="son"><div class="kart"><div class="ik" id="sonI">🏆</div><h1 id="sonB">Kazandın!</h1><p id="sonA"></p>
   <button class="bt y" id="yeni">🆕 Yeni Oyun</button><button class="bt g" id="sonCik">🏠 Oyundan Çık</button></div></div>
@@ -167,8 +167,8 @@ const orta = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .05, 72), [new 
 orta.position.y = .025; orta.receiveShadow = true; sahne.add(orta);
 /* ortadaki yuvarlağa kendi piyonlarımız kazınır: Boğa, Yeniçeri, Samuray, Araba (modelden siluet) */
 /* çember dizilişi (oyuncunun bakışına göre): en üst ortada Yeniçeri, solunda Boğa, sağında At; Boğa'nın yanında Deve, At'ın yanında Şövalye; kalanlar bir sola bir sağa */
-const ORTA_SIRA = () => (() => { const L = ['yeniceri', 'boga', 'at', 'deve', 'sovalye']; const kalan = ['aslan', 'samuray', 'kartal', 'savasci', 'fil', 'gemi', 'gergedan', 'araba', 'trex'].filter((k) => FIG[k]); Object.keys(FIG).forEach((k) => { if (!L.includes(k) && !kalan.includes(k)) kalan.push(k); }); return L.filter((k) => FIG[k]).concat(kalan); })();
-async function ortaFigurler() { const AD = ORTA_SIRA(), Z = 256, rt = new THREE.WebGLRenderTarget(Z, Z), px = new Uint8Array(Z * Z * 4), tc = document.createElement('canvas'); tc.width = tc.height = Z; const tg = tc.getContext('2d'), g = ortaCv.getContext('2d'), m = ortaCv.width / 2;
+const ORTA_SIRA = () => ({ ust: 'aga', alt: 'yeniceri', sol: ['boga', 'deve', 'aslan', 'kartal', 'fil', 'gergedan', 'trex'], sag: ['at', 'sovalye', 'samuray', 'savasci', 'gemi', 'araba'] }); /* üst ortada Yeniçeri Ağası, alt ortada Yeniçeri */
+async function ortaFigurler() { const OS = ORTA_SIRA(), AD = [OS.ust, OS.alt, ...OS.sol, ...OS.sag].filter((k) => FIG[k]), Z = 256, rt = new THREE.WebGLRenderTarget(Z, Z), px = new Uint8Array(Z * Z * 4), tc = document.createElement('canvas'); tc.width = tc.height = Z; const tg = tc.getContext('2d'), g = ortaCv.getContext('2d'), m = ortaCv.width / 2;
   const eskiR = rnd.getClearColor(new THREE.Color()), eskiA = rnd.getClearAlpha(), siyah = new THREE.MeshBasicMaterial({ color: '#000' });
   for (let i = 0; i < AD.length; i++) { const s = await sablon(AD[i]); if (!s) continue; const sc = new THREE.Scene(), c = s.clone(true); c.traverse((q) => { if (q.isMesh) q.material = siyah; }); sc.add(c);
     const bx = new THREE.Box3().setFromObject(c), ce = bx.getCenter(new THREE.Vector3()), sz = bx.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.y, sz.z) * .52;
@@ -177,7 +177,7 @@ async function ortaFigurler() { const AD = ORTA_SIRA(), Z = 256, rt = new THREE.
     const id = tg.createImageData(Z, Z); for (let y = 0; y < Z; y++) for (let x = 0; x < Z; x++) { const a = ((Z - 1 - y) * Z + x) * 4, b = (y * Z + x) * 4; id.data[b] = 42; id.data[b + 1] = 20; id.data[b + 2] = 8; id.data[b + 3] = px[a + 3] * .92; } tg.putImageData(id, 0, 0);
     /* yazının çevresinde halka: her figürün başı merkeze, ayağı kenara bakar (o taraftan bakan dik görür) */
     /* 0: en üst orta; sonra çiftler halinde sola (1, 3, 5…) ve sağa (2, 4, 6…); hepsi dik durur (yazı gibi oyuncuya bakar) */
-    const adim = 2 * Math.PI / AD.length, n = Math.ceil(i / 2), ac = -Math.PI / 2 + (i === 0 ? 0 : i % 2 ? -n * adim : n * adim), R = 372, b = i === 0 ? 156 : 132;
+    const ad = AD[i], si = OS.sol.indexOf(ad), ri = OS.sag.indexOf(ad), ac = ad === OS.ust ? -Math.PI / 2 : ad === OS.alt ? Math.PI / 2 : si >= 0 ? -Math.PI / 2 - (si + 1) * Math.PI / (OS.sol.length + 1) : -Math.PI / 2 + (ri + 1) * Math.PI / (OS.sag.length + 1), R = 372, b = ad === OS.ust ? 162 : ad === OS.alt ? 146 : 128;
     g.drawImage(tc, m + Math.cos(ac) * R - b / 2, m + Math.sin(ac) * R - b / 2, b, b); }
   rnd.setClearColor(eskiR, eskiA); rt.dispose(); siyah.dispose(); ortaTx.needsUpdate = true; iste(); }
 
@@ -194,19 +194,32 @@ const FIG = {
   fil: { ad: 'Fil', url: '/model/fil.glb', boy: 1, en: 1.2, don: [Math.PI / 2, 0, 0] },
   deve: { ad: 'Deve', url: '/model/deve.glb', boy: 1.1, en: 1.3, don: [0, 0, 0] },
   gergedan: { ad: 'Gergedan', url: '/model/gergedan.glb', boy: .85, en: 1.15, don: [0, -Math.PI / 2, 0] },
-  yeniceri: { ad: 'Yeniçeri', url: '/model/yeniceri.glb', boy: 1.25, en: 1, don: [0, 0, 0], grup: 'k', bork: .76 },
+  aga: { ad: 'Yeniçeri Ağası', url: '/model/aga.glb', boy: 1.32, en: 1.1, don: [0, 0, 0], grup: 'k', bork: .83, kusak: [.52, .585], yuz: [.765, .835], yelek: [.585, .76], ayak: .2, ozel: true }, /* yalnız sahibin (yönetici girişli cihazda 1. oyuncu) */
+  yeniceri: { ad: 'Yeniçeri', url: '/model/yeniceri.glb', boy: 1.25, en: 1, don: [0, 0, 0], grup: 'k', bork: .84, yuz: [.775, .845], ayak: .075 },
   sovalye: { ad: 'Şövalye', url: '/model/sovalye.glb', boy: 1.2, en: 1, don: [0, 0, 0], kes: .06, grup: 'k' },
   samuray: { ad: 'Samuray', url: '/model/samuray.glb', boy: 1.2, en: 1, don: [0, 0, 0], grup: 'k' },
-  savasci: { ad: 'Savaşçı', url: '/model/savasci.glb', boy: 1.2, en: 1, don: [0, 0, 0], grup: 'k' },
+  savasci: { ad: 'Savaşçı', url: '/model/savasci.glb', boy: 1.2, en: 1, don: [0, 0, 0], grup: 'k', yuz: [.8, .88] },
   gemi: { ad: 'Gemi', url: '/model/gemi.glb', boy: 1.1, en: 1.15, don: [0, 0, 0], grup: 't' },
   araba: { ad: 'Klasik Araba', url: '/model/araba.glb', boy: .7, en: 1.35, don: [0, 0, 0], grup: 't' } };
-{ const q = new URLSearchParams(location.search); for (const k of Object.keys(FIG)) if (q.get('don_' + k)) FIG[k].don = q.get('don_' + k).split(',').map((v) => +v * Math.PI / 2); } /* deneme için */
+{ const q = new URLSearchParams(location.search); if (q.get('bork')) FIG.yeniceri.bork = +q.get('bork'); for (const k of ['aga', 'yeniceri', 'savasci']) if (q.get('yuz_' + k)) FIG[k].yuz = q.get('yuz_' + k).split(',').map(Number); for (const k of Object.keys(FIG)) if (q.get('don_' + k)) FIG[k].don = q.get('don_' + k).split(',').map((v) => +v * Math.PI / 2); } /* deneme için */
 const yukle = new GLTFLoader(); yukle.setMeshoptDecoder(MeshoptDecoder);
 /* figür boyası: uçlar ve oyuklar koyulaşır (eskitme/patina), alt yüzler gölgeli; beyazda daha güçlü. Yeniçerinin börkü her renkte krem kalır */
-function patina(mat, o) { mat.userData.pt = Object.assign({ rk: .3, alt: .28, borkY: 1e9 }, mat.userData.pt || {}, o); mat.onBeforeCompile = (sh) => { const p = mat.userData.pt;
-  sh.uniforms.uRk = { value: p.rk }; sh.uniforms.uAlt = { value: p.alt }; sh.uniforms.uBorkY = { value: p.borkY }; sh.uniforms.uBorkR = { value: new THREE.Color('#efe4c8') };
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vYk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvYk = position.y;');
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vYk; uniform float uRk, uAlt, uBorkY; uniform vec3 uBorkR;').replace('#include <color_fragment>', '#include <color_fragment>\nif (vYk > uBorkY) diffuseColor.rgb = uBorkR;')
+/* yeniçeri börkü: krem keçe; önde ortada yaldızlı kaşıklık, altta yaldızlı kuşak; üstlerinde ince kazıma desen (Topkapı'daki börkler gibi) */
+const BORK_GLSL = `if (vPk.y > uBorkY) { diffuseColor.rgb = uBorkR;
+  float h = (vPk.y - uBorkY) / max(uHatT - uBorkY, 1e-4), dx = (vPk.x - uHat.x) / uHat.z, dz = (vPk.z - uHat.y) / uHat.w;
+  float kas = step(abs(dx), .2) * step(.05, dz) * step(h, .82), bant = step(h, .14);
+  if (kas + bant > .5) { float k = 1.2 / max(uHatT - uBorkY, 1e-4), d = sin(vPk.y * k * 34.) * sin((vPk.x + vPk.z) * k * 30.), ker = kas > .5 ? smoothstep(.15, .2, abs(dx)) : smoothstep(.1, .14, h);
+    diffuseColor.rgb = mix(uAltin * 1.15, uAltin * .42, max(ker, step(.55, d) * .7)); } }
+if (vPk.y > uKusak.x && vPk.y < uKusak.y) { float q = (vPk.y - uKusak.x) / (uKusak.y - uKusak.x), k2 = sin(vPk.x * 90.) * sin(vPk.z * 90.); diffuseColor.rgb = mix(uAltin * 1.1, uAltin * .4, max(step(q, .12) + step(.88, q), step(.6, k2) * .6)); } /* yaldızlı kuşak */
+if (vPk.y > uYuz.x && vPk.y < uYuz.y && vPk.z > uYuz.w && abs(vPk.x - uYuz.z) < uYuzG) diffuseColor.rgb = uTen; /* yüz ten rengi, giyimden bağımsız */
+if (vPk.y > uYelek.x && vPk.y < uYelek.y && abs(vPk.x - uYelek.z) < uYelek.w && vPk.z > uYelekD.x && vPk.z < uYelekD.y) { vec3 yel = vec3(.045, .043, .041); /* yeleğin ortası açık siyah (antrasit) */ float dx = abs(vPk.x - uYelek.z) / uYelek.w, q = (vPk.y - uYelek.x) / (uYelek.y - uYelek.x);
+  diffuseColor.rgb = yel; if (dx > .84) diffuseColor.rgb = uAltin * 1.05; /* yeleğin sağı ve solu ince yaldız şerit */
+  if (vPk.z > uYelekZ && dx < .14 && fract(q * 6.) < .4) diffuseColor.rgb = uAltin * 1.15; } /* önde yaldızlı düğmeler */
+if (vPk.y < uAyak) diffuseColor.rgb = vec3(.03, .028, .026); /* siyah çizme / ayakkabı */`;
+function patina(mat, o) { mat.userData.pt = Object.assign({ rk: .3, alt: .28, borkY: 1e9, hat: [0, 0, 1, 1, 1] }, mat.userData.pt || {}, o); mat.onBeforeCompile = (sh) => { const p = mat.userData.pt;
+  sh.uniforms.uRk = { value: p.rk }; sh.uniforms.uAlt = { value: p.alt }; sh.uniforms.uBorkY = { value: p.borkY }; sh.uniforms.uBorkR = { value: new THREE.Color(p.borkR || '#efe4c8') }; sh.uniforms.uHat = { value: new THREE.Vector4(...p.hat.slice(0, 4)) }; sh.uniforms.uHatT = { value: p.hat[4] }; sh.uniforms.uAltin = { value: new THREE.Color('#d8a536') }; sh.uniforms.uKusak = { value: new THREE.Vector2(...(p.kusak || [1e9, 1e9])) }; sh.uniforms.uYuz = { value: new THREE.Vector4(...(p.yuz || [1e9, 1e9, 0, 0])) }; sh.uniforms.uYuzG = { value: p.yuzG || 0 }; sh.uniforms.uTen = { value: new THREE.Color('#d6a07a') }; sh.uniforms.uYelek = { value: new THREE.Vector4(...(p.yelek || [1e9, 1e9, 0, 0])) }; sh.uniforms.uYelekZ = { value: p.yelekZ || 0 }; sh.uniforms.uAyak = { value: p.ayak == null ? -1e9 : p.ayak }; sh.uniforms.uYelekD = { value: new THREE.Vector2(...(p.yelekD || [-1e9, 1e9])) };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPk = position;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPk; uniform float uRk, uAlt, uBorkY, uHatT; uniform vec3 uBorkR, uAltin; uniform vec4 uHat; uniform vec2 uKusak; uniform vec4 uYuz; uniform float uYuzG; uniform vec3 uTen; uniform vec4 uYelek; uniform float uYelekZ; uniform float uAyak; uniform vec2 uYelekD;').replace('#include <color_fragment>', '#include <color_fragment>\n' + BORK_GLSL)
     .replace('#include <opaque_fragment>', 'float rk = clamp(dot(normal, normalize(vViewPosition)), 0., 1.); outgoingLight *= smoothstep(uRk, 1., rk); vec3 yuk = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz); float ust = dot(normal, yuk) * .5 + .5; outgoingLight *= mix(uAlt, 1.08, ust);\n#include <opaque_fragment>'); }; }
 function hazirla(ad) { const M = FIG[ad]; return new Promise(res => yukle.load(M.url, g => {
     const o = g.scene; o.rotation.set(...M.don); o.updateMatrixWorld(true);
@@ -228,14 +241,28 @@ function hazirla(ad) { const M = FIG[ad]; return new Promise(res => yukle.load(M
       /* uçlar ve oyuklar koyulaşır (eskitme/patina): kenara doğru dönen yüzeyler siyaha yaklaşır, figürün hatları belirginleşir */
       patina(mat, {});
       const yeni = new THREE.Mesh(gm, mat); yeni.castShadow = yeni.receiveShadow = true; duz.add(yeni); });
-    duz.traverse(q => { if (q.isMesh) q.geometry.computeBoundingBox(); }); if (M.bork) { let y0 = 1e9, y1 = -1e9; duz.traverse(q => { if (q.isMesh) { y0 = Math.min(y0, q.geometry.boundingBox.min.y); y1 = Math.max(y1, q.geometry.boundingBox.max.y); } }); duz.traverse(q => { if (q.isMesh) q.material.userData.pt.borkY = y0 + M.bork * (y1 - y0); }); } const bx = new THREE.Box3().setFromObject(duz, true), sz = bx.getSize(new THREE.Vector3()), s = Math.min(M.boy / sz.y, (M.en || .95) / Math.max(sz.x, sz.z));
+    duz.traverse(q => { if (q.isMesh) q.geometry.computeBoundingBox(); }); if (M.bork) { let y0 = 1e9, y1 = -1e9; duz.traverse(q => { if (q.isMesh) { y0 = Math.min(y0, q.geometry.boundingBox.min.y); y1 = Math.max(y1, q.geometry.boundingBox.max.y); } }); const by = y0 + M.bork * (y1 - y0); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; duz.traverse(q => { if (!q.isMesh) return; const P = q.geometry.attributes.position; for (let v = 0; v < P.count; v++) if (P.getY(v) > by) { x0 = Math.min(x0, P.getX(v)); x1 = Math.max(x1, P.getX(v)); z0 = Math.min(z0, P.getZ(v)); z1 = Math.max(z1, P.getZ(v)); } });
+      duz.traverse(q => { if (q.isMesh) Object.assign(q.material.userData.pt, { borkY: by, hat: [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, y1] }); }); } if (M.yuz) { let y0 = 1e9, y1 = -1e9; duz.traverse(q => { if (q.isMesh) { y0 = Math.min(y0, q.geometry.boundingBox.min.y); y1 = Math.max(y1, q.geometry.boundingBox.max.y); } }); const a = y0 + M.yuz[0] * (y1 - y0), b = y0 + M.yuz[1] * (y1 - y0); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      duz.traverse(q => { if (!q.isMesh) return; const P = q.geometry.attributes.position; for (let v = 0; v < P.count; v++) { const y = P.getY(v); if (y > a && y < b) { x0 = Math.min(x0, P.getX(v)); x1 = Math.max(x1, P.getX(v)); z0 = Math.min(z0, P.getZ(v)); z1 = Math.max(z1, P.getZ(v)); } } });
+      duz.traverse(q => { if (q.isMesh) Object.assign(q.material.userData.pt, { yuz: [a, b, (x0 + x1) / 2, (z0 + z1) / 2], yuzG: (x1 - x0) / 2 * .75 }); }); } /* baş hizasında önden yarısı = yüz */ if (M.yelek) { let y0 = 1e9, y1 = -1e9; duz.traverse(q => { if (q.isMesh) { y0 = Math.min(y0, q.geometry.boundingBox.min.y); y1 = Math.max(y1, q.geometry.boundingBox.max.y); } }); const a = y0 + M.yelek[0] * (y1 - y0), b = y0 + M.yelek[1] * (y1 - y0); const xs = [], zs = [];
+      duz.traverse(q => { if (!q.isMesh) return; const P = q.geometry.attributes.position; for (let v = 0; v < P.count; v++) { const y = P.getY(v); if (y > a && y < b) { xs.push(P.getX(v)); zs.push(P.getZ(v)); } } });
+      xs.sort((m, n) => m - n); zs.sort((m, n) => m - n); const md = (A, t) => A[Math.floor(A.length * t)] || 0, cx = md(xs, .5), hw = (md(xs, .8) - md(xs, .2)) / 2 * 1.05;
+      duz.traverse(q => { if (q.isMesh) Object.assign(q.material.userData.pt, { yelek: [a, b, cx, hw], yelekZ: md(zs, .5), yelekD: [-1e9, 1e9] }); }); } /* gövdenin orta bandı yelek: kollar dışarıda kalır */ if (M.ayak) { let y0 = 1e9, y1 = -1e9; duz.traverse(q => { if (q.isMesh) { y0 = Math.min(y0, q.geometry.boundingBox.min.y); y1 = Math.max(y1, q.geometry.boundingBox.max.y); } }); duz.traverse(q => { if (q.isMesh) q.material.userData.pt.ayak = y0 + M.ayak * (y1 - y0); }); } if (M.kusak) { let y0 = 1e9, y1 = -1e9; duz.traverse(q => { if (q.isMesh) { y0 = Math.min(y0, q.geometry.boundingBox.min.y); y1 = Math.max(y1, q.geometry.boundingBox.max.y); } }); duz.traverse(q => { if (q.isMesh) q.material.userData.pt.kusak = M.kusak.map((t) => y0 + t * (y1 - y0)); }); } const bx = new THREE.Box3().setFromObject(duz, true), sz = bx.getSize(new THREE.Vector3()), s = Math.min(M.boy / sz.y, (M.en || .95) / Math.max(sz.x, sz.z));
     duz.scale.setScalar(s); const b2 = new THREE.Box3().setFromObject(duz, true), c = b2.getCenter(new THREE.Vector3()); duz.position.set(-c.x, -b2.min.y + .1, -c.z);
-    const kap = new THREE.Group(); kap.add(duz); res(kap); }, undefined, e => { console.log('yuklenemedi', M.url, e); res(null); })); }
+    const kap = new THREE.Group(); kap.add(duz); { let hp = null; duz.traverse(q => { if (q.isMesh && q.material.userData.pt.hat && M.bork) hp = q.material.userData.pt.hat; }); if (hp) kap.userData.tepe = new THREE.Vector3(hp[0], hp[4], hp[1]).multiplyScalar(s).add(duz.position); } res(kap); }, undefined, e => { console.log('yuklenemedi', M.url, e); res(null); })); }
 
 const SABLON = {}; function sablon(ad) { return SABLON[ad] || (SABLON[ad] = hazirla(ad)); }
 setTimeout(ortaFigurler, 0);
-async function figur(renkAd, figAd) { const G = new THREE.Group(); G.add(kaide(RENK[renkAd])); const s = await sablon(figAd);
-  if (s) { const c = s.clone(true); c.traverse((m) => { if (m.isMesh) { const pt = m.material.userData.pt; m.material = m.material.clone(); m.material.color.set(renkAd === 'beyaz' ? '#e9e4d8' : RENK[renkAd]); patina(m.material, Object.assign({}, pt, renkAd === 'beyaz' ? { rk: .5, alt: .12 } : {})); if (MAT_ACIK(RENK[renkAd])) Object.assign(m.material, { roughness: .85, clearcoat: 0, envMapIntensity: .3 }); } }); G.add(c); } return G; }
+/* Yeniçeri Ağası (yalnız sahibin): koyu al börk, yaldızlı kaşıklık ve kuşak, tepede siyah-al sorguç tüyleri */
+const SAHIP = !!LSg('ao_admin');
+function sorguc(tepe) { const g = new THREE.Group(), T = [['#141414', -.32, 1], ['#7a0f14', 0, 1.15], ['#141414', .32, 1]];
+  T.forEach(([r, a, u]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.05, 14, 10), new THREE.MeshStandardMaterial({ color: r, roughness: .75 })); m.scale.set(.6, 1.35 * u, .3); m.position.set(Math.sin(a) * .05, .045 * u, -.03); m.rotation.set(-.45, 0, -a * .8); m.castShadow = true; g.add(m); });
+  const top = new THREE.Mesh(new THREE.SphereGeometry(.026, 12, 8), new THREE.MeshStandardMaterial({ color: '#d8a536', metalness: .8, roughness: .3 })); top.position.y = .01; g.add(top);
+  g.position.copy(tepe); g.position.y -= .03; return g; }
+async function figur(renkAd, figAd, aga) { const G = new THREE.Group(); G.add(kaide(RENK[renkAd])); const s = await sablon(figAd);
+  if (s) { const c = s.clone(true); c.traverse((m) => { if (m.isMesh) { const pt = m.material.userData.pt; m.material = m.material.clone(); m.material.color.set(renkAd === 'beyaz' ? '#e9e4d8' : RENK[renkAd]); patina(m.material, Object.assign({}, pt, renkAd === 'beyaz' ? { rk: .5, alt: .12, borkR: '#b3191f' } : {}, aga ? { borkR: renkAd === 'kirmizi' ? '#4a0812' : '#6a0d12' } : {})); /* beyazda börk kırmızı; ağanın börkü koyu al */ if (MAT_ACIK(RENK[renkAd])) Object.assign(m.material, { roughness: .85, clearcoat: 0, envMapIntensity: .3 }); } }); G.add(c); if (aga && s.userData.tepe) G.add(sorguc(s.userData.tepe)); if (aga) { const al = new THREE.MeshStandardMaterial({ color: '#d8a536', metalness: .85, roughness: .28 }); const hal = new THREE.Mesh(new THREE.TorusGeometry(.43, .028, 10, 48).rotateX(Math.PI / 2), al); hal.position.y = .085; G.add(hal);
+    const yil = new THREE.Shape(); for (let k = 0; k < 10; k++) { const r = k % 2 ? .045 : .1, t = k * Math.PI / 5 - Math.PI / 2; k ? yil.lineTo(Math.cos(t) * r, Math.sin(t) * r) : yil.moveTo(Math.cos(t) * r, Math.sin(t) * r); }
+    for (let k = 0; k < 3; k++) { const y = new THREE.Mesh(new THREE.ExtrudeGeometry(yil, { depth: .015, bevelEnabled: false }), al); const t = k * 2.094 + .5; y.rotation.x = -Math.PI / 2; y.position.set(Math.cos(t) * .32, .105, Math.sin(t) * .32); G.add(y); } } /* ağanın altlığı: yaldızlı halka ve yıldızlar, özel olduğu belli */ } return G; }
 
 /* ---------- zar ---------- */
 /* gerçek zar: fildişi kemik rengi, oyuk (içe çökük) noktalar, 1 kırmızı; kabartma haritası noktaları çukur gösterir */
@@ -390,7 +417,7 @@ async function foto(ad) { if (FOTO[ad]) return FOTO[ad]; const s = await sablon(
 function liste() { document.querySelectorAll('#sayi button').forEach((b) => b.classList.toggle('on', +b.dataset.n === SAYI)); document.querySelectorAll('#zor button').forEach((b) => b.classList.toggle('on', b.dataset.z === ZOR));
   const P = OYS.slice(0, SAYI);
   $('liste').innerHTML = P.map((o, i) => { const R = SIRA.map((k) => { const baska = P.some((x, j) => j !== i && x.renk === k); return `<button class="rs ${o.renk === k ? 'on' : ''} ${baska ? 'dolu' : ''}" data-i="${i}" data-k="${k}" style="background:${RENK[k]}" ${baska ? 'disabled' : ''}>${o.renk === k ? '✓' : ''}</button>`; }).join('');
-      const GR = { h: '🐾 Hayvanlar', k: '⚔️ Kahramanlar', t: '⛵ Taşıtlar' }; let gr = ''; const F = Object.keys(FIG).map((f) => { const g = FIG[f].grup || 'h', ara = g !== gr ? `<div class="grb">${GR[gr = g]}</div>` : ''; return ara + (() => { const baska = P.some((x, j) => j !== i && x.fig === f); return `<div class="fig ${o.fig === f ? 'on' : ''} ${baska ? 'dolu' : ''}" data-i="${i}" data-f="${f}"><img data-foto="${f}" alt="">${FIG[f].ad}</div>`; })(); }).join('');
+      const GR = { h: '🐾 Hayvanlar', k: '⚔️ Kahramanlar', t: '⛵ Taşıtlar' }; let gr = ''; const F = Object.keys(FIG).filter((f) => !FIG[f].ozel || (SAHIP && i === 0)).map((f) => { const g = FIG[f].grup || 'h', ara = g !== gr ? `<div class="grb">${GR[gr = g]}</div>` : ''; return ara + (() => { const baska = P.some((x, j) => j !== i && x.fig === f); return `<div class="fig ${o.fig === f ? 'on' : ''} ${baska ? 'dolu' : ''}" data-i="${i}" data-f="${f}"><img data-foto="${f}" alt="">${FIG[f].ad}</div>`; })(); }).join('');
       return `<div class="oyk ${o.tip === 'ben' && (!o.renk || !o.fig) ? 'eksik' : ''}"><div class="satir"><div class="kim">${i + 1}. oyuncu</div><select data-i="${i}"><option value="ben" ${o.tip === 'ben' ? 'selected' : ''}>🙂 İnsan</option><option value="bot" ${o.tip === 'bot' ? 'selected' : ''}>🤖 Bilgisayar</option></select></div>
         ${o.tip === 'bot' ? '<p class="not">Bilgisayar boş kalan renk ve taşlardan birini alır.</p>' : `<div class="etik">Rengini seç</div><div class="renkler">${R}</div><div class="etik">Taşını seç</div><div class="figler">${F}</div>`}</div>`; }).join('');
   document.querySelectorAll('#liste select').forEach((x) => x.onchange = () => { OYS[+x.dataset.i].tip = x.value; liste(); });
@@ -408,14 +435,14 @@ $('cik').onclick = () => { if ($('bas').classList.contains('on')) return cik(); 
 $('yeni').onclick = () => { $('son').classList.remove('on'); $('bas').classList.add('on'); OYS.forEach((o) => { if (o.tip === 'bot') { o.renk = null; o.fig = null; } }); liste(); };
 async function baslat() { const P = OYS.slice(0, SAYI); if (P.some((o) => o.tip === 'ben' && (!o.renk || !o.fig)) || !P.some((o) => o.tip === 'ben')) { mesaj(''); tak(.5, .6); $('liste').querySelector('.eksik')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (fotoR) { fotoR.dispose(); fotoR.forceContextLoss(); fotoR = null; } kaydet();
-  const bosR = SIRA.filter((k) => !P.some((o) => o.renk === k)), bosF = Object.keys(FIG).filter((f) => !P.some((o) => o.fig === f)).sort(() => Math.random() - .5);
+  const bosR = SIRA.filter((k) => !P.some((o) => o.renk === k)), bosF = Object.keys(FIG).filter((f) => !FIG[f].ozel && !P.some((o) => o.fig === f)).sort(() => Math.random() - .5);
   /* 2 kişide karşılıklı renkler daha adil: bilgisayar mümkünse insanın karşısındakini alır */
   P.forEach((o) => { if (o.tip === 'bot') { const ins = P.find((x) => x.tip === 'ben' && x.renk); const karsi = ins ? SIRA[(SIRA.indexOf(ins.renk) + 3) % 6] : null; o.renk = SAYI === 2 && karsi && bosR.includes(karsi) ? karsi : bosR[0]; bosR.splice(bosR.indexOf(o.renk), 1); o.fig = bosF.shift(); } });
   $('bas').classList.remove('on'); mesaj('Taşlar diziliyor…');
   for (const k of Object.keys(M)) for (const m of M[k]) sahne.remove(m); for (const k of Object.keys(M)) delete M[k]; for (const k of Object.keys(S)) delete S[k];
   const benAd = LSg('tb_name') || 'Sen', insanSay = P.filter((o) => o.tip === 'ben').length; let bn = 0;
   O = P.slice().sort((a, b) => SIRA.indexOf(a.renk) - SIRA.indexOf(b.renk)).map((o) => ({ k: o.renk, fig: o.fig, bot: o.tip === 'bot', ad: o.tip === 'bot' ? FIG[o.fig].ad + ' (🤖)' : insanSay > 1 ? FIG[o.fig].ad : benAd }));
-  for (const o of O) { S[o.k] = [-1, -1, -1, -1]; M[o.k] = []; for (let i = 0; i < 4; i++) { const f = await figur(o.k, o.fig); const [x, z] = pozXZ(o.k, -1, i); f.position.set(x, 0, z); f.rotation.y = Math.atan2(-x, -z); sahne.add(f); M[o.k].push(f); } }
+  for (const o of O) { S[o.k] = [-1, -1, -1, -1]; M[o.k] = []; const aga = o.fig === 'aga'; for (let i = 0; i < 4; i++) { const f = await figur(o.k, o.fig, aga); const [x, z] = pozXZ(o.k, -1, i); f.position.set(x, 0, z); f.rotation.y = Math.atan2(-x, -z); sahne.add(f); M[o.k].push(f); } }
   const ilkBen = O.find((o) => !o.bot); bakis = BAKIS[ilkBen.k]; duzen(); bitti = false; haklar = 0; iste();
   /* kim başlar: ilk oyunda herkes zar atar, en büyük atan başlar; sonraki oyunda geçen oyunu kazanan başlar */
   const kazI = O.findIndex((o) => o.k === sonKazRenk);
@@ -424,5 +451,5 @@ async function baslat() { const P = OYS.slice(0, SAYI); if (P.some((o) => o.tip 
 $('basla').onclick = baslat;
 window.AO_MASA = () => ({ oyun: 'Kızma Birader', masa: $('bas').classList.contains('on') ? '' : 'y-kizma', bot: true, kisiler: [], lobi: $('bas').classList.contains('on'), kapali: true, link: location.origin + '/kizma' });
 liste(); duzen(); $('yuk').remove();
-window.__kizma = { yak: (n) => yakinlas(n), uzak: () => uzaklas(), bak: (x, y, z, tx, tz) => { kam.position.set(x, y, z); kam.lookAt(tx, 0, tz); iste(); }, sec: () => secilecek, S: () => S, O: () => O, sira: () => sira, zarAt, oyna, hamleler, baslat, ciz: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); } };
+window.__FIG = FIG; window.__SB = (a) => sablon(a); window.__kizma = { yak: (n) => yakinlas(n), uzak: () => uzaklas(), bak: (x, y, z, tx, tz) => { kam.position.set(x, y, z); kam.lookAt(tx, 0, tz); iste(); }, sec: () => secilecek, S: () => S, O: () => O, sira: () => sira, zarAt, oyna, hamleler, baslat, ciz: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); } };
 </script></body></html>
