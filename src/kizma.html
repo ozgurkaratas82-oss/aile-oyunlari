@@ -18,7 +18,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #alt{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:3;pointer-events:none}
 #mesaj{background:rgba(20,10,4,.85);color:#fff3d6;border:2px solid #a87656;border-radius:14px;padding:7px 14px;font-weight:800;font-size:15px;max-width:90vw;text-align:center;min-height:20px}
 #zarBt{pointer-events:auto;border:0;border-radius:20px;padding:13px 30px;font-size:22px;font-weight:900;color:#fff;background:linear-gradient(180deg,#36c46e,#13803f);box-shadow:0 6px 0 #0b5a2b,0 10px 20px rgba(0,0,0,.4);font-family:inherit;display:none}
-#zarBt.on{display:block;animation:nab 1.1s infinite}
+#zarBt.on{display:block;animation:nab 1.1s 3}
 #zarBt:active{transform:translateY(4px);box-shadow:0 2px 0 #0b5a2b}
 @keyframes nab{50%{transform:scale(1.07)}}
 #zarG{position:fixed;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:3;display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
@@ -102,12 +102,12 @@ const BAS = {}, HEDEF = {}, EV = {}, TCX = {}; SIRA.forEach((k, i) => { BAS[k] =
   TCX[k] = W(bp(KOL[k] - 30, 6.15, 0)); EV[k] = [[0, 0], ...[0, 1, 2].map((j) => [Math.cos(Math.PI + j * 2 * Math.PI / 3) * 1.02, Math.sin(Math.PI + j * 2 * Math.PI / 3) * 1.02])].map(([r, s]) => W(bp(KOL[k] - 30, 6.15 + r, s))); });
 
 const rnd = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-rnd.setPixelRatio(Math.min(2, devicePixelRatio)); rnd.shadowMap.enabled = true; rnd.shadowMap.type = THREE.PCFSoftShadowMap;
+rnd.setPixelRatio(Math.min(1.5, devicePixelRatio)); /* telefon ısınmasın */ rnd.shadowMap.enabled = true; rnd.shadowMap.type = THREE.PCFSoftShadowMap;
 rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = 1.05; document.body.appendChild(rnd.domElement);
 const sahne = new THREE.Scene(); sahne.background = new THREE.Color('#123a24'); sahne.fog = new THREE.Fog('#123a24', 45, 95);
 { const pm = new THREE.PMREMGenerator(rnd); sahne.environment = pm.fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .7; }
 sahne.add(new THREE.HemisphereLight('#fffaf0', '#8a7a66', .8));
-const gun = new THREE.DirectionalLight('#fff4e0', 2.4); gun.position.set(-7, 15, 6); gun.castShadow = true; gun.shadow.mapSize.set(2048, 2048);
+const gun = new THREE.DirectionalLight('#fff4e0', 2.4); gun.position.set(-7, 15, 6); gun.castShadow = true; gun.shadow.mapSize.set(1024, 1024);
 Object.assign(gun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 }); gun.shadow.bias = -.0004; gun.shadow.radius = 4; sahne.add(gun);
 
 /* beyaz masa örtüsü */
@@ -293,8 +293,8 @@ const titre = (d) => { try { navigator.vibrate && navigator.vibrate(d); } catch 
 $('ses').onclick = () => { SES = !SES; LSs('kizma_ses', SES ? '1' : '0'); $('ses').textContent = SES ? '🔊' : '🔇'; }; $('ses').textContent = SES ? '🔊' : '🔇';
 
 /* ---------- çizim yalnızca gerekince ---------- */
-let istek = false; const FX = []; function iste() { if (!istek) { istek = true; requestAnimationFrame(ciz); } }
-function ciz(now) { istek = false; for (let i = FX.length - 1; i >= 0; i--) if (!FX[i](now)) FX.splice(i, 1); rnd.render(sahne, kam); if (FX.length) iste(); }
+let istek = false, ciziSay = 0; const FX = []; function iste() { if (!istek) { istek = true; requestAnimationFrame(ciz); } }
+function ciz(now) { istek = false; ciziSay++; for (let i = FX.length - 1; i >= 0; i--) if (!FX[i](now)) FX.splice(i, 1); rnd.render(sahne, kam); if (FX.length) iste(); }
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 function ucur(o, x, y, z, sure, yay) { return new Promise((res) => { const a = o.position.clone(), t0 = performance.now();
   FX.push((now) => { const q = Math.min(1, (now - t0) / sure), e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; o.position.set(a.x + (x - a.x) * e, a.y + (y - a.y) * e + Math.sin(q * Math.PI) * yay, a.z + (z - a.z) * e); if (q >= 1) { res(); return false; } return true; }); iste(); }); }
@@ -376,7 +376,7 @@ const halkaM = new THREE.MeshBasicMaterial({ color: '#ffd34d', transparent: true
 function isaretle(L) { HALKA.forEach((h) => sahne.remove(h)); HALKA.length = 0; if (!L) return iste(); const k = O[sira].k;
   for (const h of L) { const m = new THREE.Mesh(new THREE.RingGeometry(.42, .55, 40).rotateX(-Math.PI / 2), halkaM); const p = M[k][h.i].position; m.position.set(p.x, .07, p.z); sahne.add(m); HALKA.push(m);
     const [x, z] = pozXZ(k, h.np, h.i), n = new THREE.Mesh(new THREE.CircleGeometry(.22, 32).rotateX(-Math.PI / 2), halkaM); n.position.set(x, .075, z); sahne.add(n); HALKA.push(n); }
-  const t0 = performance.now(); parlaT = t0; FX.push((now) => { if (parlaT !== t0 || !HALKA.length) return false; halkaM.opacity = .55 + Math.sin(now / 180) * .35; return true; }); iste(); }
+  parlaT = performance.now(); halkaM.opacity = .9; /* sabit halka: sürekli yanıp sönmesi ekranı her an yeniden çizdirip telefonu ısıtıyordu */ iste(); }
 async function oyna(h) { mesgul = true; secilecek = null; isaretle(null); const o = O[sira], k = o.k, m = M[k][h.i], p = S[k][h.i];
   if (p < 0) { const [x, z] = pozXZ(k, 0); await ucur(m, x, 0, z, 420, 1.2); tak(1, .9); }
   else for (let q = p + 1; q <= h.np; q++) { const [x, z] = pozXZ(k, q); await ucur(m, x, 0, z, 170, .45); tak(.7, 1 + (q - p) * .04); }
@@ -451,5 +451,5 @@ async function baslat() { const P = OYS.slice(0, SAYI); if (P.some((o) => o.tip 
 $('basla').onclick = baslat;
 window.AO_MASA = () => ({ oyun: 'Kızma Birader', masa: $('bas').classList.contains('on') ? '' : 'y-kizma', bot: true, kisiler: [], lobi: $('bas').classList.contains('on'), kapali: true, link: location.origin + '/kizma' });
 liste(); duzen(); $('yuk').remove();
-window.__FIG = FIG; window.__SB = (a) => sablon(a); window.__kizma = { yak: (n) => yakinlas(n), uzak: () => uzaklas(), bak: (x, y, z, tx, tz) => { kam.position.set(x, y, z); kam.lookAt(tx, 0, tz); iste(); }, sec: () => secilecek, S: () => S, O: () => O, sira: () => sira, zarAt, oyna, hamleler, baslat, ciz: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); } };
+window.__FIG = FIG; window.__ciz = () => ciziSay; window.__SB = (a) => sablon(a); window.__kizma = { yak: (n) => yakinlas(n), uzak: () => uzaklas(), bak: (x, y, z, tx, tz) => { kam.position.set(x, y, z); kam.lookAt(tx, 0, tz); iste(); }, sec: () => secilecek, S: () => S, O: () => O, sira: () => sira, zarAt, oyna, hamleler, baslat, ciz: () => { istek = false; ciz(performance.now()); return rnd.domElement.toDataURL('image/jpeg', .7); } };
 </script></body></html>
