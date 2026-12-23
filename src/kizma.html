@@ -398,7 +398,7 @@ function bitir(o) { bitti = true; sonKazRenk = o.k; hud(); $('zarBt').classList.
 
 /* dokunma: oynanabilir taşa ya da varacağı yere dokun */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.3), nok = new THREE.Vector3();
-rnd.domElement.addEventListener('pointerdown', (e) => { if (!secilecek || mesgul) { if (!mesgul && !bitti && O[sira] && !O[sira].bot && $('zarBt').classList.contains('on')) zarAt(); return; }
+rnd.domElement.addEventListener('pointerdown', (e) => { if (!secilecek || mesgul) return; /* zar yalnız Zar At düğmesiyle atılır; tahtaya dokunmak zar atmaz */
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, kam); if (!ray.ray.intersectPlane(duz, nok)) return; const k = O[sira].k;
   let en = null, ed = .8; for (const h of secilecek) { const a = M[k][h.i].position, [x, z] = pozXZ(k, h.np, h.i); for (const [px, pz] of [[a.x, a.z], [x, z]]) { const d = Math.hypot(nok.x - px, nok.z - pz); if (d < ed) { ed = d; en = h; } } }
   if (en) oyna(en); });
@@ -447,7 +447,7 @@ async function baslat() { const P = OYS.slice(0, SAYI); if (P.some((o) => o.tip 
   /* kim başlar: ilk oyunda herkes zar atar, en büyük atan başlar; sonraki oyunda geçen oyunu kazanan başlar */
   const kazI = O.findIndex((o) => o.k === sonKazRenk);
   if (kazI >= 0) { sira = kazI; mesaj(`Geçen oyunu ${O[kazI].ad} kazandı · o başlıyor`); await bekle(1200); }
-  else { mesaj(''); sira = await zarYarisi(O.map((o) => o.ad), O.map((o) => RENK[o.k])); } try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
+  else { mesaj(''); sira = await zarYarisi(O.map((o) => o.ad), O.map((o) => RENK[o.k]), null, O.map((o) => !o.bot)); /* insanlar zarını kendisi atar */ } try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
 $('basla').onclick = baslat;
 window.AO_MASA = () => ({ oyun: 'Kızma Birader', masa: $('bas').classList.contains('on') ? '' : 'y-kizma', bot: true, kisiler: [], lobi: $('bas').classList.contains('on'), kapali: true, link: location.origin + '/kizma' });
 liste(); duzen(); $('yuk').remove();
