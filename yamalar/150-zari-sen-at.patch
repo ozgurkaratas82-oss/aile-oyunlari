@@ -1,0 +1,100 @@
+diff --git a/src/ikili.js b/src/ikili.js
+index ab94e48..0f3743e 100644
+--- a/src/ikili.js
++++ b/src/ikili.js
+@@ -119,3 +119,3 @@ export function cerceve(G) {
+     if (rovans && K.sonKaz >= 0) { ilk = K.sonKaz; bilgi(`Geçen oyunu ${K.ad[ilk]} kazandı · ${K.ad[ilk]} başlıyor`, 2400); }
+-    else ilk = await zarYarisi(K.ad, ['#ffd34d', '#4a8fe8']);
++    else ilk = await zarYarisi(K.ad, ['#ffd34d', '#4a8fe8'], null, mod === 'iki' ? [true, true] : [true, false]);
+     K.mesgul = false; if (mod === 'iki') { G.yeni(ilk); K.ad = G.taraf.slice(); } else G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
+@@ -185,2 +185,4 @@ const ZCSS = `
+ #zYar .zy.k1 i{background:radial-gradient(circle at 45% 38%,#d63a3a 0,#7a0a0a 75%);width:14px;height:14px}
++#zYar .zbt{display:none;border:0;border-radius:12px;padding:6px 12px;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(180deg,#36c46e,#13803f);box-shadow:0 4px 0 #0b5a2b;font-family:inherit;cursor:pointer;animation:zbN 1s infinite}
++@keyframes zbN{50%{transform:scale(1.08)}}
+ #zYar .golge{width:54px;height:10px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin-top:-4px}
+@@ -191,6 +193,6 @@ const ZGOSTER = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0],
+ const zarHTML = () => Object.keys(ZYUZ).map((n) => `<div class="zy k${n}" style="transform:${ZKONUM[n]}">${ZYUZ[n].map((c) => `<i style="grid-row:${Math.ceil(c / 3)};grid-column:${(c - 1) % 3 + 1}"></i>`).join('')}</div>`).join('');
+-export function zarYarisi(adlar, renkler, turlar) {
++export function zarYarisi(adlar, renkler, turlar, insan) { /* insan[i]: bu telefondaki oyuncu, zarını kendisi atar */
+   if (!document.getElementById('zCss')) { const st = document.createElement('style'); st.id = 'zCss'; st.textContent = ZCSS; document.head.appendChild(st); }
+   const n = adlar.length, bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'); d.id = 'zYar';
+-  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🎲</div><h2>Kim Başlıyor?</h2><div class="zalt">Herkes zar atıyor, en büyük atan başlar</div><div class="zs">${adlar.map((a, i) => `<div class="zo" id="zo${i}"><div class="zkp" id="zk${i}">${zarHTML()}</div><div class="golge"></div><div class="zn" id="zn${i}"></div><div class="zad"><b style="background:${(renkler && renkler[i]) || '#ccc'}"></b>${String(a).replace(/[<>&]/g, '')}</div></div>`).join('')}</div></div>`;
++  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🎲</div><h2>Kim Başlıyor?</h2><div class="zalt">Herkes zar atıyor, en büyük atan başlar</div><div class="zs">${adlar.map((a, i) => `<div class="zo" id="zo${i}"><div class="zkp" id="zk${i}">${zarHTML()}</div><div class="golge"></div><div class="zn" id="zn${i}"></div><button class="zbt" id="zb${i}">🎲 At</button><div class="zad"><b style="background:${(renkler && renkler[i]) || '#ccc'}"></b>${String(a).replace(/[<>&]/g, '')}</div></div>`).join('')}</div></div>`;
+   document.body.appendChild(d);
+@@ -198,9 +200,14 @@ export function zarYarisi(adlar, renkler, turlar) {
+     await bek(450);
+-    for (;;) { const sonuc = {}; tak(.8, .8); titre(15);
+-      aday.forEach((i, j) => { const v = turlar && turlar[tur] ? turlar[tur][i] : 1 + Math.floor(Math.random() * 6); sonuc[i] = v; const [gx, gy] = ZGOSTER[v];
++    for (;;) { const sonuc = {};
++      const at = (i, j) => { const v = turlar && turlar[tur] ? turlar[tur][i] : 1 + Math.floor(Math.random() * 6); sonuc[i] = v; const [gx, gy] = ZGOSTER[v]; tak(.8, .8); titre(15);
+         /* birkaç tam tur dönerek düşsün, sonunda hafif yamuk dursun (gerçek zar gibi) */
+         don.x[i] = Math.ceil((don.x[i] + 720) / 360) * 360 + gx + (j % 2 ? -14 : 12); don.y[i] = Math.ceil((don.y[i] + 1080) / 360) * 360 + gy + (j % 2 ? 18 : -16);
+-        const k = document.getElementById('zk' + i); k.style.transition = `transform ${1.15 + j * .12}s cubic-bezier(.15,.75,.25,1)`; k.style.transform = `translateY(-6px) rotateX(${don.x[i]}deg) rotateY(${don.y[i]}deg)`;
+-        document.getElementById('zn' + i).textContent = ''; });
+-      await bek(1250 + aday.length * 120); tak(1, .7); tak(.6, 1, .07);
++        const k = document.getElementById('zk' + i), s = 1.15 + (j % 3) * .1; k.style.transition = `transform ${s}s cubic-bezier(.15,.75,.25,1)`; k.style.transform = `translateY(-6px) rotateX(${don.x[i]}deg) rotateY(${don.y[i]}deg)`;
++        return s * 1000 + 120; };
++      aday.forEach((i) => { document.getElementById('zn' + i).textContent = ''; });
++      const elle = !turlar && insan && aday.some((i) => insan[i]); if (elle) d.querySelector('.zalt').textContent = 'Sıra sende: 🎲 At düğmesine bas, zarını kendin at';
++      await Promise.all(aday.map((i, j) => new Promise((r) => {
++        if (elle && insan[i]) { const b = document.getElementById('zb' + i), k = document.getElementById('zk' + i); b.style.display = 'block'; const bas = () => { if (b.style.display === 'none') return; b.style.display = 'none'; setTimeout(r, at(i, j)); }; b.onclick = bas; k.onclick = bas; }
++        else setTimeout(() => setTimeout(r, at(i, j)), elle ? 300 + j * 250 : j * 120); })));
++      tak(1, .7); tak(.6, 1, .07);
+       aday.forEach((i) => { document.getElementById('zn' + i).textContent = sonuc[i]; });
+diff --git a/src/ikili.js.txt b/src/ikili.js.txt
+index ab94e48..0f3743e 100644
+--- a/src/ikili.js.txt
++++ b/src/ikili.js.txt
+@@ -119,3 +119,3 @@ export function cerceve(G) {
+     if (rovans && K.sonKaz >= 0) { ilk = K.sonKaz; bilgi(`Geçen oyunu ${K.ad[ilk]} kazandı · ${K.ad[ilk]} başlıyor`, 2400); }
+-    else ilk = await zarYarisi(K.ad, ['#ffd34d', '#4a8fe8']);
++    else ilk = await zarYarisi(K.ad, ['#ffd34d', '#4a8fe8'], null, mod === 'iki' ? [true, true] : [true, false]);
+     K.mesgul = false; if (mod === 'iki') { G.yeni(ilk); K.ad = G.taraf.slice(); } else G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
+@@ -185,2 +185,4 @@ const ZCSS = `
+ #zYar .zy.k1 i{background:radial-gradient(circle at 45% 38%,#d63a3a 0,#7a0a0a 75%);width:14px;height:14px}
++#zYar .zbt{display:none;border:0;border-radius:12px;padding:6px 12px;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(180deg,#36c46e,#13803f);box-shadow:0 4px 0 #0b5a2b;font-family:inherit;cursor:pointer;animation:zbN 1s infinite}
++@keyframes zbN{50%{transform:scale(1.08)}}
+ #zYar .golge{width:54px;height:10px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin-top:-4px}
+@@ -191,6 +193,6 @@ const ZGOSTER = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0],
+ const zarHTML = () => Object.keys(ZYUZ).map((n) => `<div class="zy k${n}" style="transform:${ZKONUM[n]}">${ZYUZ[n].map((c) => `<i style="grid-row:${Math.ceil(c / 3)};grid-column:${(c - 1) % 3 + 1}"></i>`).join('')}</div>`).join('');
+-export function zarYarisi(adlar, renkler, turlar) {
++export function zarYarisi(adlar, renkler, turlar, insan) { /* insan[i]: bu telefondaki oyuncu, zarını kendisi atar */
+   if (!document.getElementById('zCss')) { const st = document.createElement('style'); st.id = 'zCss'; st.textContent = ZCSS; document.head.appendChild(st); }
+   const n = adlar.length, bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'); d.id = 'zYar';
+-  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🎲</div><h2>Kim Başlıyor?</h2><div class="zalt">Herkes zar atıyor, en büyük atan başlar</div><div class="zs">${adlar.map((a, i) => `<div class="zo" id="zo${i}"><div class="zkp" id="zk${i}">${zarHTML()}</div><div class="golge"></div><div class="zn" id="zn${i}"></div><div class="zad"><b style="background:${(renkler && renkler[i]) || '#ccc'}"></b>${String(a).replace(/[<>&]/g, '')}</div></div>`).join('')}</div></div>`;
++  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🎲</div><h2>Kim Başlıyor?</h2><div class="zalt">Herkes zar atıyor, en büyük atan başlar</div><div class="zs">${adlar.map((a, i) => `<div class="zo" id="zo${i}"><div class="zkp" id="zk${i}">${zarHTML()}</div><div class="golge"></div><div class="zn" id="zn${i}"></div><button class="zbt" id="zb${i}">🎲 At</button><div class="zad"><b style="background:${(renkler && renkler[i]) || '#ccc'}"></b>${String(a).replace(/[<>&]/g, '')}</div></div>`).join('')}</div></div>`;
+   document.body.appendChild(d);
+@@ -198,9 +200,14 @@ export function zarYarisi(adlar, renkler, turlar) {
+     await bek(450);
+-    for (;;) { const sonuc = {}; tak(.8, .8); titre(15);
+-      aday.forEach((i, j) => { const v = turlar && turlar[tur] ? turlar[tur][i] : 1 + Math.floor(Math.random() * 6); sonuc[i] = v; const [gx, gy] = ZGOSTER[v];
++    for (;;) { const sonuc = {};
++      const at = (i, j) => { const v = turlar && turlar[tur] ? turlar[tur][i] : 1 + Math.floor(Math.random() * 6); sonuc[i] = v; const [gx, gy] = ZGOSTER[v]; tak(.8, .8); titre(15);
+         /* birkaç tam tur dönerek düşsün, sonunda hafif yamuk dursun (gerçek zar gibi) */
+         don.x[i] = Math.ceil((don.x[i] + 720) / 360) * 360 + gx + (j % 2 ? -14 : 12); don.y[i] = Math.ceil((don.y[i] + 1080) / 360) * 360 + gy + (j % 2 ? 18 : -16);
+-        const k = document.getElementById('zk' + i); k.style.transition = `transform ${1.15 + j * .12}s cubic-bezier(.15,.75,.25,1)`; k.style.transform = `translateY(-6px) rotateX(${don.x[i]}deg) rotateY(${don.y[i]}deg)`;
+-        document.getElementById('zn' + i).textContent = ''; });
+-      await bek(1250 + aday.length * 120); tak(1, .7); tak(.6, 1, .07);
++        const k = document.getElementById('zk' + i), s = 1.15 + (j % 3) * .1; k.style.transition = `transform ${s}s cubic-bezier(.15,.75,.25,1)`; k.style.transform = `translateY(-6px) rotateX(${don.x[i]}deg) rotateY(${don.y[i]}deg)`;
++        return s * 1000 + 120; };
++      aday.forEach((i) => { document.getElementById('zn' + i).textContent = ''; });
++      const elle = !turlar && insan && aday.some((i) => insan[i]); if (elle) d.querySelector('.zalt').textContent = 'Sıra sende: 🎲 At düğmesine bas, zarını kendin at';
++      await Promise.all(aday.map((i, j) => new Promise((r) => {
++        if (elle && insan[i]) { const b = document.getElementById('zb' + i), k = document.getElementById('zk' + i); b.style.display = 'block'; const bas = () => { if (b.style.display === 'none') return; b.style.display = 'none'; setTimeout(r, at(i, j)); }; b.onclick = bas; k.onclick = bas; }
++        else setTimeout(() => setTimeout(r, at(i, j)), elle ? 300 + j * 250 : j * 120); })));
++      tak(1, .7); tak(.6, 1, .07);
+       aday.forEach((i) => { document.getElementById('zn' + i).textContent = sonuc[i]; });
+diff --git a/src/kizma.html b/src/kizma.html
+index bae0b88..6ea640e 100644
+--- a/src/kizma.html
++++ b/src/kizma.html
+@@ -400,3 +400,3 @@ function bitir(o) { bitti = true; sonKazRenk = o.k; hud(); $('zarBt').classList.
+ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duz = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.3), nok = new THREE.Vector3();
+-rnd.domElement.addEventListener('pointerdown', (e) => { if (!secilecek || mesgul) { if (!mesgul && !bitti && O[sira] && !O[sira].bot && $('zarBt').classList.contains('on')) zarAt(); return; }
++rnd.domElement.addEventListener('pointerdown', (e) => { if (!secilecek || mesgul) return; /* zar yalnız Zar At düğmesiyle atılır; tahtaya dokunmak zar atmaz */
+   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, kam); if (!ray.ray.intersectPlane(duz, nok)) return; const k = O[sira].k;
+@@ -449,3 +449,3 @@ async function baslat() { const P = OYS.slice(0, SAYI); if (P.some((o) => o.tip
+   if (kazI >= 0) { sira = kazI; mesaj(`Geçen oyunu ${O[kazI].ad} kazandı · o başlıyor`); await bekle(1200); }
+-  else { mesaj(''); sira = await zarYarisi(O.map((o) => o.ad), O.map((o) => RENK[o.k])); } try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
++  else { mesaj(''); sira = await zarYarisi(O.map((o) => o.ad), O.map((o) => RENK[o.k]), null, O.map((o) => !o.bot)); /* insanlar zarını kendisi atar */ } try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
+ $('basla').onclick = baslat;
