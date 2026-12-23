@@ -19,7 +19,7 @@ const LEVELS = [
 ];
 const key = (name) => String(name || '').trim().toLocaleLowerCase('tr').replace(/^robot.*$/, '');
 // Puan HER OYUN İÇİN AYRI tutulur: g.okey, g.tavla, g.batak … (eski tek puan, kazanılan oyun sayısına göre bölünüp taşınır)
-const GAMES = ['okey', 'tavla', 'tombala', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala'];
+const GAMES = ['okey', 'tavla', 'tombala', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma'];
 const nz = (v) => Math.max(0, Math.min(1e6, parseInt(v, 10) || 0));
 function fix(r) { if (!r) return r; if (!r.g) { r.g = {}; const o = nz(r.okey), t = nz(r.tavla), tot = o + t, p = nz(r.pts);
     /* eski tek puan Okey'de gösteriliyordu: Okey puanı olarak kalır; Tavla puanı bundan sonra ayrı birikir */
