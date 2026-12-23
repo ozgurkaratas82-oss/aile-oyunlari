@@ -1,0 +1,408 @@
+diff --git a/src/bilardo.html b/src/bilardo.html
+index 5053dc3..c7362f0 100644
+--- a/src/bilardo.html
++++ b/src/bilardo.html
+@@ -103,2 +103,3 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
++import { yaziTura } from '/ikili.js';
+ const $ = (i) => document.getElementById(i);
+@@ -422,3 +423,7 @@ function oyunSifirla(sira) { Object.assign(O, { puanli: false, grup: [null, null
+ function basla(mod) { O.mod = mod; if (mod === 'iki') { O.ad = ['1. Oyuncu', '2. Oyuncu']; document.querySelector('#o1 .av').textContent = '2'; } else O.ad = [myName() || 'Sen', 'Bilgisayar'];
+-  $('bas').style.display = 'none'; oyunSifirla(0); bilgi('Açılış vuruşu: ' + O.ad[0]); }
++  $('bas').style.display = 'none'; oyunSifirla(0); O.bitti = true; /* ilk oyunda açılışı yazı tura belirler */
++  yaziTura(O.ad, ['#f5d77a', '#9fd8b5']).then((ilk) => acilis(ilk)); }
++/* açılış vuruşu: ilk oyunda yazı turayı kazanan, sonrakilerde geçen oyunu kazanan */
++function acilis(ilk, kazandi) { oyunSifirla(ilk); bilgi((kazandi ? 'Geçen oyunu ' + O.ad[ilk] + ' kazandı · ' : '') + 'Açılış vuruşu: ' + O.ad[ilk] + (O.mod === 'online' && ilk === NET.ben ? ' (sen)' : ''));
++  if (O.mod === 'bot' && ilk === 1) setTimeout(botOyna, 1200); }
+ function cik() { const git = () => { location.href = '/'; }; if (O.mod === 'online' && NET.id) { Promise.race([npost('ayril', { id: NET.id }), new Promise(r => setTimeout(r, 1500))]).then(git); } else git(); }
+@@ -427,3 +432,3 @@ $('cikB').onclick = (e) => { e.stopPropagation(); (window.AO_SOR || ((a, b, c) =
+ $('basCik').onclick = $('sCik').onclick = $('bkCik').onclick = cik;
+-$('sYeni').onclick = () => { if (O.mod === 'online') { $('sYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } oyunSifirla(0); bilgi('Açılış vuruşu: ' + O.ad[0]); };
++$('sYeni').onclick = () => { if (O.mod === 'online') { $('sYeni').textContent = '⏳'; npost('yeni', { id: NET.id, kaz: O.kaz }); return; } if (O.kaz === 0 || O.kaz === 1) acilis(O.kaz, true); else basla(O.mod); };
+ window.AO_MASA = () => { if (O.mod === 'online' && NET.id) return { oyun: 'Bilardo ' + (UC ? '3 Top' : '8 Top'), masa: NET.id, bot: false, link: location.origin + '/bilardo?m=' + NET.id, kisiler: NET.seats.filter((x, i) => x && i !== NET.ben).map(x => x.name) };
+@@ -446,4 +451,5 @@ function netMasa(d) { NET.ben = d.ben; NET.seats = d.seats; const iki = d.seats.
+   $('bekle').classList.remove('on');
+-  if (!NET.basladi || d.no !== NET.oyunNo) { NET.basladi = true; NET.oyunNo = d.no; NET.k = 0; NET.gelen = null; NET.benim = false; oyunSifirla(d.no % 2); $('sYeni').textContent = '🆕 Yeni Oyun';
+-    if (d.durum) { NET.gelen = d.durum; netUygula(); } else bilgi('Açılış vuruşu: ' + O.ad[O.sira] + (O.sira === NET.ben ? ' (sen)' : '')); }
++  if (!NET.basladi || d.no !== NET.oyunNo) { NET.basladi = true; NET.oyunNo = d.no; NET.k = 0; NET.gelen = null; NET.benim = false; oyunSifirla(d.ilk != null ? d.ilk : d.no % 2); $('sYeni').textContent = '🆕 Yeni Oyun';
++    if (d.durum) { NET.gelen = d.durum; netUygula(); } else if (d.para != null && NET.zarNo !== d.no) { NET.zarNo = d.no; O.bitti = true; yaziTura(O.ad, ['#f5d77a', '#9fd8b5'], d.para).then(() => { if (!NET.gelen && NET.oyunNo === d.no) acilis(d.ilk); }); }
++    else bilgi((d.no > 0 && d.ilk != null && d.para == null ? 'Geçen oyunu ' + O.ad[O.sira] + ' kazandı · ' : '') + 'Açılış vuruşu: ' + O.ad[O.sira] + (O.sira === NET.ben ? ' (sen)' : '')); }
+   else if (d.durum && d.durum.k > NET.k) { NET.gelen = d.durum; netUygula(); }
+diff --git a/src/bilardoserver.js b/src/bilardoserver.js
+index 40d1e2c..ffba51a 100644
+--- a/src/bilardoserver.js
++++ b/src/bilardoserver.js
+@@ -12,3 +12,3 @@ function seatOf(t, pid) { return t.seats.findIndex((s) => s && s.pid === pid); }
+ function pub(t, pid) {
+-  return { id: t.id, oyun: t.oyun, varyant: t.varyant, no: t.no, ben: seatOf(t, pid), durum: t.durum || null,
++  return { id: t.id, oyun: t.oyun, varyant: t.varyant, no: t.no, ilk: t.ilk, para: t.para, ben: seatOf(t, pid), durum: t.durum || null,
+     seats: t.seats.map((s) => (s ? { name: s.name, online: online(t, s.pid), ph: phOf(s.pid) } : null)) };
+@@ -16,2 +16,3 @@ function pub(t, pid) {
+ function push(t) { t.touched = Date.now(); for (const c of clients) if (c.id === t.id) send(c, 'masa', pub(t, c.pid)); }
++/* açılışı kim yapar: ilk oyunda yazı tura (0 = yazı → 1. oyuncu, 1 = tura → 2. oyuncu); sonraki oyunda son kazanan açar */
+ function yeniId() { let id; do { id = 'b' + crypto.randomBytes(3).toString('hex'); } while (tables[id]); return id; }
+@@ -35,3 +36,3 @@ function api(act, b, res, json) {
+     const id = yeniId(), oyun = b.oyun === '3' ? '3' : '8', varyant = b.varyant === 'bant' ? 'bant' : 'serbest';
+-    tables[id] = { id, oyun, varyant, no: 0, seats: [{ pid, name }, null], durum: null, touched: Date.now() };
++    const pz = Math.random() < .5 ? 0 : 1; tables[id] = { id, oyun, varyant, no: 0, ilk: pz, para: pz, seats: [{ pid, name }, null], durum: null, touched: Date.now() };
+     return json(res, 200, { ok: true, id });
+@@ -56,3 +57,3 @@ function api(act, b, res, json) {
+     push(t); return json(res, 200, { ok: true }); }
+-  if (act === 'yeni') { t.no++; t.durum = null; push(t); for (const c of clients) if (c.id === t.id) send(c, 'yeni', { no: t.no }); return json(res, 200, { ok: true }); }
++  if (act === 'yeni') { { const k = t.durum && +t.durum.kaz >= 0 ? +t.durum.kaz : +b.kaz; if (k === 0 || k === 1) { t.ilk = k; t.para = null; } else { t.ilk = t.para = Math.random() < .5 ? 0 : 1; } } t.no++; t.durum = null; push(t); for (const c of clients) if (c.id === t.id) send(c, 'yeni', { no: t.no }); return json(res, 200, { ok: true }); }
+   if (act === 'ayril') { if (t.durum && !(+t.durum.kaz >= 0) && t.puanNo !== t.no && t.seats[1 - s]) { t.puanNo = t.no; RK.penalty(t.seats[s].name, 10, 'bilardo'); } t.seats[s] = null; if (!t.seats.some(Boolean)) delete tables[t.id]; else { t.durum = null; push(t); } return json(res, 200, { ok: true }); }
+diff --git a/src/ikili.js b/src/ikili.js
+index 7083c83..ab94e48 100644
+--- a/src/ikili.js
++++ b/src/ikili.js
+@@ -105,3 +105,3 @@ export function cerceve(G) {
+ 
+-  function sonGoster(b) { K.bittiG = true; G.girdi(false); hud(); const ben = K.mod === 'online' ? NET.ben : 0;
++  function sonGoster(b) { K.bittiG = true; K.sonKaz = b.kaz; G.girdi(false); hud(); const ben = K.mod === 'online' ? NET.ben : 0;
+     const kazandim = K.mod !== 'iki' && b.kaz === ben, ber = b.kaz < 0;
+@@ -115,5 +115,8 @@ export function cerceve(G) {
+ 
+-  function basla(mod) { K.mod = mod; K.bittiG = false; K.puanli = false; $('iBas').classList.remove('on'); $('iSon').classList.remove('on');
+-    K.ad = mod === 'iki' ? ['1. Oyuncu', '2. Oyuncu'] : [myName() || 'Sen', 'Bilgisayar']; if (mod === 'iki') K.ad = G.taraf.slice();
+-    const ilk = 0; G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
++  /* ilk oyunda başlayanı zar belirler; "Yeni Oyun"da önceki oyunu kazanan başlar (berabere biterse yine zar) */
++  async function basla(mod, rovans) { K.mod = mod; K.bittiG = false; K.puanli = false; K.mesgul = true; $('iBas').classList.remove('on'); $('iSon').classList.remove('on');
++    K.ad = mod === 'iki' ? ['1. Oyuncu', '2. Oyuncu'] : [myName() || 'Sen', 'Bilgisayar']; let ilk;
++    if (rovans && K.sonKaz >= 0) { ilk = K.sonKaz; bilgi(`Geçen oyunu ${K.ad[ilk]} kazandı · ${K.ad[ilk]} başlıyor`, 2400); }
++    else ilk = await zarYarisi(K.ad, ['#ffd34d', '#4a8fe8']);
++    K.mesgul = false; if (mod === 'iki') { G.yeni(ilk); K.ad = G.taraf.slice(); } else G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
+   function cik() { const git = () => { location.href = '/'; }; if (K.mod === 'online' && NET.id) Promise.race([npost('ayril', { id: NET.id }), new Promise((r) => setTimeout(r, 1500))]).then(git); else git(); }
+@@ -122,3 +125,3 @@ export function cerceve(G) {
+   $('iBot').onclick = () => basla('bot'); $('iIki').onclick = () => basla('iki'); $('iOn').onclick = () => netAc();
+-  $('iYeni').onclick = () => { if (K.mod === 'online') { $('iYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } basla(K.mod); };
++  $('iYeni').onclick = () => { if (K.mod === 'online') { $('iYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } basla(K.mod, true); };
+ 
+@@ -139,4 +142,6 @@ export function cerceve(G) {
+     NET.kuyruk.shift(); NET.n++; uygula(d.h, true); }
+-  function netKur(no, hamleler) { NET.no = no; NET.n = 0; NET.kuyruk = []; K.bittiG = false; K.mesgul = false; $('iSon').classList.remove('on'); $('iYeni').textContent = '🆕 Yeni Oyun';
+-    G.yeni(no % 2); G.yon(Math.max(0, NET.ben)); for (const x of hamleler) { G.oyna(x.h, false); NET.n++; } sonraki(); }
++  function netKur(no, hamleler, ilk, turlar) { if (ilk == null) ilk = NET.ilk != null ? NET.ilk : no % 2; NET.ilk = ilk;
++    if (turlar && !hamleler.length && NET.zarNo !== no) { NET.zarNo = no; NET.no = no; K.mesgul = true; NET.zarda = true; zarYarisi(K.ad, ['#ffd34d', '#4a8fe8'], turlar).then(() => { K.mesgul = false; NET.zarda = false; netKur(no, NET.sonHamle || [], ilk); }); return; }
++    NET.no = no; NET.n = 0; NET.kuyruk = []; K.bittiG = false; K.mesgul = false; $('iSon').classList.remove('on'); $('iYeni').textContent = '🆕 Yeni Oyun';
++    G.yeni(ilk); G.yon(Math.max(0, NET.ben)); for (const x of hamleler) { G.oyna(x.h, false); NET.n++; } sonraki(); }
+   function netMasa(d) { NET.ben = d.ben; NET.seats = d.seats; const iki = d.seats.every(Boolean);
+@@ -145,3 +150,4 @@ export function cerceve(G) {
+     $('iBekle').classList.remove('on');
+-    if (d.no !== NET.no || d.hamleler.length < NET.n) netKur(d.no, d.hamleler);
++    NET.sonHamle = d.hamleler; if (NET.zarda && NET.zarNo === d.no) { hud(); return; }
++    if (d.no !== NET.no || d.hamleler.length < NET.n) { if (d.no !== NET.no && d.no > 0 && !d.zar && d.ilk != null) bilgi(`Geçen oyunu ${K.ad[d.ilk]} kazandı · ${K.ad[d.ilk]} başlıyor`, 2400); netKur(d.no, d.hamleler, d.ilk, d.zar); }
+     else if (d.hamleler.length > NET.n + NET.kuyruk.length) { d.hamleler.forEach((x, i) => { if (i >= NET.n && !NET.kuyruk.some((q) => q.i === i)) NET.kuyruk.push({ no: d.no, i, s: x.s, h: x.h }); }); netAkit(); }
+@@ -159 +165,83 @@ export function cerceve(G) {
+ }
++
++/* ---------- kim başlar: herkes bir zar atar, en büyük atan başlar; eşitlikte yalnız eşit atanlar yeniden atar ----------
++   adlar: oyuncu adları, renkler: rozet renkleri, turlar (isteğe bağlı, online): [[a,b,..], [..]] sunucunun attığı zarlar.
++   Dönen söz: başlayan oyuncunun sırası. Gerçek görünümlü fildişi zar: oyuk siyah noktalar, yuvarlak köşeler, dönerek düşer. */
++const ZCSS = `
++#zYar{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,6,2,.74);padding:14px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
++#zYar .zk0{width:100%;max-width:440px;background:linear-gradient(180deg,#fff7e6,#f3dfb8);border:4px solid #a87656;border-radius:22px;padding:16px 12px;text-align:center;color:#3b2a1d;box-shadow:0 18px 40px rgba(0,0,0,.5)}
++#zYar h2{margin:0 0 2px;font-size:22px;font-weight:900}
++#zYar .zalt{font-weight:800;color:#7a5a3a;font-size:13.5px;min-height:19px}
++#zYar .zs{display:flex;flex-wrap:wrap;gap:16px 18px;justify-content:center;margin:16px 0 8px;perspective:700px}
++#zYar .zo{display:flex;flex-direction:column;align-items:center;gap:10px;width:84px;transition:opacity .3s,transform .3s}
++#zYar .zo.dis{opacity:.32;transform:scale(.9)}
++#zYar .zo.kaz .zad{background:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.5)}
++#zYar .zad{font-weight:900;font-size:12.5px;padding:3px 8px;border-radius:10px;background:#fffaf0;border:2px solid #c99a62;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
++#zYar .zad b{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.25)}
++#zYar .zn{font-size:22px;font-weight:900;height:24px;color:#3b2206}
++#zYar .zkp{width:60px;height:60px;position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(24deg)}
++#zYar .zy{position:absolute;inset:0;border-radius:11px;background:radial-gradient(circle at 32% 26%,#fffef9 0,#f6efdf 45%,#e4d6b8 100%);box-shadow:inset 0 0 0 1px rgba(150,120,70,.35),inset -4px -5px 9px rgba(140,105,55,.28);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-sizing:border-box;backface-visibility:hidden}
++#zYar .zy i{width:11px;height:11px;border-radius:50%;place-self:center;background:radial-gradient(circle at 45% 38%,#3a3a3a 0,#0a0a0a 70%);box-shadow:inset 0 2px 2px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.7)}
++#zYar .zy.k1 i{background:radial-gradient(circle at 45% 38%,#d63a3a 0,#7a0a0a 75%);width:14px;height:14px}
++#zYar .golge{width:54px;height:10px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin-top:-4px}
++`;
++const ZYUZ = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
++const ZKONUM = { 1: 'translateZ(30px)', 6: 'rotateY(180deg) translateZ(30px)', 2: 'rotateY(90deg) translateZ(30px)', 5: 'rotateY(-90deg) translateZ(30px)', 3: 'rotateX(90deg) translateZ(30px)', 4: 'rotateX(-90deg) translateZ(30px)' };
++const ZGOSTER = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] }; /* bu yüz öne gelsin: [X, Y] derece */
++const zarHTML = () => Object.keys(ZYUZ).map((n) => `<div class="zy k${n}" style="transform:${ZKONUM[n]}">${ZYUZ[n].map((c) => `<i style="grid-row:${Math.ceil(c / 3)};grid-column:${(c - 1) % 3 + 1}"></i>`).join('')}</div>`).join('');
++export function zarYarisi(adlar, renkler, turlar) {
++  if (!document.getElementById('zCss')) { const st = document.createElement('style'); st.id = 'zCss'; st.textContent = ZCSS; document.head.appendChild(st); }
++  const n = adlar.length, bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'); d.id = 'zYar';
++  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🎲</div><h2>Kim Başlıyor?</h2><div class="zalt">Herkes zar atıyor, en büyük atan başlar</div><div class="zs">${adlar.map((a, i) => `<div class="zo" id="zo${i}"><div class="zkp" id="zk${i}">${zarHTML()}</div><div class="golge"></div><div class="zn" id="zn${i}"></div><div class="zad"><b style="background:${(renkler && renkler[i]) || '#ccc'}"></b>${String(a).replace(/[<>&]/g, '')}</div></div>`).join('')}</div></div>`;
++  document.body.appendChild(d);
++  return new Promise(async (res) => { let aday = [...Array(n).keys()], tur = 0; const don = { x: [], y: [] }; for (let i = 0; i < n; i++) { don.x[i] = -18; don.y[i] = 24; }
++    await bek(450);
++    for (;;) { const sonuc = {}; tak(.8, .8); titre(15);
++      aday.forEach((i, j) => { const v = turlar && turlar[tur] ? turlar[tur][i] : 1 + Math.floor(Math.random() * 6); sonuc[i] = v; const [gx, gy] = ZGOSTER[v];
++        /* birkaç tam tur dönerek düşsün, sonunda hafif yamuk dursun (gerçek zar gibi) */
++        don.x[i] = Math.ceil((don.x[i] + 720) / 360) * 360 + gx + (j % 2 ? -14 : 12); don.y[i] = Math.ceil((don.y[i] + 1080) / 360) * 360 + gy + (j % 2 ? 18 : -16);
++        const k = document.getElementById('zk' + i); k.style.transition = `transform ${1.15 + j * .12}s cubic-bezier(.15,.75,.25,1)`; k.style.transform = `translateY(-6px) rotateX(${don.x[i]}deg) rotateY(${don.y[i]}deg)`;
++        document.getElementById('zn' + i).textContent = ''; });
++      await bek(1250 + aday.length * 120); tak(1, .7); tak(.6, 1, .07);
++      aday.forEach((i) => { document.getElementById('zn' + i).textContent = sonuc[i]; });
++      const en = Math.max(...aday.map((i) => sonuc[i])), ust = aday.filter((i) => sonuc[i] === en);
++      aday.forEach((i) => { if (!ust.includes(i)) document.getElementById('zo' + i).classList.add('dis'); });
++      if (ust.length === 1) { const b = ust[0]; document.getElementById('zo' + b).classList.add('kaz'); d.querySelector('.zalt').textContent = `${adlar[b]} başlıyor! 🎉`; cin(660, .18, .12); cin(990, .3, .12, 'sine', .12); titre([30, 40, 30]);
++        await bek(1700); d.style.transition = 'opacity .3s'; d.style.opacity = '0'; await bek(320); d.remove(); return res(b); }
++      d.querySelector('.zalt').textContent = 'Eşit geldi! ' + ust.map((i) => adlar[i]).join(' ve ') + ' yeniden atıyor'; await bek(1300); aday = ust; tur++; } }); }
++/* sunucu da aynı kuralla zar atar (online masalar için) */
++export function zarTurlari(n) { const T = []; let aday = [...Array(n).keys()]; for (;;) { const r = Array(n).fill(0); aday.forEach((i) => { r[i] = 1 + Math.floor(Math.random() * 6); }); T.push(r); const en = Math.max(...aday.map((i) => r[i])), ust = aday.filter((i) => r[i] === en); if (ust.length === 1) return { turlar: T, ilk: ust[0] }; aday = ust; } }
++
++/* ---------- yazı tura: 1. oyuncu YAZI, 2. oyuncu TURA; para havaya atılır, dönerek düşer. sonuc (isteğe bağlı, online): 0 = yazı, 1 = tura ---------- */
++const PCSS = `
++#pYar{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,6,2,.74);padding:14px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
++#pYar .zk0{width:100%;max-width:380px;background:linear-gradient(180deg,#fff7e6,#f3dfb8);border:4px solid #a87656;border-radius:22px;padding:16px 12px;text-align:center;color:#3b2a1d;box-shadow:0 18px 40px rgba(0,0,0,.5)}
++#pYar h2{margin:0 0 2px;font-size:22px;font-weight:900}
++#pYar .zalt{font-weight:800;color:#7a5a3a;font-size:13.5px;min-height:19px}
++#pYar .sah{height:190px;display:flex;align-items:flex-end;justify-content:center;perspective:600px}
++#pYar .para{width:96px;height:96px;position:relative;transform-style:preserve-3d;transform:translateY(0) rotateX(0deg)}
++#pYar .py{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#6b4a0a;letter-spacing:1px;
++  background:radial-gradient(circle at 35% 30%,#fff3b0 0,#f2cf5a 35%,#c99a1e 70%,#8a6410 100%);box-shadow:inset 0 0 0 5px #d9b040,inset 0 0 0 7px #8a6410,inset 0 0 0 9px #f5da78,0 6px 14px rgba(0,0,0,.35)}
++#pYar .py b{font-size:17px;text-shadow:0 1px 0 rgba(255,240,180,.8)} #pYar .py i{font-style:normal;font-size:28px;line-height:1;color:#8a6410}
++#pYar .py.t{transform:rotateX(180deg)}
++#pYar .golge{width:80px;height:12px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin:6px auto 0;transition:transform .2s}
++#pYar .zs{display:flex;gap:14px;justify-content:center;margin:12px 0 4px}
++#pYar .zad{font-weight:900;font-size:13px;padding:5px 10px;border-radius:12px;background:#fffaf0;border:2px solid #c99a62;display:flex;align-items:center;gap:6px;transition:all .3s}
++#pYar .zad b{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.25)}
++#pYar .zad.kaz{background:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.5)} #pYar .zad.dis{opacity:.35}
++`;
++export function yaziTura(adlar, renkler, sonuc) {
++  if (!document.getElementById('pCss')) { const st = document.createElement('style'); st.id = 'pCss'; st.textContent = PCSS; document.head.appendChild(st); }
++  const bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'), s = sonuc === 0 || sonuc === 1 ? sonuc : (Math.random() < .5 ? 0 : 1), ad = (x) => String(x).replace(/[<>&]/g, ''); d.id = 'pYar';
++  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🪙</div><h2>Yazı mı Tura mı?</h2><div class="zalt">Para atılıyor, kazanan açılış vuruşunu yapar</div>
++    <div class="sah"><div><div class="para" id="pPara"><div class="py"><i>✦</i><b>YAZI</b></div><div class="py t"><i>☾</i><b>TURA</b></div></div><div class="golge" id="pGol"></div></div></div>
++    <div class="zs"><div class="zad" id="pa0"><b style="background:${renkler[0]}"></b>${ad(adlar[0])}: Yazı</div><div class="zad" id="pa1"><b style="background:${renkler[1]}"></b>${ad(adlar[1])}: Tura</div></div></div>`;
++  document.body.appendChild(d);
++  return new Promise(async (res) => { await bek(600); const p = d.querySelector('#pPara'), gl = d.querySelector('#pGol'), t0 = performance.now(), sure = 1500, tur = 7 * 360 + (s ? 180 : 0);
++    tak(.7, 1.6); titre(10);
++    await new Promise((r) => { const f = (now) => { const q = Math.min(1, (now - t0) / sure), y = Math.sin(q * Math.PI) * 120, e = 1 - Math.pow(1 - q, 2); p.style.transform = `translateY(${-y}px) rotateX(${e * tur}deg) rotateZ(${Math.sin(q * 6) * 8}deg)`; gl.style.transform = `scale(${1 - y / 200})`;
++      if (q < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); setTimeout(r, sure + 400); });
++    p.style.transform = `rotateX(${tur}deg)`; tak(1, 1.4); tak(.6, 1.9, .08); cin(1320, .12, .06, 'sine', .02);
++    d.querySelector('#pa' + s).classList.add('kaz'); d.querySelector('#pa' + (1 - s)).classList.add('dis');
++    d.querySelector('.zalt').textContent = `${s ? 'TURA' : 'YAZI'} geldi! ${adlar[s]} açıyor 🎱`; cin(660, .18, .12); cin(990, .3, .12, 'sine', .12); titre([30, 40, 30]);
++    await bek(1800); d.style.transition = 'opacity .3s'; d.style.opacity = '0'; await bek(320); d.remove(); res(s); }); }
+diff --git a/src/ikili.js.txt b/src/ikili.js.txt
+index 7083c83..ab94e48 100644
+--- a/src/ikili.js.txt
++++ b/src/ikili.js.txt
+@@ -105,3 +105,3 @@ export function cerceve(G) {
+ 
+-  function sonGoster(b) { K.bittiG = true; G.girdi(false); hud(); const ben = K.mod === 'online' ? NET.ben : 0;
++  function sonGoster(b) { K.bittiG = true; K.sonKaz = b.kaz; G.girdi(false); hud(); const ben = K.mod === 'online' ? NET.ben : 0;
+     const kazandim = K.mod !== 'iki' && b.kaz === ben, ber = b.kaz < 0;
+@@ -115,5 +115,8 @@ export function cerceve(G) {
+ 
+-  function basla(mod) { K.mod = mod; K.bittiG = false; K.puanli = false; $('iBas').classList.remove('on'); $('iSon').classList.remove('on');
+-    K.ad = mod === 'iki' ? ['1. Oyuncu', '2. Oyuncu'] : [myName() || 'Sen', 'Bilgisayar']; if (mod === 'iki') K.ad = G.taraf.slice();
+-    const ilk = 0; G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
++  /* ilk oyunda başlayanı zar belirler; "Yeni Oyun"da önceki oyunu kazanan başlar (berabere biterse yine zar) */
++  async function basla(mod, rovans) { K.mod = mod; K.bittiG = false; K.puanli = false; K.mesgul = true; $('iBas').classList.remove('on'); $('iSon').classList.remove('on');
++    K.ad = mod === 'iki' ? ['1. Oyuncu', '2. Oyuncu'] : [myName() || 'Sen', 'Bilgisayar']; let ilk;
++    if (rovans && K.sonKaz >= 0) { ilk = K.sonKaz; bilgi(`Geçen oyunu ${K.ad[ilk]} kazandı · ${K.ad[ilk]} başlıyor`, 2400); }
++    else ilk = await zarYarisi(K.ad, ['#ffd34d', '#4a8fe8']);
++    K.mesgul = false; if (mod === 'iki') { G.yeni(ilk); K.ad = G.taraf.slice(); } else G.yeni(ilk); G.yon(0); sonraki(); try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: G.kod }) }); } catch (x) {} }
+   function cik() { const git = () => { location.href = '/'; }; if (K.mod === 'online' && NET.id) Promise.race([npost('ayril', { id: NET.id }), new Promise((r) => setTimeout(r, 1500))]).then(git); else git(); }
+@@ -122,3 +125,3 @@ export function cerceve(G) {
+   $('iBot').onclick = () => basla('bot'); $('iIki').onclick = () => basla('iki'); $('iOn').onclick = () => netAc();
+-  $('iYeni').onclick = () => { if (K.mod === 'online') { $('iYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } basla(K.mod); };
++  $('iYeni').onclick = () => { if (K.mod === 'online') { $('iYeni').textContent = '⏳'; npost('yeni', { id: NET.id }); return; } basla(K.mod, true); };
+ 
+@@ -139,4 +142,6 @@ export function cerceve(G) {
+     NET.kuyruk.shift(); NET.n++; uygula(d.h, true); }
+-  function netKur(no, hamleler) { NET.no = no; NET.n = 0; NET.kuyruk = []; K.bittiG = false; K.mesgul = false; $('iSon').classList.remove('on'); $('iYeni').textContent = '🆕 Yeni Oyun';
+-    G.yeni(no % 2); G.yon(Math.max(0, NET.ben)); for (const x of hamleler) { G.oyna(x.h, false); NET.n++; } sonraki(); }
++  function netKur(no, hamleler, ilk, turlar) { if (ilk == null) ilk = NET.ilk != null ? NET.ilk : no % 2; NET.ilk = ilk;
++    if (turlar && !hamleler.length && NET.zarNo !== no) { NET.zarNo = no; NET.no = no; K.mesgul = true; NET.zarda = true; zarYarisi(K.ad, ['#ffd34d', '#4a8fe8'], turlar).then(() => { K.mesgul = false; NET.zarda = false; netKur(no, NET.sonHamle || [], ilk); }); return; }
++    NET.no = no; NET.n = 0; NET.kuyruk = []; K.bittiG = false; K.mesgul = false; $('iSon').classList.remove('on'); $('iYeni').textContent = '🆕 Yeni Oyun';
++    G.yeni(ilk); G.yon(Math.max(0, NET.ben)); for (const x of hamleler) { G.oyna(x.h, false); NET.n++; } sonraki(); }
+   function netMasa(d) { NET.ben = d.ben; NET.seats = d.seats; const iki = d.seats.every(Boolean);
+@@ -145,3 +150,4 @@ export function cerceve(G) {
+     $('iBekle').classList.remove('on');
+-    if (d.no !== NET.no || d.hamleler.length < NET.n) netKur(d.no, d.hamleler);
++    NET.sonHamle = d.hamleler; if (NET.zarda && NET.zarNo === d.no) { hud(); return; }
++    if (d.no !== NET.no || d.hamleler.length < NET.n) { if (d.no !== NET.no && d.no > 0 && !d.zar && d.ilk != null) bilgi(`Geçen oyunu ${K.ad[d.ilk]} kazandı · ${K.ad[d.ilk]} başlıyor`, 2400); netKur(d.no, d.hamleler, d.ilk, d.zar); }
+     else if (d.hamleler.length > NET.n + NET.kuyruk.length) { d.hamleler.forEach((x, i) => { if (i >= NET.n && !NET.kuyruk.some((q) => q.i === i)) NET.kuyruk.push({ no: d.no, i, s: x.s, h: x.h }); }); netAkit(); }
+@@ -159 +165,83 @@ export function cerceve(G) {
+ }
++
++/* ---------- kim başlar: herkes bir zar atar, en büyük atan başlar; eşitlikte yalnız eşit atanlar yeniden atar ----------
++   adlar: oyuncu adları, renkler: rozet renkleri, turlar (isteğe bağlı, online): [[a,b,..], [..]] sunucunun attığı zarlar.
++   Dönen söz: başlayan oyuncunun sırası. Gerçek görünümlü fildişi zar: oyuk siyah noktalar, yuvarlak köşeler, dönerek düşer. */
++const ZCSS = `
++#zYar{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,6,2,.74);padding:14px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
++#zYar .zk0{width:100%;max-width:440px;background:linear-gradient(180deg,#fff7e6,#f3dfb8);border:4px solid #a87656;border-radius:22px;padding:16px 12px;text-align:center;color:#3b2a1d;box-shadow:0 18px 40px rgba(0,0,0,.5)}
++#zYar h2{margin:0 0 2px;font-size:22px;font-weight:900}
++#zYar .zalt{font-weight:800;color:#7a5a3a;font-size:13.5px;min-height:19px}
++#zYar .zs{display:flex;flex-wrap:wrap;gap:16px 18px;justify-content:center;margin:16px 0 8px;perspective:700px}
++#zYar .zo{display:flex;flex-direction:column;align-items:center;gap:10px;width:84px;transition:opacity .3s,transform .3s}
++#zYar .zo.dis{opacity:.32;transform:scale(.9)}
++#zYar .zo.kaz .zad{background:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.5)}
++#zYar .zad{font-weight:900;font-size:12.5px;padding:3px 8px;border-radius:10px;background:#fffaf0;border:2px solid #c99a62;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
++#zYar .zad b{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.25)}
++#zYar .zn{font-size:22px;font-weight:900;height:24px;color:#3b2206}
++#zYar .zkp{width:60px;height:60px;position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(24deg)}
++#zYar .zy{position:absolute;inset:0;border-radius:11px;background:radial-gradient(circle at 32% 26%,#fffef9 0,#f6efdf 45%,#e4d6b8 100%);box-shadow:inset 0 0 0 1px rgba(150,120,70,.35),inset -4px -5px 9px rgba(140,105,55,.28);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;box-sizing:border-box;backface-visibility:hidden}
++#zYar .zy i{width:11px;height:11px;border-radius:50%;place-self:center;background:radial-gradient(circle at 45% 38%,#3a3a3a 0,#0a0a0a 70%);box-shadow:inset 0 2px 2px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.7)}
++#zYar .zy.k1 i{background:radial-gradient(circle at 45% 38%,#d63a3a 0,#7a0a0a 75%);width:14px;height:14px}
++#zYar .golge{width:54px;height:10px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin-top:-4px}
++`;
++const ZYUZ = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
++const ZKONUM = { 1: 'translateZ(30px)', 6: 'rotateY(180deg) translateZ(30px)', 2: 'rotateY(90deg) translateZ(30px)', 5: 'rotateY(-90deg) translateZ(30px)', 3: 'rotateX(90deg) translateZ(30px)', 4: 'rotateX(-90deg) translateZ(30px)' };
++const ZGOSTER = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] }; /* bu yüz öne gelsin: [X, Y] derece */
++const zarHTML = () => Object.keys(ZYUZ).map((n) => `<div class="zy k${n}" style="transform:${ZKONUM[n]}">${ZYUZ[n].map((c) => `<i style="grid-row:${Math.ceil(c / 3)};grid-column:${(c - 1) % 3 + 1}"></i>`).join('')}</div>`).join('');
++export function zarYarisi(adlar, renkler, turlar) {
++  if (!document.getElementById('zCss')) { const st = document.createElement('style'); st.id = 'zCss'; st.textContent = ZCSS; document.head.appendChild(st); }
++  const n = adlar.length, bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'); d.id = 'zYar';
++  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🎲</div><h2>Kim Başlıyor?</h2><div class="zalt">Herkes zar atıyor, en büyük atan başlar</div><div class="zs">${adlar.map((a, i) => `<div class="zo" id="zo${i}"><div class="zkp" id="zk${i}">${zarHTML()}</div><div class="golge"></div><div class="zn" id="zn${i}"></div><div class="zad"><b style="background:${(renkler && renkler[i]) || '#ccc'}"></b>${String(a).replace(/[<>&]/g, '')}</div></div>`).join('')}</div></div>`;
++  document.body.appendChild(d);
++  return new Promise(async (res) => { let aday = [...Array(n).keys()], tur = 0; const don = { x: [], y: [] }; for (let i = 0; i < n; i++) { don.x[i] = -18; don.y[i] = 24; }
++    await bek(450);
++    for (;;) { const sonuc = {}; tak(.8, .8); titre(15);
++      aday.forEach((i, j) => { const v = turlar && turlar[tur] ? turlar[tur][i] : 1 + Math.floor(Math.random() * 6); sonuc[i] = v; const [gx, gy] = ZGOSTER[v];
++        /* birkaç tam tur dönerek düşsün, sonunda hafif yamuk dursun (gerçek zar gibi) */
++        don.x[i] = Math.ceil((don.x[i] + 720) / 360) * 360 + gx + (j % 2 ? -14 : 12); don.y[i] = Math.ceil((don.y[i] + 1080) / 360) * 360 + gy + (j % 2 ? 18 : -16);
++        const k = document.getElementById('zk' + i); k.style.transition = `transform ${1.15 + j * .12}s cubic-bezier(.15,.75,.25,1)`; k.style.transform = `translateY(-6px) rotateX(${don.x[i]}deg) rotateY(${don.y[i]}deg)`;
++        document.getElementById('zn' + i).textContent = ''; });
++      await bek(1250 + aday.length * 120); tak(1, .7); tak(.6, 1, .07);
++      aday.forEach((i) => { document.getElementById('zn' + i).textContent = sonuc[i]; });
++      const en = Math.max(...aday.map((i) => sonuc[i])), ust = aday.filter((i) => sonuc[i] === en);
++      aday.forEach((i) => { if (!ust.includes(i)) document.getElementById('zo' + i).classList.add('dis'); });
++      if (ust.length === 1) { const b = ust[0]; document.getElementById('zo' + b).classList.add('kaz'); d.querySelector('.zalt').textContent = `${adlar[b]} başlıyor! 🎉`; cin(660, .18, .12); cin(990, .3, .12, 'sine', .12); titre([30, 40, 30]);
++        await bek(1700); d.style.transition = 'opacity .3s'; d.style.opacity = '0'; await bek(320); d.remove(); return res(b); }
++      d.querySelector('.zalt').textContent = 'Eşit geldi! ' + ust.map((i) => adlar[i]).join(' ve ') + ' yeniden atıyor'; await bek(1300); aday = ust; tur++; } }); }
++/* sunucu da aynı kuralla zar atar (online masalar için) */
++export function zarTurlari(n) { const T = []; let aday = [...Array(n).keys()]; for (;;) { const r = Array(n).fill(0); aday.forEach((i) => { r[i] = 1 + Math.floor(Math.random() * 6); }); T.push(r); const en = Math.max(...aday.map((i) => r[i])), ust = aday.filter((i) => r[i] === en); if (ust.length === 1) return { turlar: T, ilk: ust[0] }; aday = ust; } }
++
++/* ---------- yazı tura: 1. oyuncu YAZI, 2. oyuncu TURA; para havaya atılır, dönerek düşer. sonuc (isteğe bağlı, online): 0 = yazı, 1 = tura ---------- */
++const PCSS = `
++#pYar{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(12,6,2,.74);padding:14px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
++#pYar .zk0{width:100%;max-width:380px;background:linear-gradient(180deg,#fff7e6,#f3dfb8);border:4px solid #a87656;border-radius:22px;padding:16px 12px;text-align:center;color:#3b2a1d;box-shadow:0 18px 40px rgba(0,0,0,.5)}
++#pYar h2{margin:0 0 2px;font-size:22px;font-weight:900}
++#pYar .zalt{font-weight:800;color:#7a5a3a;font-size:13.5px;min-height:19px}
++#pYar .sah{height:190px;display:flex;align-items:flex-end;justify-content:center;perspective:600px}
++#pYar .para{width:96px;height:96px;position:relative;transform-style:preserve-3d;transform:translateY(0) rotateX(0deg)}
++#pYar .py{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#6b4a0a;letter-spacing:1px;
++  background:radial-gradient(circle at 35% 30%,#fff3b0 0,#f2cf5a 35%,#c99a1e 70%,#8a6410 100%);box-shadow:inset 0 0 0 5px #d9b040,inset 0 0 0 7px #8a6410,inset 0 0 0 9px #f5da78,0 6px 14px rgba(0,0,0,.35)}
++#pYar .py b{font-size:17px;text-shadow:0 1px 0 rgba(255,240,180,.8)} #pYar .py i{font-style:normal;font-size:28px;line-height:1;color:#8a6410}
++#pYar .py.t{transform:rotateX(180deg)}
++#pYar .golge{width:80px;height:12px;border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),rgba(0,0,0,0) 70%);margin:6px auto 0;transition:transform .2s}
++#pYar .zs{display:flex;gap:14px;justify-content:center;margin:12px 0 4px}
++#pYar .zad{font-weight:900;font-size:13px;padding:5px 10px;border-radius:12px;background:#fffaf0;border:2px solid #c99a62;display:flex;align-items:center;gap:6px;transition:all .3s}
++#pYar .zad b{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.25)}
++#pYar .zad.kaz{background:#ffd34d;box-shadow:0 0 0 3px rgba(255,211,77,.5)} #pYar .zad.dis{opacity:.35}
++`;
++export function yaziTura(adlar, renkler, sonuc) {
++  if (!document.getElementById('pCss')) { const st = document.createElement('style'); st.id = 'pCss'; st.textContent = PCSS; document.head.appendChild(st); }
++  const bek = (ms) => new Promise((r) => setTimeout(r, ms)), d = document.createElement('div'), s = sonuc === 0 || sonuc === 1 ? sonuc : (Math.random() < .5 ? 0 : 1), ad = (x) => String(x).replace(/[<>&]/g, ''); d.id = 'pYar';
++  d.innerHTML = `<div class="zk0"><div style="font-size:34px;line-height:1">🪙</div><h2>Yazı mı Tura mı?</h2><div class="zalt">Para atılıyor, kazanan açılış vuruşunu yapar</div>
++    <div class="sah"><div><div class="para" id="pPara"><div class="py"><i>✦</i><b>YAZI</b></div><div class="py t"><i>☾</i><b>TURA</b></div></div><div class="golge" id="pGol"></div></div></div>
++    <div class="zs"><div class="zad" id="pa0"><b style="background:${renkler[0]}"></b>${ad(adlar[0])}: Yazı</div><div class="zad" id="pa1"><b style="background:${renkler[1]}"></b>${ad(adlar[1])}: Tura</div></div></div>`;
++  document.body.appendChild(d);
++  return new Promise(async (res) => { await bek(600); const p = d.querySelector('#pPara'), gl = d.querySelector('#pGol'), t0 = performance.now(), sure = 1500, tur = 7 * 360 + (s ? 180 : 0);
++    tak(.7, 1.6); titre(10);
++    await new Promise((r) => { const f = (now) => { const q = Math.min(1, (now - t0) / sure), y = Math.sin(q * Math.PI) * 120, e = 1 - Math.pow(1 - q, 2); p.style.transform = `translateY(${-y}px) rotateX(${e * tur}deg) rotateZ(${Math.sin(q * 6) * 8}deg)`; gl.style.transform = `scale(${1 - y / 200})`;
++      if (q < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); setTimeout(r, sure + 400); });
++    p.style.transform = `rotateX(${tur}deg)`; tak(1, 1.4); tak(.6, 1.9, .08); cin(1320, .12, .06, 'sine', .02);
++    d.querySelector('#pa' + s).classList.add('kaz'); d.querySelector('#pa' + (1 - s)).classList.add('dis');
++    d.querySelector('.zalt').textContent = `${s ? 'TURA' : 'YAZI'} geldi! ${adlar[s]} açıyor 🎱`; cin(660, .18, .12); cin(990, .3, .12, 'sine', .12); titre([30, 40, 30]);
++    await bek(1800); d.style.transition = 'opacity .3s'; d.style.opacity = '0'; await bek(320); d.remove(); res(s); }); }
+diff --git a/src/ikiliserver.js b/src/ikiliserver.js
+index 7778809..9b9e223 100644
+--- a/src/ikiliserver.js
++++ b/src/ikiliserver.js
+@@ -13,3 +13,3 @@ function seatOf(t, pid) { return t.seats.findIndex((s) => s && s.pid === pid); }
+ function pub(t, pid) {
+-  return { id: t.id, oyun: t.oyun, no: t.no, ilk: t.no % 2, ben: seatOf(t, pid), hamleler: t.hamleler, bitti: t.bitti,
++  return { id: t.id, oyun: t.oyun, no: t.no, ilk: t.ilk, zar: t.zar, ben: seatOf(t, pid), hamleler: t.hamleler, bitti: t.bitti,
+     seats: t.seats.map((s) => (s ? { name: s.name, online: online(t, s.pid), ph: phOf(s.pid) } : null)) };
+@@ -17,2 +17,4 @@ function pub(t, pid) {
+ function push(t) { t.touched = Date.now(); for (const c of clients) if (c.id === t.id) send(c, 'masa', pub(t, c.pid)); }
++/* kim başlar: iki oyuncu zar atar, büyük atan başlar; eşitse yeniden (her tur gönderilir, ekranda aynı zarlar görünür) */
++function zarAt2() { const T = []; for (;;) { const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6); T.push([a, b]); if (a !== b) return { turlar: T, ilk: a > b ? 0 : 1 }; } }
+ function yeniId(o) { let id; do { id = o.charAt(0) + crypto.randomBytes(3).toString('hex'); } while (tables[id]); return id; }
+@@ -37,3 +39,3 @@ function api(oyun, act, b, res, json) {
+     const id = yeniId(oyun);
+-    tables[id] = { id, oyun, no: 0, seats: [{ pid, name }, null], hamleler: [], bitti: null, touched: Date.now() };
++    const z = zarAt2(); tables[id] = { id, oyun, no: 0, ilk: z.ilk, zar: z.turlar, seats: [{ pid, name }, null], hamleler: [], bitti: null, touched: Date.now() };
+     return json(res, 200, { ok: true, id });
+@@ -63,3 +65,3 @@ function api(oyun, act, b, res, json) {
+   }
+-  if (act === 'yeni') { if (t.hamleler.length && !t.bitti && t.seats[1 - s]) { RK.penalty(t.seats[s].name, 10, oyun); } t.no++; t.hamleler = []; t.bitti = null; push(t); return json(res, 200, { ok: true }); }
++  if (act === 'yeni') { if (t.hamleler.length && !t.bitti && t.seats[1 - s]) { RK.penalty(t.seats[s].name, 10, oyun); } { const k = t.bitti ? t.bitti.kaz : -1; if (k === 0 || k === 1) { t.ilk = k; t.zar = null; } else { const z = zarAt2(); t.ilk = z.ilk; t.zar = z.turlar; } } t.no++; t.hamleler = []; t.bitti = null; push(t); return json(res, 200, { ok: true }); }
+   if (act === 'ayril') {
+diff --git a/src/kizma.html b/src/kizma.html
+index 3128557..8a38db0 100644
+--- a/src/kizma.html
++++ b/src/kizma.html
+@@ -79,2 +79,3 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
++import { zarYarisi } from '/ikili.js';
+ const $ = (i) => document.getElementById(i);
+@@ -223,8 +224,17 @@ async function figur(renkAd, figAd) { const G = new THREE.Group(); G.add(kaide(R
+ /* ---------- zar ---------- */
+-function zarYuz(n) { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d'); g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, 256, 256);
++/* gerçek zar: fildişi kemik rengi, oyuk (içe çökük) noktalar, 1 kırmızı; kabartma haritası noktaları çukur gösterir */
++function zarYuz(n) { const Z = 256, cv = document.createElement('canvas'), bc = document.createElement('canvas'); cv.width = cv.height = bc.width = bc.height = Z; const g = cv.getContext('2d'), b = bc.getContext('2d');
++  const zg = g.createRadialGradient(Z * .35, Z * .3, 10, Z / 2, Z / 2, Z * .75); zg.addColorStop(0, '#fffdf6'); zg.addColorStop(.6, '#f4ecda'); zg.addColorStop(1, '#e2d3b2'); g.fillStyle = zg; g.fillRect(0, 0, Z, Z);
++  for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(170,140,90,${Math.random() * .05})`; g.beginPath(); g.arc(Math.random() * Z, Math.random() * Z, 2 + Math.random() * 10, 0, 7); g.fill(); }
++  b.fillStyle = '#ffffff'; b.fillRect(0, 0, Z, Z);
+   const N = { 1: [[1, 1]], 2: [[0, 0], [2, 2]], 3: [[0, 0], [1, 1], [2, 2]], 4: [[0, 0], [2, 0], [0, 2], [2, 2]], 5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]], 6: [[0, 0], [2, 0], [0, 1], [2, 1], [0, 2], [2, 2]] }[n];
+-  N.forEach(([a, b]) => { const x = 58 + a * 70, y = 58 + b * 70, gr = g.createRadialGradient(x - 6, y - 6, 2, x, y, 24); gr.addColorStop(0, '#3a3a3a'); gr.addColorStop(1, '#0c0c0c'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); });
+-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshPhysicalMaterial({ map: t, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }); }
++  N.forEach(([a, c]) => { const x = 58 + a * 70, y = 58 + c * 70, r = n === 1 ? 30 : 21;
++    const gr = g.createRadialGradient(x + r * .25, y + r * .3, 1, x, y, r); /* çukurun içi: üst kenar gölgede, alt kenar ışık alır */
++    if (n === 1) { gr.addColorStop(0, '#d8343a'); gr.addColorStop(.75, '#8e0f16'); gr.addColorStop(1, '#4a0508'); } else { gr.addColorStop(0, '#3c3a38'); gr.addColorStop(.75, '#121110'); gr.addColorStop(1, '#000'); }
++    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + 1, .2, 2.6); g.stroke();
++    const bg = b.createRadialGradient(x, y, 0, x, y, r + 2); bg.addColorStop(0, '#000'); bg.addColorStop(.8, '#222'); bg.addColorStop(1, '#fff'); b.fillStyle = bg; b.beginPath(); b.arc(x, y, r + 2, 0, 7); b.fill(); });
++  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const bt = new THREE.CanvasTexture(bc);
++  return new THREE.MeshPhysicalMaterial({ map: t, bumpMap: bt, bumpScale: 3, roughness: .32, clearcoat: .7, clearcoatRoughness: .2, sheen: .2, sheenColor: new THREE.Color('#fff4dc') }); }
+ 
+-const zar = new THREE.Mesh(new RoundedBoxGeometry(.72, .72, .72, 5, .12), [1, 6, 2, 5, 3, 4].map(zarYuz)); zar.castShadow = true; zar.position.set(0, .45, 0); sahne.add(zar);
++const zar = new THREE.Mesh(new RoundedBoxGeometry(.72, .72, .72, 6, .1), [1, 6, 2, 5, 3, 4].map(zarYuz)); zar.castShadow = true; zar.receiveShadow = true; zar.position.set(0, .41, 0); sahne.add(zar);
+ const YUZ = { 1: [0, 0, Math.PI / 2], 6: [0, 0, -Math.PI / 2], 2: [0, 0, 0], 5: [Math.PI, 0, 0], 3: [-Math.PI / 2, 0, 0], 4: [Math.PI / 2, 0, 0] }; /* bu yüz üste gelsin */
+@@ -279,6 +289,13 @@ async function zarAt() { if (mesgul || bitti) return; mesgul = true; $('zarBt').
+   /* zar havaya atılır, döner ve sayısı üste gelir */
+-  const t0 = performance.now(), q0 = zar.quaternion.clone(), hed = new THREE.Quaternion().setFromEuler(new THREE.Euler(...YUZ[zarD])).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28)),
+-    eks = new THREE.Vector3(Math.random() - .5, .4, Math.random() - .5).normalize(); tak(.6, .8);
+-  await new Promise((res) => FX.push((now) => { const q = Math.min(1, (now - t0) / 750), e = 1 - Math.pow(1 - q, 3); zar.position.y = .45 + Math.sin(q * Math.PI) * 2.2;
+-    zar.quaternion.copy(q0).slerp(hed, e); if (q < .85) zar.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(eks, (1 - q) * 14)); if (q >= 1) { zar.quaternion.copy(hed); tak(1, .7); tak(.6, 1, .08); res(); return false; } return true; }) && iste());
++  /* zar oyuncunun tarafından ortaya atılır: havalanır, takla atarak iki üç kez seker, kayıp durur */
++  const t0 = performance.now(), sure = 1250, [tx, tz] = TCX[o.k], tl = Math.hypot(tx, tz), bx = tx / tl * 1.75, bz = tz / tl * 1.75, ex = (Math.random() - .5) * .5, ez = (Math.random() - .5) * .5,
++    hed = new THREE.Quaternion().setFromEuler(new THREE.Euler(...YUZ[zarD])).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.random() * 6.28)),
++    eks = new THREE.Vector3(-(ez - bz), 0, ex - bx).normalize(), q0 = zar.quaternion.clone(), SEK = [[0, .42, 1.5], [.42, .7, .5], [.7, .86, .16], [.86, 1, 0]]; let vurdu = 0;
++  zar.position.set(bx, .9, bz); tak(.5, 1.2);
++  await new Promise((res) => FX.push((now) => { const q = Math.min(1, (now - t0) / sure), e = 1 - Math.pow(1 - q, 2.2);
++    zar.position.x = bx + (ex - bx) * e; zar.position.z = bz + (ez - bz) * e;
++    const si = SEK.findIndex(([a, b]) => q >= a && q < b), [a, b, h] = SEK[si < 0 ? 3 : si], l = (q - a) / (b - a); zar.position.y = .41 + (si === 0 ? .5 * (1 - l) + h * Math.sin(l * Math.PI) : h * Math.sin(Math.min(1, l) * Math.PI));
++    if (si > vurdu && si <= 3) { vurdu = si; tak(1 - si * .2, .75 + si * .1); titre(8); } /* her sekişte tık */
++    const don = (1 - e) * 22; zar.quaternion.copy(q0).slerp(hed, Math.min(1, Math.pow(q, 1.6) * 1.05)); if (q < .9) zar.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(eks, don * (1 - q / .9)));
++    if (q >= 1) { zar.quaternion.copy(hed); zar.position.set(ex, .41, ez); tak(.6, 1, .05); res(); return false; } return true; }) && iste());
+   const L = hamleler(o.k, zarD);
+@@ -307,3 +324,4 @@ function devam(yeniSira) { hud(); const o = O[sira]; if (yeniSira) { mesaj(o.bot
+   if (o.bot) setTimeout(zarAt, 650); else $('zarBt').classList.add('on'); }
+-function bitir(o) { bitti = true; hud(); $('zarBt').classList.remove('on'); const insan = O.filter((x) => !x.bot), kaz = !o.bot;
++let sonKazRenk = null;
++function bitir(o) { bitti = true; sonKazRenk = o.k; hud(); $('zarBt').classList.remove('on'); const insan = O.filter((x) => !x.bot), kaz = !o.bot;
+   $('sonI').textContent = kaz ? '🏆' : '😔'; $('sonB').textContent = insan.length > 1 ? o.ad + ' Kazandı!' : kaz ? 'Kazandın!' : o.ad + ' Kazandı'; const pp = { kolay: 5, orta: 10, zor: 15 }[ZOR];
+@@ -360,3 +378,7 @@ async function baslat() { const P = OYS.slice(0, SAYI); if (P.some((o) => o.tip
+   for (const o of O) { S[o.k] = [-1, -1, -1, -1]; M[o.k] = []; for (let i = 0; i < 4; i++) { const f = await figur(o.k, o.fig); const [x, z] = pozXZ(o.k, -1, i); f.position.set(x, 0, z); f.rotation.y = Math.atan2(-x, -z); sahne.add(f); M[o.k].push(f); } }
+-  const ilkBen = O.find((o) => !o.bot); bakis = BAKIS[ilkBen.k]; duzen(); bitti = false; sira = 0; haklar = 0; try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
++  const ilkBen = O.find((o) => !o.bot); bakis = BAKIS[ilkBen.k]; duzen(); bitti = false; haklar = 0; iste();
++  /* kim başlar: ilk oyunda herkes zar atar, en büyük atan başlar; sonraki oyunda geçen oyunu kazanan başlar */
++  const kazI = O.findIndex((o) => o.k === sonKazRenk);
++  if (kazI >= 0) { sira = kazI; mesaj(`Geçen oyunu ${O[kazI].ad} kazandı · o başlıyor`); await bekle(1200); }
++  else { mesaj(''); sira = await zarYarisi(O.map((o) => o.ad), O.map((o) => RENK[o.k])); } try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'kizma' }) }); } catch (x) {} devam(true); }
+ $('basla').onclick = baslat;
+diff --git a/src/server.js b/src/server.js
+index 35d00e1..622a6d9 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -869,3 +869,3 @@ function tavlaApi(act, b, res) {
+     if (!seat || t.phase !== 'matchover') return json(res, 400, { error: 'Şu an yapılamaz.' });
+-    t.score = { w: 0, b: 0 }; tStartGame(t); return json(res, 200, { ok: true });
++    t.score = { w: 0, b: 0 }; tStartGame(t, t.winner || undefined); /* rövanş: geçen maçı kazanan başlar */ return json(res, 200, { ok: true });
+   }
+diff --git a/src/tavlayerel.js b/src/tavlayerel.js
+index 8c0b9a0..616bb79 100644
+--- a/src/tavlayerel.js
++++ b/src/tavlayerel.js
+@@ -115,3 +115,3 @@ function api(act, b) {
+   if (act === 'leave') { clearTimeout(tTimers[t.id]); delete tavla[t.id]; broadcastTavla(); return R(200, { ok: true }); }
+-  if (act === 'rematch') { if (!seat || t.phase !== 'matchover') return R(400, { error: 'Şu an yapılamaz.' }); t.score = { w: 0, b: 0 }; tStartGame(t); return R(200, { ok: true }); }
++  if (act === 'rematch') { if (!seat || t.phase !== 'matchover') return R(400, { error: 'Şu an yapılamaz.' }); t.score = { w: 0, b: 0 }; tStartGame(t, t.winner || undefined); /* rövanş: geçen maçı kazanan başlar */ return R(200, { ok: true }); }
+   if (!seat) return R(400, { error: 'Bu masada oyuncu değilsin.' });
