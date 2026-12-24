@@ -1,0 +1,286 @@
+diff --git a/src/admin.js b/src/admin.js
+index f773e26..4baef03 100644
+--- a/src/admin.js
++++ b/src/admin.js
+@@ -20,3 +20,3 @@ function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if
+ const ON = {}; // anahtar -> { ad, yer, t, ids }
+-const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Solitaire', '/bilardo': 'Bilardo' };
++const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Solitaire', '/akide': 'Candy Burst', '/bilardo': 'Bilardo' };
+ function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
+@@ -89,3 +89,3 @@ function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = nu
+ const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
+-const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok|dama|mangala|kizma|solitaire)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
++const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok|dama|mangala|kizma|solitaire|akide)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
+ function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== 'online').map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum })); } // online masada oynayanlar davet listesinde görünmez
+diff --git a/src/akideserver.js b/src/akideserver.js
+new file mode 100644
+index 0000000..2937ca3
+--- /dev/null
++++ b/src/akideserver.js
+@@ -0,0 +1,64 @@
++// Aile Oyunları — Candy Burst: oyuncuların haritadaki yeri, bölüm sıralaması, haftalık yarışma, can gönderme.
++// Kalıcılık: dosya + (varsa) Upstash Redis ('aile-akide'). Oyun telefonda oynanır; sunucu yalnız sonuçları saklar.
++const fs = require('fs'), path = require('path');
++const BASE = process.pkg ? path.dirname(process.execPath) : process.cwd();
++const FILE = path.join(BASE, 'aile-akide.json');
++const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
++const temizUrl = (s) => String(s).trim().replace(/^["']|["']$/g, '');
++function up(cmd) { return fetch(temizUrl(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + temizUrl(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
++const BOS = () => ({ o: {}, h: { no: 0, b: 1, sk: {} }, gecmis: [], can: {}, gonder: {} });
++let D = BOS();
++try { D = Object.assign(BOS(), JSON.parse(fs.readFileSync(FILE, 'utf8')) || {}); } catch (e) {}
++const ready = (UP && UPT && typeof fetch === 'function') ? up(['GET', 'aile-akide']).then((r) => { try { const d = JSON.parse(r.result || 'null'); if (d && d.o) { /* sunucudakiyle birleştir: her oyuncunun en ilerisi kalır */ Object.keys(d.o).forEach((k) => { const a = D.o[k], b = d.o[k]; if (!a || (b.lvl || 0) >= (a.lvl || 0)) D.o[k] = b; }); ['h', 'gecmis', 'can', 'gonder'].forEach((k) => { if (d[k]) D[k] = d[k]; }); } } catch (e) {} }).catch(() => {}) : Promise.resolve();
++let saveT = null;
++function save() { clearTimeout(saveT); saveT = setTimeout(() => { const s = JSON.stringify(D); try { fs.writeFileSync(FILE, s); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'aile-akide', s]).catch(() => {}); }, 300); }
++const key = (n) => String(n || '').trim().toLocaleLowerCase('tr');
++const ad = (n) => String(n || '').replace(/[<>]/g, '').trim().slice(0, 30);
++const sayi = (v, en) => Math.max(0, Math.min(en, Math.floor(+v || 0)));
++const BOLUM_SAYI = 60;
++
++/* haftanın bölümü: her pazartesi değişir, herkes aynı bölümde yarışır */
++function haftaNo() { return Math.floor((Date.now() + 3 * 864e5) / (7 * 864e5)); }
++function hafta() {
++  const no = haftaNo();
++  if (D.h.no !== no) {
++    const L = Object.values(D.h.sk || {}).sort((a, b) => b.p - a.p);
++    if (D.h.no && L.length) { D.gecmis.unshift({ no: D.h.no, b: D.h.b, ad: L[0].ad, p: L[0].p }); D.gecmis = D.gecmis.slice(0, 20); }
++    D.h = { no, b: 1 + ((no * 7) % 12), sk: {} }; save();
++  }
++  return D.h;
++}
++function haftaListe() { const h = hafta(); return { no: h.no, b: h.b, liste: Object.values(h.sk).sort((a, b) => b.p - a.p).slice(0, 20), sampiyon: D.gecmis[0] || null }; }
++
++/* bir bölüm bittiğinde: en ileri bölüm, yıldız ve en iyi puan */
++function kaydet(b) {
++  const n = ad(b.ad), k = key(n); if (!k) return { ok: false };
++  const o = D.o[k] || (D.o[k] = { ad: n, lvl: 0, yz: {}, sk: {}, t: 0 });
++  o.ad = n; o.t = Date.now();
++  o.lvl = Math.max(o.lvl || 0, sayi(b.lvl, BOLUM_SAYI));
++  const bl = sayi(b.bolum, BOLUM_SAYI), y = sayi(b.yildiz, 3), p = sayi(b.puan, 1e7);
++  if (bl >= 1 && y > 0) { if ((o.yz[bl] || 0) < y) o.yz[bl] = y; if ((o.sk[bl] || 0) < p) o.sk[bl] = p; }
++  const h = hafta(); if (bl === h.b && y > 0 && (!h.sk[k] || h.sk[k].p < p)) h.sk[k] = { ad: n, p };
++  save(); return { ok: true };
++}
++function oyuncular() {
++  return Object.values(D.o).filter((o) => o.lvl > 0).sort((a, b) => b.lvl - a.lvl || yildizTop(b) - yildizTop(a)).slice(0, 120)
++    .map((o) => ({ ad: o.ad, lvl: o.lvl, yz: yildizTop(o), t: o.t }));
++}
++function yildizTop(o) { return Object.values(o.yz || {}).reduce((a, b) => a + b, 0); }
++function bolumListe(bl) { bl = sayi(bl, BOLUM_SAYI); return Object.values(D.o).filter((o) => o.sk && o.sk[bl]).map((o) => ({ ad: o.ad, p: o.sk[bl], y: o.yz[bl] || 0 })).sort((a, b) => b.p - a.p).slice(0, 20); }
++
++/* can gönderme: aynı kişiye günde bir can */
++function gun() { return new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10); }
++function canGonder(b) {
++  const n = ad(b.ad), kime = ad(b.kime), k1 = key(n), k2 = key(kime); if (!k1 || !k2 || k1 === k2) return { ok: false, hata: 'Kendine can gönderemezsin' };
++  const g = gun(), anah = k1 + '>' + k2;
++  if (D.gonder[anah] === g) return { ok: false, hata: 'Bugün ' + kime + ' adlı oyuncuya zaten can gönderdin' };
++  D.gonder[anah] = g; (D.can[k2] || (D.can[k2] = [])).push({ ad: n, t: Date.now() }); D.can[k2] = D.can[k2].slice(-20);
++  Object.keys(D.gonder).forEach((x) => { if (D.gonder[x] !== g) delete D.gonder[x]; });
++  save(); return { ok: true };
++}
++function canAl(n) { const k = key(n); const a = D.can[k] || []; if (a.length) { delete D.can[k]; save(); } return a; }
++
++function durum(n) { return { oyuncular: oyuncular(), hafta: haftaListe(), gelen: n ? canAl(n) : [] }; }
++module.exports = { ready, kaydet, durum, bolumListe, canGonder, haftaListe };
+diff --git a/src/fs.js b/src/fs.js
+index 59f4565..69d73a0 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -626,3 +626,3 @@ window.AO_DAVET = (function () {
+   if (!uyg && (/[?#&](masa|m)=/.test(buYol) || location.pathname === '/tombala')) (window.__aoFetch || fetch)('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: buYol }) }).catch(function () {});
+-  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat', dama: 'Dama', mangala: 'Mangala', kizma: 'Kızma Birader', solitaire: 'Solitaire' };
++  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat', dama: 'Dama', mangala: 'Mangala', kizma: 'Kızma Birader', solitaire: 'Solitaire', akide: 'Candy Burst' };
+   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
+diff --git a/src/fs.txt b/src/fs.txt
+index 59f4565..69d73a0 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -626,3 +626,3 @@ window.AO_DAVET = (function () {
+   if (!uyg && (/[?#&](masa|m)=/.test(buYol) || location.pathname === '/tombala')) (window.__aoFetch || fetch)('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: buYol }) }).catch(function () {});
+-  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat', dama: 'Dama', mangala: 'Mangala', kizma: 'Kızma Birader', solitaire: 'Solitaire' };
++  var OYUN = { tavla: 'Tavla', okey: 'Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat', dama: 'Dama', mangala: 'Mangala', kizma: 'Kızma Birader', solitaire: 'Solitaire', akide: 'Candy Burst' };
+   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
+diff --git a/src/home.html b/src/home.html
+index fc82c7b..7ba6974 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -253,2 +253,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
+     </div></div>
++    <div class="card c6 akideK"><div class="inner">
++      <div class="ttl">CANDY BURST</div><div class="sub">Şeker eşleştir · 60 bölüm</div>
++      <div class="art"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20290%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g0%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffd0d0%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23e8132e%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%235e0010%22/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%22g1%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d6ffe0%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%2317b04a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23043d18%22/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%22g2%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fffbd0%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23ffc400%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236e4a00%22/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%22g3%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe2c0%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23ff6f00%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236a2400%22/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%22g4%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23efd8ff%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%238f2be8%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232c0560%22/%3E%3C/radialGradient%3E%3CradialGradient%20id%3D%22g5%22%20cx%3D%22.35%22%20cy%3D%22.3%22%20r%3D%22.8%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff0f6%22/%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23ff4f9a%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%236e0636%22/%3E%3C/radialGradient%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237fd0ff%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23b9b4ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffb8d8%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22400%22%20height%3D%22290%22%20fill%3D%22url%28%23bg%29%22/%3E%3Ccircle%20cx%3D%22330%22%20cy%3D%2230%22%20r%3D%2290%22%20fill%3D%22rgba%28255%2C255%2C230%2C.35%29%22/%3E%3Crect%20x%3D%2255%22%20y%3D%2255%22%20width%3D%2280%22%20height%3D%2280%22%20rx%3D%2216.8%22%20fill%3D%22url%28%23g0%29%22%20stroke%3D%22rgba%2840%2C0%2C10%2C.3%29%22%20stroke-width%3D%223%22/%3E%3Cellipse%20cx%3D%2281.0%22%20cy%3D%2277.0%22%20rx%3D%2216.8%22%20ry%3D%228.0%22%20transform%3D%22rotate%28-30%2081.0%2077.0%29%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%2280%22%20r%3D%2244%22%20fill%3D%22url%28%23g1%29%22%20stroke%3D%22rgba%2840%2C0%2C10%2C.3%29%22%20stroke-width%3D%223%22/%3E%3Cellipse%20cx%3D%22184.6%22%20cy%3D%2260.2%22%20rx%3D%2218.48%22%20ry%3D%228.8%22%20transform%3D%22rotate%28-30%20184.6%2060.2%29%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%3Cpath%20d%3D%22M305.0%2051.7%20L321.8%2076.9%20L350.9%2085.1%20L332.1%20108.8%20L333.4%20139.1%20L305.0%20128.5%20L276.6%20139.1%20L277.9%20108.8%20L259.1%2085.1%20L288.2%2076.9%20Z%22%20fill%3D%22url%28%23g5%29%22%20stroke%3D%22rgba%2840%2C0%2C10%2C.3%29%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22/%3E%3Cellipse%20cx%3D%22288.9%22%20cy%3D%2279.3%22%20rx%3D%2219.32%22%20ry%3D%229.200000000000001%22%20transform%3D%22rotate%28-30%20288.9%2079.3%29%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%3Cellipse%20cx%3D%22140%22%20cy%3D%22190%22%20rx%3D%2233.6%22%20ry%3D%2243.68%22%20fill%3D%22url%28%23g2%29%22%20stroke%3D%22rgba%2840%2C0%2C10%2C.3%29%22%20stroke-width%3D%223%22/%3E%3Cellipse%20cx%3D%22125.3%22%20cy%3D%22171.1%22%20rx%3D%2217.64%22%20ry%3D%228.4%22%20transform%3D%22rotate%28-30%20125.3%20171.1%29%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%3Cpath%20d%3D%22M250%20138.48%20Q263.8%20173.9%20291.4%20190%20Q263.8%20206.1%20250%20241.52%20Q236.2%20206.1%20208.6%20190%20Q236.2%20173.9%20250%20138.48Z%22%20fill%3D%22url%28%23g4%29%22%20stroke%3D%22rgba%2840%2C0%2C10%2C.3%29%22%20stroke-width%3D%223%22/%3E%3Cellipse%20cx%3D%22233.9%22%20cy%3D%22169.3%22%20rx%3D%2219.32%22%20ry%3D%229.200000000000001%22%20transform%3D%22rotate%28-30%20233.9%20169.3%29%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%3Cpolygon%20points%3D%22379.9%2C220.1%20345.0%2C240.3%20310.1%2C220.1%20310.1%2C179.9%20345.0%2C159.7%20379.9%2C179.9%22%20fill%3D%22url%28%23g3%29%22%20stroke%3D%22rgba%2840%2C0%2C10%2C.3%29%22%20stroke-width%3D%223%22/%3E%3Cellipse%20cx%3D%22331.7%22%20cy%3D%22182.9%22%20rx%3D%2215.959999999999999%22%20ry%3D%227.6000000000000005%22%20transform%3D%22rotate%28-30%20331.7%20182.9%29%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%22200%22%20r%3D%2232%22%20fill%3D%22url%28%23g1%29%22%20stroke%3D%22rgba%2840%2C0%2C10%2C.3%29%22%20stroke-width%3D%223%22/%3E%3Cellipse%20cx%3D%2248.8%22%20cy%3D%22185.6%22%20rx%3D%2213.44%22%20ry%3D%226.4%22%20transform%3D%22rotate%28-30%2048.8%20185.6%29%22%20fill%3D%22rgba%28255%2C255%2C255%2C.85%29%22/%3E%3Cpath%20d%3D%22M160%2031%20Q161.35%2038.65%20169%2040%20Q161.35%2041.35%20160%2049%20Q158.65%2041.35%20151%2040%20Q158.65%2038.65%20160%2031Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M370%2053%20Q371.05%2058.95%20377%2060%20Q371.05%2061.05%20370%2067%20Q368.95%2061.05%20363%2060%20Q368.95%2058.95%20370%2053Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M30%20114%20Q30.9%20119.1%2036%20120%20Q30.9%20120.9%2030%20126%20Q29.1%20120.9%2024%20120%20Q29.1%20119.1%2030%20114Z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M200%20242%20Q201.2%20248.8%20208%20250%20Q201.2%20251.2%20200%20258%20Q198.8%20251.2%20192%20250%20Q198.8%20248.8%20200%20242Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E" alt=""><span class="tag">🍬 60 bölüm</span></div>
++      <div class="btns"><a class="play g" href="/akide">▶ OYNA</a></div>
++    </div></div>
+   </div>
+@@ -414,2 +419,35 @@ body.t-kardan .cards .bgb{opacity:.3}
+ .cards .kolaj .kp b.rb{display:block!important;width:100%;text-align:center;color:#fff!important;border-radius:6px;padding:2px 0 3px;margin-top:2px;font-size:12px;letter-spacing:.6px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
++
++/* Candy Burst: dikey telefonda Tavla gibi en altta geniş kart */
++@media (orientation:portrait) and (max-width:900px){
++  body.ym:not(.t-vitrin) .cards{grid-template-rows:.72fr 1.12fr 1.12fr .72fr .72fr!important}
++  body.ym:not(.t-vitrin) .cards>.card.akide{grid-column:1/3!important;order:10}
++  body.ym:not(.t-vitrin) .cards>.card.akide .art>img{left:25%!important;right:25%!important;top:12px!important;bottom:12px!important;width:50%!important;height:calc(100% - 24px)!important;border-radius:14px}
++  body.ym:not(.t-vitrin) .cards>.card.akide .ttl,body.ym:not(.t-vitrin) .cards>.card.akide .sub{right:74%} }
++body.t-vitrin.ym .cards{grid-template-columns:repeat(6,minmax(0,1fr))!important}
++
++/* ===== Netflix tarzı ana menü ===== */
++body.nfm .cards{display:none!important}
++#nf{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(14px + var(--safe-b,0px))}
++.nfo{position:relative;display:block;height:168px;margin:2px 2px 14px;border-radius:24px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff6fae,#8a5cff);box-shadow:0 10px 24px rgba(0,0,0,.4)}
++.nfoa{position:absolute;right:0;top:0;bottom:0;width:58%}.nfoa img{width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
++.nfot{position:absolute;left:16px;bottom:14px;right:40%;display:flex;flex-direction:column;align-items:flex-start}
++.nfot em{font-style:normal;background:#fff;color:#ff4f9a;font-weight:900;font-size:12px;border-radius:8px;padding:2px 8px}
++.nfot b{font-size:25px;font-weight:900;line-height:1.05;margin-top:6px;text-shadow:0 2px 6px rgba(0,0,0,.25)}
++.nfot small{font-size:13px;font-weight:700;opacity:.95;margin-top:3px}
++.nfoy{margin-top:9px;background:#fff;color:#8a2be2;font-weight:900;border-radius:999px;padding:8px 18px;font-size:15px}
++.nfs h3{margin:4px 4px 8px;font-size:18px;font-weight:900;color:#fff;letter-spacing:.2px}
++.nfr{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:0 4px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none}
++.nfr::-webkit-scrollbar{display:none}
++.nfk{position:relative;flex:0 0 112px;height:142px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(160deg,var(--a),var(--b));box-shadow:0 6px 14px rgba(0,0,0,.35);scroll-snap-align:start;display:flex;flex-direction:column}
++.nfk:active{transform:scale(.96)}
++.nfa{display:flex;align-items:center;justify-content:center;margin:7px 7px 0;height:76px;border-radius:13px;background:#fff;overflow:hidden}
++.nfa svg,.nfa img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
++.nfa.tam img{object-fit:cover}
++.nfk b{display:block;margin:6px 7px 0;font-size:13.5px;font-weight:900;line-height:1.1;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.nfk small{display:block;margin:2px 8px 0;font-size:11.5px;font-weight:700;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++.nfk i{position:absolute;right:6px;top:58px;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#5fe08e,#13723a);box-shadow:0 3px 8px rgba(0,0,0,.35)}
++.nfk i::before{content:'▶';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-style:normal}
++@media (min-width:700px) and (min-height:600px){ .nfk{flex-basis:140px;height:168px} .nfa{height:98px} .nfk i{top:80px} .nfo{height:200px} }
++@media (max-height:520px){ .nfo{height:124px} .nfot b{font-size:22px} .nfoy{padding:6px 14px;font-size:14px;margin-top:6px} .nfoa{width:45%} }
+ </style>
+@@ -523,3 +561,3 @@ body.t-kardan .cards .bgb{opacity:.3}
+     var m=r.me, h='<div class="sheet" style="background:#fffdf8;color:#3b2a1d;border-radius:20px;padding:18px;border:3px solid #c99a3e;margin:auto;max-width:420px">';
+-    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Oyunlarının ortalaması: '+ov.pts+' puan'+(ov.next?' · '+ov.nextName+' için '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo','blok'].filter(function(g){return G[g];}).map(function(g){ var x=G[g]; return '<tr><td><b>'+({okey:'🀄 Okey',tavla:'🎲 Tavla',tombala:'🎱 Tombala',batak:'🃏 Batak',pisti:'🃏 Pişti',yedili:'🃏 Pis Yedili',bilardo:'🎱 Bilardo',blok:'🧱 Blok Patlat',dama:'⚫ Dama',mangala:'🪨 Mangala',kizma:'🎲 Kızma Birader',solitaire:'🃏 Solitaire'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan · '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' için '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puanı ayrı tutulur. Ana menüdeki unvan, oynadığın oyunların puan ortalamasıdır.</div>';
++    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Oyunlarının ortalaması: '+ov.pts+' puan'+(ov.next?' · '+ov.nextName+' için '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo','blok'].filter(function(g){return G[g];}).map(function(g){ var x=G[g]; return '<tr><td><b>'+({okey:'🀄 Okey',tavla:'🎲 Tavla',tombala:'🎱 Tombala',batak:'🃏 Batak',pisti:'🃏 Pişti',yedili:'🃏 Pis Yedili',bilardo:'🎱 Bilardo',blok:'🧱 Blok Patlat',dama:'⚫ Dama',mangala:'🪨 Mangala',kizma:'🎲 Kızma Birader',solitaire:'🃏 Solitaire',akide:'🍬 Candy Burst'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan · '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' için '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puanı ayrı tutulur. Ana menüdeki unvan, oynadığın oyunların puan ortalamasıdır.</div>';
+     h+='<div class="lvl">'+r.levels.map(function(l){ return '<span>'+l.icon+' '+l.name+' '+l.min+'+</span>'; }).join('')+'</div>';
+@@ -548,2 +586,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+   return h+'</svg>'; }
++    function solSvg(){ var h='<svg viewBox="20 20 360 270" xmlns="http://www.w3.org/2000/svg">', K=[['K','S'],['Q','H'],['J','C'],['10','D'],['9','S']];
++      [0,1,2,3].forEach(function(c){ var n=2+c; for(var i=0;i<n;i++){ var x=40+c*86, y=30+i*34, yuz=i>=n-2-(c%2), k=K[(c+i)%5], red=k[1]==='H'||k[1]==='D';
++        h+= yuz ? '<rect x="'+x+'" y="'+y+'" width="70" height="100" rx="8" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="'+(x+8)+'" y="'+(y+24)+'" font-family="Georgia,serif" font-weight="700" font-size="22" fill="'+(red?'#c8102e':'#1d1d1d')+'">'+k[0]+'</text><path d="'+SP[k[1]]+'" transform="translate('+(x+44)+' '+(y+8)+') scale(.2)" fill="'+(red?'#c8102e':'#1d1d1d')+'"/>'
++          : '<rect x="'+x+'" y="'+y+'" width="70" height="100" rx="8" fill="#b3263a" stroke="#fff" stroke-width="3"/>'; } });
++      return h+'</svg>'; }
+     var KJ = window.__AO_KAT || {};
+@@ -552,3 +595,3 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+       { kart: 1, oy: [KJ.blok, KJ.dama, KJ.mangala], ad: ['BLOK PATLAT','DAMA','MANGALA'], yk: [0,0,0] },
+-      { kart: 4, oy: [fanSvg([['A','S'],['K','H'],['Q','D'],['J','C'],['10','S']],'S'), '<svg viewBox="112 14 250 220" xmlns="http://www.w3.org/2000/svg"><g transform="translate(165 165) rotate(-14)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(180 160) rotate(-5)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(195 158) rotate(6)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(232 150) rotate(12)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-32" y="-31" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#c8102e">J</text><path d="'+SP.H+'" transform="translate(-32 -26) scale(.15)" fill="#c8102e"/><path d="'+SP.H+'" transform="translate(-7 7) scale(.42)" fill="#c8102e"/></g><g transform="translate(305 70) rotate(-10)"><path d="M0-48 12-16 46-22 22 4 36 36 0 20-36 36-22 4-46-22-12-16Z" fill="#ffd23f" stroke="#c98d22" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="17" fill="#8a1a2c">PİŞTİ</text></g></svg>', '<svg viewBox="96 32 270 210" xmlns="http://www.w3.org/2000/svg"><g transform="translate(160 165) rotate(-10)"><rect x="-48" y="-68" width="96" height="136" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-41" y="-44" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#1d1d1d">7</text><path d="'+SP.S+'" transform="translate(-41 -39) scale(.15)" fill="#1d1d1d"/><path d="'+SP.S+'" transform="translate(2 20) scale(.42)" fill="#1d1d1d"/></g><g transform="translate(225 160) rotate(8)"><rect x="-48" y="-68" width="96" height="136" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-41" y="-44" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#c8102e">7</text><path d="'+SP.D+'" transform="translate(-41 -39) scale(.15)" fill="#c8102e"/><path d="'+SP.D+'" transform="translate(2 20) scale(.42)" fill="#c8102e"/></g><g transform="translate(318 78)"><circle r="40" fill="#e2463a" stroke="#fff" stroke-width="5"/><text y="13" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="34" fill="#fff">+3</text></g></svg>'], ad: ['BATAK','PİŞTİ','PİS YEDİLİ'], yk: [0,0,0] },
++      { kart: 4, oy: [fanSvg([['A','S'],['K','H'],['Q','D'],['J','C'],['10','S']],'S'), '<svg viewBox="112 14 250 220" xmlns="http://www.w3.org/2000/svg"><g transform="translate(165 165) rotate(-14)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(180 160) rotate(-5)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(195 158) rotate(6)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#b3263a" stroke="#fff" stroke-width="3"/><rect x="-31" y="-47" width="62" height="94" rx="6" fill="none" stroke="#f2c55a" stroke-width="2"/><path d="M-31 -47L31 47M31 -47L-31 47" stroke="#f2c55a" stroke-opacity=".5" stroke-width="2"/></g><g transform="translate(232 150) rotate(12)"><rect x="-39" y="-55" width="78" height="110" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-32" y="-31" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#c8102e">J</text><path d="'+SP.H+'" transform="translate(-32 -26) scale(.15)" fill="#c8102e"/><path d="'+SP.H+'" transform="translate(-7 7) scale(.42)" fill="#c8102e"/></g><g transform="translate(305 70) rotate(-10)"><path d="M0-48 12-16 46-22 22 4 36 36 0 20-36 36-22 4-46-22-12-16Z" fill="#ffd23f" stroke="#c98d22" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="17" fill="#8a1a2c">PİŞTİ</text></g></svg>', '<svg viewBox="96 32 270 210" xmlns="http://www.w3.org/2000/svg"><g transform="translate(160 165) rotate(-10)"><rect x="-48" y="-68" width="96" height="136" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-41" y="-44" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#1d1d1d">7</text><path d="'+SP.S+'" transform="translate(-41 -39) scale(.15)" fill="#1d1d1d"/><path d="'+SP.S+'" transform="translate(2 20) scale(.42)" fill="#1d1d1d"/></g><g transform="translate(225 160) rotate(8)"><rect x="-48" y="-68" width="96" height="136" rx="9" fill="#fffdf6" stroke="#9c8a5c" stroke-width="2"/><text x="-41" y="-44" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#c8102e">7</text><path d="'+SP.D+'" transform="translate(-41 -39) scale(.15)" fill="#c8102e"/><path d="'+SP.D+'" transform="translate(2 20) scale(.42)" fill="#c8102e"/></g><g transform="translate(318 78)"><circle r="40" fill="#e2463a" stroke="#fff" stroke-width="5"/><text y="13" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="34" fill="#fff">+3</text></g></svg>', solSvg()], ad: ['BATAK','PİŞTİ','PİS YEDİLİ','SOLITAIRE'], yk: [0,0,0,0] },
+       { kart: 5, oy: ['<img src="/img/bil8.jpg" alt="">', '<img src="/img/bil3.jpg" alt="">'], ad: ['8 TOP','3 TOP'], yk: [0,0] }
+@@ -558,5 +601,41 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+       var k = document.createElement('div'); k.className = 'kolaj'; k.dataset.n = L.oy.length;
+-      var RENK = L.kart === 4 ? ['#b3263a', '#1f8a4a', '#24345e'] : L.kart === 5 ? ['#1f8a4a', '#1f5fb8'] : null; /* İskambil: her oyun kendi renginde, adı belirgin */
++      var RENK = L.kart === 4 ? ['#b3263a', '#1f8a4a', '#24345e', '#0f7a4a'] : L.kart === 5 ? ['#1f8a4a', '#1f5fb8'] : null; /* İskambil: her oyun kendi renginde, adı belirgin */
+       k.innerHTML = L.oy.map(function(h, i){ return h ? '<div class="kp' + (L.yk[i] ? ' yk' : '') + '"><div class="kr">' + h + '</div><b' + (RENK ? ' class="rb" style="background:' + RENK[i] + '"' : '') + '>' + L.ad[i] + '</b>' + (L.yk[i] ? '<i>Yakında</i>' : '') + '</div>' : ''; }).join('');
+       art.classList.add('kol'); art.appendChild(k); });
++
++    /* ===== Netflix tarzı ana menü: öne çıkan oyun + yana kayan sıralar (eski kartlar gizli durur) ===== */
++    (function(){
++      var ISK = (LIST.filter(function(L){ return L.kart === 4; })[0] || { oy:[] }).oy, AKIDE = document.querySelector('.akideK .art img');
++      var img = function(u){ return '<img src="' + u + '" alt="">'; };
++      var O = {
++        okey:    { ad:'Okey', alt:'Klasik · Renkli · 101', git:'/okey', r:'#24418f,#0f1f4d', a:img('/img/u_okey2.jpg?v=3'), tam:1 },
++        tavla:   { ad:'Tavla', alt:'Mars · Online', git:'/tavla', r:'#6b3d17,#2a1606', a:img('/img/u_tavla.jpg'), tam:1 },
++        tombala: { ad:'Tombala', alt:'Ailece çekiliş', git:'/tombala', r:'#1f8a50,#0b4226', a:img('/img/u_tombala.jpg'), tam:1 },
++        akide:   { ad:'Candy Burst', alt:'60 bölüm', git:'/akide', r:'#ff6fae,#8a5cff', a:img(AKIDE ? AKIDE.getAttribute('src') : ''), tam:1 },
++        kizma:   { ad:'Kızma Birader', alt:'2–6 kişi', git:'/kizma', r:'#c0392b,#5a0f0f', a:KJ.kizma || '' },
++        batak:   { ad:'Batak', alt:'Koz Maça · İhale', git:'/iskambil', r:'#8a1a2c,#3d0c16', a:ISK[0] || '' },
++        pisti:   { ad:'Pişti', alt:'Vale topla', git:'/pisti', r:'#1f8a4a,#0b3d20', a:ISK[1] || '' },
++        yedili:  { ad:'Pis Yedili', alt:'7 çektir', git:'/yedili', r:'#24345e,#0e1530', a:ISK[2] || '' },
++        sol:     { ad:'Solitaire', alt:'Klasik · Örümcek', git:'/solitaire', r:'#0f7a4a,#063a22', a:ISK[3] || '' },
++        bilardo: { ad:'Bilardo', alt:'8 Top · 3 Top', git:'/bilardo', r:'#13703c,#062a16', a:img('/img/bil8.jpg'), tam:1 },
++        blok:    { ad:'Blok Patlat', alt:'Tek kişilik', git:'/blok', r:'#6b3d17,#2a1606', a:KJ.blok || '' },
++        dama:    { ad:'Dama', alt:'Türk daması', git:'/dama', r:'#7a4a20,#2a1606', a:KJ.dama || '' },
++        mangala: { ad:'Mangala', alt:'Zekâ oyunu', git:'/mangala', r:'#8a5a2a,#3a2410', a:KJ.mangala || '' }
++      };
++      var SIRA = [
++        ['🕘 Son oynadıkların', null],
++        ['👨‍👩‍👧 Aileyle online', ['okey','tavla','batak','pisti','yedili','kizma','tombala','bilardo','dama','mangala']],
++        ['🃏 Kart oyunları', ['okey','batak','pisti','yedili','sol']],
++        ['🎲 Masa ve şans', ['tavla','tombala','kizma','dama','mangala','bilardo']],
++        ['🙂 Tek kişilik', ['akide','blok','sol']]
++      ];
++      var son = []; try { son = JSON.parse(localStorage.getItem('ao_son') || '[]').filter(function(k){ return O[k]; }); } catch(e){}
++      if (!son.length) son = ['okey','tavla','akide','kizma'];
++      var kart = function(k){ var o = O[k], r = o.r.split(','); return '<a class="nfk" href="' + o.git + '" data-k="' + k + '" style="--a:' + r[0] + ';--b:' + r[1] + '"><span class="nfa' + (o.tam ? ' tam' : '') + '">' + o.a + '</span><b>' + o.ad + '</b><small>' + o.alt + '</small><i></i></a>'; };
++      var h = '<a class="nfo" href="/akide" data-k="akide"><span class="nfoa">' + O.akide.a + '</span><span class="nfot"><em>YENİ</em><b>Candy Burst</b><small>60 bölüm · 6 dünya · günlük ödül</small><span class="nfoy">▶ Oyna</span></span></a>';
++      SIRA.forEach(function(S){ var L = S[1] || son; h += '<div class="nfs"><h3>' + S[0] + '</h3><div class="nfr">' + L.map(kart).join('') + '</div></div>'; });
++      var nf = document.createElement('div'); nf.id = 'nf'; nf.innerHTML = h;
++      var cards = document.querySelector('.cards'); if (cards && cards.parentNode){ cards.parentNode.insertBefore(nf, cards.nextSibling); document.body.classList.add('nfm'); }
++      nf.addEventListener('click', function(e){ var a = e.target.closest('[data-k]'); if (!a) return; var k = a.dataset.k; son = [k].concat(son.filter(function(x){ return x !== k; })).slice(0, 6); try { localStorage.setItem('ao_son', JSON.stringify(son)); } catch(x){} });
++    })();
+     function diz(){ document.querySelectorAll('.kolaj').forEach(function(k){ var n = k.children.length, r = k.getBoundingClientRect(); if (!r.width || !r.height) return;
+@@ -588,3 +667,3 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+   (function(){ document.body.classList.add('ym'); var cs=[].slice.call(document.querySelectorAll('.cards .card')), box=document.querySelector('.cards');
+-    var R={ '#sans':['linear-gradient(160deg,#1f8a50,#0b4226)','#36c46e'], '#masa':['linear-gradient(160deg,#6b3d17,#2a1606)','#c47a3e'], '/tavla':['linear-gradient(160deg,#5a3312,#24140a)','#c47a3e'], '/okey':['linear-gradient(160deg,#24418f,#0f1f4d)','#4a8fe8'], '/iskambil':['linear-gradient(160deg,#8a1a2c,#3d0c16)','#d24a5c'], '/bilardo':['linear-gradient(160deg,#13703c,#062a16)','#2fae66'] };
++    var R={ '#sans':['linear-gradient(160deg,#1f8a50,#0b4226)','#36c46e'], '#masa':['linear-gradient(160deg,#6b3d17,#2a1606)','#c47a3e'], '/tavla':['linear-gradient(160deg,#5a3312,#24140a)','#c47a3e'], '/okey':['linear-gradient(160deg,#24418f,#0f1f4d)','#4a8fe8'], '/iskambil':['linear-gradient(160deg,#8a1a2c,#3d0c16)','#d24a5c'], '/bilardo':['linear-gradient(160deg,#13703c,#062a16)','#2fae66'], '/akide':['linear-gradient(160deg,#ff6fae,#8a5cff)','#ffb3d6'] };
+     cs.forEach(function(c){ var a=c.querySelector('.btns a'), h=a?a.getAttribute('href'):''; var r=R[h]; if(r){ c.style.setProperty('--kc',r[0]); c.style.setProperty('--ka',r[1]); }
+@@ -592,3 +671,3 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+       if(im && !kol){ var b=document.createElement('div'); b.className='bgb'; b.style.backgroundImage='url('+im.getAttribute('src')+')'; c.querySelector('.inner').insertBefore(b,c.querySelector('.inner').firstChild); }
+-      if(h==='/tavla') c.classList.add('tavla');
++      if(h==='/tavla') c.classList.add('tavla'); if(h==='/akide') c.classList.add('akide');
+       if(h==='/okey'){ c.classList.add('okey'); box.insertBefore(c,box.firstChild); art.classList.add('okz0'); var z=document.createElement('div'); z.className='okz'; art.appendChild(z); }
+diff --git a/src/ranks.js b/src/ranks.js
+index 0b2e0a3..af18e6b 100644
+--- a/src/ranks.js
++++ b/src/ranks.js
+@@ -21,3 +21,3 @@ const key = (name) => String(name || '').trim().toLocaleLowerCase('tr').replace(
+ // Puan HER OYUN İÇİN AYRI tutulur: g.okey, g.tavla, g.batak … (eski tek puan, kazanılan oyun sayısına göre bölünüp taşınır)
+-const GAMES = ['okey', 'tavla', 'tombala', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire'];
++const GAMES = ['okey', 'tavla', 'tombala', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire', 'akide'];
+ const nz = (v) => Math.max(0, Math.min(1e6, parseInt(v, 10) || 0));
+diff --git a/src/server.js b/src/server.js
+index 34ffedd..a7bb7fe 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -32,2 +32,3 @@ const BLOK_PAGE = require('./blok.html');
+ const IK = require('./ikiliserver.js'); // Dama ve Mangala online masaları
++const AKS = require('./akideserver.js'); // Candy Burst: harita, sıralama, haftalık yarışma, can gönderme
+ const KZ = require('./kizmaserver.js'); // Kızma Birader online masaları (2–6 kişi)
+@@ -37,4 +38,7 @@ const KIZMA_PAGE = require('./kizma.html');
+ const SOL_PAGE = require('./solitaire.html');
++const AKIDE_PAGE = require('./seker1.txt') + require('./seker2.txt') + require('./seker3.txt'); /* Candy Burst sayfası (kaynak/seker.html'den parçalanır) */
+ const MODELLER = require('./modeller.js'); // Kızma Birader figürleri
+ const MODEL_BUF = {}; for (const k of Object.keys(MODELLER)) MODEL_BUF[k] = Buffer.from(MODELLER[k], 'base64');
++const MUZIK = require('./muzik.js'); // Candy Burst müzikleri (src/muzik/*.mp3, CC0)
++const MUZIK_BUF = {}; for (const k of Object.keys(MUZIK)) MUZIK_BUF[k] = Buffer.from(MUZIK[k], 'base64');
+ const IKILIJS = require('./ikili.js.txt');
+@@ -92,3 +96,3 @@ function swKod() {
+   const L = {};
+-  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/bilardo': BILARDO_PAGE, '/blok': BLOK_PAGE, '/dama': DAMA_PAGE, '/mangala': MANGALA_PAGE, '/kizma': KIZMA_PAGE, '/solitaire': SOL_PAGE, '/ikili.js': IKILIJS, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
++  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/bilardo': BILARDO_PAGE, '/blok': BLOK_PAGE, '/dama': DAMA_PAGE, '/mangala': MANGALA_PAGE, '/kizma': KIZMA_PAGE, '/solitaire': SOL_PAGE, '/akide': AKIDE_PAGE, '/ikili.js': IKILIJS, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
+   for (const [k, v] of Object.entries(dosya)) L[k] = h(v);
+@@ -412,4 +416,4 @@ const server = http.createServer(async (req, res) => {
+   try {
+-    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/yonetici' || p === '/yonetim')) {
+-      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
++    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/akide' || p === '/yonetici' || p === '/yonetim')) {
++      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/akide' ? AKIDE_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
+     }
+@@ -471,2 +475,7 @@ const server = http.createServer(async (req, res) => {
+     if (req.method === 'GET' && p === '/ikili.js') return sendC(req, res, JS, IKILIJS);
++    { const m = /^\/muzik\/([\w-]+)\.mp3$/.exec(p); if ((req.method === 'GET' || req.method === 'HEAD') && m) { const buf = MUZIK_BUF[m[1].toLowerCase()]; if (!buf) { res.writeHead(404); return res.end(); }
++      const rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || ''), N = buf.length; let a = 0, z = N - 1, kod = 200;
++      if (rg){ if (rg[1]) a = +rg[1]; if (rg[2]) z = Math.min(N - 1, +rg[2]); if (!rg[1] && rg[2]) { a = Math.max(0, N - +rg[2]); z = N - 1; } kod = 206; }
++      const h = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', 'Content-Length': z - a + 1 }; if (kod === 206) h['Content-Range'] = 'bytes ' + a + '-' + z + '/' + N;
++      res.writeHead(kod, h); return res.end(req.method === 'HEAD' ? undefined : buf.subarray(a, z + 1)); } }
+     { const m = /^\/model\/(\w+)\.glb$/.exec(p); if (req.method === 'GET' && m && MODEL_BUF[m[1]]) { res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Cache-Control': 'public, max-age=604800', 'Content-Length': MODEL_BUF[m[1]].length }); return res.end(MODEL_BUF[m[1]]); } }
+@@ -581,3 +590,3 @@ const server = http.createServer(async (req, res) => {
+     if (p === '/api/blok/rekor') return json(res, 200, { ok: RK.blokKaydet(b.ad, b.p), rekor: RK.blokRekor() });
+-    if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
++    if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire', 'akide'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
+     if (p === '/api/rank/yerel') { // internetsiz (telefonda) kazanılan puanlar internet gelince buraya gelir
+@@ -588,3 +597,3 @@ const server = http.createServer(async (req, res) => {
+           const id = String((x && x.id) || '').slice(0, 40); if (!id) continue; al.push(id);
+-          if (!izin || YEREL_ID.has(id) || !['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire'].includes(x.g)) continue;
++          if (!izin || YEREL_ID.has(id) || !['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire', 'akide'].includes(x.g)) continue;
+           YEREL_ID.add(id); if (YEREL_ID.size > 5000) YEREL_ID.delete(YEREL_ID.values().next().value);
+@@ -659,2 +668,9 @@ const server = http.createServer(async (req, res) => {
+     { const m = /^\/api\/kizma\/(\w+)$/.exec(p); if (m) return KZ.api(m[1], b, res, json); }
++    if (p.startsWith('/api/akide/')) { await AKS.ready; const ne = p.slice(11), nm = cleanName(b.ad), izin = !!nm && NM.ok(nm, b.dev) && !ADM.engelli(nm, b.dev);
++      if (ne === 'durum') return json(res, 200, AKS.durum(izin ? nm : null));
++      if (ne === 'bolum') return json(res, 200, { liste: AKS.bolumListe(b.b) });
++      if (!izin) return json(res, 403, { error: NM.MSG });
++      if (ne === 'kaydet') return json(res, 200, AKS.kaydet(Object.assign({}, b, { ad: nm })));
++      if (ne === 'can') return json(res, 200, AKS.canGonder(Object.assign({}, b, { ad: nm })));
++      return json(res, 404, { error: 'yok' }); }
+     if (p.startsWith('/api/call/')) return CALL.api(p.slice(10), b, res, json);
