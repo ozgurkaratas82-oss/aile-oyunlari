@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#8fd3ff">
-<title>Candy Burst</title>
+<title>Candy Burst — Aile Oyunları</title>
+<meta name="description" content="Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/akide">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Candy Burst — Aile Oyunları"><meta property="og:description" content="Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--mor:#4a2b6b;--pembe:#ff4f9a;--a1:#ff6fae;--a2:#b45cff;--kol:100vw;--kx:0px}
   html,body{margin:0;position:fixed;inset:0;overflow:hidden;font-family:"Nunito","Varela Round","Trebuchet MS",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;background:#b9c8ff;color:var(--mor)}
@@ -395,5 +399,3 @@ var SEKIL = {
   elmas: function(x, y){ return Math.abs(x)*.85 + Math.abs(y)*.7 <= 1.02; },
   kose: function(x, y){ return Math.abs(x) + Math.abs(y) < 1.6; },
   delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
-  ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
-  t: function(x, y){ return y > .35 || Math.abs(x) < .55; }

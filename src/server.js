@@ -54,7 +54,9 @@ const YONETIM_PAGE = require('./yonetim.html');
 const CALL = require('./callserver.js');
 const CALLJS = require('./call.js.txt');
 const TAVLA3D = require('./tavla3d.bundle.txt');
-const FSJS = require('./fs.txt');
+/* Sitenin adresi: kendi alan adı alınınca Render'da SITE_URL ayarı girilir (ör. https://aileoyunlari.com); girilmezse eski adres kullanılır */
+const ESKI_SITE = 'https://aile-oyunlari-vwp1.onrender.com', SITE = String(process.env.SITE_URL || ESKI_SITE).trim().replace(/\/+$/, ''), YENI_ADRES = SITE !== ESKI_SITE;
+const FSJS = require('./fs.txt').split('__AO_SITE__').join(YENI_ADRES ? SITE : '');
 const ROTJS = require('./rot.txt');
 const THREEJS = require('./three.bundle.txt'); // ortak 3D motoru (bütün 3D oyunlar bunu kullanır)
 const BATAKY = require('./batakyerel.bundle.txt'); // Batak: bilgisayara karşı oyun telefonun içinde
@@ -68,7 +70,9 @@ const CAYSES = String(require('./caylar.txt')).trim(); /* Özgür'ün kendi sesi
 const zlib = require('zlib');
 /* hızlı açılış: büyük dosyalar sıkıştırılıp (gzip) gönderilir; değişmeyen dosya telefonda saklanır, yeniden indirilmez (ETag) */
 const ZC = new Map();
+const YAC = new Map();
 function sendC(req, res, type, body) {
+  if (YENI_ADRES && typeof body === 'string' && /html|xml/.test(type)) { let y = YAC.get(body); if (!y) { y = body.split(ESKI_SITE).join(SITE); YAC.set(body, y); } body = y; }
   let z = ZC.get(body); if (!z) { const b = Buffer.from(body); z = { gz: zlib.gzipSync(b, { level: 9 }), raw: b, tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"' }; ZC.set(body, z); }
   const h = { 'Content-Type': type, 'Cache-Control': 'no-cache', 'ETag': z.tag, 'Vary': 'Accept-Encoding' };
   if (req.headers['if-none-match'] === z.tag) { res.writeHead(304, h); return res.end(); }
@@ -414,6 +418,11 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
+    /* Google ve diğer arama motorları için: robots.txt ve site haritası */
+    if (req.method === 'GET' && p === '/googlefed79104094cfde5.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('google-site-verification: googlefed79104094cfde5.html'); } /* Search Console sahiplik doğrulaması: kaldırma */
+    if (YENI_ADRES && req.method === 'GET' && (req.headers.host || '') === ESKI_SITE.replace('https://', '') && /bot|crawl|spider|slurp|facebookexternalhit|whatsapp/i.test(req.headers['user-agent'] || '') && !p.startsWith('/api/')) { res.writeHead(301, { Location: SITE + req.url }); return res.end(); }
+    if (req.method === 'GET' && p === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /yonetim\n\nSitemap: ' + SITE + '/sitemap.xml\n'); }
+    if (req.method === 'GET' && p === '/sitemap.xml') { res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + SITE + '/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>' + SITE + '/okey</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tavla</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/iskambil</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/pisti</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/yedili</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/solitaire</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/akide</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/kizma</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tombala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/bilardo</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/blok</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/dama</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/mangala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>\n'); }
     if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/akide' || p === '/yonetici' || p === '/yonetim')) {
       return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/akide' ? AKIDE_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
     }

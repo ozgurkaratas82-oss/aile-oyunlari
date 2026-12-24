@@ -1,3 +1,5 @@
+  ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
+  t: function(x, y){ return y > .35 || Math.abs(x) < .55; }
 };
 var SEKIL_AD = ['tam','kose','kalp','delik','kum','elmas','ada','t'];
 var TIPLER = ['topla','recel','buz','malzeme','ozel','recel','cikolata','malzeme','recel','ozel'];
@@ -397,4 +399,3 @@ async function karistir(){ yazi('Karıştır!'); await bekle(450);
     hepsi.forEach(function(k, i){ k.t = ts[i][0]; k.sp = ts[i][1]; }); if (!esles().length && hamleVar()) break; }
   await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
 
-/* =================== HEDEF, PUAN, BİTİŞ =================== */

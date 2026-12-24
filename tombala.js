@@ -1703,7 +1703,11 @@ var require_index = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="/rot.js"></script>
-<title>Y\u0131lba\u015F\u0131 Tombalas\u0131</title>
+<title>Tombala \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz online Tombala: ailece y\u0131lba\u015F\u0131 tombalas\u0131, kart\u0131n\u0131 al, \xE7ekili\u015Fe kat\u0131l.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/tombala">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Tombala \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Tombala: ailece y\u0131lba\u015F\u0131 tombalas\u0131, kart\u0131n\u0131 al, \xE7ekili\u015Fe kat\u0131l."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2736,7 +2740,12 @@ var require_home = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="/rot.js"></script>
-<title>Aile Oyunlar\u0131</title>
+<title>Aile Oyunlar\u0131 \u2014 Okey, Tavla, Batak, Tombala ve daha fazlas\u0131</title>
+<meta name="description" content="\xDCcretsiz T\xFCrk\xE7e aile oyunlar\u0131: Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Aile Oyunlar\u0131 \u2014 Okey, Tavla, Batak, Tombala ve daha fazlas\u0131"><meta property="og:description" content="\xDCcretsiz T\xFCrk\xE7e aile oyunlar\u0131: Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aile Oyunlar\u0131","url":"https://aile-oyunlari-vwp1.onrender.com/","inLanguage":"tr","description":"\xDCcretsiz T\xFCrk\xE7e aile oyunlar\u0131: Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna."}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3506,6 +3515,10 @@ var require_tavla = __commonJS({
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="/rot.js"></script>
 <title>Tavla \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz online Tavla: mars, bilgisayara kar\u015F\u0131 \xFC\xE7 zorluk ya da arkada\u015F\u0131nla online, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/tavla">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Tavla \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Tavla: mars, bilgisayara kar\u015F\u0131 \xFC\xE7 zorluk ya da arkada\u015F\u0131nla online, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tavla"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4457,6 +4470,10 @@ var require_okey = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Okey \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara kar\u015F\u0131 ya da ailenle, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/okey">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Okey \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara kar\u015F\u0131 ya da ailenle, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/okey"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <script src="/rot.js"></script><!-- Okey her zaman yatay: telefon dikey tutulsa da oyun yan d\xF6nm\xFC\u015F a\xE7\u0131l\u0131r; hangi yana yat\u0131r\u0131ld\u0131\u011F\u0131na g\xF6re d\xF6ner -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -8214,7 +8231,11 @@ var require_batak = __commonJS({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>\u0130skambil \u2014 Aile Oyunlar\u0131</title>
+<title>Batak ve \u0130skambil \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz iskambil oyunlar\u0131: Batak (koz ma\xE7a, ihaleli), Pi\u015Fti, Pis Yedili ve Solitaire. Bilgisayara kar\u015F\u0131 ya da online oyna.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/iskambil">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Batak ve \u0130skambil \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz iskambil oyunlar\u0131: Batak (koz ma\xE7a, ihaleli), Pi\u015Fti, Pis Yedili ve Solitaire. Bilgisayara kar\u015F\u0131 ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/iskambil"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <script src="/rot.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9390,6 +9411,10 @@ var require_pisti = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Pi\u015Fti \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz online Pi\u015Fti: 2 ki\u015Fi ya da 4 ki\u015Fi e\u015Fli. Bilgisayara kar\u015F\u0131 ya da ailenle oyna.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/pisti">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Pi\u015Fti \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Pi\u015Fti: 2 ki\u015Fi ya da 4 ki\u015Fi e\u015Fli. Bilgisayara kar\u015F\u0131 ya da ailenle oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/pisti"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <script src="/rot.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10550,6 +10575,10 @@ var require_yedili = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Pis Yedili \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da online.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/yedili">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Pis Yedili \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/yedili"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <script src="/rot.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11201,7 +11230,11 @@ var require_bilardo = __commonJS({
     module2.exports = `<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Bilardo</title>
+<title>Bilardo 8 Top ve 3 Top \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/bilardo">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Bilardo 8 Top ve 3 Top \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/bilardo"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a3a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff8e6;user-select:none;-webkit-user-select:none}
@@ -11682,7 +11715,11 @@ var require_blok = __commonJS({
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Blok Patlat</title>
+<title>Blok Patlat \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz Blok Patlat bulmaca oyunu: bloklar\u0131 yerle\u015Ftir, sat\u0131rlar\u0131 patlat, rekorunu k\u0131r.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/blok">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Blok Patlat \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz Blok Patlat bulmaca oyunu: bloklar\u0131 yerle\u015Ftir, sat\u0131rlar\u0131 patlat, rekorunu k\u0131r."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/blok"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#3e200c;background-size:cover;background-position:center bottom;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
   canvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;display:block}
@@ -12924,7 +12961,11 @@ var require_dama = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2a160a">
-<title>Dama</title>
+<title>Dama \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz T\xFCrk Damas\u0131: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda iki ki\u015Fi ya da online oyna.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/dama">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Dama \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz T\xFCrk Damas\u0131: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda iki ki\u015Fi ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/dama"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
 </head>
 <body>
@@ -13198,7 +13239,11 @@ var require_mangala = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2a160a">
-<title>Mangala</title>
+<title>Mangala \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz Mangala, geleneksel T\xFCrk zek\xE2 oyunu: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/mangala">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Mangala \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz Mangala, geleneksel T\xFCrk zek\xE2 oyunu: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/mangala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
 </head>
 <body>
@@ -13357,7 +13402,11 @@ var require_kizma = __commonJS({
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#123a24">
-<title>K\u0131zma Birader</title>
+<title>K\u0131zma Birader \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz K\u0131zma Birader: 2\u20136 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da ailenle online oyna.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/kizma">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="K\u0131zma Birader \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz K\u0131zma Birader: 2\u20136 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/kizma"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#123a24;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;position:fixed;inset:0}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -13946,7 +13995,11 @@ var require_solitaire = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0f5a33">
-<title>Solitaire</title>
+<title>Solitaire \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz Solitaire: Klasik (K\xE2\u011F\u0131t Fal\u0131) 1 ve 3 kart, \xD6r\xFCmcek 1, 2 ve 4 t\xFCr.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/solitaire">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Solitaire \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz Solitaire: Klasik (K\xE2\u011F\u0131t Fal\u0131) 1 ve 3 kart, \xD6r\xFCmcek 1, 2 ve 4 t\xFCr."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>
   :root{--cw:50px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
   html,body{margin:0;position:fixed;inset:0;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;color:#fff;
@@ -14332,7 +14385,11 @@ var require_seker1 = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#8fd3ff">
-<title>Candy Burst</title>
+<title>Candy Burst \u2014 Aile Oyunlar\u0131</title>
+<meta name="description" content="\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder.">
+<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/akide">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Candy Burst \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
 <style>
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--mor:#4a2b6b;--pembe:#ff4f9a;--a1:#ff6fae;--a2:#b45cff;--kol:100vw;--kx:0px}
   html,body{margin:0;position:fixed;inset:0;overflow:hidden;font-family:"Nunito","Varela Round","Trebuchet MS",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;background:#b9c8ff;color:var(--mor)}
@@ -14723,8 +14780,6 @@ var SEKIL = {
   elmas: function(x, y){ return Math.abs(x)*.85 + Math.abs(y)*.7 <= 1.02; },
   kose: function(x, y){ return Math.abs(x) + Math.abs(y) < 1.6; },
   delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
-  ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
-  t: function(x, y){ return y > .35 || Math.abs(x) < .55; }
 `;
   }
 });
@@ -14732,7 +14787,9 @@ var SEKIL = {
 // src/seker2.txt
 var require_seker2 = __commonJS({
   "src/seker2.txt"(exports2, module2) {
-    module2.exports = `};
+    module2.exports = `  ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
+  t: function(x, y){ return y > .35 || Math.abs(x) < .55; }
+};
 var SEKIL_AD = ['tam','kose','kalp','delik','kum','elmas','ada','t'];
 var TIPLER = ['topla','recel','buz','malzeme','ozel','recel','cikolata','malzeme','recel','ozel'];
 function bolumBilgi(i){
@@ -15131,7 +15188,6 @@ async function karistir(){ yazi('Kar\u0131\u015Ft\u0131r!'); await bekle(450);
     hepsi.forEach(function(k, i){ k.t = ts[i][0]; k.sp = ts[i][1]; }); if (!esles().length && hamleVar()) break; }
   await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
 
-/* =================== HEDEF, PUAN, B\u0130T\u0130\u015E =================== */
 `;
   }
 });
@@ -15139,7 +15195,8 @@ async function karistir(){ yazi('Kar\u0131\u015Ft\u0131r!'); await bekle(450);
 // src/seker3.txt
 var require_seker3 = __commonJS({
   "src/seker3.txt"(exports2, module2) {
-    module2.exports = `function hedefDus(k, t, n){ HD.forEach(function(h, i){ if (h.k===k && (k!=='renk' || h.t===t) && h.kalan > 0){ h.kalan = Math.max(0, h.kalan - n); var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (e){ e.classList.remove('vur'); void e.offsetWidth; e.classList.add('vur'); } } }); }
+    module2.exports = `/* =================== HEDEF, PUAN, B\u0130T\u0130\u015E =================== */
+function hedefDus(k, t, n){ HD.forEach(function(h, i){ if (h.k===k && (k!=='renk' || h.t===t) && h.kalan > 0){ h.kalan = Math.max(0, h.kalan - n); var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (e){ e.classList.remove('vur'); void e.offsetWidth; e.classList.add('vur'); } } }); }
 function hedefTamam(){ return HD.every(function(h){ return h.kalan <= 0; }); }
 function yildizSay(){ return Bb.y.filter(function(y){ return PUAN >= y; }).length; }
 function hedefResim(h){ return h.k==='renk' ? RES[h.t] : RES[h.k]; }
@@ -15871,6 +15928,7 @@ var require_yonetim = __commonJS({
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Y\xF6netici Paneli \u2014 Aile Oyunlar\u0131</title>
+<meta name="robots" content="noindex, nofollow">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#f4efe6;color:#2e2418;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 30px}
@@ -16273,7 +16331,21 @@ var require_tavla3d_bundle = __commonJS({
 // src/fs.txt
 var require_fs = __commonJS({
   "src/fs.txt"(exports2, module2) {
-    module2.exports = `/* Oyun sonu ekran\u0131 (b\xFCt\xFCn oyunlarda ayn\u0131): b\xFCy\xFCk kupa, kazanan\u0131n ad\u0131, s\u0131ralama. Kendili\u011Finden kapanmaz. */
+    module2.exports = `/* Yeni alan ad\u0131na ge\xE7i\u015F: sunucuda SITE_URL girilince eski adreste a\xE7\u0131lan sayfa, telefondaki oyun bilgilerini (isim, rekorlar, Candy Burst b\xF6l\xFCmleri, kay\u0131tl\u0131 oyunlar) yan\u0131na al\u0131p yeni adrese ge\xE7er.
+   Yeni adreste bilgiler bir kez yerine yaz\u0131l\u0131r ve sayfa yenilenir. Adres girilmediyse hi\xE7bir \u015Fey yapmaz. Y\xF6netici \u015Fifresi ta\u015F\u0131nmaz. */
+(function () {
+  var YENI = '__AO_SITE__', ESKI_H = 'aile-oyunlari-vwp1' + '.onrender.com';
+  if (!YENI || window !== window.top) return;
+  try {
+    var yh = new URL(YENI).host; if (yh === ESKI_H) return;
+    if (location.host === ESKI_H) { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k !== 'ao_admin') o[k] = localStorage.getItem(k); }
+      var pk = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); location.replace(YENI + location.pathname + location.search + '#aotasi=' + pk); return; }
+    if (location.host === yh && location.hash.indexOf('#aotasi=') === 0) { var v = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8)))));
+      history.replaceState(null, '', location.pathname + location.search);
+      if (!localStorage.getItem('ao_tasindi')) { Object.keys(v).forEach(function (k) { try { localStorage.setItem(k, v[k]); } catch (e) {} }); localStorage.setItem('ao_tasindi', '1'); location.reload(); } }
+  } catch (e) {}
+})();
+/* Oyun sonu ekran\u0131 (b\xFCt\xFCn oyunlarda ayn\u0131): b\xFCy\xFCk kupa, kazanan\u0131n ad\u0131, s\u0131ralama. Kendili\u011Finden kapanmaz. */
 window.AO_SONUC = function (o) { // o: { kazanan, ben, sira: [{ ad, puan, ben }], alt }
   var d = document; if (!d.getElementById('aoSonCss')) { var st = d.createElement('style'); st.id = 'aoSonCss';
     st.textContent = '.aoSon{text-align:center;margin:0 0 10px}.aoSon .kp{font-size:46px;line-height:1;animation:aoKp 1.2s ease-in-out infinite}@keyframes aoKp{50%{transform:scale(1.12) rotate(-6deg)}}' +
@@ -17430,7 +17502,10 @@ var YONETIM_PAGE = require_yonetim();
 var CALL = require_callserver();
 var CALLJS = require_call_js();
 var TAVLA3D = require_tavla3d_bundle();
-var FSJS = require_fs();
+var ESKI_SITE = "https://aile-oyunlari-vwp1.onrender.com";
+var SITE = String(process.env.SITE_URL || ESKI_SITE).trim().replace(/\/+$/, "");
+var YENI_ADRES = SITE !== ESKI_SITE;
+var FSJS = require_fs().split("__AO_SITE__").join(YENI_ADRES ? SITE : "");
 var ROTJS = require_rot();
 var THREEJS = require_three_bundle();
 var BATAKY = require_batakyerel_bundle();
@@ -17455,7 +17530,16 @@ var SWSRC = require_sw();
 var CAYSES = String(require_caylar()).trim();
 var zlib = require("zlib");
 var ZC = /* @__PURE__ */ new Map();
+var YAC = /* @__PURE__ */ new Map();
 function sendC(req, res, type, body2) {
+  if (YENI_ADRES && typeof body2 === "string" && /html|xml/.test(type)) {
+    let y = YAC.get(body2);
+    if (!y) {
+      y = body2.split(ESKI_SITE).join(SITE);
+      YAC.set(body2, y);
+    }
+    body2 = y;
+  }
   let z = ZC.get(body2);
   if (!z) {
     const b = Buffer.from(body2);
@@ -17999,6 +18083,22 @@ var server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const p = url.pathname;
   try {
+    if (req.method === "GET" && p === "/googlefed79104094cfde5.html") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      return res.end("google-site-verification: googlefed79104094cfde5.html");
+    }
+    if (YENI_ADRES && req.method === "GET" && (req.headers.host || "") === ESKI_SITE.replace("https://", "") && /bot|crawl|spider|slurp|facebookexternalhit|whatsapp/i.test(req.headers["user-agent"] || "") && !p.startsWith("/api/")) {
+      res.writeHead(301, { Location: SITE + req.url });
+      return res.end();
+    }
+    if (req.method === "GET" && p === "/robots.txt") {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" });
+      return res.end("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /yonetim\n\nSitemap: " + SITE + "/sitemap.xml\n");
+    }
+    if (req.method === "GET" && p === "/sitemap.xml") {
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=86400" });
+      return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + SITE + "/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>" + SITE + "/okey</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/tavla</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/iskambil</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/pisti</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/yedili</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/solitaire</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/akide</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/kizma</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/tombala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/bilardo</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/blok</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/dama</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>" + SITE + "/mangala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>\n");
+    }
     if (req.method === "GET" && (p === "/" || p === "/tombala" || p === "/tavla" || p === "/okey" || p === "/batak" || p === "/iskambil" || p === "/pisti" || p === "/yedili" || p === "/bilardo" || p === "/blok" || p === "/dama" || p === "/mangala" || p === "/kizma" || p === "/solitaire" || p === "/akide" || p === "/yonetici" || p === "/yonetim")) {
       return sendC(req, res, "text/html; charset=utf-8", p === "/" ? HOME : p === "/tavla" ? TAVLA_PAGE : p === "/okey" ? OKEY_PAGE : p === "/batak" || p === "/iskambil" ? BATAK_PAGE : p === "/pisti" ? PISTI_PAGE : p === "/yedili" ? YEDILI_PAGE : p === "/bilardo" ? BILARDO_PAGE : p === "/blok" ? BLOK_PAGE : p === "/dama" ? DAMA_PAGE : p === "/mangala" ? MANGALA_PAGE : p === "/kizma" ? KIZMA_PAGE : p === "/solitaire" ? SOL_PAGE : p === "/akide" ? AKIDE_PAGE : p === "/yonetim" ? YONETIM_PAGE : PAGE);
     }
