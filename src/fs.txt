@@ -12,6 +12,16 @@
       if (!localStorage.getItem('ao_tasindi')) { Object.keys(v).forEach(function (k) { try { localStorage.setItem(k, v[k]); } catch (e) {} }); localStorage.setItem('ao_tasindi', '1'); location.reload(); } }
   } catch (e) {}
 })();
+/* Bütün oyunlarda: ekran kararıp açılınca (ekran koruyucu, kilit) telefonun durdurduğu ya da kesintiye uğrattığı sesleri ilk dokunuşta yeniden aç.
+   Oyun bilerek durdurulduysa (⏸) dokunulmaz; ses kapalıysa oyunun kendi ayarı zaten çalmaz. */
+(function () {
+  if (window.__aoSesK) return; window.__aoSesK = 1; var L = [];
+  ['AudioContext', 'webkitAudioContext'].forEach(function (n) { var A = window[n]; if (!A) return; var Y = function () { var c = new (Function.prototype.bind.apply(A, [null].concat(Array.prototype.slice.call(arguments))))(); L.push(c); return c; }; Y.prototype = A.prototype; window[n] = Y; });
+  function ac() { try { if (window.AO_DUR && window.AO_DUR.durdu()) return; } catch (e) {} if (document.hidden) return;
+    L = L.filter(function (c) { return c.state !== 'closed'; }); L.forEach(function (c) { if (c.state !== 'running') { try { var p = c.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} } }); }
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (n) { window.addEventListener(n, ac, true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(ac, 300); });
+})();
 /* Oyun sonu ekranı (bütün oyunlarda aynı): büyük kupa, kazananın adı, sıralama. Kendiliğinden kapanmaz. */
 window.AO_SONUC = function (o) { // o: { kazanan, ben, sira: [{ ad, puan, ben }], alt }
   var d = document; if (!d.getElementById('aoSonCss')) { var st = d.createElement('style'); st.id = 'aoSonCss';

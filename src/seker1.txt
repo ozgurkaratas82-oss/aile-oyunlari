@@ -16,6 +16,7 @@
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   button{font-family:inherit;cursor:pointer;color:inherit}
   #aoBdB,#aoLdB{display:none!important}
+  .bcan{font-size:.78em;letter-spacing:0;opacity:.95;margin-left:4px;white-space:nowrap}.bcan2{display:inline-block;margin-top:5px;font-size:13px;font-weight:900;color:#e0457a}
   .yb{position:relative}.yb .nok{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e8233d;border:2px solid #fff;display:none}
   .yb{pointer-events:auto;flex:0 0 38px;width:38px;height:38px;border-radius:50%;border:0;font-size:17px;background:#fff;box-shadow:0 4px 12px rgba(90,60,160,.25);display:flex;align-items:center;justify-content:center;padding:0}
   .yb:active{transform:scale(.92)}
@@ -308,10 +309,14 @@ function renkli(x, R){
 function yildirim(x, t, R, yon){
   akide(x, t, R);
   x.save(); if (yon==='v') x.rotate(Math.PI/2);
-  x.shadowColor = '#fff'; x.shadowBlur = R*.5;
-  x.beginPath(); x.moveTo(-R*1.02,-R*.08); x.lineTo(-R*.35,-R*.34); x.lineTo(-R*.12,-R*.06); x.lineTo(R*.3,-R*.3); x.lineTo(R*.1,R*.02); x.lineTo(R*1.02,R*.08); x.lineTo(R*.35,R*.34); x.lineTo(R*.12,R*.06); x.lineTo(-R*.3,R*.3); x.lineTo(-R*.1,-R*.02); x.closePath();
-  var gr = x.createLinearGradient(0,-R*.35,0,R*.35); gr.addColorStop(0,'#fffbd8'); gr.addColorStop(.5,'#ffffff'); gr.addColorStop(1,'#ffe680'); x.fillStyle = gr; x.fill();
-  x.shadowBlur = 0; x.lineWidth = R*.05; x.strokeStyle = 'rgba(200,120,0,.75)'; x.stroke();
+  /* hangi yöne temizlediği belli olsun: boydan boya parlak şerit ve iki uçta ok */
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = R*.12; yuvar(x, -R*.98, -R*.24, R*1.96, R*.48, R*.24); x.fillStyle = 'rgba(255,255,255,.62)'; x.fill(); x.restore();
+  yuvar(x, -R*.98, -R*.24, R*1.96, R*.48, R*.24); x.lineWidth = R*.05; x.strokeStyle = 'rgba(70,30,0,.45)'; x.stroke();
+  [-1, 1].forEach(function(s){ x.beginPath(); x.moveTo(s*R*1.08, 0); x.lineTo(s*R*.72, -R*.3); x.lineTo(s*R*.72, R*.3); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.lineWidth = R*.06; x.strokeStyle = '#5a2a00'; x.lineJoin = 'round'; x.stroke(); });
+  /* kalın, koyu kenarlı şimşek */
+  x.beginPath(); x.moveTo(-R*.62,-R*.06); x.lineTo(-R*.2,-R*.42); x.lineTo(-R*.06,-R*.08); x.lineTo(R*.3,-R*.36); x.lineTo(R*.12,R*.02); x.lineTo(R*.62,R*.06); x.lineTo(R*.2,R*.42); x.lineTo(R*.06,R*.08); x.lineTo(-R*.3,R*.36); x.lineTo(-R*.12,-R*.02); x.closePath();
+  x.lineJoin = 'round'; x.lineWidth = R*.13; x.strokeStyle = '#5a2a00'; x.stroke();
+  var gr = x.createLinearGradient(0,-R*.4,0,R*.4); gr.addColorStop(0,'#fff6b0'); gr.addColorStop(.5,'#ffd400'); gr.addColorStop(1,'#ff9d00'); x.fillStyle = gr; x.shadowColor = '#fff3a0'; x.shadowBlur = R*.35; x.fill();
   x.restore(); }
 /* bomba: şekerin renginde, fitilli; çevresini patlatır */
 function bomba(x, t, R){ var C = RENK[t];
@@ -399,3 +404,14 @@ var SEKIL = {
   kum: function(x, y){ return Math.abs(x) <= .38 + .7*Math.abs(y); },
   elmas: function(x, y){ return Math.abs(x)*.85 + Math.abs(y)*.7 <= 1.02; },
   kose: function(x, y){ return Math.abs(x) + Math.abs(y) < 1.6; },
+  delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
+  ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
+  t: function(x, y){ return y > .35 || Math.abs(x) < .55; }
+};
+var SEKIL_AD = ['tam','kose','kalp','delik','kum','elmas','ada','t'];
+var TIPLER = ['topla','recel','buz','malzeme','ozel','recel','cikolata','malzeme','recel','ozel'];
+function bolumBilgi(i){
+  var w = Math.floor(i/10), j = i%10, R = tohumlu(1000 + i*7919), tip = TIPLER[j];
+  var B = { i:i, w:w, j:j, tip:tip, ozel: j===4 || j===9, renk: (w===0 && j<4) ? 5 : 6, sekil: i < 2 ? 'tam' : SEKIL_AD[(i*5 + w) % SEKIL_AD.length], buz:0, buz2:0, kafes:0, cik:0, recel:0, recel2:false, malz:0, hedef:[] };
+  var renkSec = function(n){ var a = [0,1,2,3,4,5].slice(0, B.renk); for (var k=a.length-1;k>0;k--){ var q = Math.floor(R()*(k+1)), t = a[k]; a[k] = a[q]; a[q] = t; } return a.slice(0, n); };
+  var zor = w*.12 + j*.015;
