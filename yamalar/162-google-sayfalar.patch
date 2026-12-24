@@ -1,0 +1,156 @@
+diff --git a/src/batak.html b/src/batak.html
+index c9b21a8..fe76694 100644
+--- a/src/batak.html
++++ b/src/batak.html
+@@ -5,3 +5,7 @@
+ <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+-<title>İskambil — Aile Oyunları</title>
++<title>Batak ve İskambil — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz iskambil oyunları: Batak (koz maça, ihaleli), Pişti, Pis Yedili ve Solitaire. Bilgisayara karşı ya da online oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/iskambil">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Batak ve İskambil — Aile Oyunları"><meta property="og:description" content="Ücretsiz iskambil oyunları: Batak (koz maça, ihaleli), Pişti, Pis Yedili ve Solitaire. Bilgisayara karşı ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/iskambil"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <script src="/rot.js"></script>
+diff --git a/src/bilardo.html b/src/bilardo.html
+index 39e81be..ebfa293 100644
+--- a/src/bilardo.html
++++ b/src/bilardo.html
+@@ -3,3 +3,7 @@
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+-<title>Bilardo</title>
++<title>Bilardo 8 Top ve 3 Top — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara karşı, aynı telefonda ya da online.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/bilardo">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Bilardo 8 Top ve 3 Top — Aile Oyunları"><meta property="og:description" content="Ücretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/bilardo"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <style>
+diff --git a/src/blok.html b/src/blok.html
+index 637df88..d785990 100644
+--- a/src/blok.html
++++ b/src/blok.html
+@@ -5,3 +5,7 @@
+ <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+-<title>Blok Patlat</title>
++<title>Blok Patlat — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz Blok Patlat bulmaca oyunu: blokları yerleştir, satırları patlat, rekorunu kır.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/blok">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Blok Patlat — Aile Oyunları"><meta property="og:description" content="Ücretsiz Blok Patlat bulmaca oyunu: blokları yerleştir, satırları patlat, rekorunu kır."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/blok"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <style>
+diff --git a/src/dama.html b/src/dama.html
+index 8024a95..b817556 100644
+--- a/src/dama.html
++++ b/src/dama.html
+@@ -6,3 +6,7 @@
+ <meta name="theme-color" content="#2a160a">
+-<title>Dama</title>
++<title>Dama — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz Türk Daması: bilgisayara karşı, aynı telefonda iki kişi ya da online oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/dama">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Dama — Aile Oyunları"><meta property="og:description" content="Ücretsiz Türk Daması: bilgisayara karşı, aynı telefonda iki kişi ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/dama"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
+diff --git a/src/index.html b/src/index.html
+index dcdc1b8..431756d 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -6,3 +6,7 @@
+ <script src="/rot.js"></script>
+-<title>Yılbaşı Tombalası</title>
++<title>Tombala — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/tombala">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Tombala — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+diff --git a/src/kizma.html b/src/kizma.html
+index 4e0efcd..68c34ef 100644
+--- a/src/kizma.html
++++ b/src/kizma.html
+@@ -4,3 +4,7 @@
+ <meta name="theme-color" content="#123a24">
+-<title>Kızma Birader</title>
++<title>Kızma Birader — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz Kızma Birader: 2–6 kişi, bilgisayara karşı ya da ailenle online oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/kizma">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Kızma Birader — Aile Oyunları"><meta property="og:description" content="Ücretsiz Kızma Birader: 2–6 kişi, bilgisayara karşı ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/kizma"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <style>
+diff --git a/src/mangala.html b/src/mangala.html
+index 4b8dd5c..e8a8257 100644
+--- a/src/mangala.html
++++ b/src/mangala.html
+@@ -6,3 +6,7 @@
+ <meta name="theme-color" content="#2a160a">
+-<title>Mangala</title>
++<title>Mangala — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz Mangala, geleneksel Türk zekâ oyunu: bilgisayara karşı, aynı telefonda ya da online.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/mangala">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Mangala — Aile Oyunları"><meta property="og:description" content="Ücretsiz Mangala, geleneksel Türk zekâ oyunu: bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/mangala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
+diff --git a/src/okey.html b/src/okey.html
+index ceb01eb..3b7fc0a 100644
+--- a/src/okey.html
++++ b/src/okey.html
+@@ -6,2 +6,6 @@
+ <title>Okey — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara karşı ya da ailenle, görüntülü konuşarak oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/okey">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Okey — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara karşı ya da ailenle, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/okey"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <script src="/rot.js"></script><!-- Okey her zaman yatay: telefon dikey tutulsa da oyun yan dönmüş açılır; hangi yana yatırıldığına göre döner -->
+diff --git a/src/pisti.html b/src/pisti.html
+index 393b53a..d94b24d 100644
+--- a/src/pisti.html
++++ b/src/pisti.html
+@@ -6,2 +6,6 @@
+ <title>Pişti — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz online Pişti: 2 kişi ya da 4 kişi eşli. Bilgisayara karşı ya da ailenle oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/pisti">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Pişti — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pişti: 2 kişi ya da 4 kişi eşli. Bilgisayara karşı ya da ailenle oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/pisti"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <script src="/rot.js"></script>
+diff --git a/src/solitaire.html b/src/solitaire.html
+index a1c5cb0..564fc39 100644
+--- a/src/solitaire.html
++++ b/src/solitaire.html
+@@ -6,3 +6,7 @@
+ <meta name="theme-color" content="#0f5a33">
+-<title>Solitaire</title>
++<title>Solitaire — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/solitaire">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Solitaire — Aile Oyunları"><meta property="og:description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <style>
+diff --git a/src/tavla.html b/src/tavla.html
+index 439842a..29e6bb1 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -7,2 +7,6 @@
+ <title>Tavla — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz online Tavla: mars, bilgisayara karşı üç zorluk ya da arkadaşınla online, görüntülü konuşarak oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/tavla">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Tavla — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tavla: mars, bilgisayara karşı üç zorluk ya da arkadaşınla online, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tavla"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <meta name="apple-mobile-web-app-capable" content="yes">
+diff --git a/src/yedili.html b/src/yedili.html
+index d4976f4..bc61c02 100644
+--- a/src/yedili.html
++++ b/src/yedili.html
+@@ -6,2 +6,6 @@
+ <title>Pis Yedili — Aile Oyunları</title>
++<meta name="description" content="Ücretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 kişi, bilgisayara karşı ya da online.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/yedili">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Pis Yedili — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 kişi, bilgisayara karşı ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/yedili"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+ <script src="/rot.js"></script>
+diff --git a/src/yonetim.html b/src/yonetim.html
+index f459483..6bf8af4 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -7,2 +7,3 @@
+ <title>Yönetici Paneli — Aile Oyunları</title>
++<meta name="robots" content="noindex, nofollow">
+ <style>
