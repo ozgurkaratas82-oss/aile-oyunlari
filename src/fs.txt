@@ -299,6 +299,7 @@ window.AO_ISIM = (function () {
     av.addEventListener('pointerdown', bas); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { av.addEventListener(ev, birak); }); av.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     av.style.webkitUserSelect = 'none'; av.style.webkitTouchCallout = 'none';
     try { new MutationObserver(function () { av.classList.toggle('aoYeni', !!(badge && badge.textContent && badge.textContent !== '0' && getComputedStyle(badge).display !== 'none')); }).observe(badge, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (x) {} }
+  window.AO_YON = { ac: function () { open(); } };
   function start() { css(); dilKur(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll(); gizliGiris();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); else clearTimeout(timer); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
@@ -882,14 +883,14 @@ window.AO_DAVET = (function () {
     D.addEventListener('visibilitychange', function () { if (D.hidden) durdur(); }); /* uygulamadan çıkınca kendiliğinden durur */
   }
   if (D.body) kur(); else D.addEventListener('DOMContentLoaded', kur);
-  window.AO_DUR = { durdur: durdur, devam: devam, durdu: function () { return dur; } };
+  window.AO_DUR = { durdur: durdur, devam: devam, durdu: function () { return dur; }, olur: function () { return olur(); } };
 })();
 
 /* ===== Her oyunun kendi liderler sıralaması: sağdaki 🏆 düğmesi, o oyunun en iyi 50 oyuncusu (herkes görür) ===== */
 (function () {
   if (window !== window.top) return;
   var YOL = location.pathname.replace(/\/$/, ''), O = { '/okey': ['okey', 'Okey'], '/tavla': ['tavla', 'Tavla'], '/iskambil': ['batak', 'Batak'], '/batak': ['batak', 'Batak'], '/pisti': ['pisti', 'Pişti'], '/yedili': ['yedili', 'Pis Yedili'],
-    '/bilardo': ['bilardo', 'Bilardo'], '/blok': ['blok', 'Blok Patlat'], '/dama': ['dama', 'Dama'], '/mangala': ['mangala', 'Mangala'], '/kizma': ['kizma', 'Kızma Birader'], '/solitaire': ['solitaire', 'Solitaire'], '/tombala': ['tombala', 'Tombala'] }[YOL];
+    '/bilardo': ['bilardo', 'Bilardo'], '/blok': ['blok', 'Blok Patlat'], '/dama': ['dama', 'Dama'], '/mangala': ['mangala', 'Mangala'], '/kizma': ['kizma', 'Kızma Birader'], '/solitaire': ['solitaire', 'Solitaire'], '/tombala': ['tombala', 'Tombala'], '/akide': ['akide', 'Candy Burst'] }[YOL];
   if (!O) return;
   var D = document, esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function css() { var st = D.createElement('style'); st.textContent =
@@ -912,4 +913,38 @@ window.AO_DAVET = (function () {
     }).catch(function () { m.querySelector('.l').innerHTML = '<p style="text-align:center;padding:20px 0">📶 İnternet gerekiyor</p>'; }); }
   function bas() { css(); var b = D.createElement('button'); b.id = 'aoLdB'; b.textContent = '🏆'; b.title = O[1] + ' sıralaması'; b.onclick = function (e) { e.stopPropagation(); ac(); }; D.body.appendChild(b); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', bas); else bas();
+})();
+
+/* ===== Oyunlarda tek ⚙️ Ayarlar sekmesi: 🏆 Sıralama, 📩 Yöneticiye Bildir (yöneticide 🛠️ Yönetici Paneli), ⏸ Durdur. Yüzen düğmeler oyun alanını kapatmasın diye gizlenir; yeni cevap/uyarı gelince ⚙️ üstünde kırmızı nokta ===== */
+(function () {
+  if (window !== window.top) return;
+  if (!/^\/(okey|tavla|iskambil|batak|pisti|yedili|bilardo|blok|dama|mangala|kizma|solitaire|tombala)\/?$/.test(location.pathname)) return;
+  var D = document, st = D.createElement('style');
+  st.textContent = '#aoBdB,#aoLdB,#aoAdmB{display:none!important}' +
+    '#aoAyB{position:fixed;z-index:99960;right:0;top:24%;width:30px;height:40px;border:0;border-radius:12px 0 0 12px;background:rgba(40,30,20,.55);color:#fff;font-size:17px;padding:0 0 0 3px;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}' +
+    '#aoAyB i{position:absolute;top:-3px;left:-3px;width:11px;height:11px;border-radius:50%;background:#e8233d;border:2px solid #fff;display:none}#aoAyB.yeni i{display:block}' +
+    '#aoAyM{position:fixed;inset:0;z-index:99990;background:rgba(5,10,20,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}' +
+    '#aoAyM .b{background:#fffdf8;border:3px solid #c99a3e;border-radius:18px;padding:14px;width:100%;max-width:300px;color:#3b2a1d;box-shadow:0 10px 30px rgba(0,0,0,.4)}' +
+    '#aoAyM .h{display:flex;align-items:center;justify-content:space-between;font-size:19px;font-weight:900;margin-bottom:10px}#aoAyM .h button{border:0;background:#eee2c8;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer}' +
+    '#aoAyM .s{display:flex;align-items:center;gap:10px;width:100%;border:0;margin-top:8px;padding:13px 14px;border-radius:14px;background:linear-gradient(180deg,#fff3d1,#f6dfa4);color:#3b2a1d;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #c9a25a;text-align:left}' +
+    '#aoAyM .s b{font-size:20px}#aoAyM .s em{margin-left:auto;font-style:normal;background:#e8233d;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px}';
+  var bt, rozetler = function () { return ['#aoBdB i', '#aoAdmB i'].map(function (q) { return D.querySelector(q); }).filter(Boolean); };
+  var say = function (b) { return b && b.style.display !== 'none' && b.textContent.trim() && b.textContent.trim() !== '0' ? b.textContent.trim() : ''; };
+  function ac() { var o = D.getElementById('aoAyM'); if (o) o.remove();
+    var m = D.createElement('div'), L = []; m.id = 'aoAyM';
+    if (D.getElementById('aoLdB')) L.push(['ld', '🏆', 'Sıralama', '']);
+    if (D.getElementById('aoAdmB') && window.AO_YON) L.push(['adm', '🛠️', 'Yönetici Paneli', say(D.querySelector('#aoAdmB i'))]);
+    else if (window.AO_BILDIR) L.push(['bd', '📩', 'Yöneticiye Bildir', say(D.querySelector('#aoBdB i'))]);
+    try { if (window.AO_DUR && !window.AO_DUR.durdu() && window.AO_DUR.olur()) L.push(['dur', '⏸', 'Oyunu Durdur', '']); } catch (e) {}
+    m.innerHTML = '<div class="b"><div class="h">⚙️ Ayarlar<button>✕</button></div>' + L.map(function (x) { return '<button class="s" data-k="' + x[0] + '"><b>' + x[1] + '</b>' + x[2] + (x[3] ? '<em>' + x[3] + '</em>' : '') + '</button>'; }).join('') + '</div>';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { m.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    m.onclick = function (e) { if (e.target === m) return m.remove(); var b = e.target.closest('button'); if (!b) return; m.remove(); var k = b.dataset.k;
+      if (k === 'ld') D.getElementById('aoLdB').click(); else if (k === 'adm') window.AO_YON.ac(); else if (k === 'bd') window.AO_BILDIR.ac(); else if (k === 'dur') setTimeout(function () { window.AO_DUR.durdur(); }, 80); };
+    D.body.appendChild(m); }
+  function nokta() { if (bt) bt.classList.toggle('yeni', rozetler().some(function (b) { return !!say(b); })); }
+  function kur() { D.head.appendChild(st); bt = D.createElement('button'); bt.id = 'aoAyB'; bt.title = 'Ayarlar'; bt.innerHTML = '⚙️<i></i>';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { bt.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    bt.onclick = function (e) { e.stopPropagation(); ac(); }; D.body.appendChild(bt);
+    setTimeout(function () { rozetler().forEach(function (b) { try { new MutationObserver(nokta).observe(b, { attributes: true, childList: true, characterData: true, subtree: true }); } catch (e) {} }); nokta(); }, 1500); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', kur); else kur();
 })();
