@@ -2741,12 +2741,13 @@ var require_home = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="/rot.js"></script>
-<title>Aile Oyunlar\u0131 \u2014 Okey, Tavla, Batak, Tombala ve daha fazlas\u0131</title>
-<meta name="description" content="\xDCcretsiz T\xFCrk\xE7e aile oyunlar\u0131: Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna.">
+<title>Aile Oyunlar\u0131 \u2014 \xDCcretsiz Online Okey, Tavla, Tombala ve Daha Fazlas\u0131</title>
+<meta name="description" content="Aile Oyunlar\u0131: \xFCcretsiz T\xFCrk\xE7e aile oyunlar\u0131 sitesi. Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna.">
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Aile Oyunlar\u0131 \u2014 Okey, Tavla, Batak, Tombala ve daha fazlas\u0131"><meta property="og:description" content="\xDCcretsiz T\xFCrk\xE7e aile oyunlar\u0131: Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aile Oyunlar\u0131","url":"https://aile-oyunlari-vwp1.onrender.com/","inLanguage":"tr","description":"\xDCcretsiz T\xFCrk\xE7e aile oyunlar\u0131: Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna."}</script>
+<meta property="og:title" content="Aile Oyunlar\u0131 \u2014 \xDCcretsiz Online Okey, Tavla, Tombala ve Daha Fazlas\u0131"><meta property="og:description" content="Aile Oyunlar\u0131: \xFCcretsiz T\xFCrk\xE7e aile oyunlar\u0131 sitesi. Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aile Oyunlar\u0131","alternateName":["Aile Oyunlar\u0131 Karata\u015F Family","Karata\u015F Family Aile Oyunlar\u0131"],"url":"https://aile-oyunlari-vwp1.onrender.com/","inLanguage":"tr","description":"Aile Oyunlar\u0131: \xFCcretsiz T\xFCrk\xE7e aile oyunlar\u0131 sitesi. Okey, Tavla, Batak, Pi\u015Fti, Pis Yedili, Solitaire, K\u0131zma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara kar\u015F\u0131 ya da ailenle online oyna."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Aile Oyunlar\u0131","itemListElement":[{"@type":"ListItem","position":1,"url":"https://aile-oyunlari-vwp1.onrender.com/okey","name":"Okey"},{"@type":"ListItem","position":2,"url":"https://aile-oyunlari-vwp1.onrender.com/tavla","name":"Tavla"},{"@type":"ListItem","position":3,"url":"https://aile-oyunlari-vwp1.onrender.com/iskambil","name":"Batak"},{"@type":"ListItem","position":4,"url":"https://aile-oyunlari-vwp1.onrender.com/pisti","name":"Pi\u015Fti"},{"@type":"ListItem","position":5,"url":"https://aile-oyunlari-vwp1.onrender.com/yedili","name":"Pis Yedili"},{"@type":"ListItem","position":6,"url":"https://aile-oyunlari-vwp1.onrender.com/solitaire","name":"Solitaire"},{"@type":"ListItem","position":7,"url":"https://aile-oyunlari-vwp1.onrender.com/kizma","name":"K\u0131zma Birader"},{"@type":"ListItem","position":8,"url":"https://aile-oyunlari-vwp1.onrender.com/tombala","name":"Tombala"},{"@type":"ListItem","position":9,"url":"https://aile-oyunlari-vwp1.onrender.com/bilardo","name":"Bilardo"},{"@type":"ListItem","position":10,"url":"https://aile-oyunlari-vwp1.onrender.com/dama","name":"Dama"},{"@type":"ListItem","position":11,"url":"https://aile-oyunlari-vwp1.onrender.com/mangala","name":"Mangala"},{"@type":"ListItem","position":12,"url":"https://aile-oyunlari-vwp1.onrender.com/blok","name":"Blok Patlat"},{"@type":"ListItem","position":13,"url":"https://aile-oyunlari-vwp1.onrender.com/akide","name":"Candy Burst"}]}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2777,7 +2778,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   background:radial-gradient(circle at 35% 30%,#fff6d0,#f2c55a 55%,#b98222);box-shadow:0 0 0 3px #0a1846,0 0 0 5px var(--gold2),0 4px 10px rgba(0,0,0,.5);cursor:pointer}
 .pname{font-weight:900;font-size:17px;line-height:1.1;cursor:pointer}
 .pname small{display:block;font-weight:700;font-size:12px;color:#9fd0ff}
-.brand{flex:1;text-align:center;font-weight:900;font-size:clamp(20px,3.2vw,34px);letter-spacing:1px;
+.brand{margin:0;text-transform:uppercase;flex:1;text-align:center;font-weight:900;font-size:clamp(20px,3.2vw,34px);letter-spacing:1px;
   background:linear-gradient(180deg,#fff7d6,var(--gold1) 35%,var(--gold2) 65%,var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 0 #4a2a00) drop-shadow(0 4px 8px rgba(0,0,0,.5))}
 .tbtn{border:0;cursor:pointer;font:inherit;font-weight:900;font-size:14px;border-radius:12px;padding:9px 13px;color:#4f3305;
@@ -2933,7 +2934,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
 <div class="topbar">
   <div class="avatar" id="avatar">?</div>
   <div class="pname" id="pname"><span id="whoName">Ad\u0131n\u0131 gir</span> \u270E<span class="rk" id="rankChip"></span><small id="online">\u25CF ba\u011Flan\u0131yor\u2026</small></div>
-  <div class="brand">A\u0130LE OYUNLARI</div>
+  <h1 class="brand">Aile Oyunlar\u0131</h1>
   <button class="ibtn" id="temaBtn" title="Tema">\u{1F3A8}</button>
   <button class="ibtn" id="muteBtn" title="Ses">\u{1F50A}</button>
   <button class="tbtn" id="inviteTop">\u{1F4E8} Davet Et</button>
@@ -3000,6 +3001,8 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
     </div></div>
   </div>
 </div>
+
+<section id="seoAlt"><h2>Aile Oyunlar\u0131: \xFCcretsiz T\xFCrk\xE7e oyunlar</h2><p><b>Aile Oyunlar\u0131</b> (Karata\u015F Family), telefondan ve bilgisayardan indirmeden oynanan \xFCcretsiz T\xFCrk\xE7e oyunlar sitesidir. Her oyun bilgisayara kar\u015F\u0131 tek ba\u015F\u0131na oynanabilir; \xE7o\u011Fu oyunda ailenle ya da arkada\u015Flar\u0131nla online masa a\xE7\u0131p g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oynayabilirsin. \xDCye olmak gerekmez, reklam yoktur.</p><ul><li><a href="/okey">Okey</a> \u2014 Klasik, Renkli ve 101 Okey; bilgisayara kar\u015F\u0131 ya da ailenle online.</li><li><a href="/tavla">Tavla</a> \u2014 Mars kurall\u0131 Tavla; \xFC\xE7 zorlukta bilgisayar ya da online rakip.</li><li><a href="/iskambil">Batak</a> \u2014 Koz ma\xE7a ve ihaleli Batak; d\xF6rt ki\u015Filik masa.</li><li><a href="/pisti">Pi\u015Fti</a> \u2014 \u0130ki ki\u015Fi ya da d\xF6rt ki\u015Fi e\u015Fli Pi\u015Fti.</li><li><a href="/yedili">Pis Yedili</a> \u2014 7 \xE7ektir, as pas: klasik Pis Yedili.</li><li><a href="/solitaire">Solitaire</a> \u2014 K\xE2\u011F\u0131t Fal\u0131 (Klondike) ve \xD6r\xFCmcek.</li><li><a href="/kizma">K\u0131zma Birader</a> \u2014 2\u20136 ki\u015Filik K\u0131zma Birader.</li><li><a href="/tombala">Tombala</a> \u2014 Ailece y\u0131lba\u015F\u0131 tombalas\u0131, canl\u0131 \xE7ekili\u015F.</li><li><a href="/bilardo">Bilardo</a> \u2014 3D 8 Top ve 3 Top (karambol, 3 bant).</li><li><a href="/dama">Dama</a> \u2014 T\xFCrk Damas\u0131; bilgisayara kar\u015F\u0131 ya da online.</li><li><a href="/mangala">Mangala</a> \u2014 Geleneksel T\xFCrk zek\xE2 oyunu Mangala.</li><li><a href="/blok">Blok Patlat</a> \u2014 Blok yerle\u015Ftirme ve sat\u0131r patlatma bulmacas\u0131.</li><li><a href="/akide">Candy Burst</a> \u2014 60 b\xF6l\xFCml\xFCk \u015Feker e\u015Fle\u015Ftirme oyunu.</li></ul><p>Aile Oyunlar\u0131'n\u0131 ana ekrana ekleyince uygulama gibi a\xE7\u0131l\u0131r; bilgisayara kar\u015F\u0131 oyunlar internetsiz de \xE7al\u0131\u015F\u0131r.</p></section>
 
 
 <!-- Kategori ekran\u0131: \u015Eans Oyunlar\u0131 / Masa Oyunlar\u0131 -->
@@ -3179,6 +3182,7 @@ body.t-vitrin.ym .cards{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .nfl em{font-style:normal;margin-top:4px;font-size:12.5px;font-weight:900;color:#ffd36b}
 /* ===== Netflix tarz\u0131 ana men\xFC ===== */
 body.nfm .cards{display:none!important}
+#seoAlt{display:none}#nf #seoAlt{display:block;margin:22px 14px 6px;padding:14px 14px 4px;border-radius:16px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82);font-size:13px;line-height:1.5;-webkit-user-select:text;user-select:text}#seoAlt h2{margin:0 0 6px;font-size:16px;color:#ffe08a}#seoAlt p{margin:0 0 8px}#seoAlt ul{margin:0 0 8px;padding-left:18px}#seoAlt li{margin:2px 0}#seoAlt a{color:#9fd4ff;font-weight:800;text-decoration:none}
 #nf{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(14px + var(--safe-b,0px))}
 .nfo{position:relative;display:block;height:168px;margin:2px 2px 14px;border-radius:24px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff6fae,#8a5cff);box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .nfoa{position:absolute;right:0;top:0;bottom:0;width:58%}.nfoa img{width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
@@ -3387,7 +3391,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       var h = '<a class="nfo" href="/akide" data-k="akide"><span class="nfoa">' + O.akide.a + '</span><span class="nfot"><em>YEN\u0130</em><b>Candy Burst</b><small>60 b\xF6l\xFCm \xB7 6 d\xFCnya \xB7 g\xFCnl\xFCk \xF6d\xFCl</small><span class="nfoy">\u25B6 Oyna</span></span></a>';
       SIRA.forEach(function(S, si){ var L = S[1] || son; h += '<div class="nfs"><h3>' + S[0] + '</h3><div class="nfr">' + L.map(kart).join('') + '</div></div>';});
       var nf = document.createElement('div'); nf.id = 'nf'; nf.innerHTML = h;
-      var cards = document.querySelector('.cards'); if (cards && cards.parentNode){ cards.parentNode.insertBefore(nf, cards.nextSibling); document.body.classList.add('nfm'); }
+      var cards = document.querySelector('.cards'); if (cards && cards.parentNode){ cards.parentNode.insertBefore(nf, cards.nextSibling); document.body.classList.add('nfm'); } var sa = document.getElementById('seoAlt'); if (sa) nf.appendChild(sa);
       /* ki\u015Fisel puan rozetleri: telefondaki rekorlar hemen, beceri puanlar\u0131 sunucudan gelince */
       var OG = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', sol:'solitaire', bilardo:'bilardo', bil3:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide' };
       var LSj = function(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
