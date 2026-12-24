@@ -1,0 +1,14 @@
+diff --git a/src/home.html b/src/home.html
+index 0a1cc90..ddb0378 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -6,3 +6,8 @@
+ <script src="/rot.js"></script>
+-<title>Aile Oyunları</title>
++<title>Aile Oyunları — Okey, Tavla, Batak, Tombala ve daha fazlası</title>
++<meta name="description" content="Ücretsiz Türkçe aile oyunları: Okey, Tavla, Batak, Pişti, Pis Yedili, Solitaire, Kızma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara karşı ya da ailenle online oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Aile Oyunları — Okey, Tavla, Batak, Tombala ve daha fazlası"><meta property="og:description" content="Ücretsiz Türkçe aile oyunları: Okey, Tavla, Batak, Pişti, Pis Yedili, Solitaire, Kızma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara karşı ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Aile Oyunları","url":"https://aile-oyunlari-vwp1.onrender.com/","inLanguage":"tr","description":"Ücretsiz Türkçe aile oyunları: Okey, Tavla, Batak, Pişti, Pis Yedili, Solitaire, Kızma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara karşı ya da ailenle online oyna."}</script>
+ <meta name="apple-mobile-web-app-capable" content="yes">
