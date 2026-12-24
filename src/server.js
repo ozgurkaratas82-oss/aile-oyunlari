@@ -518,7 +518,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (req.method === 'GET' && p === '/api/rank/depo') return json(res, 200, { depo: RK.DEPO.durum, son: RK.DEPO.son, oyuncu: Object.keys(RK.top(1000)).length });
-    if (req.method === 'GET' && p === '/api/rank') { const u = new URL(req.url, 'http://x'); const nm = u.searchParams.get('name') || '', gm = RK.GAMES.includes(u.searchParams.get('game')) ? u.searchParams.get('game') : null; return json(res, 200, { me: RK.info(nm, gm), rec: RK.raw(nm), top: RK.top(10, gm), levels: RK.LEVELS, games: RK.GAMES.reduce((o, g) => (o[g] = RK.info(nm, g), o), {}), overall: RK.overall(nm) }); }
+    if (req.method === 'GET' && p === '/api/rank') { const u = new URL(req.url, 'http://x'); const nm = u.searchParams.get('name') || '', gm = RK.GAMES.includes(u.searchParams.get('game')) ? u.searchParams.get('game') : null; return json(res, 200, { me: RK.info(nm, gm), rec: RK.raw(nm), top: RK.top(Math.max(1, Math.min(100, +u.searchParams.get('n') || 10)), gm), levels: RK.LEVELS, games: RK.GAMES.reduce((o, g) => (o[g] = RK.info(nm, g), o), {}), overall: RK.overall(nm) }); }
     if (req.method === 'POST' && (p === '/api/rank/okeybot' || p === '/api/rank/restore')) { let bd = ''; req.on('data', (d) => { bd += d; if (bd.length > 4000) req.destroy(); }); req.on('end', () => { try { const b = JSON.parse(bd || '{}'); const nm = String(b.name || '');
       if (p === '/api/rank/restore') RK.restore(nm, b.rec); else if (b.resign) RK.penalty(nm, 5, 'okey'); else if (b.win) RK.win(nm, 'okey', 5); else RK.lose(nm, 'okey'); } catch (e) {} json(res, 200, { ok: true }); }); return; }
     if (req.method === 'GET' && p === '/api/whoami') {

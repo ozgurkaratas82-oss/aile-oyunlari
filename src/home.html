@@ -426,6 +426,15 @@ body.t-kardan .cards .bgb{opacity:.3}
   body.ym:not(.t-vitrin) .cards>.card.akide .ttl,body.ym:not(.t-vitrin) .cards>.card.akide .sub{right:74%} }
 body.t-vitrin.ym .cards{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 
+
+.nfp{position:absolute;left:9px;top:9px;z-index:3;font-style:normal;font-size:10.5px;letter-spacing:-.2px;font-weight:900;color:#4a2b05;background:linear-gradient(180deg,#fff3c4,#f2c24c);border-radius:9px;padding:2px 7px;box-shadow:0 2px 5px rgba(0,0,0,.3);max-width:calc(100% - 18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nfl{flex:0 0 132px;border-radius:18px;padding:10px 10px 9px;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border:1.5px solid rgba(255,231,154,.35);display:flex;flex-direction:column;align-items:center;text-align:center;cursor:pointer;position:relative}
+.nfl.ben{border-color:#ffd36b;background:linear-gradient(160deg,rgba(255,211,107,.35),rgba(255,211,107,.1))}
+.nfls{position:absolute;left:8px;top:6px;font-weight:900;font-size:15px}
+.nflav{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:#4a2b05;background:radial-gradient(circle at 35% 30%,#fff4c2,#e0a93a);margin-bottom:5px}
+.nfl b{font-size:14px;font-weight:900;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nfl small{font-size:11px;font-weight:800;opacity:.85}
+.nfl em{font-style:normal;margin-top:4px;font-size:12.5px;font-weight:900;color:#ffd36b}
 /* ===== Netflix tarzı ana menü ===== */
 body.nfm .cards{display:none!important}
 #nf{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(14px + var(--safe-b,0px))}
@@ -555,7 +564,7 @@ body.nfm .cards{display:none!important}
   $('avatar').onclick=$('pname').onclick=openModal;
   // beceri puanı ve unvan (Acemi → Usta)
   function rankRestore(){ return window.AO_RANK ? AO_RANK.restore(nm) : Promise.resolve(); }
-  function loadRank(){ if(!nm) return; rankRestore().then(function(){ return fetch('/api/rank?name='+encodeURIComponent(nm)); }).then(function(r){return r.json()}).then(function(r){ var m=r.me; if(r.rec&&window.AO_RANK) AO_RANK.save(nm,r.rec); var ov=r.overall||m; $('rankChip').textContent=ov.icon+' '+ov.name+' · ort. '+ov.pts+' puan'; window.__rank=r; }).catch(function(){}); }
+  function loadRank(){ if(!nm) return; rankRestore().then(function(){ return fetch('/api/rank?name='+encodeURIComponent(nm)); }).then(function(r){return r.json()}).then(function(r){ var m=r.me; if(r.rec&&window.AO_RANK) AO_RANK.save(nm,r.rec); var ov=r.overall||m; $('rankChip').textContent=ov.icon+' '+ov.name+' · ort. '+ov.pts+' puan'; window.__rank=r; if(window.nfPuan) window.nfPuan(r); }).catch(function(){}); }
   $('rankChip').onclick=function(e){ e.stopPropagation(); var r=window.__rank; if(!r) return;
     var d=$('rankModal'); if(!d){ d=document.createElement('div'); d.id='rankModal'; d.className='modal'; d.onclick=function(ev){ if(ev.target===d) d.remove(); }; document.body.appendChild(d); }
     var m=r.me, h='<div class="sheet" style="background:#fffdf8;color:#3b2a1d;border-radius:20px;padding:18px;border:3px solid #c99a3e;margin:auto;max-width:420px">';
@@ -622,20 +631,32 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         dama:    { ad:'Dama', alt:'Türk daması', git:'/dama', r:'#7a4a20,#2a1606', a:KJ.dama || '' },
         mangala: { ad:'Mangala', alt:'Zekâ oyunu', git:'/mangala', r:'#8a5a2a,#3a2410', a:KJ.mangala || '' }
       };
-      var SIRA = [
+      var SIRA = [ /* oyun türlerine göre; her oyun yalnız kendi türünde */
         ['🕘 Son oynadıkların', null],
-        ['👨‍👩‍👧 Aileyle online', ['okey','tavla','batak','pisti','yedili','kizma','tombala','bilardo','dama','mangala']],
-        ['🃏 Kart oyunları', ['okey','batak','pisti','yedili','sol']],
-        ['🎲 Masa ve şans', ['tavla','tombala','kizma','dama','mangala','bilardo']],
-        ['🙂 Tek kişilik', ['akide','blok','sol']]
+        ['🀄 Taş ve Tahta Oyunları', ['okey','tavla','dama','mangala']],
+        ['🃏 Kart Oyunları', ['batak','pisti','yedili','sol']],
+        ['🎲 Şans Oyunları', ['tombala','kizma']],
+        ['🎯 Beceri Oyunları', ['akide','blok','bilardo']]
       ];
       var son = []; try { son = JSON.parse(localStorage.getItem('ao_son') || '[]').filter(function(k){ return O[k]; }); } catch(e){}
       if (!son.length) son = ['okey','tavla','akide','kizma'];
-      var kart = function(k){ var o = O[k], r = o.r.split(','); return '<a class="nfk" href="' + o.git + '" data-k="' + k + '" style="--a:' + r[0] + ';--b:' + r[1] + '"><span class="nfa' + (o.tam ? ' tam' : '') + '">' + o.a + '</span><b>' + o.ad + '</b><small>' + o.alt + '</small><i></i></a>'; };
+      var kart = function(k){ var o = O[k], r = o.r.split(','); return '<a class="nfk" href="' + o.git + '" data-k="' + k + '" style="--a:' + r[0] + ';--b:' + r[1] + '"><span class="nfa' + (o.tam ? ' tam' : '') + '">' + o.a + '</span><em class="nfp" data-p="' + k + '"></em><b>' + o.ad + '</b><small>' + o.alt + '</small><i></i></a>'; };
       var h = '<a class="nfo" href="/akide" data-k="akide"><span class="nfoa">' + O.akide.a + '</span><span class="nfot"><em>YENİ</em><b>Candy Burst</b><small>60 bölüm · 6 dünya · günlük ödül</small><span class="nfoy">▶ Oyna</span></span></a>';
-      SIRA.forEach(function(S){ var L = S[1] || son; h += '<div class="nfs"><h3>' + S[0] + '</h3><div class="nfr">' + L.map(kart).join('') + '</div></div>'; });
+      SIRA.forEach(function(S, si){ var L = S[1] || son; h += '<div class="nfs"><h3>' + S[0] + '</h3><div class="nfr">' + L.map(kart).join('') + '</div></div>';});
       var nf = document.createElement('div'); nf.id = 'nf'; nf.innerHTML = h;
       var cards = document.querySelector('.cards'); if (cards && cards.parentNode){ cards.parentNode.insertBefore(nf, cards.nextSibling); document.body.classList.add('nfm'); }
+      /* kişisel puan rozetleri: telefondaki rekorlar hemen, beceri puanları sunucudan gelince */
+      var OG = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', sol:'solitaire', bilardo:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide' };
+      var LSj = function(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
+      window.nfPuan = function(r){ var G = (r && r.games) || {};
+        nf.querySelectorAll('.nfp').forEach(function(e){ var k = e.dataset.p, t = '';
+          if (k === 'akide'){ var ac = +(localStorage.getItem('akide_acik') || 0), yz = Object.values(LSj('akide_yildiz', {})).reduce(function(a, b){ return a + b; }, 0); if (ac || yz) t = '⭐' + yz + ' · Bölüm ' + (ac + 1); }
+          else if (k === 'blok'){ var bk = +(localStorage.getItem('blok_rekor') || 0); if (bk) t = '🏆 ' + bk.toLocaleString('tr-TR'); }
+          else if (k === 'sol'){ var I = LSj('sol_ist', {}), kz = Object.values(I).reduce(function(a, x){ return a + (x.k || 0); }, 0); if (kz) t = '🏆 ' + kz + ' kez'; }
+          if (!t){ var g = G[OG[k]]; if (g && (g.pts || g.win)) t = (g.icon || '⭐') + ' ' + g.pts + ' puan'; }
+          e.textContent = t; e.style.display = t ? '' : 'none'; });
+      };
+      window.nfPuan(window.__rank);
       nf.addEventListener('click', function(e){ var a = e.target.closest('[data-k]'); if (!a) return; var k = a.dataset.k; son = [k].concat(son.filter(function(x){ return x !== k; })).slice(0, 6); try { localStorage.setItem('ao_son', JSON.stringify(son)); } catch(x){} });
     })();
     function diz(){ document.querySelectorAll('.kolaj').forEach(function(k){ var n = k.children.length, r = k.getBoundingClientRect(); if (!r.width || !r.height) return;

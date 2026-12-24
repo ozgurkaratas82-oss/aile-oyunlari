@@ -22,7 +22,7 @@
   .kart small{font-size:9px;font-weight:900;letter-spacing:1px;color:#a58bc8;text-transform:uppercase;line-height:1.2}
   #hamleK{flex:0 0 60px}
   #hamle{font-size:26px;font-weight:900;line-height:1}
-  #hamleK.az #hamle{color:#ff2d6f;animation:titre .45s ease-in-out infinite alternate}
+  #hamleK.az #hamle{color:#ff2d6f;animation:titre .45s ease-in-out 8 alternate}
   @keyframes titre{to{transform:scale(1.15)}}
   #hedefK{flex:1}
   #hedef{display:flex;gap:6px;justify-content:center;align-items:center}
@@ -104,7 +104,7 @@
   .gorev button{border:0;border-radius:999px;padding:6px 10px;font-weight:900;font-size:12.5px;background:linear-gradient(135deg,#5fe0a0,#18b05a);color:#fff}
   .gorev button[disabled]{background:#e4dcef;color:#9a8cb4}
   #cark{position:relative;width:230px;height:230px;margin:8px auto}
-  #cark svg{width:100%;height:100%;transition:transform 4s cubic-bezier(.12,.75,.12,1)}
+  #cark svg{width:100%;height:100%}
   #cark::after{content:'';position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:12px solid transparent;border-top:22px solid #ff4f9a;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
   .seri{display:flex;gap:4px;justify-content:center;margin:6px 0}
   .seri div{width:38px;padding:4px 0;border-radius:10px;background:#f6f0ff;font-size:10px;font-weight:900;color:#a58bc8}
@@ -138,7 +138,7 @@
   .dg.kilit img{opacity:.25;filter:grayscale(1)}
   .dg.kilit::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px}
   .dg.kilit b{background:#b9aed0}
-  .dg.simdi{animation:nab 1.3s ease-in-out infinite}
+  .dg.simdi{animation:nab 1.3s ease-in-out 6}
   @keyframes nab{50%{transform:scale(1.08);box-shadow:0 0 0 8px rgba(255,79,154,.25),0 0 30px 10px rgba(255,120,200,.5),inset 0 -5px 0 #efe3ff}}
   .oy{position:absolute;display:flex;z-index:2}
   .oy .av{width:26px;height:26px;flex-basis:26px;font-size:12px;border:2px solid #fff;margin-left:-8px;cursor:pointer}
@@ -161,7 +161,7 @@
   <div class="kartlar">
     <div class="kart" id="hamleK"><small>Hamle</small><b id="hamle">20</b></div>
     <div class="kart" id="hedefK"><small>Hedef</small><div id="hedef"></div></div>
-    <div class="kart" id="puanK"><small>Puan</small><b id="puan">0</b><div id="bar"><i></i><em>⭐</em><em>⭐</em><em>⭐</em></div></div>
+    <div class="kart" id="puanK"><small>Puan</small><b id="puan">0</b><div id="bar"><i></i><em>⭐</em><em>⭐</em><em>⭐</em></div><small id="eniyiY" style="margin-top:3px;letter-spacing:0;text-transform:none"></small></div>
   </div>
 </div>
 <div id="alt"><button class="gc" id="gKepce">🥄<b></b></button><button class="gc" id="gKaris">🔀<b></b></button></div>
@@ -172,7 +172,7 @@
 <div id="harita"><div class="ic">
   <div class="logo">
     <div class="ls"><button class="yb" id="evB" title="Ana menü">🏠</button><h1>Candy Burst<small id="dunyaAd">ŞEKER BAHÇESİ</small></h1><button class="yb" id="ayarB2">⚙️</button></div>
-    <div class="cipler"><button class="cip" id="canC">❤️ <span id="canS">5</span> <small id="canZ"></small></button><button class="cip" id="jetC">🪙 <span id="jetS">0</span></button><button class="cip" id="gunC">🎁</button><button class="cip" id="sirC">🏆</button><button class="cip" id="rozC">🏅</button></div>
+    <div class="cipler"><button class="cip" id="canC">❤️ <span id="canS">5</span> <small id="canZ"></small></button><span class="cip" id="yzC">⭐ <span id="yzS">0</span></span><button class="cip" id="jetC">🪙 <span id="jetS">0</span></button><button class="cip" id="gunC">🎁</button><button class="cip" id="sirC">🏆</button><button class="cip" id="rozC">🏅</button></div>
     <button id="haftaB"><b>🏆</b><span id="haftaY">Haftanın bölümü</span></button>
   </div>
   <div id="yol"></div>
@@ -202,7 +202,7 @@ function LSg(k){ try { return localStorage.getItem(k); } catch(e){ return null; 
 function LSs(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 function LSj(k, d){ try { var v = JSON.parse(LSg(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } }
 function LSw(k, v){ LSs(k, JSON.stringify(v)); }
-var cv = $('cv'), g = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1);
+var cv = $('cv'), g = cv.getContext('2d'), DPR = Math.min(1.5, devicePixelRatio || 1);
 var NR = 11, NC = 8, W = 0, H = 0, KX = 0, KW = 0, OX = 0, OY = 0, CS = 40, BG = null, BG0 = null, SPR = {};
 
 /* =================== AKİDE ŞEKERLERİ =================== */
@@ -360,3 +360,10 @@ function recelCiz(x, R, n){ var s = R*1.18; yuvar(x, -s, -s, s*2, s*2, R*.38); v
 function sprite(t, sp){ var k = t+'_'+(sp||''); if (SPR[k]) return SPR[k];
   var S = Math.ceil(CS*DPR*1.2), c = document.createElement('canvas'); c.width = c.height = S; var x = c.getContext('2d'); x.translate(S/2, S/2 - S*.02); var R = S*.39;
   if (t===7) findik(x, R*.95); else if (sp==='b' || t===6) renkli(x, R); else if (sp==='w') bomba(x, t, R*.95); else if (sp==='f') balik(x, t, R); else if (sp==='h' || sp==='v') yildirim(x, t, R, sp); else akide(x, t, R);
+  return SPR[k] = c; }
+function engelSpr(tip, hp){ var k = 'e_'+tip+hp; if (SPR[k]) return SPR[k]; var S = Math.ceil(CS*DPR*1.2), c = document.createElement('canvas'); c.width = c.height = S; var x = c.getContext('2d'); x.translate(S/2, S/2); var R = S*.39;
+  if (tip==='buz') buzCiz(x, R, hp); else if (tip==='cik') cikCiz(x, R); else if (tip==='kafes') kafesCiz(x, R); else if (tip==='recel') recelCiz(x, R, hp); return SPR[k] = c; }
+function hale(t){ var k = 'hale'+t; if (SPR[k]) return SPR[k]; var S = Math.ceil(CS*DPR*1.6), c = document.createElement('canvas'); c.width = c.height = S; var x = c.getContext('2d');
+  var gr = x.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2); var col = t>=6 ? '255,255,255' : hexRgb(RENK[t].i); gr.addColorStop(0,'rgba('+col+',.8)'); gr.addColorStop(.5,'rgba('+col+',.3)'); gr.addColorStop(1,'rgba('+col+',0)'); x.fillStyle = gr; x.fillRect(0,0,S,S); return SPR[k] = c; }
+function hexRgb(h){ var n = parseInt(h.slice(1),16); return (n>>16&255)+','+(n>>8&255)+','+(n&255); }
+function yuvar(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }

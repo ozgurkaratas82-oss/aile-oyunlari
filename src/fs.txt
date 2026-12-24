@@ -680,7 +680,7 @@ window.AO_DAVET = (function () {
     '#aoKar{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}html.aok #aoKar{display:block}';
   var c = null, x, F = [], W = 0, H = 0, last = 0, kr = null, raf = 0;
   function boy() { if (!c) return; var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
-  function karKur() { karSil(); if (!(t === 'yilbasi' || t === 'kardan') || azHareket) return;
+  function karKur() { karSil(); return; /* kar yağışı yalnız ana menüde; oyunlarda hiç yağmaz */ if (!(t === 'yilbasi' || t === 'kardan') || azHareket) return;
     c = document.createElement('canvas'); c.id = 'aoKar'; document.body.appendChild(c); x = c.getContext('2d'); boy(); addEventListener('resize', boy);
     if (!kr) { kr = document.createElement('canvas'); kr.width = kr.height = 32; var k = kr.getContext('2d'); k.translate(16, 16); k.strokeStyle = '#fff'; k.lineWidth = 2; k.lineCap = 'round';
       for (var a = 0; a < 6; a++) { k.beginPath(); k.moveTo(0, 0); k.lineTo(0, -13); k.moveTo(0, -8); k.lineTo(-4, -12); k.moveTo(0, -8); k.lineTo(4, -12); k.stroke(); k.rotate(Math.PI / 3); } }
@@ -883,4 +883,33 @@ window.AO_DAVET = (function () {
   }
   if (D.body) kur(); else D.addEventListener('DOMContentLoaded', kur);
   window.AO_DUR = { durdur: durdur, devam: devam, durdu: function () { return dur; } };
+})();
+
+/* ===== Her oyunun kendi liderler sıralaması: sağdaki 🏆 düğmesi, o oyunun en iyi 50 oyuncusu (herkes görür) ===== */
+(function () {
+  if (window !== window.top) return;
+  var YOL = location.pathname.replace(/\/$/, ''), O = { '/okey': ['okey', 'Okey'], '/tavla': ['tavla', 'Tavla'], '/iskambil': ['batak', 'Batak'], '/batak': ['batak', 'Batak'], '/pisti': ['pisti', 'Pişti'], '/yedili': ['yedili', 'Pis Yedili'],
+    '/bilardo': ['bilardo', 'Bilardo'], '/blok': ['blok', 'Blok Patlat'], '/dama': ['dama', 'Dama'], '/mangala': ['mangala', 'Mangala'], '/kizma': ['kizma', 'Kızma Birader'], '/solitaire': ['solitaire', 'Solitaire'], '/tombala': ['tombala', 'Tombala'] }[YOL];
+  if (!O) return;
+  var D = document, esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  function css() { var st = D.createElement('style'); st.textContent =
+    '#aoLdB{position:fixed;z-index:99959;right:calc(2px + env(safe-area-inset-right,0px));top:calc(24% + 46px);width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(180deg,#ffe08a,#e8a21a);font-size:18px;box-shadow:0 3px 8px rgba(0,0,0,.35);cursor:pointer;padding:0}' +
+    '#aoLdM{position:fixed;inset:0;z-index:99990;background:rgba(5,10,30,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}' +
+    '#aoLdM .b{width:100%;max-width:380px;max-height:86vh;display:flex;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden;color:#2a1a10}' +
+    '#aoLdM .h{padding:14px 16px 10px;background:linear-gradient(135deg,#ffd36b,#e8a21a);font-weight:900;font-size:19px;color:#4a2b05;display:flex;align-items:center;gap:8px}#aoLdM .h span{flex:1}' +
+    '#aoLdM .h button{border:0;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.6);font-size:16px;font-weight:900;cursor:pointer}' +
+    '#aoLdM .l{overflow:auto;padding:6px 10px 10px}#aoLdM .r{display:flex;align-items:center;gap:9px;padding:8px;border-radius:12px;font-weight:800;font-size:15px}#aoLdM .r:nth-child(odd){background:#faf6ee}' +
+    '#aoLdM .r.ben{background:#fff1c4;outline:2px solid #e8a21a}#aoLdM .n{width:28px;text-align:center;font-weight:900;color:#a07a3a}#aoLdM .a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#aoLdM .p{font-weight:900;color:#7a4a05;white-space:nowrap}#aoLdM .p small{display:block;font-size:11px;color:#9a8a6a;font-weight:700;text-align:right}#aoLdM .s{padding:10px 16px 14px;font-weight:800;font-size:14px;color:#6a5a3a;border-top:1px solid #f0e6d0;text-align:center}';
+    D.head.appendChild(st); }
+  function ac() { var ad = ''; try { ad = localStorage.getItem('tb_name') || ''; } catch (e) {}
+    var m = D.createElement('div'); m.id = 'aoLdM'; m.innerHTML = '<div class="b"><div class="h">🏆 <span>' + esc(O[1]) + ' Sıralaması</span><button>✕</button></div><div class="l"><p style="text-align:center">Yükleniyor…</p></div><div class="s"></div></div>'; D.body.appendChild(m);
+    var kapa = function () { m.remove(); }; m.querySelector('.h button').onclick = kapa; m.onclick = function (e) { if (e.target === m) kapa(); };
+    (window.__aoFetch || fetch)('/api/rank?n=50&game=' + O[0] + '&name=' + encodeURIComponent(ad)).then(function (r) { return r.json(); }).then(function (r) {
+      var L = (r.top || []).filter(function (x) { return x.pts > 0 || x.win > 0; }), ben = ad.trim().toLocaleLowerCase('tr'), sira = -1;
+      m.querySelector('.l').innerHTML = L.length ? L.map(function (x, i) { var b = String(x.name).trim().toLocaleLowerCase('tr') === ben; if (b) sira = i; return '<div class="r' + (b ? ' ben' : '') + '"><span class="n">' + (i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1)) + '</span><span class="a">' + esc(x.name) + '</span><span class="p">' + (x.icon || '') + ' ' + x.pts + ' puan<small>' + esc(x.lv || '') + ' · ' + (x.win || 0) + ' galibiyet</small></span></div>'; }).join('') : '<p style="text-align:center;padding:20px 0">Henüz kimse puan almadı. İlk sen ol!</p>';
+      var me = r.me || {}; m.querySelector('.s').textContent = ad ? (sira >= 0 ? 'Sen ' + (sira + 1) + '. sıradasın · ' + (me.pts || 0) + ' puan' : (me.pts ? 'Senin puanın: ' + me.pts + ' · ilk 50\'ye gir!' : 'Kazandıkça puanın burada görünecek')) : 'Puanın görünmesi için ana menüden isim seç';
+    }).catch(function () { m.querySelector('.l').innerHTML = '<p style="text-align:center;padding:20px 0">📶 İnternet gerekiyor</p>'; }); }
+  function bas() { css(); var b = D.createElement('button'); b.id = 'aoLdB'; b.textContent = '🏆'; b.title = O[1] + ' sıralaması'; b.onclick = function (e) { e.stopPropagation(); ac(); }; D.body.appendChild(b); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', bas); else bas();
 })();
