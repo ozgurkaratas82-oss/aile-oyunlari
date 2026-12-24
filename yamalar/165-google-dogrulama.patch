@@ -1,0 +1,8 @@
+diff --git a/src/server.js b/src/server.js
+index 02ab74c..197f9e2 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -421,2 +421,3 @@ const server = http.createServer(async (req, res) => {
+     /* Google ve diğer arama motorları için: robots.txt ve site haritası */
++    if (req.method === 'GET' && p === '/googlefed79104094cfde5.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('google-site-verification: googlefed79104094cfde5.html'); } /* Search Console sahiplik doğrulaması: kaldırma */
+     if (YENI_ADRES && req.method === 'GET' && (req.headers.host || '') === ESKI_SITE.replace('https://', '') && /bot|crawl|spider|slurp|facebookexternalhit|whatsapp/i.test(req.headers['user-agent'] || '') && !p.startsWith('/api/')) { res.writeHead(301, { Location: SITE + req.url }); return res.end(); }
