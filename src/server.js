@@ -30,13 +30,17 @@ const BL = require('./bilardoserver.js');
 const BILARDO_PAGE = require('./bilardo.html');
 const BLOK_PAGE = require('./blok.html');
 const IK = require('./ikiliserver.js'); // Dama ve Mangala online masaları
+const AKS = require('./akideserver.js'); // Candy Burst: harita, sıralama, haftalık yarışma, can gönderme
 const KZ = require('./kizmaserver.js'); // Kızma Birader online masaları (2–6 kişi)
 const DAMA_PAGE = require('./dama.html');
 const MANGALA_PAGE = require('./mangala.html');
 const KIZMA_PAGE = require('./kizma.html');
 const SOL_PAGE = require('./solitaire.html');
+const AKIDE_PAGE = require('./seker1.txt') + require('./seker2.txt') + require('./seker3.txt'); /* Candy Burst sayfası (kaynak/seker.html'den parçalanır) */
 const MODELLER = require('./modeller.js'); // Kızma Birader figürleri
 const MODEL_BUF = {}; for (const k of Object.keys(MODELLER)) MODEL_BUF[k] = Buffer.from(MODELLER[k], 'base64');
+const MUZIK = require('./muzik.js'); // Candy Burst müzikleri (src/muzik/*.mp3, CC0)
+const MUZIK_BUF = {}; for (const k of Object.keys(MUZIK)) MUZIK_BUF[k] = Buffer.from(MUZIK[k], 'base64');
 const IKILIJS = require('./ikili.js.txt');
 const duzelt64 = (t, F) => F.slice().reverse().reduce((s, [a, b, r]) => s.slice(0, a) + r + s.slice(b), t); /* yüklemede kayan birkaç harfi onarır */
 const BK8 = duzelt64(require('./bilkart8a.txt') + require('./bilkart8b.txt'), [[1363, 1364, 'C'], [1366, 1367, 'M']]), BK3 = duzelt64(require('./bilkart3a.txt') + require('./bilkart3b.txt'), [[1899, 1900, 'C'], [1902, 1903, 'E'], [2445, 2446, ''], [2447, 2447, 'E']]); // bilardo oyun türü kartları (kendi çizimimiz)
@@ -90,7 +94,7 @@ function swKod() {
   if (SWC) return SWC;
   const h = (v) => crypto.createHash('sha1').update(v).digest('hex').slice(0, 12);
   const L = {};
-  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/bilardo': BILARDO_PAGE, '/blok': BLOK_PAGE, '/dama': DAMA_PAGE, '/mangala': MANGALA_PAGE, '/kizma': KIZMA_PAGE, '/solitaire': SOL_PAGE, '/ikili.js': IKILIJS, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
+  const dosya = { '/': HOME, '/okey': OKEY_PAGE, '/tavla': TAVLA_PAGE, '/iskambil': BATAK_PAGE, '/pisti': PISTI_PAGE, '/pistiyerel.js': PISTIY, '/yedili': YEDILI_PAGE, '/bilardo': BILARDO_PAGE, '/blok': BLOK_PAGE, '/dama': DAMA_PAGE, '/mangala': MANGALA_PAGE, '/kizma': KIZMA_PAGE, '/solitaire': SOL_PAGE, '/akide': AKIDE_PAGE, '/ikili.js': IKILIJS, '/yediliyerel.js': YEDILIY, '/rot.js': ROTJS, '/fs.js': FSJS, '/call.js': CALLJS, '/three.js': THREEJS, '/okey3d.js': OKEY3D, '/tavla3d.js': TAVLA3D, '/tavlayerel.js': TAVLAY, '/batakyerel.js': BATAKY, '/manifest.webmanifest': MANIFEST };
   for (const [k, v] of Object.entries(dosya)) L[k] = h(v);
   for (const n of ['180', '192', '512']) L['/icon-' + n + '.png'] = h(ICONS[n]);
   const RH = {};
@@ -410,8 +414,8 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   try {
-    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/yonetici' || p === '/yonetim')) {
-      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
+    if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/akide' || p === '/yonetici' || p === '/yonetim')) {
+      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/akide' ? AKIDE_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
     }
     const icon = /^\/icon-(180|192|512)\.png$/.exec(p);
     if (req.method === 'GET' && icon) {
@@ -469,6 +473,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (p === '/dama/events' || p === '/mangala/events')) return IK.events(p.slice(1, -7), req, res, url);
     if (req.method === 'GET' && p === '/kizma/events') return KZ.events(req, res, url);
     if (req.method === 'GET' && p === '/ikili.js') return sendC(req, res, JS, IKILIJS);
+    { const m = /^\/muzik\/([\w-]+)\.mp3$/.exec(p); if ((req.method === 'GET' || req.method === 'HEAD') && m) { const buf = MUZIK_BUF[m[1].toLowerCase()]; if (!buf) { res.writeHead(404); return res.end(); }
+      const rg = /bytes=(\d*)-(\d*)/.exec(req.headers.range || ''), N = buf.length; let a = 0, z = N - 1, kod = 200;
+      if (rg){ if (rg[1]) a = +rg[1]; if (rg[2]) z = Math.min(N - 1, +rg[2]); if (!rg[1] && rg[2]) { a = Math.max(0, N - +rg[2]); z = N - 1; } kod = 206; }
+      const h = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', 'Content-Length': z - a + 1 }; if (kod === 206) h['Content-Range'] = 'bytes ' + a + '-' + z + '/' + N;
+      res.writeHead(kod, h); return res.end(req.method === 'HEAD' ? undefined : buf.subarray(a, z + 1)); } }
     { const m = /^\/model\/(\w+)\.glb$/.exec(p); if (req.method === 'GET' && m && MODEL_BUF[m[1]]) { res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Cache-Control': 'public, max-age=604800', 'Content-Length': MODEL_BUF[m[1]].length }); return res.end(MODEL_BUF[m[1]]); } }
     if (req.method === 'GET' && p === '/api/blok/rekor') return json(res, 200, RK.blokRekor());
     if (req.method === 'GET' && p === '/api/net/url') return json(res, 200, { url: TUN.status === 'on' && TUN.url ? TUN.url : null, lan: (lanUrls()[0] || null) });
@@ -579,14 +588,14 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
     if (p === '/api/isim/kod') return json(res, 200, await NM.kod(b.ad, b.ids));
     if (p === '/api/blok/rekor') return json(res, 200, { ok: RK.blokKaydet(b.ad, b.p), rekor: RK.blokRekor() });
-    if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
+    if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire', 'akide'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
     if (p === '/api/rank/yerel') { // internetsiz (telefonda) kazanılan puanlar internet gelince buraya gelir
       const nm = cleanName(b.name), al = [];
       if (nm && Array.isArray(b.items)) {
         const izin = NM.ok(nm, b.dev) && !ADM.engelli(nm, b.dev);
         for (const x of b.items.slice(0, 200)) {
           const id = String((x && x.id) || '').slice(0, 40); if (!id) continue; al.push(id);
-          if (!izin || YEREL_ID.has(id) || !['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire'].includes(x.g)) continue;
+          if (!izin || YEREL_ID.has(id) || !['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire', 'akide'].includes(x.g)) continue;
           YEREL_ID.add(id); if (YEREL_ID.size > 5000) YEREL_ID.delete(YEREL_ID.values().next().value);
           const pt = Math.max(0, Math.min(30, Math.round(+x.p || 0)));
           if (x.k === 'win') RK.win(nm, x.g, pt); else if (x.k === 'lose') RK.lose(nm, x.g); else if (x.k === 'penalty') RK.penalty(nm, pt, x.g);
@@ -657,6 +666,13 @@ const server = http.createServer(async (req, res) => {
     if (p.startsWith('/api/bilardo/')) return BL.api(p.slice(13), b, res, json);
     { const m = /^\/api\/(dama|mangala)\/(\w+)$/.exec(p); if (m) return IK.api(m[1], m[2], b, res, json); }
     { const m = /^\/api\/kizma\/(\w+)$/.exec(p); if (m) return KZ.api(m[1], b, res, json); }
+    if (p.startsWith('/api/akide/')) { await AKS.ready; const ne = p.slice(11), nm = cleanName(b.ad), izin = !!nm && NM.ok(nm, b.dev) && !ADM.engelli(nm, b.dev);
+      if (ne === 'durum') return json(res, 200, AKS.durum(izin ? nm : null));
+      if (ne === 'bolum') return json(res, 200, { liste: AKS.bolumListe(b.b) });
+      if (!izin) return json(res, 403, { error: NM.MSG });
+      if (ne === 'kaydet') return json(res, 200, AKS.kaydet(Object.assign({}, b, { ad: nm })));
+      if (ne === 'can') return json(res, 200, AKS.canGonder(Object.assign({}, b, { ad: nm })));
+      return json(res, 404, { error: 'yok' }); }
     if (p.startsWith('/api/call/')) return CALL.api(p.slice(10), b, res, json);
 
     // ---- İnternetten davet ----
