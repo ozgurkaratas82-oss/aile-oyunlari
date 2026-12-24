@@ -9,6 +9,7 @@
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/akide">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Candy Burst — Aile Oyunları"><meta property="og:description" content="Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Candy Burst", "url": "https://aile-oyunlari-vwp1.onrender.com/akide", "description": "Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--mor:#4a2b6b;--pembe:#ff4f9a;--a1:#ff6fae;--a2:#b45cff;--kol:100vw;--kx:0px}
   html,body{margin:0;position:fixed;inset:0;overflow:hidden;font-family:"Nunito","Varela Round","Trebuchet MS",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;background:#b9c8ff;color:var(--mor)}
@@ -398,4 +399,3 @@ var SEKIL = {
   kum: function(x, y){ return Math.abs(x) <= .38 + .7*Math.abs(y); },
   elmas: function(x, y){ return Math.abs(x)*.85 + Math.abs(y)*.7 <= 1.02; },
   kose: function(x, y){ return Math.abs(x) + Math.abs(y) < 1.6; },
-  delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },

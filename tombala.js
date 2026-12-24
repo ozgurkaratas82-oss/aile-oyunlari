@@ -1708,6 +1708,7 @@ var require_index = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/tombala">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Tombala \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Tombala: ailece y\u0131lba\u015F\u0131 tombalas\u0131, kart\u0131n\u0131 al, \xE7ekili\u015Fe kat\u0131l."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tombala", "url": "https://aile-oyunlari-vwp1.onrender.com/tombala", "description": "\xDCcretsiz online Tombala: ailece y\u0131lba\u015F\u0131 tombalas\u0131, kart\u0131n\u0131 al, \xE7ekili\u015Fe kat\u0131l.", "inLanguage": "tr", "genre": "\u015Eans oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -3519,6 +3520,7 @@ var require_tavla = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/tavla">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Tavla \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Tavla: mars, bilgisayara kar\u015F\u0131 \xFC\xE7 zorluk ya da arkada\u015F\u0131nla online, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tavla"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tavla", "url": "https://aile-oyunlari-vwp1.onrender.com/tavla", "description": "\xDCcretsiz online Tavla: mars, bilgisayara kar\u015F\u0131 \xFC\xE7 zorluk ya da arkada\u015F\u0131nla online, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4474,6 +4476,7 @@ var require_okey = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/okey">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Okey \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara kar\u015F\u0131 ya da ailenle, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/okey"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Okey", "url": "https://aile-oyunlari-vwp1.onrender.com/okey", "description": "\xDCcretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara kar\u015F\u0131 ya da ailenle, g\xF6r\xFCnt\xFCl\xFC konu\u015Farak oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <script src="/rot.js"></script><!-- Okey her zaman yatay: telefon dikey tutulsa da oyun yan d\xF6nm\xFC\u015F a\xE7\u0131l\u0131r; hangi yana yat\u0131r\u0131ld\u0131\u011F\u0131na g\xF6re d\xF6ner -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -8236,6 +8239,7 @@ var require_batak = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/iskambil">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Batak ve \u0130skambil \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz iskambil oyunlar\u0131: Batak (koz ma\xE7a, ihaleli), Pi\u015Fti, Pis Yedili ve Solitaire. Bilgisayara kar\u015F\u0131 ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/iskambil"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Batak", "url": "https://aile-oyunlari-vwp1.onrender.com/iskambil", "description": "\xDCcretsiz iskambil oyunlar\u0131: Batak (koz ma\xE7a, ihaleli), Pi\u015Fti, Pis Yedili ve Solitaire. Bilgisayara kar\u015F\u0131 ya da online oyna.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <script src="/rot.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9415,6 +9419,7 @@ var require_pisti = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/pisti">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Pi\u015Fti \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Pi\u015Fti: 2 ki\u015Fi ya da 4 ki\u015Fi e\u015Fli. Bilgisayara kar\u015F\u0131 ya da ailenle oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/pisti"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pi\u015Fti", "url": "https://aile-oyunlari-vwp1.onrender.com/pisti", "description": "\xDCcretsiz online Pi\u015Fti: 2 ki\u015Fi ya da 4 ki\u015Fi e\u015Fli. Bilgisayara kar\u015F\u0131 ya da ailenle oyna.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <script src="/rot.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10579,6 +10584,7 @@ var require_yedili = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/yedili">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Pis Yedili \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/yedili"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pis Yedili", "url": "https://aile-oyunlari-vwp1.onrender.com/yedili", "description": "\xDCcretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da online.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <script src="/rot.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11235,6 +11241,7 @@ var require_bilardo = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/bilardo">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Bilardo 8 Top ve 3 Top \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/bilardo"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Bilardo", "url": "https://aile-oyunlari-vwp1.onrender.com/bilardo", "description": "\xDCcretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online.", "inLanguage": "tr", "genre": "Spor oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a3a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff8e6;user-select:none;-webkit-user-select:none}
@@ -11720,6 +11727,7 @@ var require_blok = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/blok">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Blok Patlat \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz Blok Patlat bulmaca oyunu: bloklar\u0131 yerle\u015Ftir, sat\u0131rlar\u0131 patlat, rekorunu k\u0131r."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/blok"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Blok Patlat", "url": "https://aile-oyunlari-vwp1.onrender.com/blok", "description": "\xDCcretsiz Blok Patlat bulmaca oyunu: bloklar\u0131 yerle\u015Ftir, sat\u0131rlar\u0131 patlat, rekorunu k\u0131r.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#3e200c;background-size:cover;background-position:center bottom;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
   canvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100%;height:100%;display:block}
@@ -12966,6 +12974,7 @@ var require_dama = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/dama">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Dama \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz T\xFCrk Damas\u0131: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda iki ki\u015Fi ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/dama"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Dama", "url": "https://aile-oyunlari-vwp1.onrender.com/dama", "description": "\xDCcretsiz T\xFCrk Damas\u0131: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda iki ki\u015Fi ya da online oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
 </head>
 <body>
@@ -13244,6 +13253,7 @@ var require_mangala = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/mangala">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Mangala \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz Mangala, geleneksel T\xFCrk zek\xE2 oyunu: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/mangala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mangala", "url": "https://aile-oyunlari-vwp1.onrender.com/mangala", "description": "\xDCcretsiz Mangala, geleneksel T\xFCrk zek\xE2 oyunu: bilgisayara kar\u015F\u0131, ayn\u0131 telefonda ya da online.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
 </head>
 <body>
@@ -13407,6 +13417,7 @@ var require_kizma = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/kizma">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="K\u0131zma Birader \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz K\u0131zma Birader: 2\u20136 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/kizma"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "K\u0131zma Birader", "url": "https://aile-oyunlari-vwp1.onrender.com/kizma", "description": "\xDCcretsiz K\u0131zma Birader: 2\u20136 ki\u015Fi, bilgisayara kar\u015F\u0131 ya da ailenle online oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#123a24;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;position:fixed;inset:0}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -14000,6 +14011,7 @@ var require_solitaire = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/solitaire">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Solitaire \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz Solitaire: Klasik (K\xE2\u011F\u0131t Fal\u0131) 1 ve 3 kart, \xD6r\xFCmcek 1, 2 ve 4 t\xFCr."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Solitaire", "url": "https://aile-oyunlari-vwp1.onrender.com/solitaire", "description": "\xDCcretsiz Solitaire: Klasik (K\xE2\u011F\u0131t Fal\u0131) 1 ve 3 kart, \xD6r\xFCmcek 1, 2 ve 4 t\xFCr.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
   :root{--cw:50px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
   html,body{margin:0;position:fixed;inset:0;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;color:#fff;
@@ -14390,6 +14402,7 @@ var require_seker1 = __commonJS({
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/akide">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="Candy Burst \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Candy Burst", "url": "https://aile-oyunlari-vwp1.onrender.com/akide", "description": "\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--mor:#4a2b6b;--pembe:#ff4f9a;--a1:#ff6fae;--a2:#b45cff;--kol:100vw;--kx:0px}
   html,body{margin:0;position:fixed;inset:0;overflow:hidden;font-family:"Nunito","Varela Round","Trebuchet MS",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;background:#b9c8ff;color:var(--mor)}
@@ -14779,7 +14792,6 @@ var SEKIL = {
   kum: function(x, y){ return Math.abs(x) <= .38 + .7*Math.abs(y); },
   elmas: function(x, y){ return Math.abs(x)*.85 + Math.abs(y)*.7 <= 1.02; },
   kose: function(x, y){ return Math.abs(x) + Math.abs(y) < 1.6; },
-  delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
 `;
   }
 });
@@ -14787,7 +14799,8 @@ var SEKIL = {
 // src/seker2.txt
 var require_seker2 = __commonJS({
   "src/seker2.txt"(exports2, module2) {
-    module2.exports = `  ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
+    module2.exports = `  delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
+  ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
   t: function(x, y){ return y > .35 || Math.abs(x) < .55; }
 };
 var SEKIL_AD = ['tam','kose','kalp','delik','kum','elmas','ada','t'];
@@ -15187,7 +15200,6 @@ async function karistir(){ yazi('Kar\u0131\u015Ft\u0131r!'); await bekle(450);
   for (var tur=0; tur<80; tur++){ var ts = hepsi.map(function(k){ return [k.t, k.sp]; }); for (var i=ts.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = ts[i]; ts[i] = ts[j]; ts[j] = t; }
     hepsi.forEach(function(k, i){ k.t = ts[i][0]; k.sp = ts[i][1]; }); if (!esles().length && hamleVar()) break; }
   await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
-
 `;
   }
 });
@@ -15195,7 +15207,8 @@ async function karistir(){ yazi('Kar\u0131\u015Ft\u0131r!'); await bekle(450);
 // src/seker3.txt
 var require_seker3 = __commonJS({
   "src/seker3.txt"(exports2, module2) {
-    module2.exports = `/* =================== HEDEF, PUAN, B\u0130T\u0130\u015E =================== */
+    module2.exports = `
+/* =================== HEDEF, PUAN, B\u0130T\u0130\u015E =================== */
 function hedefDus(k, t, n){ HD.forEach(function(h, i){ if (h.k===k && (k!=='renk' || h.t===t) && h.kalan > 0){ h.kalan = Math.max(0, h.kalan - n); var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (e){ e.classList.remove('vur'); void e.offsetWidth; e.classList.add('vur'); } } }); }
 function hedefTamam(){ return HD.every(function(h){ return h.kalan <= 0; }); }
 function yildizSay(){ return Bb.y.filter(function(y){ return PUAN >= y; }).length; }

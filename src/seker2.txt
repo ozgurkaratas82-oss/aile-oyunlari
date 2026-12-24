@@ -1,3 +1,4 @@
+  delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
   ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
   t: function(x, y){ return y > .35 || Math.abs(x) < .55; }
 };
@@ -398,4 +399,3 @@ async function karistir(){ yazi('Karıştır!'); await bekle(450);
   for (var tur=0; tur<80; tur++){ var ts = hepsi.map(function(k){ return [k.t, k.sp]; }); for (var i=ts.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = ts[i]; ts[i] = ts[j]; ts[j] = t; }
     hepsi.forEach(function(k, i){ k.t = ts[i][0]; k.sp = ts[i][1]; }); if (!esles().length && hamleVar()) break; }
   await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
-
