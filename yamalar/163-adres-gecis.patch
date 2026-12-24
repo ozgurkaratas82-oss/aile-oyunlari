@@ -1,0 +1,40 @@
+diff --git a/src/fs.js b/src/fs.js
+index 1e1f56d..6fcd98a 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -1 +1,15 @@
++/* Yeni alan adına geçiş: sunucuda SITE_URL girilince eski adreste açılan sayfa, telefondaki oyun bilgilerini (isim, rekorlar, Candy Burst bölümleri, kayıtlı oyunlar) yanına alıp yeni adrese geçer.
++   Yeni adreste bilgiler bir kez yerine yazılır ve sayfa yenilenir. Adres girilmediyse hiçbir şey yapmaz. Yönetici şifresi taşınmaz. */
++(function () {
++  var YENI = '__AO_SITE__', ESKI_H = 'aile-oyunlari-vwp1' + '.onrender.com';
++  if (!YENI || window !== window.top) return;
++  try {
++    var yh = new URL(YENI).host; if (yh === ESKI_H) return;
++    if (location.host === ESKI_H) { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k !== 'ao_admin') o[k] = localStorage.getItem(k); }
++      var pk = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); location.replace(YENI + location.pathname + location.search + '#aotasi=' + pk); return; }
++    if (location.host === yh && location.hash.indexOf('#aotasi=') === 0) { var v = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8)))));
++      history.replaceState(null, '', location.pathname + location.search);
++      if (!localStorage.getItem('ao_tasindi')) { Object.keys(v).forEach(function (k) { try { localStorage.setItem(k, v[k]); } catch (e) {} }); localStorage.setItem('ao_tasindi', '1'); location.reload(); } }
++  } catch (e) {}
++})();
+ /* Oyun sonu ekranı (bütün oyunlarda aynı): büyük kupa, kazananın adı, sıralama. Kendiliğinden kapanmaz. */
+diff --git a/src/fs.txt b/src/fs.txt
+index 1e1f56d..6fcd98a 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -1 +1,15 @@
++/* Yeni alan adına geçiş: sunucuda SITE_URL girilince eski adreste açılan sayfa, telefondaki oyun bilgilerini (isim, rekorlar, Candy Burst bölümleri, kayıtlı oyunlar) yanına alıp yeni adrese geçer.
++   Yeni adreste bilgiler bir kez yerine yazılır ve sayfa yenilenir. Adres girilmediyse hiçbir şey yapmaz. Yönetici şifresi taşınmaz. */
++(function () {
++  var YENI = '__AO_SITE__', ESKI_H = 'aile-oyunlari-vwp1' + '.onrender.com';
++  if (!YENI || window !== window.top) return;
++  try {
++    var yh = new URL(YENI).host; if (yh === ESKI_H) return;
++    if (location.host === ESKI_H) { var o = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k !== 'ao_admin') o[k] = localStorage.getItem(k); }
++      var pk = btoa(unescape(encodeURIComponent(JSON.stringify(o)))); location.replace(YENI + location.pathname + location.search + '#aotasi=' + pk); return; }
++    if (location.host === yh && location.hash.indexOf('#aotasi=') === 0) { var v = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(8)))));
++      history.replaceState(null, '', location.pathname + location.search);
++      if (!localStorage.getItem('ao_tasindi')) { Object.keys(v).forEach(function (k) { try { localStorage.setItem(k, v[k]); } catch (e) {} }); localStorage.setItem('ao_tasindi', '1'); location.reload(); } }
++  } catch (e) {}
++})();
+ /* Oyun sonu ekranı (bütün oyunlarda aynı): büyük kupa, kazananın adı, sıralama. Kendiliğinden kapanmaz. */
