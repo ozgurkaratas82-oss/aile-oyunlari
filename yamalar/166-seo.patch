@@ -1,0 +1,124 @@
+diff --git a/src/batak.html b/src/batak.html
+index fe76694..f2209bc 100644
+--- a/src/batak.html
++++ b/src/batak.html
+@@ -10,2 +10,3 @@
+ <meta property="og:title" content="Batak ve İskambil — Aile Oyunları"><meta property="og:description" content="Ücretsiz iskambil oyunları: Batak (koz maça, ihaleli), Pişti, Pis Yedili ve Solitaire. Bilgisayara karşı ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/iskambil"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Batak", "url": "https://aile-oyunlari-vwp1.onrender.com/iskambil", "description": "Ücretsiz iskambil oyunları: Batak (koz maça, ihaleli), Pişti, Pis Yedili ve Solitaire. Bilgisayara karşı ya da online oyna.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <script src="/rot.js"></script>
+diff --git a/src/bilardo.html b/src/bilardo.html
+index ebfa293..47eb940 100644
+--- a/src/bilardo.html
++++ b/src/bilardo.html
+@@ -8,2 +8,3 @@
+ <meta property="og:title" content="Bilardo 8 Top ve 3 Top — Aile Oyunları"><meta property="og:description" content="Ücretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/bilardo"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Bilardo", "url": "https://aile-oyunlari-vwp1.onrender.com/bilardo", "description": "Ücretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara karşı, aynı telefonda ya da online.", "inLanguage": "tr", "genre": "Spor oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>
+diff --git a/src/blok.html b/src/blok.html
+index d785990..db83f5b 100644
+--- a/src/blok.html
++++ b/src/blok.html
+@@ -10,2 +10,3 @@
+ <meta property="og:title" content="Blok Patlat — Aile Oyunları"><meta property="og:description" content="Ücretsiz Blok Patlat bulmaca oyunu: blokları yerleştir, satırları patlat, rekorunu kır."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/blok"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Blok Patlat", "url": "https://aile-oyunlari-vwp1.onrender.com/blok", "description": "Ücretsiz Blok Patlat bulmaca oyunu: blokları yerleştir, satırları patlat, rekorunu kır.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>
+diff --git a/src/dama.html b/src/dama.html
+index b817556..1cf147e 100644
+--- a/src/dama.html
++++ b/src/dama.html
+@@ -11,2 +11,3 @@
+ <meta property="og:title" content="Dama — Aile Oyunları"><meta property="og:description" content="Ücretsiz Türk Daması: bilgisayara karşı, aynı telefonda iki kişi ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/dama"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Dama", "url": "https://aile-oyunlari-vwp1.onrender.com/dama", "description": "Ücretsiz Türk Daması: bilgisayara karşı, aynı telefonda iki kişi ya da online oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
+diff --git a/src/index.html b/src/index.html
+index 431756d..8c17d15 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -11,2 +11,3 @@
+ <meta property="og:title" content="Tombala — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tombala", "url": "https://aile-oyunlari-vwp1.onrender.com/tombala", "description": "Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl.", "inLanguage": "tr", "genre": "Şans oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <meta name="apple-mobile-web-app-capable" content="yes">
+diff --git a/src/kizma.html b/src/kizma.html
+index 68c34ef..9b5b492 100644
+--- a/src/kizma.html
++++ b/src/kizma.html
+@@ -9,2 +9,3 @@
+ <meta property="og:title" content="Kızma Birader — Aile Oyunları"><meta property="og:description" content="Ücretsiz Kızma Birader: 2–6 kişi, bilgisayara karşı ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/kizma"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Kızma Birader", "url": "https://aile-oyunlari-vwp1.onrender.com/kizma", "description": "Ücretsiz Kızma Birader: 2–6 kişi, bilgisayara karşı ya da ailenle online oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>
+diff --git a/src/mangala.html b/src/mangala.html
+index e8a8257..5ece3b5 100644
+--- a/src/mangala.html
++++ b/src/mangala.html
+@@ -11,2 +11,3 @@
+ <meta property="og:title" content="Mangala — Aile Oyunları"><meta property="og:description" content="Ücretsiz Mangala, geleneksel Türk zekâ oyunu: bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/mangala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mangala", "url": "https://aile-oyunlari-vwp1.onrender.com/mangala", "description": "Ücretsiz Mangala, geleneksel Türk zekâ oyunu: bilgisayara karşı, aynı telefonda ya da online.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>#yuk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:900 22px -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#2a160a;z-index:9}</style>
+diff --git a/src/okey.html b/src/okey.html
+index 3b7fc0a..bf96071 100644
+--- a/src/okey.html
++++ b/src/okey.html
+@@ -10,2 +10,3 @@
+ <meta property="og:title" content="Okey — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara karşı ya da ailenle, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/okey"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Okey", "url": "https://aile-oyunlari-vwp1.onrender.com/okey", "description": "Ücretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara karşı ya da ailenle, görüntülü konuşarak oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <script src="/rot.js"></script><!-- Okey her zaman yatay: telefon dikey tutulsa da oyun yan dönmüş açılır; hangi yana yatırıldığına göre döner -->
+diff --git a/src/pisti.html b/src/pisti.html
+index d94b24d..67f7182 100644
+--- a/src/pisti.html
++++ b/src/pisti.html
+@@ -10,2 +10,3 @@
+ <meta property="og:title" content="Pişti — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pişti: 2 kişi ya da 4 kişi eşli. Bilgisayara karşı ya da ailenle oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/pisti"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pişti", "url": "https://aile-oyunlari-vwp1.onrender.com/pisti", "description": "Ücretsiz online Pişti: 2 kişi ya da 4 kişi eşli. Bilgisayara karşı ya da ailenle oyna.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <script src="/rot.js"></script>
+diff --git a/src/seker1.txt b/src/seker1.txt
+index 7e74264..53f6f6d 100644
+--- a/src/seker1.txt
++++ b/src/seker1.txt
+@@ -11,2 +11,3 @@
+ <meta property="og:title" content="Candy Burst — Aile Oyunları"><meta property="og:description" content="Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Candy Burst", "url": "https://aile-oyunlari-vwp1.onrender.com/akide", "description": "Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>
+@@ -400,2 +401 @@ var SEKIL = {
+   kose: function(x, y){ return Math.abs(x) + Math.abs(y) < 1.6; },
+-  delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
+diff --git a/src/seker2.txt b/src/seker2.txt
+index 9a4629d..f3a162a 100644
+--- a/src/seker2.txt
++++ b/src/seker2.txt
+@@ -1 +1,2 @@
++  delik: function(x, y){ return !(Math.abs(x) < .3 && Math.abs(y) < .2); },
+   ada: function(x, y){ return !(Math.abs(x) < .2 && Math.abs(y) < .45); },
+@@ -400,2 +401 @@ async function karistir(){ yazi('Karıştır!'); await bekle(450);
+   await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
+-
+diff --git a/src/seker3.txt b/src/seker3.txt
+index 465035a..654d934 100644
+--- a/src/seker3.txt
++++ b/src/seker3.txt
+@@ -1 +1,2 @@
++
+ /* =================== HEDEF, PUAN, BİTİŞ =================== */
+diff --git a/src/solitaire.html b/src/solitaire.html
+index 564fc39..2dbfe3c 100644
+--- a/src/solitaire.html
++++ b/src/solitaire.html
+@@ -11,2 +11,3 @@
+ <meta property="og:title" content="Solitaire — Aile Oyunları"><meta property="og:description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Solitaire", "url": "https://aile-oyunlari-vwp1.onrender.com/solitaire", "description": "Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>
+diff --git a/src/tavla.html b/src/tavla.html
+index 29e6bb1..31d5bd6 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -11,2 +11,3 @@
+ <meta property="og:title" content="Tavla — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tavla: mars, bilgisayara karşı üç zorluk ya da arkadaşınla online, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tavla"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tavla", "url": "https://aile-oyunlari-vwp1.onrender.com/tavla", "description": "Ücretsiz online Tavla: mars, bilgisayara karşı üç zorluk ya da arkadaşınla online, görüntülü konuşarak oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <meta name="apple-mobile-web-app-capable" content="yes">
+diff --git a/src/yedili.html b/src/yedili.html
+index bc61c02..c29c135 100644
+--- a/src/yedili.html
++++ b/src/yedili.html
+@@ -10,2 +10,3 @@
+ <meta property="og:title" content="Pis Yedili — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 kişi, bilgisayara karşı ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/yedili"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pis Yedili", "url": "https://aile-oyunlari-vwp1.onrender.com/yedili", "description": "Ücretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 kişi, bilgisayara karşı ya da online.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <script src="/rot.js"></script>
