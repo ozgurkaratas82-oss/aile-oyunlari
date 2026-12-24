@@ -626,7 +626,8 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         pisti:   { ad:'Pişti', alt:'Vale topla', git:'/pisti', r:'#1f8a4a,#0b3d20', a:ISK[1] || '' },
         yedili:  { ad:'Pis Yedili', alt:'7 çektir', git:'/yedili', r:'#24345e,#0e1530', a:ISK[2] || '' },
         sol:     { ad:'Solitaire', alt:'Klasik · Örümcek', git:'/solitaire', r:'#0f7a4a,#063a22', a:ISK[3] || '' },
-        bilardo: { ad:'Bilardo', alt:'8 Top · 3 Top', git:'/bilardo', r:'#13703c,#062a16', a:img('/img/bil8.jpg'), tam:1 },
+        bilardo: { ad:'Bilardo 8 Top', alt:'Cepli masa', git:'/bilardo?o=8', r:'#13703c,#062a16', a:img('/img/bil8.jpg'), tam:1 },
+        bil3:    { ad:'3 Top', alt:'Karambol · 3 Bant', git:'/bilardo?o=3', r:'#0b4596,#04204a', a:img('/img/bil3.jpg'), tam:1 },
         blok:    { ad:'Blok Patlat', alt:'Tek kişilik', git:'/blok', r:'#6b3d17,#2a1606', a:KJ.blok || '' },
         dama:    { ad:'Dama', alt:'Türk daması', git:'/dama', r:'#7a4a20,#2a1606', a:KJ.dama || '' },
         mangala: { ad:'Mangala', alt:'Zekâ oyunu', git:'/mangala', r:'#8a5a2a,#3a2410', a:KJ.mangala || '' }
@@ -636,7 +637,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         ['🀄 Taş ve Tahta Oyunları', ['okey','tavla','dama','mangala']],
         ['🃏 Kart Oyunları', ['batak','pisti','yedili','sol']],
         ['🎲 Şans Oyunları', ['tombala','kizma']],
-        ['🎯 Beceri Oyunları', ['akide','blok','bilardo']]
+        ['🎯 Beceri Oyunları', ['akide','blok','bilardo','bil3']]
       ];
       var son = []; try { son = JSON.parse(localStorage.getItem('ao_son') || '[]').filter(function(k){ return O[k]; }); } catch(e){}
       if (!son.length) son = ['okey','tavla','akide','kizma'];
@@ -646,7 +647,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       var nf = document.createElement('div'); nf.id = 'nf'; nf.innerHTML = h;
       var cards = document.querySelector('.cards'); if (cards && cards.parentNode){ cards.parentNode.insertBefore(nf, cards.nextSibling); document.body.classList.add('nfm'); }
       /* kişisel puan rozetleri: telefondaki rekorlar hemen, beceri puanları sunucudan gelince */
-      var OG = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', sol:'solitaire', bilardo:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide' };
+      var OG = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', sol:'solitaire', bilardo:'bilardo', bil3:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide' };
       var LSj = function(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
       window.nfPuan = function(r){ var G = (r && r.games) || {};
         nf.querySelectorAll('.nfp').forEach(function(e){ var k = e.dataset.p, t = '';

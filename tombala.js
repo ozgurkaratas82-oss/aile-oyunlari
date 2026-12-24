@@ -3358,7 +3358,8 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         pisti:   { ad:'Pi\u015Fti', alt:'Vale topla', git:'/pisti', r:'#1f8a4a,#0b3d20', a:ISK[1] || '' },
         yedili:  { ad:'Pis Yedili', alt:'7 \xE7ektir', git:'/yedili', r:'#24345e,#0e1530', a:ISK[2] || '' },
         sol:     { ad:'Solitaire', alt:'Klasik \xB7 \xD6r\xFCmcek', git:'/solitaire', r:'#0f7a4a,#063a22', a:ISK[3] || '' },
-        bilardo: { ad:'Bilardo', alt:'8 Top \xB7 3 Top', git:'/bilardo', r:'#13703c,#062a16', a:img('/img/bil8.jpg'), tam:1 },
+        bilardo: { ad:'Bilardo 8 Top', alt:'Cepli masa', git:'/bilardo?o=8', r:'#13703c,#062a16', a:img('/img/bil8.jpg'), tam:1 },
+        bil3:    { ad:'3 Top', alt:'Karambol \xB7 3 Bant', git:'/bilardo?o=3', r:'#0b4596,#04204a', a:img('/img/bil3.jpg'), tam:1 },
         blok:    { ad:'Blok Patlat', alt:'Tek ki\u015Filik', git:'/blok', r:'#6b3d17,#2a1606', a:KJ.blok || '' },
         dama:    { ad:'Dama', alt:'T\xFCrk damas\u0131', git:'/dama', r:'#7a4a20,#2a1606', a:KJ.dama || '' },
         mangala: { ad:'Mangala', alt:'Zek\xE2 oyunu', git:'/mangala', r:'#8a5a2a,#3a2410', a:KJ.mangala || '' }
@@ -3368,7 +3369,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         ['\u{1F004} Ta\u015F ve Tahta Oyunlar\u0131', ['okey','tavla','dama','mangala']],
         ['\u{1F0CF} Kart Oyunlar\u0131', ['batak','pisti','yedili','sol']],
         ['\u{1F3B2} \u015Eans Oyunlar\u0131', ['tombala','kizma']],
-        ['\u{1F3AF} Beceri Oyunlar\u0131', ['akide','blok','bilardo']]
+        ['\u{1F3AF} Beceri Oyunlar\u0131', ['akide','blok','bilardo','bil3']]
       ];
       var son = []; try { son = JSON.parse(localStorage.getItem('ao_son') || '[]').filter(function(k){ return O[k]; }); } catch(e){}
       if (!son.length) son = ['okey','tavla','akide','kizma'];
@@ -3378,7 +3379,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       var nf = document.createElement('div'); nf.id = 'nf'; nf.innerHTML = h;
       var cards = document.querySelector('.cards'); if (cards && cards.parentNode){ cards.parentNode.insertBefore(nf, cards.nextSibling); document.body.classList.add('nfm'); }
       /* ki\u015Fisel puan rozetleri: telefondaki rekorlar hemen, beceri puanlar\u0131 sunucudan gelince */
-      var OG = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', sol:'solitaire', bilardo:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide' };
+      var OG = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', sol:'solitaire', bilardo:'bilardo', bil3:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide' };
       var LSj = function(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
       window.nfPuan = function(r){ var G = (r && r.games) || {};
         nf.querySelectorAll('.nfp').forEach(function(e){ var k = e.dataset.p, t = '';
@@ -11235,6 +11236,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;touch-
 #bas .zorl{display:flex;gap:4px;margin-top:6px}#bas .zorl button{flex:1;border:0;border-radius:10px;padding:6px 0;font:900 13px system-ui;background:#ffffff22;color:#fff;cursor:pointer}#bas .zorl button.on{background:#ffd45a;color:#3a2410}
 #bas .km:not(.on) .zorl{display:none}
 #bas .turler{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#bas .tk.sec{border-color:#ffd84a;box-shadow:0 6px 0 #8a5a12,0 0 0 4px #ffd84a,0 0 22px #ffd84aaa;transform:scale(1.03)}
 #bas .tk{border:3px solid #e2b04a;border-radius:18px;background:#fffaf0;color:#3a2410;overflow:hidden;cursor:pointer;box-shadow:0 6px 0 #8a5a12,0 10px 20px #0006;display:flex;flex-direction:column;padding:0;font:inherit;text-align:center;transition:transform .08s}
 #bas .tk:active{transform:translateY(3px);box-shadow:0 3px 0 #8a5a12,0 6px 12px #0006}
 #bas .tk .th{font:900 18px system-ui;letter-spacing:1px;color:#fff;padding:7px 0}#bas .tk[data-o="8"] .th{background:linear-gradient(180deg,#2fae66,#13703c)}#bas .tk[data-o="3"] .th{background:linear-gradient(180deg,#38425e,#1d2438)}
@@ -11313,7 +11315,7 @@ let OYUN = Q.get('o') === '3' || (!Q.get('o') && LSg('bil_oyun') === '3') ? '3' 
 if (MID) { const r = await npost('bilgi', { id: MID }); if (r && r.ok) { OYUN = r.oyun; VAR = r.varyant; } else MASA_HATA = (r && r.error) || 'Masa bulunamad\u0131.'; }
 /* ---------- masa \xF6l\xE7\xFCleri (birim: masa uzunlu\u011Fu 2) ---------- */
 const LX = 1, LY = 0.5, R = 0.0225, CEP_K = 0.052, CEP_Y = 0.046;
-const UC = OYUN === '3'; /* 3 Top: cepsiz masa */
+const UC = OYUN === '3'; if (Q.get('o')) document.querySelectorAll('#bas .tk').forEach(t => t.classList.toggle('sec', t.dataset.o === OYUN)); /* 3 Top: cepsiz masa */
 const CEPLER = UC ? [] : [[-LX, -LY, CEP_K], [0, -LY - 0.012, CEP_Y], [LX, -LY, CEP_K], [-LX, LY, CEP_K], [0, LY + 0.012, CEP_Y], [LX, LY, CEP_K]];
 const RENK = ['#fbf9f2', '#f7c600', '#0a3ea8', '#d71920', '#4b1f7a', '#f26a00', '#0b7a3e', '#7c1418', '#0b0b0b']; /* ger\xE7ek top renkleri */
 const topRenk = (n) => n === 16 ? '#f2c200' : n === 17 ? '#c8141c' : RENK[n > 8 ? n - 8 : n];
