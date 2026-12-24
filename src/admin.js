@@ -18,7 +18,7 @@ function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if 
 
 // ---- çevrimiçi oyuncular (nabız) ----
 const ON = {}; // anahtar -> { ad, yer, t, ids }
-const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/bilardo': 'Bilardo' };
+const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Kâğıt Falı', '/bilardo': 'Bilardo' };
 function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
 function masadaVar(id) { const now = Date.now(); return !!id && Object.values(ON).some((x) => x.masa === id && now - x.t < 30e3); } // masada çevrimiçi oyuncu var mı (son 30 sn) // durum: online masada / bilgisayara karşı / boşta
 function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, durum: x.durum || '', engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
@@ -87,7 +87,7 @@ function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = nu
 // ---- oyuncunun 30 sn'de bir sorduğu: duyuru, cevaplar, engel ----
 // ---- oyun içinden davet: çevrimiçi oyuncuya çağrı, cevabı ve kodla katılma ----
 const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
-const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok|dama|mangala|kizma)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
+const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok|dama|mangala|kizma|solitaire)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
 function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== 'online').map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum })); } // online masada oynayanlar davet listesinde görünmez
 /* ikram (Çaycı Hüseyin): masa başına son ikramlar, 30 sn tutulur; ayrı bağlantı yok, 5 sn'lik nabız cevabıyla gider */
 const IK = {}, IKS = {}; let ikNo = Date.now();
