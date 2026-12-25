@@ -1,0 +1,13 @@
+diff --git a/src/tavla.html b/src/tavla.html
+index 67fdc33..5054b4e 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -640,2 +640,3 @@ function renderLobby(){
+   document.documentElement.classList.add('tvLobi');
++  var adK=document.querySelector('#vLobby .tvAd'); if (adK) adK.style.display = ($('nameInp').value||'').trim() ? 'none' : ''; /* ad ana menüde soruldu: burada yalnız ad yoksa görünür */
+   var dv=$('tvDevam'); if (dv){ dv.innerHTML=''; var mine=tables.filter(function(t){ return (t.players.w&&t.players.w.uid===uid)||(t.players.b&&t.players.b.uid===uid); })[0];
+@@ -865,3 +866,3 @@ function toast(text,bad){ var t=$('toastEl'); if(!t){ t=document.createElement('
+ function showErr(r){ if(r&&r.error) toast(r.error,true); return r||{}; }
+-function ensureName(){ myName=$('nameInp').value.trim(); if(!myName){ toast('Önce adını yaz',true); $('nameInp').focus(); return false; } LS.set('tb_name',myName); return true; }
++function ensureName(){ myName=$('nameInp').value.trim(); if(!myName){ var adK=document.querySelector('#vLobby .tvAd'); if(adK) adK.style.display=''; toast('Önce adını yaz',true); $('nameInp').focus(); return false; } LS.set('tb_name',myName); return true; }
+ var es=null, SRV_T=[];
