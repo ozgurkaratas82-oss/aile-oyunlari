@@ -1,0 +1,9 @@
+diff --git a/src/tavla.html b/src/tavla.html
+index 7b03349..eb94cc0 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -408,3 +408,3 @@ function pieceAt(cx,cy,c){ return '<ellipse cx="'+(cx+3)+'" cy="'+(cy+5)+'" rx="
+ function stackPos(i,k,n){
+-  var top=i>=13, s1 = (window.TV3D && TV3D.portrait && document.documentElement.classList.contains('tv3d-on')) ? 65 : 61, sp = n<=5 ? s1 : (245-61)/(n-1); /* uzun yığın ortaya taşmasın */
++  var top=i>=13, s1 = (window.TV3D && TV3D.portrait && document.documentElement.classList.contains('tv3d-on')) ? 69 : 61, sp = n<=5 ? s1 : (245-61)/(n-1); /* uzun yığın ortaya taşmasın */
+   var y = top ? FX.T+32+k*sp : FX.B-32-k*sp;
