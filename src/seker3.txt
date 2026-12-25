@@ -506,7 +506,7 @@ $('basB').onclick = function(){ if (canSay() <= 0) return; $('basE').classList.r
     mesgul = false; }); };
 document.querySelectorAll('.kapat').forEach(function(b){ b.onclick = function(){ $(b.dataset.k).classList.remove('on'); }; });
 $('sonTek').onclick = function(){ $('sonE').classList.remove('on'); basla(); };
-$('sonDev').onclick = function(){ $('sonE').classList.remove('on'); LI = Math.min(BOLUM_SAYI-1, LI+1); if (LI % LV_BOY === 0){ HL = lvOf(LI); haritaAc(); return; } basla(); };
+$('sonDev').onclick = function(){ $('sonE').classList.remove('on'); LI = Math.min(BOLUM_SAYI-1, LI+1); HL = lvOf(LI); haritaAc(); };
 function bolumdenCik(){ if (oyunda && HAMLE_YAPTI && !bitti){ onay('Bölümden çık', 'Bölüm bitmeden çıkarsan 1 can gider. Emin misin?', function(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); haritaAc(); }); } else haritaAc(); }
 $('geriB').onclick = function(){ if (mesgul) return; bolumdenCik(); };
 $('evB').onclick = function(){ location.href = '/'; };
