@@ -14122,6 +14122,36 @@ var require_solitaire = __commonJS({
   .kart.ipucu{box-shadow:0 0 0 3px #ffd34d,0 0 14px 4px rgba(255,210,60,.9)}
   .kart.sur{transition:none;box-shadow:0 8px 18px rgba(0,0,0,.45)}
   .tamam{position:absolute;color:#ffe08a;font-weight:900;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+  /* men\xFC: Batak ile ayn\u0131 g\xF6r\xFCn\xFCm */
+  .mscr{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:calc(10px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:radial-gradient(120% 90% at 50% 45%,#1f8a50 0%,#146b3c 45%,#0b4226 80%,#072a18 100%);overflow:auto}
+  .mscr::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.08;background:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 5px)}
+  .mscr.kapali{display:none!important}
+  .mtop{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .mtop h1{flex:1;margin:0;text-align:center;font-size:clamp(22px,5vw,34px);font-weight:900;letter-spacing:2px;background:linear-gradient(180deg,#fff7d6,#ffe79a 35%,#e2a93b 70%,#9c6a14);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #3a2400)}
+  .mtop .bos{width:74px}
+  .back{border:2px solid rgba(255,231,154,.7);background:rgba(0,0,0,.25);color:#fff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+  .mbody{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-top:10px}
+  .big{display:grid;gap:14px;width:100%;max-width:760px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gcard{position:relative;border:0;cursor:pointer;border-radius:20px;padding:6px;background:linear-gradient(180deg,#fff3c4,#e8b04a 40%,#a8721c);color:#3b2a1d;text-align:center;display:flex;flex-direction:column;transition:transform .09s ease,box-shadow .09s ease;box-shadow:0 7px 0 #7a4f0e,0 14px 26px rgba(0,0,0,.45)}
+  .gcard:active{transform:translateY(6px) scale(.985);box-shadow:0 1px 0 #7a4f0e,0 4px 10px rgba(0,0,0,.4)}
+  .gcard .gi{border-radius:15px;overflow:hidden;background:linear-gradient(180deg,#fdf7e8,#efe2c5);flex:1;display:flex;flex-direction:column}
+  .gcard .gt{padding:10px 6px;font-weight:900;font-size:clamp(17px,4.4vw,26px);letter-spacing:1px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .gcard .ga{flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;padding:8px}
+  .gcard .ga svg{width:100%;height:100%;max-height:150px}
+  .gcard .gs{padding:6px 8px 2px;font-size:13px;font-weight:800;color:#6b4a14}
+  .gcard .gi2{padding:0 6px 7px;font-size:11px;font-weight:700;color:#8a6a3a;min-height:14px}
+  .t-grn .gt{background:linear-gradient(180deg,#36c46e,#13803f)}.t-nvy .gt{background:linear-gradient(180deg,#3d72c0,#0c2148)}.t-wd .gt{background:linear-gradient(180deg,#b07a46,#5a3418)}.t-brd .gt{background:linear-gradient(180deg,#c0405e,#5a0e26)}
+  .obtn{display:flex;align-items:center;gap:12px;width:100%;max-width:440px;text-align:left;padding:13px 16px;border-radius:16px;border:2px solid #d9b56a;background:linear-gradient(180deg,#fff,#f6ead2);color:#3b2a1d;cursor:pointer;box-shadow:0 4px 0 #c99a3e}
+  .obtn .ic{font-size:26px;width:36px;text-align:center}.obtn b{display:block;font-size:18px}.obtn small{display:block;font-size:12.5px;color:#7d6655;margin-top:2px}
+  .obtn.go{background:linear-gradient(180deg,#e9fff0,#c9f0d6);border-color:#3fae6a;box-shadow:0 4px 0 #2b8a52}
+  .obtn:active{transform:translateY(3px);box-shadow:0 1px 0 #c99a3e}
+  .bb2{display:flex;gap:10px;width:100%;max-width:760px;justify-content:center}.bb2 .obtn{padding:10px 12px}.bb2 .obtn b{font-size:15px}
+  .seg{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .seg button{border:2px solid rgba(255,231,154,.6);background:rgba(0,0,0,.25);color:#fff;border-radius:14px;padding:10px 16px;font-weight:900;font-size:16px;cursor:pointer;min-width:92px}
+  .seg button small{display:block;font-size:11.5px;font-weight:800;opacity:.85}
+  .seg button.on{background:linear-gradient(180deg,#fff1b8,#f0bd4f 55%,#c98d22);color:#4f3305;border-color:#fff1b8}
+  .note{font-size:15px;font-weight:700;text-align:center;max-width:440px;line-height:1.45;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  @media (orientation:landscape) and (max-height:560px){ .big{grid-template-columns:repeat(4,minmax(0,1fr));max-width:900px} .gcard .ga{min-height:50px} .gcard .ga svg{max-height:90px} .mbody{gap:8px;padding-top:4px} }
   /* pencereler */
   .ekran{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(4,20,10,.62)}
   .ekran.on{display:flex}
@@ -14160,19 +14190,20 @@ var require_solitaire = __commonJS({
 <button class="hb" id="bitirB">\u26A1 Otomatik Bitir</button>
 <div id="mesaj"></div>
 
-<div class="ekran" id="secE"><div class="kutu">
-  <h2>\u{1F0CF} Solitaire</h2><p class="al">Tek ki\u015Filik kart oyunu \xB7 Kartlar\u0131 s\xFCr\xFCkle ya da kart\u0131n \xFCst\xFCne dokun</p>
-  <button class="hb" id="devamB" style="display:none">\u25B6 Kald\u0131\u011F\u0131n Yerden Devam Et</button>
-  <div class="mod k"><h3>\u2660 Klasik</h3><div class="ac">Kartlar\u0131 k\u0131rm\u0131z\u0131-siyah s\u0131rayla azalan diz, her t\xFCr\xFC A'dan K'ya yukar\u0131 topla.</div>
-    <div class="sec"><button data-m="k1">1 Kart<small>Kolay</small></button><button data-m="k3">3 Kart<small>Zor</small></button></div><div class="ist" id="istK"></div></div>
-  <div class="mod o"><h3>\u{1F577} \xD6r\xFCmcek</h3><div class="ac">Ayn\u0131 t\xFCrden K'dan A'ya tam seri yap, seri masadan kalkar. 8 seriyi topla.</div>
-    <div class="sec"><button data-m="s1">1 T\xFCr<small>Kolay</small></button><button data-m="s2">2 T\xFCr<small>Orta</small></button><button data-m="s4">4 T\xFCr<small>Zor</small></button></div><div class="ist" id="istS"></div></div>
-  <div class="mod w"><h3>\u{1F52E} K\xE2\u011F\u0131t Fal\u0131</h3><div class="ac">Bilinen k\xE2\u011F\u0131t fal\u0131: i\xE7inden bir dilek tut, 7 s\xFCtunu k\u0131rm\u0131z\u0131-siyah azalan diz, her t\xFCr\xFC A'dan K'ya topla. Fal a\xE7\u0131l\u0131rsa dile\u011Fin kabul!</div>
-    <div class="sec"><button data-m="kf">\u{1F31F} Dilek Tut ve Ba\u015Fla</button></div><div class="ist" id="istW"></div></div>
-  <div class="mod f"><h3>\u{1F570} Saat Fal\u0131</h3><div class="ac">\u0130\xE7inden bir dilek tut. Kartlar saat gibi 13 desteye da\u011F\u0131l\u0131r; elindeki kart kendi saatine gider. B\xFCt\xFCn kartlar a\xE7\u0131l\u0131rsa dile\u011Fin kabul!</div>
-    <div class="sec"><button data-m="c">\u{1F31F} Dilek Tut ve Ba\u015Fla</button></div><div class="ist" id="istF"></div></div>
-  <div class="bb"><button class="hb" id="ayniB" style="display:none">\u21BA Ayn\u0131 Oyunu Ba\u015Ftan</button><button class="hb" id="kapatB" style="display:none">\u2715 Kapat</button></div>
-</div></div>
+<div class="mscr kapali" id="secE"><div class="mtop"><button class="back" id="secGeri">\u2039 Geri</button><h1>SOLITAIRE</h1><span class="bos"></span></div>
+  <div class="mbody">
+    <button class="obtn go" id="devamB" style="display:none"><span class="ic">\u25B6</span><span><b>Kald\u0131\u011F\u0131n Yerden Devam Et</b><small id="devamA"></small></span></button>
+    <div class="big">
+      <button class="gcard t-grn" data-oy="k"><div class="gi"><div class="gt">KLAS\u0130K</div><div class="ga" id="artK"></div><div class="gs">K\u0131rm\u0131z\u0131-siyah diz \xB7 t\xFCrleri topla</div><div class="gi2" id="istK"></div></div></button>
+      <button class="gcard t-nvy" data-oy="s"><div class="gi"><div class="gt">\xD6R\xDCMCEK</div><div class="ga" id="artS"></div><div class="gs">Ayn\u0131 t\xFCrden K'dan A'ya seri</div><div class="gi2" id="istS"></div></div></button>
+      <button class="gcard t-wd" data-oy="kf"><div class="gi"><div class="gt">K\xC2\u011EIT FALI</div><div class="ga" id="artW"></div><div class="gs">Dilek tut \xB7 fal a\xE7\u0131ls\u0131n</div><div class="gi2" id="istW"></div></div></button>
+      <button class="gcard t-brd" data-oy="c"><div class="gi"><div class="gt">SAAT FALI</div><div class="ga" id="artC"></div><div class="gs">13 deste saat gibi dizilir</div><div class="gi2" id="istF"></div></div></button>
+    </div>
+    <div class="bb2"><button class="obtn" id="ayniB" style="display:none"><span class="ic">\u21BA</span><span><b>Ayn\u0131 Oyunu Ba\u015Ftan</b></span></button><button class="obtn" id="kapatB" style="display:none"><span class="ic">\u2715</span><span><b>Oyuna D\xF6n</b></span></button></div>
+  </div></div>
+<div class="mscr kapali" id="opsE"><div class="mtop"><button class="back" id="opsGeri">\u2039 Geri</button><h1 id="opsT">KLAS\u0130K</h1><span class="bos"></span></div>
+  <div class="mbody"><div class="note" id="opsA"></div><div class="seg" id="opsS"></div>
+    <button class="obtn go" id="opsB"><span class="ic">\u{1F0CF}</span><span><b id="opsBb">Ba\u015Fla</b><small id="opsBs"></small></span></button></div></div>
 
 <div class="ekran" id="kazan"><div class="kutu">
   <div class="yildiz">\u{1F3C6}</div><h2>Tebrikler!</h2><p class="al" id="kazanA"></p>
@@ -14231,11 +14262,11 @@ function yeniOyun(mod, seed){
 /* ---------- istatistik ---------- */
 function istAl(){ try { return JSON.parse(LSg('sol_ist') || '{}'); } catch(e){ return {}; } }
 function ist(mod, ne, sure){ var I = istAl(), x = I[mod] || (I[mod] = { o:0, k:0, en:0 }); if (ne==='o') x.o++; if (ne==='k'){ x.k++; if (!x.en || sure < x.en) x.en = sure; } LSs('sol_ist', JSON.stringify(I)); }
-function istYaz(){ var I = istAl(); function f(m){ var x = I[m]; return x && x.o ? (MODAD[m].split('\xB7 ')[1]+': '+x.k+'/'+x.o+' kazand\u0131n'+(x.en?' \xB7 en iyi '+sa(x.en):'')) : ''; }
-  $('istK').textContent = ['k1','k3'].map(f).filter(Boolean).join('   ');
-  $('istS').textContent = ['s1','s2','s4'].map(f).filter(Boolean).join('   ');
-  var w = I.kf; $('istW').textContent = w && w.o ? 'Fal ' + w.k + ' kez a\xE7\u0131ld\u0131 \xB7 ' + w.o + ' fal bakt\u0131n' : '';
-  var x = I.c; $('istF').textContent = x && x.o ? 'Dile\u011Fin ' + x.k + ' kez kabul oldu \xB7 ' + x.o + ' fal a\xE7t\u0131n' : ''; }
+function istYaz(){ var I = istAl(); function f(m){ var x = I[m]; return x && x.o ? (MODAD[m].split('\xB7 ')[1]+': '+x.k+'/'+x.o) : ''; }
+  $('istK').textContent = ['k1','k3'].map(f).filter(Boolean).join(' \xB7 ');
+  $('istS').textContent = ['s1','s2','s4'].map(f).filter(Boolean).join(' \xB7 ');
+  var w = I.kf; $('istW').textContent = w && w.o ? w.k + '/' + w.o + ' fal a\xE7\u0131ld\u0131' : '';
+  var x = I.c; $('istF').textContent = x && x.o ? x.k + '/' + x.o + ' dilek kabul' : ''; }
 function sa(s){ return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
 
 /* ---------- kay\u0131t ---------- */
@@ -14485,11 +14516,37 @@ function ses(t){ if (LSg('sol_ses')==='0') return; try { AC = AC || new (window.
 var mT = 0; function mesaj(t){ var m = $('mesaj'); m.textContent = t; m.classList.add('on'); clearTimeout(mT); mT = setTimeout(function(){ m.classList.remove('on'); }, 2200); }
 
 /* ---------- men\xFCler ---------- */
-function secAc(ilk){ istYaz(); var k = kayitAl(); $('devamB').style.display = ilk && k ? 'block' : 'none'; $('ayniB').style.display = S && !ilk ? 'block' : 'none'; $('kapatB').style.display = S && !ilk ? 'block' : 'none'; $('secE').classList.add('on'); }
-document.querySelectorAll('#secE .sec button').forEach(function(b){ b.onclick = function(){ $('secE').classList.remove('on'); yeniOyun(b.dataset.m); }; });
-$('devamB').onclick = function(){ var k = kayitAl(); $('secE').classList.remove('on'); if (!k) return; S = k; GECMIS = []; masaRengi(); kartlariKur(); duzen(); durumYaz(); bitirKontrol(); $('gaB').disabled = true; };
-$('ayniB').onclick = function(){ $('secE').classList.remove('on'); yeniOyun(S.mod, S.seed); };
-$('kapatB').onclick = function(){ $('secE').classList.remove('on'); };
+var OYUN = {
+  k:{ t:'KLAS\u0130K', a:'Kartlar\u0131 k\u0131rm\u0131z\u0131-siyah s\u0131rayla azalan diz, her t\xFCr\xFC A\\'dan K\\'ya yukar\u0131 topla.', s:[['k1','1 Kart','Kolay'],['k3','3 Kart','Zor']], b:'Ba\u015Fla' },
+  s:{ t:'\xD6R\xDCMCEK', a:'Ayn\u0131 t\xFCrden K\\'dan A\\'ya tam seri yap, seri masadan kalkar. 8 seriyi topla.', s:[['s1','1 T\xFCr','Kolay'],['s2','2 T\xFCr','Orta'],['s4','4 T\xFCr','Zor']], b:'Ba\u015Fla' },
+  kf:{ t:'K\xC2\u011EIT FALI', a:'\u0130\xE7inden bir dilek tut. 7 s\xFCtunu k\u0131rm\u0131z\u0131-siyah azalan diz, her t\xFCr\xFC A\\'dan K\\'ya yukar\u0131 topla. Fal a\xE7\u0131l\u0131rsa dile\u011Fin kabul!', s:[['kf']], b:'\u{1F31F} Dilek Tut ve Ba\u015Fla' },
+  c:{ t:'SAAT FALI', a:'\u0130\xE7inden bir dilek tut. Kartlar saat gibi 13 desteye da\u011F\u0131l\u0131r; masaya dokunduk\xE7a elindeki kart kendi saatine gider. B\xFCt\xFCn kartlar a\xE7\u0131l\u0131rsa dile\u011Fin kabul!', s:[['c']], b:'\u{1F31F} Dilek Tut ve Ba\u015Fla' } };
+var SEC_OY = 'k', SEC_M = 'k1';
+function ac(id){ $(id).classList.remove('kapali'); } function kapat(id){ $(id).classList.add('kapali'); }
+function secAc(ilk){ istYaz(); var k = kayitAl(); $('devamB').style.display = ilk && k ? 'flex' : 'none'; if (k) $('devamA').textContent = MODAD[k.mod] + ' \xB7 ' + k.hamle + ' hamle';
+  $('ayniB').style.display = S && !ilk && !S.bitti ? 'flex' : 'none'; $('kapatB').style.display = S && !ilk && !S.bitti ? 'flex' : 'none'; kapat('opsE'); ac('secE'); }
+function opsAc(oy){ var O = OYUN[oy]; SEC_OY = oy; SEC_M = LSg('sol_sec_' + oy) || O.s[0][0]; if (!O.s.some(function(x){ return x[0]===SEC_M; })) SEC_M = O.s[0][0];
+  $('opsT').textContent = O.t; $('opsA').textContent = O.a; $('opsBb').textContent = O.b; $('opsB').querySelector('.ic').textContent = oy==='kf' || oy==='c' ? '\u{1F52E}' : '\u{1F0CF}';
+  var segY = function(){ $('opsS').innerHTML = O.s.length > 1 ? O.s.map(function(x){ return '<button data-m="'+x[0]+'" class="'+(x[0]===SEC_M?'on':'')+'">'+x[1]+'<small>'+x[2]+'</small></button>'; }).join('') : ''; $('opsBs').textContent = 'Kazan\u0131nca +' + PUAN[SEC_M] + ' puan';
+    $('opsS').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ SEC_M = b.dataset.m; segY(); }; }); };
+  segY(); kapat('secE'); ac('opsE'); }
+document.querySelectorAll('#secE [data-oy]').forEach(function(b){ b.onclick = function(){ opsAc(b.dataset.oy); }; });
+$('opsB').onclick = function(){ LSs('sol_sec_' + SEC_OY, SEC_M); kapat('opsE'); kapat('secE'); yeniOyun(SEC_M); };
+$('opsGeri').onclick = function(){ kapat('opsE'); ac('secE'); };
+$('secGeri').onclick = function(){ location.href = '/iskambil'; };
+$('devamB').onclick = function(){ var k = kayitAl(); kapat('secE'); if (!k) return; S = k; GECMIS = []; masaRengi(); kartlariKur(); duzen(); durumYaz(); bitirKontrol(); $('gaB').disabled = true; };
+$('ayniB').onclick = function(){ kapat('secE'); yeniOyun(S.mod, S.seed); };
+$('kapatB').onclick = function(){ kapat('secE'); };
+/* men\xFC kartlar\u0131n\u0131n resimleri */
+(function(){ var K = function(x, y, r, su, kir, arka, rot){ var c = kir ? '#c8102e' : '#1b1b1b', t = rot ? ' transform="rotate('+rot+' '+(x+15)+' '+(y+21)+')"' : '';
+    if (arka) return '<g'+t+'><rect x="'+x+'" y="'+y+'" width="30" height="42" rx="3.5" fill="'+arka+'" stroke="#fff" stroke-width="2"/><rect x="'+(x+3.5)+'" y="'+(y+3.5)+'" width="23" height="35" rx="2" fill="none" stroke="rgba(255,230,160,.8)" stroke-width="1"/></g>';
+    return '<g'+t+'><rect x="'+x+'" y="'+y+'" width="30" height="42" rx="3.5" fill="#fffdf6" stroke="#8f7f60"/><text x="'+(x+3)+'" y="'+(y+12)+'" font-family="Georgia,serif" font-weight="700" font-size="11" fill="'+c+'">'+r+'</text><text x="'+(x+15)+'" y="'+(y+32)+'" text-anchor="middle" font-size="15" fill="'+c+'">'+su+'</text></g>'; };
+  var svg = function(w, h, ic){ return '<svg viewBox="0 0 '+w+' '+h+'">'+ic+'</svg>'; };
+  $('artK').innerHTML = svg(120, 90, K(8,6,'K','\u2660')+K(8,20,'Q','\u2665',1)+K(8,34,'J','\u2663')+K(44,6,'','',0,'#c23a4c')+K(44,14,'10','\u2666',1)+K(44,28,'9','\u2660')+K(80,6,'A','\u2665',1)+K(80,10,'2','\u2665',1)+K(80,14,'3','\u2665',1));
+  $('artS').innerHTML = svg(120, 90, [0,1,2,3,4].map(function(i){ return K(10+i*20, 6+i*9, ['K','Q','J','10','9'][i], '\u2660'); }).join(''));
+  $('artW').innerHTML = svg(120, 90, K(6,30,'','',0,'#2a6aa8',-14)+K(26,22,'','',0,'#2a6aa8',-6)+K(46,20,'','',0,'#2a6aa8',2)+K(66,24,'7','\u2666',1,0,10)+K(84,32,'A','\u2660',0,0,18)+'<text x="60" y="16" text-anchor="middle" font-size="16">\u{1F52E}</text>');
+  var h = ''; for (var i=0;i<12;i++){ var a = (i+1)*Math.PI/6 - Math.PI/2; h += '<rect x="'+(60+Math.cos(a)*34-6).toFixed(1)+'" y="'+(45+Math.sin(a)*34-8).toFixed(1)+'" width="12" height="16" rx="2" fill="#9a2a48" stroke="#fff" stroke-width="1.2"/>'; }
+  $('artC').innerHTML = svg(120, 90, h + '<rect x="54" y="37" width="12" height="16" rx="2" fill="#fffdf6" stroke="#8f7f60"/><text x="60" y="49" text-anchor="middle" font-size="9" font-weight="700" fill="#c8102e">K</text>'); })();
 $('yeniB').onclick = function(){ secAc(false); };
 $('ipB').onclick = ipucu;
 $('gaB').onclick = geriAl;
@@ -15766,7 +15823,7 @@ function kazan(y){ try { localStorage.removeItem('akide_yarim'); } catch(e){}
     var t0 = performance.now(); (function say(){ var q = Math.min(1, (performance.now() - t0)/900); $('sonP').textContent = Math.round(PUAN*q).toLocaleString('tr-TR'); if (q<1) requestAnimationFrame(say); })();
     ys.forEach(function(s, i){ if (i < y) setTimeout(function(){ s.classList.add('on'); ses('yildiz', i); titre(30); konfeti(); }, 500 + i*420); }); }, 300); }
 function konfeti(){ for (var i=0;i<26;i++){ var a = -Math.PI/2 + (Math.random()-.5)*1.6, v = 6 + Math.random()*7; PAR.push({ tip:'k', x:NC/2, y:NR*.4, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:1.3 + Math.random()*.6, r:.08 + Math.random()*.05, k:RENK[i%6].b, a:Math.random()*6, va:(Math.random()-.5)*18, gr:8 }); } }
-function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(parsRes(Bb.L, 'uzgun'), 'uz') + '<div class="parsB">\xDCz\xFClme, bir daha deneyelim! \u{1F43E}</div>'; ses('kaybet'); $('sonT').textContent = 'Olmad\u0131!'; $('sonA').textContent = '1 can gitti \xB7 Kalan: ' + canSay() + ' \u2764\uFE0F'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
+function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(/maske/.test(parsKost(Bb.L)) ? '/img/pars_maskeuzgun.webp' : '/img/pars_uzgun.webp', 'uz') + '<div class="parsB">\xDCz\xFClme, bir daha deneyelim! \u{1F43E}</div>'; ses('kaybet'); $('sonT').textContent = 'Olmad\u0131!'; $('sonA').textContent = '1 can gitti \xB7 Kalan: ' + canSay() + ' \u2764\uFE0F'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
 function yazi(t){ var e = $('yaziE'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 
 /* ipucu ve \xF6\u011Fretici el */
@@ -16209,7 +16266,7 @@ function onay(t, a, f){ $('onT').textContent = t; $('onA').textContent = a; $('o
 var tostT = 0; function tost(ic, t){ var e = $('tost'); e.innerHTML = '<b>' + ic + '</b>' + t; e.classList.add('on'); clearTimeout(tostT); tostT = setTimeout(function(){ e.classList.remove('on'); }, 2600); }
 
 window.AO_SIRA_BENDE = function(){ return true; };
-window.__akide = { fx:function(){ return FX.map(function(f){ return f.tip; }); }, bant:function(){ return [BANT.length, Bb && Bb.bant, Bb && Bb.i]; }, muz:function(){ return { ad:MUZ.ad, stil:MUZ.stil ? MUZ.stil.ses : null, durdu:MUZ.el ? MUZ.el.paused : null, ac:AC ? AC.state : null }; }, B:function(){ return B; }, E:function(){ return E; }, J:function(){ return J; }, M:function(){ return M; }, hamle:hamle, esles:esles, ipucuBul:ipucuBul, ozel:function(r,c,sp){ B[r][c].sp = sp; if (sp==='b') B[r][c].t = 6; }, durum:function(){ return { PUAN:PUAN, KALAN:KALAN, HD:HD, mesgul:mesgul, bitti:bitti, NR:NR, NC:NC, LI:LI }; }, bol:function(i){ LI = i; basla(); }, oyna:function(){ $('basB').onclick(); }, harita:haritaAc, kazan:kazan, bilgi:bolumBilgi, gun:gunAc, sir:sirAc, tost:tost };
+window.__akide = { kayb:function(L){ if(!Bb) Bb={}; Bb.L=L; kaybet(); }, fx:function(){ return FX.map(function(f){ return f.tip; }); }, bant:function(){ return [BANT.length, Bb && Bb.bant, Bb && Bb.i]; }, muz:function(){ return { ad:MUZ.ad, stil:MUZ.stil ? MUZ.stil.ses : null, durdu:MUZ.el ? MUZ.el.paused : null, ac:AC ? AC.state : null }; }, B:function(){ return B; }, E:function(){ return E; }, J:function(){ return J; }, M:function(){ return M; }, hamle:hamle, esles:esles, ipucuBul:ipucuBul, ozel:function(r,c,sp){ B[r][c].sp = sp; if (sp==='b') B[r][c].t = 6; }, durum:function(){ return { PUAN:PUAN, KALAN:KALAN, HD:HD, mesgul:mesgul, bitti:bitti, NR:NR, NC:NC, LI:LI }; }, bol:function(i){ LI = i; basla(); }, oyna:function(){ $('basB').onclick(); }, harita:haritaAc, kazan:kazan, bilgi:bolumBilgi, gun:gunAc, sir:sirAc, tost:tost };
 
 resimler();
 temaUygula(0);
