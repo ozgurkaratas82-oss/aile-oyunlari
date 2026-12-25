@@ -1,0 +1,17 @@
+diff --git a/src/index.html b/src/index.html
+index dc264dc..9d9d9aa 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -6,8 +6,8 @@
+ <script src="/rot.js"></script>
+-<title>Tombala — Aile Oyunları</title>
+-<meta name="description" content="Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl.">
++<title>Online Tombala — Ailece Ücretsiz Tombala Oyna | Aile Oyunları</title>
++<meta name="description" content="Ailece online tombala: davet linkiyle herkes kendi telefonundan kartını alır, canlı çekilişle birlikte oynarsınız. Ücretsiz, Türkçe, üyelik yok.">
+ <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/tombala">
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Tombala — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_tombala.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tombala", "url": "https://aile-oyunlari-vwp1.onrender.com/tombala", "description": "Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl.", "inLanguage": "tr", "genre": "Şans oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
++<meta property="og:title" content="Online Tombala — Ailece Ücretsiz Tombala Oyna | Aile Oyunları"><meta property="og:description" content="Ailece online tombala: davet linkiyle herkes kendi telefonundan kartını alır, canlı çekilişle birlikte oynarsınız. Ücretsiz, Türkçe, üyelik yok."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_tombala.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tombala", "url": "https://aile-oyunlari-vwp1.onrender.com/tombala", "description": "Ailece online tombala: davet linkiyle herkes kendi telefonundan kartını alır, canlı çekilişle birlikte oynarsınız. Ücretsiz, Türkçe, üyelik yok.", "inLanguage": "tr", "genre": "Şans oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <meta name="apple-mobile-web-app-capable" content="yes">

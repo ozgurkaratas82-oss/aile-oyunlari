@@ -1,0 +1,9 @@
+--- a/src/home.html
++++ b/src/home.html
+@@ -6,4 +6,4 @@
+ <script src="/rot.js"></script>
+-<title>Aile Oyunları — Ücretsiz Online Okey, Tavla, Tombala ve Daha Fazlası</title>
+-<meta name="description" content="Aile Oyunları: ücretsiz Türkçe aile oyunları sitesi. Okey, Tavla, Batak, Pişti, Pis Yedili, Solitaire, Kızma Birader, Tombala, Bilardo, Dama, Mangala ve Candy Burst. Bilgisayara karşı ya da ailenle online oyna.">
++<title>Aile Oyunları (Karataş Family) — Ücretsiz Online Okey, Tavla, Tombala, Kızma Birader</title>
++<meta name="description" content="Aile Oyunları (Karataş Family): ücretsiz Türkçe aile oyunları. Ailece görüntülü konuşarak online Okey, Tavla, Tombala, Kızma Birader, Batak, Pişti, Dama, Mangala, Bilardo ve daha fazlası. Bilgisayara karşı ya da ailenle oyna; üyelik ve indirme yok.">
+ <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/">
