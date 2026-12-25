@@ -1,0 +1,106 @@
+diff --git a/src/server.js b/src/server.js
+index 12e12c8..d812bc0 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -445,2 +445,5 @@ const server = http.createServer(async (req, res) => {
+     /* paylaşım kartları (WhatsApp, Google): src/ekresim/og_*.jpg, her oyunun kendi kartı + og_aile (ana menü ve kurulum daveti) */
++    /* Candy Burst maskotu Pars: src/ekresim/pars_*.webp */
++    const prk = /^\/img\/(pars_[a-z]+)\.webp$/.exec(p);
++    if (req.method === 'GET' && prk) { const v = IMGS[prk[1]]; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[prk[1]] || (IBUF[prk[1]] = Buffer.from(v, 'base64')); res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
+     const ogk = /^\/img\/(og_[a-z]+)\.jpg$/.exec(p);
+diff --git a/src/seker1.txt b/src/seker1.txt
+index 2587e14..c48c7bb 100644
+--- a/src/seker1.txt
++++ b/src/seker1.txt
+@@ -132,2 +132,12 @@
+   #harita .ls{display:flex;align-items:center;gap:8px}
++  .pars{position:absolute;z-index:4;transform-origin:50% 100%;animation:parsN 2.8s ease-in-out infinite;filter:drop-shadow(0 6px 5px rgba(70,30,90,.3));-webkit-user-select:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
++  @keyframes parsN{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
++  .pars.zip{animation:parsZ .55s ease-out 2}
++  @keyframes parsZ{0%{transform:translateY(0) scale(1,1)}25%{transform:translateY(0) scale(1.07,.9)}55%{transform:translateY(-26%) scale(.96,1.05)}100%{transform:translateY(0) scale(1,1)}}
++  .pars.uz{animation:parsU 3.2s ease-in-out infinite}
++  @keyframes parsU{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) translateY(3%)}}
++  .parsB{position:absolute;z-index:5;background:#fff;border-radius:14px;padding:6px 10px;font-weight:900;font-size:13px;color:#8a2a5a;box-shadow:0 4px 12px rgba(80,30,90,.25);max-width:180px;line-height:1.25;pointer-events:none}
++  .parsK{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:-4px 0 2px;min-height:0}
++  .parsK .pars{position:relative;height:92px}
++  .parsK .parsB{position:relative;text-align:left}
+   #lvSec{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 0}
+@@ -203,5 +213,5 @@
+ </div></div>
+-<div class="ekran" id="basE"><div class="kutu"><button class="kapat" data-k="basE">✕</button><div class="bas" id="basT">Bölüm 1</div><p id="basA"></p><div class="hedefler" id="basH"></div><div id="basY"></div>
++<div class="ekran" id="basE"><div class="kutu"><button class="kapat" data-k="basE">✕</button><div class="parsK" id="parsBas"></div><div class="bas" id="basT">Bölüm 1</div><p id="basA"></p><div class="hedefler" id="basH"></div><div id="basY"></div>
+   <div class="hz" id="basHz"></div><div class="liste" id="basL"></div><div class="bb"><button class="bt" id="basB">Oyna ▶</button></div></div></div>
+-<div class="ekran" id="sonE"><div class="kutu"><div class="bas" id="sonT">Tebrikler!</div><div class="yildizlar" id="sonY"><span>⭐</span><span>⭐</span><span>⭐</span></div><div id="sonP">0</div><p id="sonA"></p><div id="sonO"></div><div class="bb"><button class="bt ik" id="sonTek">↺ Tekrar</button><button class="bt" id="sonDev">Sonraki ▶</button></div></div></div>
++<div class="ekran" id="sonE"><div class="kutu"><div class="parsK" id="parsSon"></div><div class="bas" id="sonT">Tebrikler!</div><div class="yildizlar" id="sonY"><span>⭐</span><span>⭐</span><span>⭐</span></div><div id="sonP">0</div><p id="sonA"></p><div id="sonO"></div><div class="bb"><button class="bt ik" id="sonTek">↺ Tekrar</button><button class="bt" id="sonDev">Sonraki ▶</button></div></div></div>
+ <div class="ekran" id="ekE"><div class="kutu"><div class="bas">Hamle bitti!</div><p id="ekA"></p><div class="hedefler" id="ekH"></div><p>5 hamle daha ister misin?</p><div class="bb"><button class="bt ik" id="ekHayir">Vazgeç</button><button class="bt ys" id="ekEvet">+5 Hamle</button></div></div></div>
+diff --git a/src/seker2.txt b/src/seker2.txt
+index 7553348..c231c6f 100644
+--- a/src/seker2.txt
++++ b/src/seker2.txt
+@@ -512 +512,10 @@ function parca(k){ var C = RENK[k.t] || { a:'#fff', b:'#ff8ac0' };
+   for (var i=0;i<7;i++){ var a = Math.random()*Math.PI*2, v = 2.5 + Math.random()*4.5; PAR.push({ tip: i%2 ? 'k' : 'p', x:k.c+.5, y:k.r+.5, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 3, l:.5 + Math.random()*.35, r:.06 + Math.random()*.06, k: i%3 ? C.b : C.a, a:Math.random()*6, va:(Math.random()-.5)*14 }); }
++  if (Math.random() < .5) PAR.push({ tip:'y', x:k.c+.5 + (Math.random()-.5)*.4, y:k.r+.3, vx:(Math.random()-.5)*1.5, vy:-2.5, l:.6, r:.18, gr:2, a:0, va:0 }); }
++function parcaRenk(c, r, R){ for (var i=0;i<8;i++){ var a = Math.random()*Math.PI*2, v = 2 + Math.random()*4; PAR.push({ tip:'p', x:c+.5, y:r+.5, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 2, l:.5 + Math.random()*.3, r:.07 + Math.random()*.06, k:R[i%R.length], a:Math.random()*6, va:(Math.random()-.5)*12 }); } }
++/* düşme: delikler ve engellerin üstünden geçer */
++async function dusur(){
++  var dusen = [];
++  ZN.forEach(function(z){
++    var H = z.h, dA = z.d, ix = {}; H.forEach(function(p, i){ ix[anahtar(p[0], p[1])] = i; });
++    /* kafesli şekerler ve engeller yerinde kalır; diğerleri onların arkasından geçerek akar */
++    var P = []; H.forEach(function(p, i){ if (oynar(p[0], p[1]) && !(B[p[0]][p[1]] && B[p[0]][p[1]].kafes)) P.push(i); });
+diff --git a/src/seker3.txt b/src/seker3.txt
+index 1417ad3..ceb5fa3 100644
+--- a/src/seker3.txt
++++ b/src/seker3.txt
+@@ -1,10 +1 @@
+-  if (Math.random() < .5) PAR.push({ tip:'y', x:k.c+.5 + (Math.random()-.5)*.4, y:k.r+.3, vx:(Math.random()-.5)*1.5, vy:-2.5, l:.6, r:.18, gr:2, a:0, va:0 }); }
+-function parcaRenk(c, r, R){ for (var i=0;i<8;i++){ var a = Math.random()*Math.PI*2, v = 2 + Math.random()*4; PAR.push({ tip:'p', x:c+.5, y:r+.5, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 2, l:.5 + Math.random()*.3, r:.07 + Math.random()*.06, k:R[i%R.length], a:Math.random()*6, va:(Math.random()-.5)*12 }); } }
+-/* düşme: delikler ve engellerin üstünden geçer */
+-async function dusur(){
+-  var dusen = [];
+-  ZN.forEach(function(z){
+-    var H = z.h, dA = z.d, ix = {}; H.forEach(function(p, i){ ix[anahtar(p[0], p[1])] = i; });
+-    /* kafesli şekerler ve engeller yerinde kalır; diğerleri onların arkasından geçerek akar */
+-    var P = []; H.forEach(function(p, i){ if (oynar(p[0], p[1]) && !(B[p[0]][p[1]] && B[p[0]][p[1]].kafes)) P.push(i); });
+     if (!P.length) return;
+@@ -81,2 +72,3 @@ function kazan(y){ try { localStorage.removeItem('akide_yarim'); } catch(e){}
+   if (ilk && (LI+1) % LV_BOY === 0) setTimeout(function(){ levelBitti(lvOf(LI)); }, 2600);
++  var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(parsRes(Bb.L, 'mutlu'), 'zip') + '<div class="parsB">' + (y === 3 ? 'Muhteşemsin! Üç yıldız! 🌟' : 'Hav hav! Harika iş! 🎉') + '</div>'; setTimeout(parsHav, 700);
+   $('sonT').textContent = 'Tebrikler!'; $('sonA').textContent = (Bb.L ? 'Level ' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? 'Özel bölüm ' : 'Bölüm ') + (LI%LV_BOY+1) + ' tamamlandı'; $('sonO').innerHTML = (rekor ? '<div class="odul" style="background:#e6fbef;color:#18b05a;margin-bottom:4px">🏆 Yeni rekor!</div><br>' : '') + '<span class="odul">🪙 +' + jet + '</span> <span class="odul" style="background:#f1e8ff;color:#7a4fb0">🎁 ' + hed.join(' · ') + '</span>'; $('sonDev').style.display = ''; $('sonDev').textContent = (LI+1) % LV_BOY === 0 ? 'Level ' + (lvOf(LI)+2) + ' ▶' : 'Sonraki ▶';
+@@ -87,3 +79,3 @@ function kazan(y){ try { localStorage.removeItem('akide_yarim'); } catch(e){}
+ function konfeti(){ for (var i=0;i<26;i++){ var a = -Math.PI/2 + (Math.random()-.5)*1.6, v = 6 + Math.random()*7; PAR.push({ tip:'k', x:NC/2, y:NR*.4, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:1.3 + Math.random()*.6, r:.08 + Math.random()*.05, k:RENK[i%6].b, a:Math.random()*6, va:(Math.random()-.5)*18, gr:8 }); } }
+-function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); ses('kaybet'); $('sonT').textContent = 'Olmadı!'; $('sonA').textContent = '1 can gitti · Kalan: ' + canSay() + ' ❤️'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
++function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(parsRes(Bb.L, 'uzgun'), 'uz') + '<div class="parsB">Üzülme, bir daha deneyelim! 🐾</div>'; ses('kaybet'); $('sonT').textContent = 'Olmadı!'; $('sonA').textContent = '1 can gitti · Kalan: ' + canSay() + ' ❤️'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
+ function yazi(t){ var e = $('yaziE'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
+@@ -160,3 +152,4 @@ function levelBitti(L){ var jet = 500 + 250*L, ver = cubuk(L).concat(cubuk(L+1))
+   if (!e){ e = document.createElement('div'); e.className = 'ekran'; e.id = 'lvE'; e.style.zIndex = 70; document.body.appendChild(e); }
+-  e.innerHTML = '<div class="kutu lvKutu"><div class="bas">🏆 Level ' + (L+1) + ' bitti!</div><p style="font-weight:800">60 bölümün hepsini geçtin, harikasın! Ödüllerin:</p><div class="od">' + od.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>'
++  var yk = parsKost(L+1);
++  e.innerHTML = '<div class="kutu lvKutu"><div class="parsK">' + parsImg(parsRes(L+1, 'mutlu'), 'zip') + '<div class="parsB">' + (yk !== 'normal' ? 'Yeni kostümüm: ' + PARS_AD[yk] + '! 🦸' : 'Hav hav! Yeni maceraya! 🐾') + '</div></div><div class="bas">🏆 Level ' + (L+1) + ' bitti!</div><p style="font-weight:800">60 bölümün hepsini geçtin, harikasın! Ödüllerin:</p><div class="od">' + od.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>'
+     + (yeni ? '<div class="yeniG"><i>' + GIC[yeni] + '</i>Yeni patlayıcı açıldı: <b>' + GAD[yeni] + '</b><br>' + GACIK[yeni] + '</div>' : '<div class="yeniG">Alttaki patlayıcılar yenilendi: ' + cubuk(L+1).map(function(g){ return GIC[g]; }).join(' ') + '</div>')
+@@ -439,2 +432,15 @@ $('haftaB').onclick = function(){ sirAc('hafta'); };
+ /* =================== HARİTA =================== */
++/* =================== MASKOT: PARS (Özgür'ün Fransız Bulldog'u) =================== */
++var PARS_K = ['sekermaske','seker','maske','gece','normal'] /* ana maskot: Maskeli Şeker Kahramanı Pars */, PARS_AD = { normal:'Pars', seker:'Şeker Kahramanı Pars', maske:'Maskeli Kahraman Pars', gece:'Gece Kahramanı Pars', sekermaske:'Maskeli Şeker Kahramanı Pars' };
++function parsKost(L){ return PARS_K[(L||0) % PARS_K.length]; }
++function parsRes(L, an){ var k = parsKost(L); if (k !== 'normal') return '/img/pars_' + k + '.webp'; return '/img/pars_' + ({ selam:'selam', mutlu:'mutlu', hav:'gulen' }[an] || 'sakin') + '.webp'; }
++function parsImg(src, cls, st){ return '<img class="pars ' + (cls||'') + '" src="' + src + '" alt="Pars" draggable="false" style="' + (st||'') + '" onerror="this.parentNode && this.parentNode.classList && this.parentNode.classList.contains(\'parsK\') ? this.parentNode.style.display=\'none\' : this.style.display=\'none\'">'; }
++function parsHav(){ if (!AYAR.ses) return; try { var A = acx(); if (!A) return; var t0 = A.currentTime; [0, .24].forEach(function(dt){ var o = A.createOscillator(), g = A.createGain(), fl = A.createBiquadFilter(); o.type = 'sawtooth'; fl.type = 'bandpass'; fl.frequency.value = 800; fl.Q.value = 1.3;
++  o.frequency.setValueAtTime(380, t0 + dt); o.frequency.exponentialRampToValueAtTime(210, t0 + dt + .13); g.gain.setValueAtTime(0, t0 + dt); g.gain.linearRampToValueAtTime(.45, t0 + dt + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + dt + .17);
++  var nb = A.createBufferSource(), bf = A.createBuffer(1, A.sampleRate*.15, A.sampleRate), d = bf.getChannelData(0); for (var i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1 - i/d.length); nb.buffer = bf; var ng = A.createGain(); ng.gain.value = .3;
++  o.connect(fl); nb.connect(ng); ng.connect(fl); fl.connect(g); g.connect(A.destination); o.start(t0 + dt); o.stop(t0 + dt + .19); nb.start(t0 + dt); }); } catch(e){} }
++var PARS_SOZ = ['Hav! Hadi oynayalım!','Bu bölümü birlikte geçeriz!','Şekerleri patlatmaya hazır mısın?','Hav hav! 🍬','Ben Pars, şeker avcısıyım!','Bir bölüm daha? 🐾'];
++function parsBalon(kap, yazi, x, y){ var b = document.createElement('div'); b.className = 'parsB'; b.textContent = yazi; b.style.left = x + 'px'; b.style.top = y + 'px'; kap.appendChild(b); setTimeout(function(){ b.remove(); }, 2600); }
++function parsDokun(img, kap, bx, by, L){ parsHav(); titre(30); img.classList.remove('zip'); void img.offsetWidth; img.classList.add('zip'); var eski = img.src; if (parsKost(L) === 'normal'){ img.src = parsRes(L, 'hav'); setTimeout(function(){ img.src = eski; }, 1300); }
++  if (kap) parsBalon(kap, PARS_SOZ[Math.floor(Math.random()*PARS_SOZ.length)], bx, by); }
+ var HL = null; /* haritada görüntülenen Level */
+@@ -456,3 +462,5 @@ function haritaAc(){ SON_DOKUN = performance.now(); oyunda = false; SEC = null;
+     html += '<button class="dg' + (bb.ozel ? ' ozel' : '') + (bb.zor ? ' zor' : '') + (ki ? ' kilit' : '') + (i===ac ? ' simdi' : '') + '" data-i="' + i + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px"><img src="' + ic + '"><b>' + (k+1) + '</b>' + (yy ? '<i>' + '⭐'.repeat(yy) + '</i>' : '') + '</button>'; });
++  if (HL === acL){ var pp = pts[Math.min(ac - L0, n-1)], sag = pp[0] < wv/2, px = sag ? pp[0] + 46 : pp[0] - 46 - 76; html += parsImg(parsRes(HL, 'bekle'), '', 'left:' + px + 'px;top:' + (pp[1] - 100) + 'px;height:118px'); }
+   yol.innerHTML = html;
++  var pim = yol.querySelector('.pars'); if (pim) pim.onclick = function(ev){ ev.stopPropagation(); parsDokun(pim, yol, parseFloat(pim.style.left) - 30, parseFloat(pim.style.top) - 34, HL); };
+   yol.querySelectorAll('.dg').forEach(function(b){ b.onclick = function(){ var i = +b.dataset.i; if (i > acik()) { ses('hata'); tost('🔒', 'Önce ' + bAd(acik()) + ' geç'); return; } ses('sec'); LI = i; basla(); }; });
+@@ -468,2 +476,3 @@ function basla(){
+   $('basT').textContent = (bb.L ? 'Level ' + (bb.L+1) + ' · ' : '') + (bb.ozel ? '★ Özel Bölüm ' : 'Bölüm ') + (LI%LV_BOY+1); $('basT').classList.toggle('ozel', bb.ozel);
++  var pb = $('parsBas'); pb.style.display = ''; pb.innerHTML = parsImg(parsRes(bb.L, 'selam'), '') + '<div class="parsB">' + (bb.zor ? 'Dikkat, bu bölüm çok zor! Patlayıcılarını kullan! 💪' : bb.pasta ? 'Pastanın yanında patlat, kat kat yık! 🎂' : bb.bant ? 'Bant her hamlede döner, iyi bak! 🎢' : bb.cesme ? 'Çeşmeyi kurut, çikolata yayılmasın! ⛲' : bb.yagmur ? 'Yukarıdan sürprizler yağacak! 🐟💣' : PARS_SOZ[LI % PARS_SOZ.length]) + '</div>'; var pbi = pb.querySelector('.pars'); if (pbi) pbi.onclick = function(){ parsDokun(pbi, null, 0, 0, bb.L); };
+   var mek = []; if (bb.zor) mek.push(bb.zor === 2 ? '💀💀 Süper zor bölüm!' : '💀 Çok zor bölüm'); if (bb.bant) mek.push('🎢 Yürüyen bant: her hamleden sonra bant bir adım döner'); if (bb.pasta) mek.push('🎂 Pastayı yanında patlatarak kat kat yık'); if (bb.cikHp > 1) mek.push('🍫 Kalın çikolata: ' + bb.cikHp + ' vuruşta kırılır'); if (bb.cesme) mek.push('⛲ Çikolata çeşmesi: çikolata kırmazsan çevresini çikolataya çevirir'); if (bb.yagmur) mek.push(bb.yagmur === 'f' ? '🐟 Yukarıdan balık şekerleri yağar!' : bb.yagmur === 'w' ? '💣 Yukarıdan bombalar yağar!' : '🐟💣 Yukarıdan balık ve bomba yağar!'); if (bb.akis === 'uzay') mek.push('🌀 Uzay geçidi: portala düşen şeker başka sütundan çıkar');
