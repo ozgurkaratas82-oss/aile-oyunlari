@@ -1,3 +1,4 @@
+    if ((tip==='cikolata' && rc > .45) || (tip==='recel' && L >= 2 && rc > .75) || (tip==='topla' && rc > .8)) { B.cesme = L >= 3 && rc > .85 ? 2 : 1; if (!B.cik) B.cik = 2; }
     B.hamle += (B.cikHp - 1)*2 + B.cesme*2; }
   /* hamle sayısı hedefin ağırlığına göre: ilk dünyalar aynı kalır, sonraki dünyalarda ve ek engellerde hamle artar */
   B.hamle = Math.round(B.hamle + w*1.5 + (B.recel2 ? 3 : 0) + B.kafes*.3 + B.buz2*.4 + (B.malz > 2 ? 3 : 0) + (tip==='ozel' && w ? 2 : 0));
@@ -555,3 +556,4 @@ function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK
   document.querySelectorAll('#bar em').forEach(function(e, i){ e.style.left = (Bb.y[i]/m*100 - (i===2 ? 5 : 0)) + '%'; e.classList.toggle('on', PUAN >= Bb.y[i]); });
   var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '🏆 En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
   guclendiriciYaz(); }
+async function kontrol(){

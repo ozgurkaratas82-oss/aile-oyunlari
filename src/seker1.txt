@@ -153,8 +153,11 @@
   .gArac.balon img{animation:gBal 2.4s ease-in-out infinite}
   @keyframes gBal{50%{transform:translate(-50%,-100%) rotate(-3deg)}}
   .gSu{position:absolute;z-index:3;width:60px;height:20px;border:3px solid #fff;border-radius:50%;pointer-events:none}
-  .gDalga{stroke-dasharray:22 14;animation:gDl 2.6s linear 6}
-  @keyframes gDl{to{stroke-dashoffset:-72}}
+  .gUst{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+  .gAkis{position:absolute;left:0;z-index:2;overflow:hidden;pointer-events:none}
+  .gAkis i{position:absolute;left:0;top:0;width:200%;height:100%;background-repeat:repeat;background-size:180px 96px;animation:gAk 9s linear infinite;will-change:transform}
+  .gAkis .gAk2{animation-duration:15s;background-position:60px 20px}
+  @keyframes gAk{from{transform:translateX(-50%)}to{transform:translateX(0)}}
   .gecL{position:absolute;left:14px;z-index:3;padding:5px 12px;border-radius:14px;background:rgba(255,255,255,.88);color:#7a4fb0;font-weight:900;font-size:13px;box-shadow:0 3px 8px rgba(80,40,140,.18);pointer-events:none}
   .pAdim{position:absolute;z-index:4;width:101px;height:112px;pointer-events:none;background:url(/img/pars_adim.webp) 0 0/1013px 112px no-repeat;animation:pAd 1s steps(10) infinite;filter:drop-shadow(0 6px 5px rgba(70,30,90,.3))}
   @keyframes pAd{to{background-position:-1013px 0}}
@@ -554,4 +557,3 @@ function bolumBilgi(gi){
   B.cikHp = 1; B.cesme = 0;
   if (L){ var rc = R();
     if (B.cik) B.cikHp = 1 + (rc < .65 ? 1 : 0) + (L >= 2 && rc < .3 ? 1 : 0);
-    if ((tip==='cikolata' && rc > .45) || (tip==='recel' && L >= 2 && rc > .75) || (tip==='topla' && rc > .8)) { B.cesme = L >= 3 && rc > .85 ? 2 : 1; if (!B.cik) B.cik = 2; }
