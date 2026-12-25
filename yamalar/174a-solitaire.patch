@@ -1,0 +1,184 @@
+diff --git a/src/solitaire.html b/src/solitaire.html
+index ed4c060..2b4a315 100644
+--- a/src/solitaire.html
++++ b/src/solitaire.html
+@@ -7,3 +7,3 @@
+ <title>Solitaire — Aile Oyunları</title>
+-<meta name="description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür.">
++<meta name="description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür, Saat Falı.">
+ <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/solitaire">
+@@ -14,4 +14,4 @@
+ <meta name="apple-mobile-web-app-title" content="Aile Oyunları">
+-<meta property="og:title" content="Solitaire — Aile Oyunları"><meta property="og:description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_solitaire.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Solitaire", "url": "https://aile-oyunlari-vwp1.onrender.com/solitaire", "description": "Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
++<meta property="og:title" content="Solitaire — Aile Oyunları"><meta property="og:description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür, Saat Falı."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_solitaire.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
++<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Solitaire", "url": "https://aile-oyunlari-vwp1.onrender.com/solitaire", "description": "Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür, Saat Falı.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+ <style>
+@@ -21,2 +21,11 @@
+   body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(45deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(255,255,255,.12) 0 1px,transparent 1px 4px)}
++  body[data-mod=s]{background:radial-gradient(ellipse at 50% 35%,#2a5a9a 0%,#1a3f75 45%,#0c2148 100%)}
++  body[data-mod=f]{background:#7a4a26}
++  body[data-mod=f]::before{opacity:1;background:repeating-linear-gradient(90deg,rgba(60,30,10,.0) 0 22px,rgba(60,30,10,.18) 22px 24px,rgba(255,220,170,.06) 24px 60px,rgba(60,30,10,.12) 60px 61px),repeating-linear-gradient(0deg,rgba(255,230,190,.05) 0 3px,rgba(70,35,12,.07) 3px 7px),radial-gradient(ellipse at 50% 30%,#a56a3a 0%,#8a5530 50%,#5a3418 100%)}
++  body[data-mod=f] .kart.arka{background:repeating-linear-gradient(45deg,#2a6aa8 0 3px,#e8d9a0 3px 4px,#2a6aa8 4px 7px),#2a6aa8;border:3px solid #fff}
++  body[data-mod=f] .kart.arka::after{inset:5px;border:2px solid #c8a040}
++  body[data-mod=f] .yuva{border-color:rgba(255,230,190,.35);background:rgba(40,20,5,.15)}
++  body[data-mod=c]{background:radial-gradient(ellipse at 50% 40%,#9a2a48 0%,#701a34 45%,#3e0a1c 100%)}
++  .saat{position:absolute;color:rgba(255,226,160,.75);font-weight:900;font-family:Georgia,serif;font-size:calc(var(--cw)*.34);text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none;transform:translate(-50%,-50%)}
++  .kart.el{box-shadow:0 0 0 3px #ffd34d,0 10px 22px rgba(0,0,0,.5)}
+   button{font-family:inherit}
+@@ -72,3 +81,5 @@
+   .mod.k{background:linear-gradient(160deg,#1f8a50,#0b4226)}
+-  .mod.o{background:linear-gradient(160deg,#3d4656,#151a24)}
++  .mod.o{background:linear-gradient(160deg,#2a5a9a,#0c2148)}
++  .mod.f{background:linear-gradient(160deg,#9a2a48,#3e0a1c)}
++  .mod.w{background:linear-gradient(160deg,#a56a3a,#5a3418)}
+   .mod h3{margin:0 0 2px;font-size:18px;display:flex;align-items:center;gap:8px}
+@@ -107,2 +118,6 @@
+     <div class="sec"><button data-m="s1">1 Tür<small>Kolay</small></button><button data-m="s2">2 Tür<small>Orta</small></button><button data-m="s4">4 Tür<small>Zor</small></button></div><div class="ist" id="istS"></div></div>
++  <div class="mod w"><h3>🔮 Kâğıt Falı</h3><div class="ac">Bilinen kâğıt falı: içinden bir dilek tut, 7 sütunu kırmızı-siyah azalan diz, her türü A'dan K'ya topla. Fal açılırsa dileğin kabul!</div>
++    <div class="sec"><button data-m="kf">🌟 Dilek Tut ve Başla</button></div><div class="ist" id="istW"></div></div>
++  <div class="mod f"><h3>🕰 Saat Falı</h3><div class="ac">İçinden bir dilek tut. Kartlar saat gibi 13 desteye dağılır; elindeki kart kendi saatine gider. Bütün kartlar açılırsa dileğin kabul!</div>
++    <div class="sec"><button data-m="c">🌟 Dilek Tut ve Başla</button></div><div class="ist" id="istF"></div></div>
+   <div class="bb"><button class="hb" id="ayniB" style="display:none">↺ Aynı Oyunu Baştan</button><button class="hb" id="kapatB" style="display:none">✕ Kapat</button></div>
+@@ -137,6 +152,8 @@ function rnd(seed){ var a = seed >>> 0; return function(){ a |= 0; a = a + 0x6D2
+ var S = null, GECMIS = [], EL = {}, YER = {}, POZ = {}, ALAN = {}, cw = 50, ch = 71;
+-var MODAD = { k1:'Klasik · 1 Kart', k3:'Klasik · 3 Kart', s1:'Örümcek · 1 Tür', s2:'Örümcek · 2 Tür', s4:'Örümcek · 4 Tür' };
+-var PUAN = { k1:15, k3:25, s1:10, s2:20, s4:30 };
++var MODAD = { k1:'Klasik · 1 Kart', k3:'Klasik · 3 Kart', s1:'Örümcek · 1 Tür', s2:'Örümcek · 2 Tür', s4:'Örümcek · 4 Tür', c:'Saat Falı', kf:'Kâğıt Falı' };
++var PUAN = { k1:15, k3:25, s1:10, s2:20, s4:30, c:10, kf:15 };
++function fal(){ return S && S.mod==='c'; }
++function masaRengi(){ document.body.dataset.mod = !S ? 'k' : S.mod==='kf' ? 'f' : S.mod[0]; }
+ function klasik(){ return S.mod[0]==='k'; }
+-function tabAd(){ var n = klasik() ? 7 : 10, a = []; for (var i=0;i<n;i++) a.push('t'+i); return a; }
++function tabAd(){ if (fal()) return []; var n = klasik() ? 7 : 10, a = []; for (var i=0;i<n;i++) a.push('t'+i); return a; }
+ 
+@@ -144,4 +161,4 @@ function yeniOyun(mod, seed){
+   seed = seed || (Date.now() ^ (Math.random()*1e9)) >>> 0;
+-  var R = rnd(seed), d = [], id = 0, SU = ['S','H','D','C'];
+-  if (mod[0]==='k') { SU.forEach(function(s){ for (var r=1;r<=13;r++) d.push({ id:id++, s:s, r:r, u:false }); }); }
++  if (mod==='kf') mod = 'kf'; var R = rnd(seed), d = [], id = 0, SU = ['S','H','D','C'];
++  if (mod==='c' || mod[0]==='k') { SU.forEach(function(s){ for (var r=1;r<=13;r++) d.push({ id:id++, s:s, r:r, u:false }); }); }
+   else { var n = +mod[1], tur = SU.slice(0, n); if (n===2) tur = ['S','H']; for (var k=0;k<8;k++){ var s = tur[k % tur.length]; for (var r2=1;r2<=13;r2++) d.push({ id:id++, s:s, r:r2, u:false }); } }
+@@ -149,3 +166,4 @@ function yeniOyun(mod, seed){
+   var P = {};
+-  if (mod[0]==='k') {
++  if (mod==='c') { for (var h=0;h<13;h++){ P['h'+h] = []; for (var q3=0;q3<4;q3++) P['h'+h].push(d.pop()); } P.el = []; }
++  else if (mod[0]==='k') {
+     for (var c=0;c<7;c++){ P['t'+c] = []; for (var q=0;q<=c;q++) P['t'+c].push(d.pop()); P['t'+c][c].u = true; }
+@@ -157,4 +175,4 @@ function yeniOyun(mod, seed){
+   S = { mod:mod, seed:seed, P:P, done:[], hamle:0, sure:0, bitti:false, basladi:false };
+-  GECMIS = []; kartlariKur(); duzen(); kaydet(); durumYaz(); bitirKontrol();
+-  ist(mod, 'o');
++  GECMIS = []; masaRengi(); kartlariKur(); duzen(); kaydet(); durumYaz(); bitirKontrol();
++  ist(mod, 'o'); if (mod==='kf') mesaj('İçinden bir dilek tut… fal açılırsa kabul!'); if (mod==='c') { $('gaB').disabled = true; mesaj('Dileğini tut… sonra masaya dokun'); }
+ }
+@@ -166,3 +184,5 @@ function istYaz(){ var I = istAl(); function f(m){ var x = I[m]; return x && x.o
+   $('istK').textContent = ['k1','k3'].map(f).filter(Boolean).join('   ');
+-  $('istS').textContent = ['s1','s2','s4'].map(f).filter(Boolean).join('   '); }
++  $('istS').textContent = ['s1','s2','s4'].map(f).filter(Boolean).join('   ');
++  var w = I.kf; $('istW').textContent = w && w.o ? 'Fal ' + w.k + ' kez açıldı · ' + w.o + ' fal baktın' : '';
++  var x = I.c; $('istF').textContent = x && x.o ? 'Dileğin ' + x.k + ' kez kabul oldu · ' + x.o + ' fal açtın' : ''; }
+ function sa(s){ return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+@@ -177,4 +197,5 @@ function kartlariKur(){
+   var yv = function(ad, ic){ var y = document.createElement('div'); y.className = 'yuva'; y.dataset.y = ad; y.innerHTML = ic || ''; m.appendChild(y); return y; };
+-  yv('st', '↻').classList.add('deste');
+-  if (klasik()) { yv('w'); ['S','H','D','C'].forEach(function(s,i){ yv('f'+i, suit(s)); }); }
++  if (fal()) { var SA = ['A','2','3','4','5','6','7','8','9','10','J','Q','K']; for (var h=0;h<13;h++){ yv('h'+h); var sl = document.createElement('div'); sl.className = 'saat'; sl.id = 'saat'+h; sl.textContent = SA[h]; m.appendChild(sl); } }
++  else yv('st', '↻').classList.add('deste');
++  if (klasik() && !fal()) { yv('w'); ['S','H','D','C'].forEach(function(s,i){ yv('f'+i, suit(s)); }); }
+   tabAd().forEach(function(t){ yv(t); });
+@@ -190,3 +211,3 @@ function hepsi(){ var a = []; Object.keys(S.P).forEach(function(k){ a = a.concat
+ function duzen(){
+-  if (!S) return;
++  if (!S) return; if (fal()) return falDuzen();
+   var W = innerWidth, H = innerHeight, yatay = W > H && H < 560;
+@@ -229,2 +250,41 @@ function duzen(){
+ }
++function falDuzen(){
++  var W = innerWidth, H = innerHeight, yatay = W > H && H < 560;
++  var ust = ($('ust').getBoundingClientRect().bottom || 50) + 6, alt = yatay ? 6 : (H - ($('alt').getBoundingClientRect().top || H - 56)) + 4;
++  var kul = H - ust - alt;
++  /* kart boyu: Klasik'teki büyük kart ile aynı (7 sütunluk genişlik) */
++  var gap = Math.max(2, Math.min(8, W*.006)), pad = Math.max(2, W*.005); cw = Math.min((W - 2*pad - gap*6)/7, kul/4.4, 110);
++  var darE = W <= H*1.15 && cw < 66; ch = cw*(darE ? 1.58 : 1.42);
++  document.documentElement.style.setProperty('--ch', ch.toFixed(1)+'px'); document.body.classList.toggle('dar', darE); document.documentElement.style.setProperty('--cw', cw.toFixed(1)+'px');
++  var r, cx, cy;
++  if (yatay) { r = Math.max(cw*1.6, (kul - ch)/2 - 2); cx = W/2 - cw; cy = ust + kul/2; }
++  else { r = Math.max(cw*1.8, Math.min((W - cw)/2 - 4, (kul - ch*2.3)/2)); cx = W/2; cy = ust + r + ch/2 + 6; }
++  POZ = {}; YER = {}; ALAN = {};
++  for (var h=0;h<13;h++){ var a = (h+1)*Math.PI/6 - Math.PI/2, px = h===12 ? cx : cx + Math.cos(a)*r, py = h===12 ? cy : cy + Math.sin(a)*r, x = px - cw/2, y = py - ch/2;
++    var e = document.querySelector('.yuva[data-y="h'+h+'"]'); if (e) e.style.transform = 'translate('+x+'px,'+y+'px)'; ALAN['h'+h] = { x:x, y:y };
++    var sl = $('saat'+h); if (sl){ var lx = h===12 ? cx : cx + Math.cos(a)*(r + ch*.66), ly = h===12 ? cy - ch*.68 : cy + Math.sin(a)*(r + ch*.66); sl.style.left = lx+'px'; sl.style.top = ly+'px'; }
++    var A = S.P['h'+h], aciklar = A.filter(function(c){ return c.u; }), kapali = A.filter(function(c){ return !c.u; });
++    A.forEach(function(c,i){ YER[c.id] = { p:'h'+h, i:i }; });
++    var ax = h===12 ? 0 : -Math.cos(a), ay = h===12 ? 1 : -Math.sin(a); /* açık kartlar merkeze doğru yelpaze */
++    aciklar.forEach(function(c,k){ var d = (aciklar.length - k)*cw*.17; POZ[c.id] = { x:x + ax*d*(kapali.length ? 1 : .8), y:y + ay*d*(kapali.length ? 1 : .8), z:10 + k }; });
++    kapali.forEach(function(c,k){ POZ[c.id] = { x:x - k*.8, y:y - k*.8, z:30 + k }; }); }
++  var el = S.P.el; if (el.length){ var ex = yatay ? W - cw*1.5 - 12 : W/2 - cw/2, ey = yatay ? ust + kul/2 - ch/2 : Math.min(H - alt - ch - 4, cy + r + ch*.62); POZ[el[0].id] = { x:ex, y:ey, z:500 }; YER[el[0].id] = { p:'el', i:0 }; }
++  hepsi().forEach(function(c){ var p = POZ[c.id], e = EL[c.id]; if (!p || !e) return; ciz(c); e.classList.toggle('el', !!(el[0] && el[0].id===c.id)); e.style.transform = 'translate('+p.x+'px,'+p.y+'px)'; e.style.zIndex = p.z; });
++}
++var FAL_M = false;
++function falAdim(){ if (!fal() || S.bitti || FAL_M) return; var el = S.P.el;
++  if (!el.length){ var K = S.P.h12, t = K.length - 1; while (t >= 0 && K[t].u) t--; if (t < 0) return falBit(); var c0 = K.splice(t, 1)[0]; c0.u = true; el.push(c0); S.basladi = true; S.hamle++; ses(0); sonra(); return; }
++  var c = el.pop(), h = 'h' + (c.r===13 ? 12 : c.r - 1), A = S.P[h]; A.unshift(c); S.hamle++; ses(1);
++  var i = A.length - 1; while (i >= 0 && A[i].u) i--;
++  if (i < 0) { sonra(); return falBit(); }
++  FAL_M = true; sonra(); setTimeout(function(){ var n = A.splice(i, 1)[0]; n.u = true; el.push(n); FAL_M = false; ses(0); sonra(); }, 260); }
++function falBit(){ if (S.bitti) return; S.bitti = true; var kapali = hepsi().filter(function(c){ return !c.u; }).length, kaz = kapali === 0; kaydet();
++  var ad = LSg('tb_name') || '', p = PUAN.c; if (kaz) ist('c', 'k', S.sure);
++  if (ad && window.AO_PUAN) AO_PUAN.ekle({ name:ad, g:'solitaire', k:kaz ? 'win' : 'lose', p:kaz ? p : 0 });
++  ses(kaz ? 3 : 1); $('bitirB').classList.remove('on');
++  setTimeout(function(){ var Y = ['Dileğin kabul olacak! 🌟','Fal açıldı, kısmetin açık! ✨','Yıldızın parlıyor, dileğin gerçekleşecek! 💫'];
++    $('kazan').querySelector('.yildiz').textContent = kaz ? '🌟' : '🔮'; $('kazan').querySelector('h2').textContent = kaz ? 'Fal açıldı!' : 'Fal kapalı çıktı';
++    $('kazanA').textContent = kaz ? Y[Math.floor(Math.random()*Y.length)] : kapali + ' kart kapalı kaldı. Dileğini tut, bir daha dene!';
++    $('kzH').innerHTML = (52 - kapali) + '<small>açılan kart</small>'; $('kzS').innerHTML = sa(S.sure) + '<small>süre</small>'; $('kzP').innerHTML = (ad && kaz ? '+' + p : '—') + '<small>puan</small>';
++    $('kazan').classList.add('on'); }, 700); }
+ addEventListener('resize', function(){ duzen(); });
+@@ -269,4 +329,4 @@ function desteDokun(){
+ }
+-function sonra(){ duzen(); kaydet(); durumYaz(); bitirKontrol(); kazandiMi(); $('gaB').disabled = !GECMIS.length; }
+-function geriAl(){ if (!GECMIS.length || S.bitti) return; var g = JSON.parse(GECMIS.pop()); S.P = g.P; S.done = g.done; S.hamle = g.hamle + 1;
++function sonra(){ duzen(); kaydet(); durumYaz(); bitirKontrol(); kazandiMi(); $('gaB').disabled = fal() || !GECMIS.length; }
++function geriAl(){ if (fal() || !GECMIS.length || S.bitti) return; var g = JSON.parse(GECMIS.pop()); S.P = g.P; S.done = g.done; S.hamle = g.hamle + 1;
+   /* kart nesneleri yeniden kuruldu: elemanlar id ile eşlenir */ duzen(); kaydet(); durumYaz(); bitirKontrol(); $('gaB').disabled = !GECMIS.length; ses(0); }
+@@ -291,5 +351,5 @@ function titret(p, i){ var a = S.P[p]; if (!a || !a[i]) return; var e = EL[a[i].
+ /* ---------- otomatik bitir (Klasik) ---------- */
+-function bitirKontrol(){ var ok = klasik() && !S.bitti && !S.P.st.length && !S.P.w.length && tabAd().every(function(t){ return S.P[t].every(function(c){ return c.u; }); }) && tabAd().some(function(t){ return S.P[t].length; });
++function bitirKontrol(){ if (fal()) { $('bitirB').textContent = '⚡ Falı Hızlı Aç'; $('bitirB').classList.toggle('on', !S.bitti); return; } $('bitirB').textContent = '⚡ Otomatik Bitir'; var ok = klasik() && !S.bitti && !S.P.st.length && !S.P.w.length && tabAd().every(function(t){ return S.P[t].every(function(c){ return c.u; }); }) && tabAd().some(function(t){ return S.P[t].length; });
+   $('bitirB').classList.toggle('on', !!ok); }
+-function otoBitir(){ $('bitirB').classList.remove('on');
++function otoBitir(){ $('bitirB').classList.remove('on'); if (fal()) { (function f(){ if (!fal() || S.bitti) return; falAdim(); setTimeout(f, 330); })(); return; }
+   (function adim(){ if (S.bitti) return; var en = null;
+@@ -299,3 +359,3 @@ function otoBitir(){ $('bitirB').classList.remove('on');
+ /* ---------- ipucu ---------- */
+-function ipucu(){
++function ipucu(){ if (fal()) { var e0 = S.P.el[0]; mesaj(e0 ? 'Elindeki kart kendi saatine gider: masaya dokun' : 'Masaya dokun, ortadaki K destesinden ilk kart açılır'); if (e0) parla([e0.id]); return; }
+   document.querySelectorAll('.kart.ipucu').forEach(function(e){ e.classList.remove('ipucu'); });
+@@ -318,3 +378,3 @@ function parla(ids){ ids.forEach(function(id){ EL[id] && EL[id].classList.add('i
+ /* ---------- kazanma ---------- */
+-function kazandiMi(){
++function kazandiMi(){ if (fal()) return;
+   var k = klasik() ? ['f0','f1','f2','f3'].every(function(f){ return S.P[f].length===13; }) : S.done.length===8;
+@@ -324,3 +384,3 @@ function kazandiMi(){
+   ses(3);
+-  setTimeout(function(){ $('kazanA').textContent = MODAD[S.mod] + ' oyununu bitirdin';
++  setTimeout(function(){ var fk = S.mod==='kf', Y = ['Fal açıldı, dileğin kabul olacak! 🌟','Kısmetin açık, yolun aydınlık! ✨','Dileğin gerçekleşecek, yüzün gülecek! 💫']; $('kazan').querySelector('.yildiz').textContent = fk ? '🔮' : '🏆'; $('kazan').querySelector('h2').textContent = fk ? 'Fal açıldı!' : 'Tebrikler!'; $('kazanA').textContent = fk ? Y[Math.floor(Math.random()*Y.length)] : MODAD[S.mod] + ' oyununu bitirdin';
+     $('kzH').innerHTML = S.hamle + '<small>hamle</small>'; $('kzS').innerHTML = sa(S.sure) + '<small>süre</small>'; $('kzP').innerHTML = (ad ? '+' + p : '—') + '<small>puan</small>';
+@@ -333,2 +393,3 @@ $('masa').addEventListener('pointerdown', function(e){
+   if (!S || S.bitti || SUR) return;
++  if (fal()) { falAdim(); return; }
+   var el = e.target.closest('.kart'), y = e.target.closest('.yuva');
+@@ -377,3 +438,3 @@ function secAc(ilk){ istYaz(); var k = kayitAl(); $('devamB').style.display = il
+ document.querySelectorAll('#secE .sec button').forEach(function(b){ b.onclick = function(){ $('secE').classList.remove('on'); yeniOyun(b.dataset.m); }; });
+-$('devamB').onclick = function(){ var k = kayitAl(); $('secE').classList.remove('on'); if (!k) return; S = k; GECMIS = []; kartlariKur(); duzen(); durumYaz(); bitirKontrol(); $('gaB').disabled = true; };
++$('devamB').onclick = function(){ var k = kayitAl(); $('secE').classList.remove('on'); if (!k) return; S = k; GECMIS = []; masaRengi(); kartlariKur(); duzen(); durumYaz(); bitirKontrol(); $('gaB').disabled = true; };
+ $('ayniB').onclick = function(){ $('secE').classList.remove('on'); yeniOyun(S.mod, S.seed); };
+@@ -390,6 +451,6 @@ $('kzMenu').onclick = function(){ location.href = '/iskambil'; };
+ window.AO_SIRA_BENDE = function(){ return true; };
+-window.__sol = { S:function(){ return S; }, tasi:tasi, desteDokun:desteDokun, yeniOyun:yeniOyun, hedefBul:hedefBul, kartDokun:kartDokun, POZ:function(){ return POZ; } };
++window.__sol = { falAdim:falAdim, S:function(){ return S; }, tasi:tasi, desteDokun:desteDokun, yeniOyun:yeniOyun, hedefBul:hedefBul, kartDokun:kartDokun, POZ:function(){ return POZ; } };
+ 
+ var q = new URLSearchParams(location.search).get('m');
+-if (q && MODAD[q]) yeniOyun(q); else { var kk = kayitAl(); if (kk) { S = kk; kartlariKur(); duzen(); durumYaz(); bitirKontrol(); $('gaB').disabled = true; } secAc(true); }
++if (q && MODAD[q]) yeniOyun(q); else { var kk = kayitAl(); if (kk) { S = kk; masaRengi(); kartlariKur(); duzen(); durumYaz(); bitirKontrol(); $('gaB').disabled = true; } secAc(true); }
+ })();
