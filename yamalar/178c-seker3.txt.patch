@@ -1,0 +1,139 @@
+diff --git a/src/seker3.txt b/src/seker3.txt
+index 8b7d603..45914b9 100644
+--- a/src/seker3.txt
++++ b/src/seker3.txt
+@@ -1,44 +1 @@
+-    for (var i=dolu.length-1;i>=0;i--){ var k = dolu[i], j = P[yer--], p = H[j]; if (k.r !== p[0] || k.c !== p[1]){ konum(k, k.ix, j); k.r = p[0]; k.c = p[1]; dusen.push(k); } B[p[0]][p[1]] = k; }
+-    for (var n=1; yer>=0; yer--, n++){ var j2 = P[yer], p2 = H[j2], y = yeni(p2[0], p2[1], rt()); if (Bb && Bb.yagmur && oyunda && !bitti && Math.random() < .045) y.sp = Bb.yagmur === 'k' ? (Math.random() < .5 ? 'f' : 'w') : Bb.yagmur; if (MALZ_KALAN > 0 && Math.random() < .08){ y.t = 7; MALZ_KALAN--; }
+-      konum(y, -n, j2); B[p2[0]][p2[1]] = y; dusen.push(y); } });
+-  if (!dusen.length) return;
+-  var en = 0; dusen.forEach(function(k){ en = Math.max(en, Math.abs(k.r - k.y) + Math.abs(k.c - k.x)); });
+-  await kaydir(Math.min(620, 170 + Math.sqrt(en)*115), function(q){ return q*q; });
+-  dusen.forEach(function(k){ k.sq = 1; k.gz = null; }); ses('dus');
+-}
+-/* fındık sütunun en altına inince toplanır */
+-async function malzemeTopla(){ var top = [], yon = (ZN[0] && ZN[0].d) || [1,0];
+-  ZN.forEach(function(z){ for (var i=z.h.length-1;i>=0;i--){ var p = z.h[i]; if (!oynar(p[0], p[1])) continue; var k = B[p[0]][p[1]]; if (k && k.t===7){ top.push(k); B[p[0]][p[1]] = null; } break; } });
+-  if (!top.length) return false;
+-  OLEN = top; ses('malz'); titre(40);
+-  top.forEach(function(k){ FX.push({ tip:'halka', r:k.r + yon[0]*.66, c:k.c + yon[1]*.66, m:1.4, l:1, k:'#b47cff' }); });
+-  await tween(520, function(q){ top.forEach(function(k){ var e = q*q; k.y = k.r + yon[0]*e*.66; k.x = k.c + yon[1]*e*.66; k.s = 1 - e*.85; k.al = 1 - e*e; }); });
+-  OLEN = []; top.forEach(function(k){ hedefDus('malz', null, 1); PUAN += 1000; YAZ.push({ t:'+1000', x:k.c+.5, y:k.r, l:1.1, k2:'#8a4a14' }); parcaRenk(k.c, k.r, ['#e8b07a','#b06a30','#fff3c0']); }); hudYaz();
+-  await dusur(); return true; }
+-/* çikolata: o hamlede hiç çikolata kırılmadıysa bir komşu şekeri yutar */
+-async function cikYay(){ if (CIK_KIRILDI || bitti) return; var ad = [];
+-  for (var r=0;r<NR;r++) for (var c=0;c<NC;c++) if (E[r][c] && (E[r][c].tip==='cik' || E[r][c].tip==='cesme')) [[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){ var r2 = r+d[0], c2 = c+d[1]; if (icinde(r2,c2) && M[r2][c2] && !E[r2][c2] && !BANTK[anahtar(r2,c2)] && B[r2][c2] && !B[r2][c2].sp && B[r2][c2].t < 6 && !B[r2][c2].kafes) ad.push([r2,c2]); });
+-  if (!ad.length) return; var p = ad[Math.floor(Math.random()*ad.length)], k = B[p[0]][p[1]];
+-  OLEN = [k]; B[p[0]][p[1]] = null; E[p[0]][p[1]] = { tip:'cik', hp:1, s:.2 }; ses('cik');
+-  await tween(320, function(q){ k.s = 1 - q; k.al = 1 - q; E[p[0]][p[1]].s = .2 + q*.8; }); OLEN = [];
+-  HD.forEach(function(h){ if (h.k==='cik'){ h.n++; h.kalan++; } }); hudYaz(); }
+-async function karistir(){ yazi('Karıştır!'); await bekle(450);
+-  var hepsi = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.kafes && k.t !== 7) hepsi.push(k); }); });
+-  for (var tur=0; tur<80; tur++){ var ts = hepsi.map(function(k){ return [k.t, k.sp]; }); for (var i=ts.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = ts[i]; ts[i] = ts[j]; ts[j] = t; }
+-    hepsi.forEach(function(k, i){ k.t = ts[i][0]; k.sp = ts[i][1]; }); if (!esles().length && hamleVar()) break; }
+-  await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
+-
+-/* =================== HEDEF, PUAN, BİTİŞ =================== */
+-function hedefDus(k, t, n){ HD.forEach(function(h, i){ if (h.k===k && (k!=='renk' || h.t===t) && h.kalan > 0){ h.kalan = Math.max(0, h.kalan - n); var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (e){ e.classList.remove('vur'); void e.offsetWidth; e.classList.add('vur'); } } }); }
+-function hedefTamam(){ return HD.every(function(h){ return h.kalan <= 0; }); }
+-function yildizSay(){ return Bb.y.filter(function(y){ return PUAN >= y; }).length; }
+-function hedefResim(h){ return h.k==='renk' ? RES[h.t] : RES[h.k]; }
+-function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK').classList.toggle('az', KALAN <= 5 && KALAN > 0 && !bitti); $('puan').textContent = PUAN.toLocaleString('tr-TR');
+-  $('bolum').innerHTML = (Bb.L ? 'L' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? '★ ÖZEL ' : 'BÖLÜM ') + (LI%LV_BOY+1) + ' <span class="bcan">❤️ ' + canSay() + '</span>'; $('bolum').classList.toggle('ozel', Bb.ozel);
+-  if (tam) $('hedef').innerHTML = HD.map(function(h, i){ return '<div class="h" data-i="' + i + '"><img src="' + hedefResim(h) + '"><b></b></div>'; }).join('');
+-  HD.forEach(function(h, i){ var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (!e) return; e.querySelector('b').textContent = h.kalan ? h.kalan : '✓'; e.classList.toggle('ok', !h.kalan); });
+-  var m = Bb.y[2]; document.querySelector('#bar i').style.width = Math.min(100, PUAN/m*100) + '%';
+-  document.querySelectorAll('#bar em').forEach(function(e, i){ e.style.left = (Bb.y[i]/m*100 - (i===2 ? 5 : 0)) + '%'; e.classList.toggle('on', PUAN >= Bb.y[i]); });
+-  var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '🏆 En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
+-  guclendiriciYaz(); }
+ async function kontrol(){
+@@ -442,2 +399,67 @@ $('lvG').onclick = function(){ if (HL > 0){ HL--; ses('sec'); haritaAc(); } };
+ $('lvI').onclick = function(){ if (HL < lvOf(acik())){ HL++; ses('sec'); haritaAc(); } };
++/* Level geçişi: haritanın en altında dere; Pars her Level'da başka bir yoldan karşıya geçer */
++var GEC = ['kopru','kayik','tas','balon','teleferik','roket','tren','simit','halat','ucak','kizak','semsiye'], GEC_RES = {}, GEC_H = { kayik:112, balon:190, teleferik:118, tren:108, kizak:104, simit:104, roket:120, halat:130, ucak:110, semsiye:150 };
++GEC.forEach(function(t){ if (!GEC_H[t]) return; var im = new Image(); im.onload = function(){ GEC_RES[t] = 1; }; im.onerror = function(){ GEC_RES[t] = -1; }; im.src = '/img/pars_' + t + '.webp'; });
++function gecTip(L){ var z = LSg('akide_gecT'); if (z && GEC.indexOf(z) >= 0) return GEC_RES[z] === -1 ? 'kopru' : z; var t = GEC[(L-1) % GEC.length]; return GEC_RES[t] === -1 ? (L % 2 ? 'kopru' : 'tas') : t; }
++function gecGeo(wv, h0, h){ var cx = wv/2; return { cx:cx, rT:h0 + 16, rB:h0 + 150, Fa:[cx - 105, h - 30], Fb:[cx + 78, h0 + 4] }; }
++function gecNokta(G, y){ var t = (y - G.Fa[1]) / (G.Fb[1] - G.Fa[1]); return [G.Fa[0] + (G.Fb[0] - G.Fa[0])*t, y]; }
++function gecSvg(tip, G, wv, h0, h, p0, T){ var s = '', buz = tip === 'kizak', i, x, A = [], B = [];
++  for (x = -10; x <= wv + 10; x += 16){ A.push(x.toFixed(0) + ' ' + (G.rT + Math.sin(x/38)*6).toFixed(1)); B.push(x.toFixed(0) + ' ' + (G.rB + Math.sin(x/33 + 1.3)*6).toFixed(1)); }
++  var su = 'M' + A.join(' L') + ' L' + B.reverse().join(' L') + 'Z';
++  s += '<defs><linearGradient id="gSuG" x1="0" y1="0" x2="0" y2="1">' + (buz ? '<stop offset="0" stop-color="#f2fbff"/><stop offset=".5" stop-color="#c4e9fb"/><stop offset="1" stop-color="#e8f7ff"/>' : '<stop offset="0" stop-color="#9be6ff"/><stop offset=".5" stop-color="#43b3f2"/><stop offset="1" stop-color="#7fd6ff"/>') + '</linearGradient></defs>';
++  s += '<path d="' + su + '" fill="rgba(60,40,120,.15)" transform="translate(0 6)"/><path d="' + su + '" fill="url(#gSuG)" stroke="#fff6dc" stroke-width="9" stroke-linejoin="round"/>';
++  if (buz){ for (i=0;i<7;i++){ var bx = (i*wv/6.5 + 20), by = G.rT + 30 + (i*37 % 90); s += '<path d="M' + bx + ' ' + by + ' l18 9 l-6 14 l22 6" fill="none" stroke="#8fcdee" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M' + (bx + 40) + ' ' + (by - 8) + ' l26 -14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>'; } }
++  else { for (i=0;i<6;i++){ var dy = G.rT + 26 + (i%3)*42, dx = (i*wv/5.2) % wv; s += '<path class="gDalga" d="M' + dx.toFixed(0) + ' ' + dy + ' q14 -7 28 0 t28 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75" style="animation-delay:' + (-i*.6) + 's"/>'; } }
++  var yol = function(a, b){ var d = 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); return '<path d="' + d + '" fill="none" stroke="rgba(120,80,200,.18)" stroke-width="30" stroke-linecap="round" transform="translate(0 5)"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="' + T.yol + '" stroke-width="6" stroke-dasharray="1 16" stroke-linecap="round"/>'; };
++  var ac = Math.atan2(G.Fb[1] - G.Fa[1], G.Fb[0] - G.Fa[0]) * 180/Math.PI, k1 = gecNokta(G, G.rB + 26), k2 = gecNokta(G, G.rT - 20);
++  s += yol(p0, G.Fb) + yol(G.Fa, [G.Fa[0], h + 20]);
++  if (tip === 'kopru' || tip === 'tren'){ var L = Math.hypot(k2[0] - k1[0], k2[1] - k1[1]), g = '<g transform="translate(' + k1[0].toFixed(1) + ' ' + k1[1].toFixed(1) + ') rotate(' + ac.toFixed(1) + ')">';
++    if (tip === 'kopru'){ g += '<rect x="-4" y="-34" width="' + (L + 8) + '" height="68" rx="10" fill="rgba(70,40,20,.25)" transform="translate(0 7)"/><rect x="0" y="-30" width="' + L + '" height="60" rx="8" fill="#dca266" stroke="#8a5428" stroke-width="3"/>';
++      for (x = 12; x < L; x += 14) g += '<line x1="' + x + '" y1="-28" x2="' + x + '" y2="28" stroke="#a8682f" stroke-width="2.5"/>';
++      g += '<line x1="0" y1="-33" x2="' + L + '" y2="-33" stroke="#9b5a26" stroke-width="7" stroke-linecap="round"/><line x1="0" y1="33" x2="' + L + '" y2="33" stroke="#9b5a26" stroke-width="7" stroke-linecap="round"/>';
++      for (x = 0; x <= L; x += L/4) g += '<circle cx="' + x.toFixed(1) + '" cy="-33" r="6.5" fill="#7c4519"/><circle cx="' + x.toFixed(1) + '" cy="33" r="6.5" fill="#7c4519"/>'; }
++    else { g += '<rect x="0" y="-26" width="' + L + '" height="52" fill="#b9814c" stroke="#7a4a22" stroke-width="3"/>'; for (x = 6; x < L; x += 13) g += '<rect x="' + x + '" y="-24" width="7" height="48" fill="#8a5a2e"/>'; g += '<line x1="-30" y1="-12" x2="' + (L + 30) + '" y2="-12" stroke="#6d7c8c" stroke-width="5"/><line x1="-30" y1="12" x2="' + (L + 30) + '" y2="12" stroke="#6d7c8c" stroke-width="5"/>'; }
++    s += g + '</g>'; }
++  if (tip === 'tas'){ gecTaslar(G).forEach(function(p, j){ var r = ['#ff8fc7','#ffd36e','#9be08a'][j%3]; s += '<ellipse cx="' + p[0].toFixed(1) + '" cy="' + (p[1] + 5).toFixed(1) + '" rx="30" ry="14" fill="rgba(30,60,120,.25)"/><ellipse cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" rx="28" ry="13" fill="' + r + '" stroke="#fff" stroke-width="3"/><ellipse cx="' + (p[0] - 8).toFixed(1) + '" cy="' + (p[1] - 4).toFixed(1) + '" rx="9" ry="3.5" fill="#fff" opacity=".8"/>'; }); }
++  if (tip === 'kayik' || tip === 'simit'){ [[G.Fa, 1], [G.Fb, -1]].forEach(function(q){ var p = q[0], y0 = q[1] > 0 ? G.rB - 30 : G.rT - 6; s += '<rect x="' + (p[0] - 22) + '" y="' + y0 + '" width="44" height="36" rx="4" fill="#c88a4e" stroke="#7a4a22" stroke-width="3"/><line x1="' + (p[0] - 22) + '" y1="' + (y0 + 12) + '" x2="' + (p[0] + 22) + '" y2="' + (y0 + 12) + '" stroke="#8a5428" stroke-width="2"/><line x1="' + (p[0] - 22) + '" y1="' + (y0 + 24) + '" x2="' + (p[0] + 22) + '" y2="' + (y0 + 24) + '" stroke="#8a5428" stroke-width="2"/>'; }); }
++  if (tip === 'halat'){ var pv = gecPivot(G), tx = pv[0] + 74; s += '<path d="M' + tx + ' ' + (G.rT + 6) + ' C' + (tx + 6) + ' ' + (pv[1] + 60) + ' ' + (tx - 10) + ' ' + (pv[1] + 10) + ' ' + (pv[0] + 18) + ' ' + (pv[1] - 18) + '" fill="none" stroke="#8a5428" stroke-width="14" stroke-linecap="round"/><path d="M' + (tx - 4) + ' ' + (pv[1] + 30) + ' l26 -14" stroke="#8a5428" stroke-width="8" stroke-linecap="round"/>'
++    + [[0,-34,34,'#7ed37a'],[-30,-22,26,'#9be08a'],[34,-26,28,'#6cc46a'],[56,-50,24,'#ff9fca'],[8,-60,26,'#9be08a']].map(function(c){ return '<circle cx="' + (pv[0] + c[0]) + '" cy="' + (pv[1] + c[1]) + '" r="' + c[2] + '" fill="' + c[3] + '" stroke="#fff" stroke-width="3"/>'; }).join('') + '<circle cx="' + pv[0] + '" cy="' + pv[1] + '" r="6" fill="#8a5428"/>'; }
++  if (tip === 'teleferik'){ var tl = gecIp(G); [tl[0], tl[1]].forEach(function(p){ s += '<rect x="' + (p[0] - 6) + '" y="' + p[1] + '" width="12" height="' + (p === tl[0] ? G.Fa[1] - p[1] + 8 : G.Fb[1] - p[1] + 8) + '" rx="4" fill="#9b5a26" stroke="#6a3a16" stroke-width="2"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="#ff6f9f" stroke="#fff" stroke-width="3"/>'; });
++    s += '<line x1="' + tl[0][0] + '" y1="' + tl[0][1] + '" x2="' + tl[1][0] + '" y2="' + tl[1][1] + '" stroke="#5a4a6a" stroke-width="3.5"/>'; }
++  return s; }
++function gecTaslar(G){ return [G.rB - 26, (G.rT + G.rB)/2, G.rT + 26].map(function(y, j){ var p = gecNokta(G, y); return [p[0] + (j === 1 ? 14 : -10), y]; }); }
++function gecPivot(G){ return [(G.Fa[0] + G.Fb[0])/2 - 10, G.Fb[1] - 190]; }
++function gecIp(G){ return [[G.Fa[0] - 34, G.Fa[1] - 150], [G.Fb[0] + 30, G.Fb[1] - 136]]; }
++function gecYuruKf(a, b, n, yon){ var kf = []; for (var i = 0; i <= n; i++){ var t = i/n, x = a[0] + (b[0] - a[0])*t - 50, y = a[1] + (b[1] - a[1])*t - 108 - (i % 2 ? 3 : 0); kf.push({ transform:'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scaleX(' + yon + ')' }); } return kf; }
++function gecOyna(yol, tip, G, son, pw, pad, bitti){
++  var sp = document.createElement('div'); sp.className = 'pAdim'; sp.style.left = '0px'; sp.style.top = '0px'; sp.style.zIndex = 6; yol.appendChild(sp);
++  var hedef = [son[0] - 4 + 50, son[1] + 14 + 108], ad = null, ar = null;
++  var son2 = function(){ var n = Math.max(4, Math.round(Math.hypot(hedef[0] - G.Fb[0], hedef[1] - G.Fb[1]) / 18)); sp.style.display = ''; sp.style.animationPlayState = '';
++    sp.animate(gecYuruKf(G.Fb, hedef, n, hedef[0] < G.Fb[0] ? -1 : 1), { duration:150*n, easing:'linear', fill:'forwards' }).onfinish = function(){ sp.remove(); if (ar) ar.remove(); bitti(); }; };
++  var baslat = function(f){ setTimeout(function(){ try { f(); } catch(e){ sp.remove(); if (ar) ar.remove(); bitti(); } }, 1100); };
++  if (tip === 'kopru' || tip === 'tas'){ sp.style.transform = gecYuruKf(G.Fa, G.Fa, 1, 1)[0].transform; sp.style.animationPlayState = 'paused';
++    if (tip === 'kopru') return baslat(function(){ sp.style.animationPlayState = ''; var n = Math.round(Math.hypot(G.Fb[0] - G.Fa[0], G.Fb[1] - G.Fa[1]) / 16); sp.animate(gecYuruKf(G.Fa, G.Fb, n, 1), { duration:190*n, easing:'linear', fill:'forwards' }).onfinish = son2; });
++    var P = [G.Fa].concat(gecTaslar(G), [G.Fb]), kf = [], H = 46;
++    for (var j = 0; j < P.length - 1; j++) for (var q = 0; q < 8; q++){ var t = q/8, x = P[j][0] + (P[j+1][0] - P[j][0])*t - 50, y = P[j][1] + (P[j+1][1] - P[j][1])*t - 108 - Math.sin(Math.PI*t)*H; kf.push({ transform:'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scaleX(' + (P[j+1][0] < P[j][0] ? -1 : 1) + ')', offset:(j + t)/(P.length - 1) }); }
++    kf.push({ transform:'translate(' + (G.Fb[0] - 50).toFixed(1) + 'px,' + (G.Fb[1] - 108).toFixed(1) + 'px) scaleX(1)', offset:1 });
++    return baslat(function(){ var D = 820*(P.length - 1); sp.animate(kf, { duration:D, easing:'linear', fill:'forwards' }).onfinish = son2;
++      for (var k = 1; k < P.length - 1; k++) (function(p, k){ setTimeout(function(){ var w = document.createElement('div'); w.className = 'gSu'; w.style.left = (p[0] - 30) + 'px'; w.style.top = (p[1] - 10) + 'px'; yol.appendChild(w); w.animate([{ transform:'scale(.3)', opacity:.9 }, { transform:'scale(1.5)', opacity:0 }], { duration:700, easing:'ease-out' }).onfinish = function(){ w.remove(); }; try { ses('sec'); } catch(e){} }, 820*k); })(P[k], k); }); }
++  sp.style.display = 'none';
++  ar = document.createElement('div'); ar.className = 'gArac ' + tip; yol.appendChild(ar);
++  var im = new Image(); im.src = '/img/pars_' + tip + '.webp'; im.style.height = GEC_H[tip] + 'px'; im.draggable = false; ar.appendChild(im); im.onerror = function(){ ar.style.display = 'none'; };
++  var a0 = G.Fa, a1 = G.Fb, kf2 = [];
++  if (tip === 'halat'){ var pv = gecPivot(G), Ra = Math.hypot(G.Fa[0] - pv[0], G.Fa[1] - pv[1]) - 118, Rb = Math.max(40, Math.hypot(G.Fb[0] - pv[0], G.Fb[1] - pv[1]) - 118), q0 = Math.atan2(G.Fa[0] - pv[0], G.Fa[1] - pv[1]), q1 = Math.atan2(G.Fb[0] - pv[0], G.Fb[1] - pv[1]);
++    ar.style.transformOrigin = '0 0'; ar.innerHTML = '<i class="gIp" style="height:' + Ra + 'px"></i>'; im.style.top = Ra + 'px'; ar.appendChild(im); var ip = ar.firstChild;
++    var hk = [], hR = [], hT = []; for (var u = 0; u <= 24; u++){ var tt = u/24, e2 = tt < .5 ? 2*tt*tt : 1 - Math.pow(-2*tt + 2, 2)/2, an = q0 + (q1 - q0)*e2, Rr = Ra + (Rb - Ra)*e2; hk.push({ transform:'translate(' + pv[0] + 'px,' + pv[1] + 'px) rotate(' + (-an*180/Math.PI).toFixed(1) + 'deg)' }); hR.push({ height:Rr.toFixed(1) + 'px' }); hT.push({ top:Rr.toFixed(1) + 'px' }); }
++    ar.style.transform = hk[0].transform;
++    return baslat(function(){ ip.animate(hR, { duration:2600, easing:'linear', fill:'forwards' }); im.animate(hT, { duration:2600, easing:'linear', fill:'forwards' }); ar.animate(hk, { duration:2600, easing:'linear', fill:'forwards' }).onfinish = function(){ ar.animate([{ opacity:1 }, { opacity:0 }], { duration:300, fill:'forwards' }); sp.style.transform = gecYuruKf(G.Fb, G.Fb, 1, -1)[0].transform; son2(); }; }); }
++  if (tip === 'teleferik'){ var tl = gecIp(G); a0 = tl[0]; a1 = tl[1]; }
++  if (tip === 'kayik' || tip === 'simit'){ a0 = gecNokta(G, G.rB - 2); a1 = gecNokta(G, G.rT + 30); }
++  for (var i = 0; i <= 20; i++){ var t = i/20, e = t*t*(3 - 2*t), x = a0[0] + (a1[0] - a0[0])*e, y = a0[1] + (a1[1] - a0[1])*e;
++    if (tip === 'balon') y -= Math.sin(Math.PI*t)*70; if (tip === 'roket') y -= Math.sin(Math.PI*t)*170; if (tip === 'ucak') y -= Math.sin(Math.PI*t)*110; if (tip === 'semsiye') { y -= Math.sin(Math.PI*t)*90; x += Math.sin(t*Math.PI*2)*30; } if (tip === 'simit') x += Math.sin(t*Math.PI*3)*22; if (tip === 'teleferik') y += Math.sin(t*Math.PI)*14;
++    var don = tip === 'teleferik' ? Math.sin(t*Math.PI*4)*4 : tip === 'roket' || tip === 'ucak' ? -Math.cos(Math.PI*t)*22 : tip === 'semsiye' ? Math.sin(t*Math.PI*3)*8 : 0;
++    kf2.push({ transform:'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' + (don ? ' rotate(' + don.toFixed(1) + 'deg)' : '') }); }
++  ar.style.transform = kf2[0].transform;
++  baslat(function(){ ar.animate(kf2, { duration:{ balon:4200, teleferik:3600, tren:2600, kizak:2200, kayik:3800, simit:4200, roket:2300, ucak:3000, semsiye:4000 }[tip], easing:'linear', fill:'forwards' }).onfinish = function(){ if (tip === 'tren') try { ses('sec'); } catch(e){}
++    ar.animate([{ opacity:1 }, { opacity:0 }], { duration:350, fill:'forwards' }); sp.style.transform = gecYuruKf(G.Fb, G.Fb, 1, -1)[0].transform; son2(); }; }); }
+ function haritaAc(){ SON_DOKUN = performance.now(); oyunda = false; SEC = null; KIP = null; kipYaz(); elGizle(); $('hud').style.display = 'none'; $('alt').style.display = 'none'; $('harita').classList.add('on');
+@@ -448,3 +470,3 @@ function haritaAc(){ SON_DOKUN = performance.now(); oyunda = false; SEC = null;
+   for (var i=0;i<n;i++){ if (i%10 === 0 && i) y -= 70; pts.push([wv/2 + Math.sin(i*1.05)*wv*.28, y]); y -= ad; }
+-  DG = pts; yol.style.height = h + 'px';
++  DG = pts; var GT = HL > 0 ? gecTip(HL) : null, h0 = h, GG = null, gecis = false; if (GT){ h += 270; GG = gecGeo(wv, h0, h); } yol.style.height = h + 'px';
+   var s = '';
+@@ -452,3 +474,5 @@ function haritaAc(){ SON_DOKUN = performance.now(); oyunda = false; SEC = null;
+     s += '<path d="' + d + '" fill="none" stroke="rgba(120,80,200,.18)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 5)"/><path d="' + d + '" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="' + d + '" fill="none" stroke="' + T.yol + '" stroke-width="6" stroke-dasharray="1 16" stroke-linecap="round"/>'; }
++  if (GT) s += gecSvg(GT, GG, wv, h0, h, pts[0], temaBul(L0));
+   var html = '<svg width="' + wv + '" height="' + h + '">' + s + '</svg>';
++  if (GT) html += '<div class="gecL" style="top:' + (h - 44) + 'px">🏁 Level ' + HL + ' tamam</div>';
+   for (var w2=0; w2<6; w2++){ var p0 = pts[w2*10]; var T2 = temaBul(L0 + w2*10); html += '<div class="dunya" style="top:' + (p0[1] + 56) + 'px;color:' + T2.a2 + '">' + (w2+1) + '. ' + T2.ad + '</div>'; }
+@@ -458,5 +482,9 @@ function haritaAc(){ SON_DOKUN = performance.now(); oyunda = false; SEC = null;
+   if (HL === acL){ var kk = Math.min(ac - L0, n-1), P1 = pPos(kk), eskiY = +LSg('akide_parsYer'); html += parsImg(parsRes(HL, 'bekle'), '', 'left:' + P1[0] + 'px;top:' + P1[1] + 'px;height:118px') + '<div class="parsAd" style="left:' + P1[0] + 'px;top:' + (P1[1] + 112) + 'px"><b>🐾 Pars</b></div>';
+-    if (LSg('akide_parsYer') != null && eskiY < ac && ac - eskiY <= 3 && eskiY >= L0){ yuru = []; for (var q = eskiY - L0; q <= kk; q++) yuru.push(pPos(q)); }
++    if (GT && ac === L0 && kk === 0 && ((LSg('akide_parsYer') != null && eskiY === L0 - 1) || LSg('akide_gecT'))) gecis = true;
++    else if (LSg('akide_parsYer') != null && eskiY < ac && ac - eskiY <= 3 && eskiY >= L0){ yuru = []; for (var q = eskiY - L0; q <= kk; q++) yuru.push(pPos(q)); }
+     LSw('akide_parsYer', ac); }
+   yol.innerHTML = html;
++  if (gecis){ var gpw = yol.querySelector('.pars'), gpad = yol.querySelector('.parsAd'), gson = pPos(0); if (gpw){ gpw.style.visibility = 'hidden'; gpw.style.animation = 'none'; } if (gpad) gpad.style.opacity = '0';
++    gecOyna(yol, GT, GG, gson, gpw, gpad, function(){ if (gpw){ gpw.style.visibility = ''; gpw.style.animation = ''; } if (gpad) gpad.style.opacity = ''; parsHav(); parsBalon(yol, 'Hav! Yeni dünyaya geldik! 🌈', gson[0] - 30, gson[1] - 34); });
++    [60, 400, 900].forEach(function(z){ setTimeout(function(){ var hr = $('harita'); hr.scrollTop = hr.scrollHeight; }, z); }); }
+   if (yuru && yuru.length > 1){ var pw = yol.querySelector('.pars'), son = yuru[yuru.length-1], kf = [], adim = yuru.length - 1, AD = 7; /* Pars eski bölümde oturur, kalkıp adım adım yürür, yeni bölümde oturur */
