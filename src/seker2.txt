@@ -1,3 +1,4 @@
+    else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
     else if (tip==='buz' && ek < .6) B.kafes = 3 + w0;
     else if (tip==='malzeme' && ek < .6) B.kafes = 3 + w0;
     else if (tip==='cikolata' && ek < .6) B.buz = 5 + w0;
@@ -519,3 +520,9 @@ async function dusur(){
     var H = z.h, dA = z.d, ix = {}; H.forEach(function(p, i){ ix[anahtar(p[0], p[1])] = i; });
     /* kafesli şekerler ve engeller yerinde kalır; diğerleri onların arkasından geçerek akar */
     var P = []; H.forEach(function(p, i){ if (oynar(p[0], p[1]) && !(B[p[0]][p[1]] && B[p[0]][p[1]].kafes)) P.push(i); });
+    if (!P.length) return;
+    var dolu = P.filter(function(i){ return B[H[i][0]][H[i][1]]; }).map(function(i){ var k = B[H[i][0]][H[i][1]]; k.ix = i; return k; }); P.forEach(function(i){ B[H[i][0]][H[i][1]] = null; });
+    var yer = P.length - 1;
+    var konum = function(k, i0, j){ /* hortumdan geçen şeker, çıkışın arkasından görünmeden gelir */
+      if (z.e != null && i0 < z.e && j >= z.e){ var ex = H[z.e], u = (z.e - i0)*1.15; k.y = ex[0] - dA[0]*u; k.x = ex[1] - dA[1]*u; k.gz = ex; }
+      else if (i0 < 0){ var s0 = H[0], u2 = -i0*1.15; k.y = s0[0] - dA[0]*u2; k.x = s0[1] - dA[1]*u2; } };
