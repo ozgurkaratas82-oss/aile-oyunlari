@@ -1,9 +1,0 @@
-diff --git a/src/seker3.txt b/src/seker3.txt
-index cce0401..21fd2eb 100644
---- a/src/seker3.txt
-+++ b/src/seker3.txt
-@@ -375,3 +375,3 @@ function ayarYaz(){ document.querySelectorAll('.ayar button').forEach(function(b
- document.querySelectorAll('.ayar button').forEach(function(b){ b.onclick = function(){ AYAR[b.dataset.a] = !AYAR[b.dataset.a]; LSw('akide_ayar', AYAR); ayarYaz(); acx(); muzikSec(); }; });
--$('ayarB').onclick = $('ayarB2').onclick = function(){ ayarYaz(); $('ayarE').classList.add('on'); };
-+$('ayarB').onclick = $('ayarB2').onclick = function(){ ayarYaz(); $('ayarE').classList.add('on'); try { if (window.AO_RANK) AO_RANK.chip('akide', $('ayarRk')); } catch(e){}; };
- /* yöneticiye bildir ve sıralama: tahtanın üstünde yüzen düğmeler yerine Ayarlar'ın içinde; cevap gelince ⚙️ üstünde kırmızı nokta */

@@ -373,7 +373,7 @@ setInterval(function(){ var st = MUZ.stil; if (!st || !AYAR.muzik || document.hi
     MUZ.t += ad; } }, 120);
 function ayarYaz(){ document.querySelectorAll('.ayar button').forEach(function(b){ b.classList.toggle('on', !!AYAR[b.dataset.a]); }); $('ayarCik').style.display = oyunda ? '' : 'none'; }
 document.querySelectorAll('.ayar button').forEach(function(b){ b.onclick = function(){ AYAR[b.dataset.a] = !AYAR[b.dataset.a]; LSw('akide_ayar', AYAR); ayarYaz(); acx(); muzikSec(); }; });
-$('ayarB').onclick = $('ayarB2').onclick = function(){ ayarYaz(); $('ayarE').classList.add('on'); };
+$('ayarB').onclick = $('ayarB2').onclick = function(){ ayarYaz(); $('ayarE').classList.add('on'); try { if (window.AO_RANK) AO_RANK.chip('akide', $('ayarRk')); } catch(e){}; };
 /* yöneticiye bildir ve sıralama: tahtanın üstünde yüzen düğmeler yerine Ayarlar'ın içinde; cevap gelince ⚙️ üstünde kırmızı nokta */
 var yonetici = function(){ return !!(document.getElementById('aoAdmB') && window.AO_YON); };
 $('bdB2').onclick = function(){ $('ayarE').classList.remove('on'); if (yonetici()) AO_YON.ac(); else if (window.AO_BILDIR) AO_BILDIR.ac(); };

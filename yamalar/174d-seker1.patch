@@ -1,9 +1,0 @@
-diff --git a/src/seker1.txt b/src/seker1.txt
-index 09754c6..6693806 100644
---- a/src/seker1.txt
-+++ b/src/seker1.txt
-@@ -234,3 +234,3 @@
- <div class="ekran" id="rozE"><div class="kutu"><button class="kapat" data-k="rozE">✕</button><div class="bas">Rozetler</div><div class="rz" id="rozL"></div></div></div>
--<div class="ekran" id="ayarE"><div class="kutu"><button class="kapat" data-k="ayarE">✕</button><div class="bas">Ayarlar</div>
-+<div class="ekran" id="ayarE"><div class="kutu"><button class="kapat" data-k="ayarE">✕</button><div class="bas">Ayarlar</div><div id="ayarRk" style="display:none;margin:4px auto 8px;padding:7px 12px;border-radius:14px;background:#fff1f8;border:2px solid #f2b6d6;color:#8a2a6a;font-weight:900;font-size:14px;text-align:center"></div>
-   <div class="ayar">🔊 Ses<button data-a="ses"></button></div><div class="ayar">🎵 Müzik<button data-a="muzik"></button></div><div class="ayar">📳 Titreşim<button data-a="titre"></button></div>
