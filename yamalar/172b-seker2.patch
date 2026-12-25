@@ -1,0 +1,15 @@
+diff --git a/src/seker2.txt b/src/seker2.txt
+index c231c6f..049aff0 100644
+--- a/src/seker2.txt
++++ b/src/seker2.txt
+@@ -1 +1,2 @@
++    else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
+     else if (tip==='buz' && ek < .6) B.kafes = 3 + w0;
+@@ -521 +522,7 @@ async function dusur(){
+     var P = []; H.forEach(function(p, i){ if (oynar(p[0], p[1]) && !(B[p[0]][p[1]] && B[p[0]][p[1]].kafes)) P.push(i); });
++    if (!P.length) return;
++    var dolu = P.filter(function(i){ return B[H[i][0]][H[i][1]]; }).map(function(i){ var k = B[H[i][0]][H[i][1]]; k.ix = i; return k; }); P.forEach(function(i){ B[H[i][0]][H[i][1]] = null; });
++    var yer = P.length - 1;
++    var konum = function(k, i0, j){ /* hortumdan geçen şeker, çıkışın arkasından görünmeden gelir */
++      if (z.e != null && i0 < z.e && j >= z.e){ var ex = H[z.e], u = (z.e - i0)*1.15; k.y = ex[0] - dA[0]*u; k.x = ex[1] - dA[1]*u; k.gz = ex; }
++      else if (i0 < 0){ var s0 = H[0], u2 = -i0*1.15; k.y = s0[0] - dA[0]*u2; k.x = s0[1] - dA[1]*u2; } };
