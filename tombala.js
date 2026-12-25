@@ -3658,6 +3658,30 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
 .f4{background-image:url(/img/tiles/d4.jpg)!important}.f5{background-image:url(/img/tiles/d5.jpg)!important}.f6{background-image:url(/img/tiles/d6.jpg)!important}
 .die{filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 
+/* dikeyde alt k\u0131s\u0131m: ikram d\xFC\u011Fmesi sol alt k\xF6\u015Fede, uyar\u0131 yaz\u0131s\u0131 tahtan\u0131n \xFCst\xFCnde, d\xFC\u011Fmeler tek s\u0131rada */
+@media (orientation:portrait){
+  html.ikTavla #ikBtn{bottom:calc(14px + var(--safe-b,0px))!important;top:auto!important}
+  .toast{bottom:auto!important;top:calc(64px + var(--safe-t,0px))!important}
+  .game .controls{flex-wrap:nowrap;gap:6px}
+  .game .controls .btn:not(.hidden){flex:1 1 0;min-width:0;padding:9px 6px;font-size:13.5px;line-height:1.15;white-space:normal}
+}
+#leaveBtn .ksa{display:none}
+/* Tavla telefonda yaln\u0131zca dik oynan\u0131r: yan \xE7evrilince oyun yerine "telefonu dik tut" ekran\u0131 */
+#dikUyari{display:none;position:fixed;inset:0;z-index:2147483000;background:#0e2a2c;color:#f3e7d0;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:800;font-size:20px;padding:20px}
+#dikUyari .tel{font-size:64px;animation:dikDon 2.2s ease-in-out infinite}
+#dikUyari small{font-size:14px;font-weight:700;color:#d8c7a8}
+@keyframes dikDon{0%,25%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+@media (orientation:landscape) and (max-height:600px) and (max-width:1000px){ #dikUyari{display:flex} }
+/* dikeyde: d\xFC\u011Fmeler \xFCstte k\xFC\xE7\xFCk bir s\u0131rada, tahta ekran\u0131n boyunu doldurur */
+@media (orientation:portrait){
+  html.tv3d-on #vGame .ctlbox{display:contents}
+  html.tv3d-on #vGame .controls{order:-1;flex-wrap:nowrap;gap:5px;min-height:0;margin:0;width:100%}
+  html.tv3d-on #vGame .controls .btn:not(.hidden){flex:1 1 0;min-width:0;padding:6px 4px;font-size:12.5px;line-height:1.1;border-radius:10px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  html.tv3d-on #vGame .bwrap{height:calc(100dvh - 350px - var(--safe-b,0px))!important}
+  html.tv3d-on .toast{top:calc(160px + var(--safe-t,0px))!important}
+  html.tv3d-on #vGame .uzn{display:none} html.tv3d-on #vGame .ksa{display:inline}
+  html.tv3d-on #vGame{justify-content:flex-start}
+}
 /* 3D tahta a\xE7\u0131kken */
 .tv3d-on .bwrap{transform:none;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(60,30,10,.35)}
 @media (orientation:portrait){
@@ -3813,6 +3837,7 @@ function pcSrc(c){ if(!document.body.classList.contains('th-ahsap')) return c===
 
 <!-- OYUN -->
 <div id="turnWarn" class="hidden"></div>
+<div id="dikUyari"><div class="tel">\u{1F4F1}</div>Tavla dik oynan\u0131r<small>Telefonunu dik tut, oyun kald\u0131\u011F\u0131 yerden devam eder</small></div>
 <section id="vGame" class="game hidden">
   <div class="pl" id="oppBox"><img class="pc" id="oppPc" src="/img/chkD.png" alt=""><span class="n" id="oppName"></span><span class="pip" id="oppPip"></span><span class="s" id="oppScore">0</span></div>
   <div class="stagewrap"><div class="bwrap" id="bwrap">
@@ -3834,7 +3859,7 @@ function pcSrc(c){ if(!document.body.classList.contains('th-ahsap')) return c===
       <button class="btn gold" id="invTavla">\u{1F4AC} Davet et</button><button class="btn light" id="leaveBtn">\u{1F6AA} Masadan kalk</button><button class="btn light hidden" id="resignBtn">\u{1F3F3}\uFE0F Pes et</button>
     </div>
     <div class="hint" id="hint">Pulu tut, i\u015Faretli yerlerden birine s\xFCr\xFCkleyip b\u0131rak.</div>
-    <div class="hint rotate-hint">\u{1F4F1} Telefonu yan \xE7evirirsen tahta b\xFCy\xFCr.</div>
+
   </div>
 </section>
 
@@ -4205,7 +4230,7 @@ function renderGame(){
   $('rollBtn').classList.toggle('hidden', !canRoll); $('rollOv').classList.toggle('hidden', !canRoll);
   $('undoBtn').classList.toggle('hidden', !(myTurn && t.canUndo));
   $('rematchBtn').classList.toggle('hidden', !(me && t.phase==='matchover'));
-  $('leaveBtn').textContent = me ? '\u{1F6AA} Masadan kalk' : '\u2190 Masalara d\xF6n';
+  $('leaveBtn').innerHTML = me ? '\u{1F6AA} <span class="uzn">Masadan kalk</span><span class="ksa">Kalk</span>' : '\u2190 <span class="uzn">Masalara d\xF6n</span><span class="ksa">Masalar</span>';
   var msg=t.msg||'';
   if (!msg){
     if (t.phase==='waiting') msg='Rakip bekleniyor\u2026 Di\u011Fer telefondan Tavla > '+t.name+' > Otur';
@@ -4398,7 +4423,7 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
     });
     function endDrag(e,cancel){
       if(!dg || e.pointerId!==dg.id) return; var d=dg; dg=null;
-      if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Oynayabilece\u011Fin pullar i\u015Faretli; pulu tutup s\xFCr\xFCkle'); } return; }
+      if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Alt\u0131n halkal\u0131 pullar\u0131 oynayabilirsin'); } return; }
       var b=TV3D.toBoard(e.clientX,e.clientY); if(b) b.y-=d.off; var to=b&&ptFromBoard(b.x,b.y);
       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
       if(!mv && !cancel && b && to!==d.pt){ // tam hanenin \xFCst\xFCne b\u0131rak\u0131lmad\u0131ysa: en yak\u0131n ge\xE7erli hedefe (bir hane pay\u0131) oynat
