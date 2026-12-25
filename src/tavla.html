@@ -638,6 +638,7 @@ try { document.querySelectorAll('#vLobby .tcard svg').forEach(function(v){ v.set
 function renderLobby(){
   $('vLobby').classList.remove('hidden'); $('vGame').classList.add('hidden'); $('ttl').textContent='🎲 Tavla';
   document.documentElement.classList.add('tvLobi');
+  var adK=document.querySelector('#vLobby .tvAd'); if (adK) adK.style.display = ($('nameInp').value||'').trim() ? 'none' : ''; /* ad ana menüde soruldu: burada yalnız ad yoksa görünür */
   var dv=$('tvDevam'); if (dv){ dv.innerHTML=''; var mine=tables.filter(function(t){ return (t.players.w&&t.players.w.uid===uid)||(t.players.b&&t.players.b.uid===uid); })[0];
     if (mine){ var db=document.createElement('button'); db.type='button'; db.className='tvDevamB'; db.innerHTML='<b>▶ Kaldığın yerden devam et</b><small>'+bh((mine.players.w?mine.players.w.name:'boş')+' – '+(mine.players.b?mine.players.b.name:'boş')+' · '+mine.score.w+'-'+mine.score.b)+'</small>'; db.onclick=function(){ openTable(mine.id); }; dv.appendChild(db); } }
   var el=$('tables'); el.innerHTML='';
@@ -863,7 +864,7 @@ function post(url,data){ data=data||{}; data.uid=uid; data.name=myName||'Oyuncu'
 var toastT;
 function toast(text,bad){ var t=$('toastEl'); if(!t){ t=document.createElement('div'); t.id='toastEl'; document.body.appendChild(t); } t.className='toast'+(bad?' bad':''); t.textContent=text; t.style.opacity='1'; clearTimeout(toastT); toastT=setTimeout(function(){ t.style.opacity='0'; },2600); }
 function showErr(r){ if(r&&r.error) toast(r.error,true); return r||{}; }
-function ensureName(){ myName=$('nameInp').value.trim(); if(!myName){ toast('Önce adını yaz',true); $('nameInp').focus(); return false; } LS.set('tb_name',myName); return true; }
+function ensureName(){ myName=$('nameInp').value.trim(); if(!myName){ var adK=document.querySelector('#vLobby .tvAd'); if(adK) adK.style.display=''; toast('Önce adını yaz',true); $('nameInp').focus(); return false; } LS.set('tb_name',myName); return true; }
 var es=null, SRV_T=[];
 function allT(){ return { tables: SRV_T.concat(window.TVY ? TVY.tables() : []) }; }
 if (window.TVY) TVY.onChange(function(){ onTavla(allT()); });

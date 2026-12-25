@@ -169,8 +169,8 @@ function api(act, b) {
 window.TVY = {
   isY: (id) => typeof id === 'string' && /^y/.test(id),
   // bu istek telefondaki masaya mı?
-  // internet varken her şey eskisi gibi sunucuda; yalnız internet yokken (ya da sunucuya ulaşılamazsa) telefonda
-  handles(url, data) { return url.indexOf('/api/tavla/') === 0 && ((url === '/api/tavla/create' && data.bot && navigator.onLine === false) || this.isY(data.id)); },
+  // bilgisayara karşı masalar telefonda tutulur; online masalar sunucuda
+  handles(url, data) { return url.indexOf('/api/tavla/') === 0 && ((url === '/api/tavla/create' && data.bot) || this.isY(data.id)); }, /* bilgisayara karşı oyun her zaman telefonda: sunucu yeniden başlasa ya da masa temizlense de oyun kaybolmaz */
   yedek(url, data) { return url === '/api/tavla/create' && data.bot; },
   api(url, data) { const r = api(url.slice(11), data); const code = r.__code; delete r.__code; if (code >= 400 && !r.error) r.error = 'Hata'; return Promise.resolve(r); },
   tables: state,
