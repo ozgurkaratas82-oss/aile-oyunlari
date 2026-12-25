@@ -1,0 +1,32 @@
+diff --git a/src/seker1.txt b/src/seker1.txt
+index c48c7bb..6d68934 100644
+--- a/src/seker1.txt
++++ b/src/seker1.txt
+@@ -139,2 +139,9 @@
+   .parsB{position:absolute;z-index:5;background:#fff;border-radius:14px;padding:6px 10px;font-weight:900;font-size:13px;color:#8a2a5a;box-shadow:0 4px 12px rgba(80,30,90,.25);max-width:180px;line-height:1.25;pointer-events:none}
++  .ekran.pu{flex-direction:column}
++  .ekran.pu > .kutu{max-height:calc(100% - 150px)}
++  .pUst{position:relative;z-index:2;height:170px;margin-bottom:-18px;flex:none;transform-origin:50% 100%;animation:parsN 2.8s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(70,30,90,.3));pointer-events:none;-webkit-user-select:none;user-select:none}
++  .pUst.uz{animation:parsU 3.2s ease-in-out infinite}
++  .canP{height:180px;transform-origin:50% 100%;animation:parsU 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(70,30,90,.25))}
++  .parsAd{position:absolute;z-index:5;width:76px;text-align:center;pointer-events:none;transition:opacity .3s}
++  .parsAd b{display:inline-block;padding:2px 9px;border-radius:10px;background:linear-gradient(180deg,#ff7ab8,#c04ae0);color:#fff;font-size:12px;font-weight:900;box-shadow:0 2px 6px rgba(120,40,140,.35);border:2px solid #fff}
+   .parsK{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:-4px 0 2px;min-height:0}
+@@ -216,10 +223,10 @@
+ <div class="ekran" id="sonE"><div class="kutu"><div class="parsK" id="parsSon"></div><div class="bas" id="sonT">Tebrikler!</div><div class="yildizlar" id="sonY"><span>⭐</span><span>⭐</span><span>⭐</span></div><div id="sonP">0</div><p id="sonA"></p><div id="sonO"></div><div class="bb"><button class="bt ik" id="sonTek">↺ Tekrar</button><button class="bt" id="sonDev">Sonraki ▶</button></div></div></div>
+-<div class="ekran" id="ekE"><div class="kutu"><div class="bas">Hamle bitti!</div><p id="ekA"></p><div class="hedefler" id="ekH"></div><p>5 hamle daha ister misin?</p><div class="bb"><button class="bt ik" id="ekHayir">Vazgeç</button><button class="bt ys" id="ekEvet">+5 Hamle</button></div></div></div>
++<div class="ekran pu" id="ekE"><img class="pUst uz" src="/img/pars_hamle.webp" alt="" onerror="this.remove()"><div class="kutu"><div class="bas">Hamlen kalmadı!</div><div style="color:#8a5ac8;font-weight:800;margin-top:2px">Az kaldı, bırakma! 🐾</div><p id="ekA"></p><div class="hedefler" id="ekH"></div><p>5 hamle daha ister misin?</p><div class="bb"><button class="bt ik" id="ekHayir">Vazgeç</button><button class="bt ys" id="ekEvet">+5 Hamle</button></div></div></div>
+ <div class="ekran" id="nasilE" style="z-index:61"><div class="kutu nasil"><button class="kapat" data-k="nasilE">✕</button><div class="bas">📖 Nasıl oynanır</div><div id="nasilI"></div></div></div>
+ <div class="ekran" id="jetE" style="z-index:60"><div class="kutu"><button class="kapat" data-k="jetE">✕</button><div class="bas">🪙 Jeton nasıl kazanılır?</div><div style="font-size:15px;line-height:1.55;text-align:left;margin:8px 2px">⭐ <b>Bölüm geç:</b> her yıldıza 15 jeton<br>🆕 <b>Yeni bölüm açınca:</b> +30<br>★ <b>Özel bölümler</b> (her 5. bölüm): +100<br>🎡 <b>Günlük çark:</b> her gün 1 çevirme<br>📋 <b>Günlük görevler:</b> her görev ödüllü<br>🔥 <b>Her gün giriş serisi:</b> gün gün artan ödül<br>🔁 <b>Geçtiğin bölümleri tekrar oyna:</b> her galibiyette yine yıldız başına jeton</div><p style="font-size:13px;opacity:.8">Jetonla can, +5 hamle ve özel patlayıcılar alınır.</p><div class="bb"><button class="bt ys" id="jetGun">🎡 Çarka ve görevlere git</button></div></div></div>
+-<div class="ekran" id="canE"><div class="kutu"><button class="kapat" data-k="canE">✕</button><div class="bas">Canın kalmadı</div><div style="font-size:60px">💔</div><p>Sonraki can: <b id="canE2"></b></p><p style="font-size:13px">Her saatte 1 can dolar. Ailenden biri sana can gönderebilir.</p><div class="bb"><button class="bt ys" id="canAl">❤️ 5 can · 🪙 200</button></div></div></div>
+-<div class="ekran" id="gunE"><div class="kutu"><button class="kapat" data-k="gunE">✕</button><div class="bas">Günlük Ödüller</div><p id="seriA"></p><div class="seri" id="seri"></div><div id="seriB"></div>
++<div class="ekran" id="canE"><div class="kutu"><button class="kapat" data-k="canE">✕</button><div class="bas">Canın kalmadı</div><div style="color:#8a5ac8;font-weight:800;margin-top:2px">Pars canların dolmasını bekliyor 🐾</div><div><img class="canP" src="/img/pars_uzgun.webp" alt="" onerror="this.outerHTML='<div style=&quot;font-size:60px&quot;>💔</div>'"></div><p>Sonraki can: <b id="canE2"></b></p><p style="font-size:13px">Her saatte 1 can dolar. Ailenden biri sana can gönderebilir.</p><div class="bb"><button class="bt ys" id="canAl">❤️ 5 can · 🪙 200</button></div></div></div>
++<div class="ekran pu" id="gunE"><img class="pUst" style="margin-bottom:-2px" src="/img/pars_odul.webp" alt="" onerror="this.remove()"><div class="kutu"><button class="kapat" data-k="gunE">✕</button><div class="bas">Günlük Ödüller</div><p id="seriA"></p><div class="seri" id="seri"></div><div id="seriB"></div>
+   <div id="cark"><svg id="carkS" viewBox="-110 -110 220 220"></svg></div><button class="bt" id="carkB" style="width:100%">🎡 Çarkı Çevir</button>
+   <p style="margin-top:14px;font-weight:900;color:var(--mor)">Bugünün Görevleri</p><div id="gorevL"></div></div></div>
+-<div class="ekran" id="sirE"><div class="kutu"><button class="kapat" data-k="sirE">✕</button><div class="bas">Sıralama</div><div class="sekme" id="sirS"><button data-s="aile">❤️ Aile</button><button data-s="herkes">🌍 Herkes</button><button data-s="hafta">🏆 Hafta</button></div><div class="liste" id="sirL" style="max-height:52vh"></div><div id="sirAlt"></div></div></div>
++<div class="ekran pu" id="sirE"><img class="pUst" src="/img/pars_kupa.webp" alt="" onerror="this.remove()"><div class="kutu"><button class="kapat" data-k="sirE">✕</button><div class="bas">Sıralama</div><div class="sekme" id="sirS"><button data-s="aile">❤️ Aile</button><button data-s="herkes">🌍 Herkes</button><button data-s="hafta">🏆 Hafta</button></div><div class="liste" id="sirL" style="max-height:52vh"></div><div id="sirAlt"></div></div></div>
+ <div class="ekran" id="rozE"><div class="kutu"><button class="kapat" data-k="rozE">✕</button><div class="bas">Rozetler</div><div class="rz" id="rozL"></div></div></div>
+@@ -520,2 +527 @@ function bolumBilgi(gi){
+     if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }
+-    else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
