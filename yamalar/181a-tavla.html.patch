@@ -1,0 +1,14 @@
+diff --git a/src/tavla.html b/src/tavla.html
+index 0da82ee..d666770 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -142,2 +142,4 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
+ 
++/* dikeyde ikram düğmesi en alta: büyüyen tahtanın altındaki düğmelere binmesin */
++@media (orientation:portrait){ html.ikTavla #ikBtn{bottom:calc(16px + var(--safe-b,0px))!important} }
+ /* 3D tahta açıkken */
+@@ -187,3 +189,3 @@ html body #cvSelf{top:calc(62px + var(--safe-t));bottom:auto!important;left:auto
+   /* tahta kenardan kenara */
+-  .tv3d-on .bwrap{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw);border-radius:0!important;height:min(calc(100vw * 1.06), calc(100dvh - 335px))!important} /* dikeyde tahta boyuna büyür, boş alan kalmaz */
++  .tv3d-on .bwrap{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw);border-radius:0!important;height:min(calc(100vw * 1.45), calc(100dvh - 355px))!important} /* dikeyde tahta boyuna büyür, boş alan kalmaz */
+   /* Zar At belirgin: tek başına, yeşil, büyük */
