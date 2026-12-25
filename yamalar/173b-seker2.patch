@@ -1,0 +1,7 @@
+diff --git a/src/seker2.txt b/src/seker2.txt
+index 049aff0..dae9d6f 100644
+--- a/src/seker2.txt
++++ b/src/seker2.txt
+@@ -1 +1,2 @@
++    if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }
+     else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
