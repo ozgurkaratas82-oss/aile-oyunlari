@@ -1,0 +1,9 @@
+diff --git a/src/seker3.txt b/src/seker3.txt
+index 2dda41c..c8db7be 100644
+--- a/src/seker3.txt
++++ b/src/seker3.txt
+@@ -318,3 +318,3 @@ function vurmali(A, tip, t0, guc){ if (!MUZ.gurultu){ var n = A.sampleRate*.3, b
+   fl.type = 'highpass'; fl.frequency.value = tip==='cingirak' ? 7000 : 2500; g.gain.setValueAtTime(.05*guc, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + (tip==='cingirak' ? .12 : .06)); s.connect(fl); fl.connect(g); g.connect(A.destination); s.start(t0); s.stop(t0 + .15); }
+-setInterval(function(){ var st = MUZ.stil; if (!st || !AYAR.muzik || document.hidden || !AC || AC.state !== 'running') return; var A = AC, n = A.currentTime, ad = 60/st.bpm/2; if (MUZ.t < n) MUZ.t = n + .05;
++setInterval(function(){ var st = MUZ.stil; if (!st || !AYAR.muzik || document.hidden || !AC || AC.state !== 'running') return; var A = AC, n = A.currentTime, ad = 60/st.bpm/2; if (MUZ.ac !== A || MUZ.t < n || MUZ.t > n + 2){ MUZ.ac = A; MUZ.t = n + .05; } /* ses motoru yeniden kurulunca (başka oyundan/ekrandan dönüş) müzik eski zamana takılıp susmasın */
+   var L = st.olc.length, frek = function(d, kok){ var o = Math.floor(d/L), i = ((d % L) + L) % L; return (kok||st.kok)*Math.pow(2, (st.olc[i] + 12*o)/12); }, olcu = st.olcu || 8, akor = [0, 3, 4, 2];
