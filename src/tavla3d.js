@@ -493,12 +493,15 @@ function resize() {
   // tepeden, düz ve net görünüm: dar açılı kamera neredeyse dik bakar, tahta ekranı doldurur
   camera.fov = 24;
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const hw = 0.5 * (portrait ? 1.03 : 1.012), hh = 0.35 * (portrait ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
-  // dikeyde tahta boyuna uzar: kare gibi olur, ekranın genişliğini doldurur (pullar aynı boyda kalır)
-  const zs = portrait ? Math.max(1, Math.min(1.9, (h / w) * (hw / 0.35) * 0.985)) : 1;
+  /* dikeyde yer yeterliyse tahta yan çevrilir: uzun kenarı ekranın boyuna gelir, pullar yaklaşık 1,5 kat büyür */
+  const rot = portrait && h > w * 1.2; TV.yan = rot;
+  const hw = rot ? 0.5 * 1.012 : 0.5 * (portrait ? 1.03 : 1.012), hh = 0.35 * (portrait && !rot ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
+  // dikeyde (çevrilmemişse) tahta boyuna uzar: kare gibi olur, ekranın genişliğini doldurur (pullar aynı boyda kalır)
+  const zs = portrait && !rot ? Math.max(1, Math.min(1.9, (h / w) * (hw / 0.35) * 0.985)) : 1;
   if (Math.abs(zs - ZS) > 0.001) { ZS = zs; leftH.scale.z = rightH.scale.z = ZS; motifler.forEach((m) => { m.scale.y = 1 / ZS; }); if (TV._cloth) TV._cloth.scale.y = ZS; if (TV._last) { const L = TV._last; TV._last = null; ['w', 'b'].forEach((c) => pieces[c].forEach((m) => { m.visible = false; })); lastKey = '__'; TV.setState(Object.assign({}, L, { dice: L.dice ? Object.assign({}, L.dice, { animate: false }) : L.dice })); } }
-  const hz = 0.35 * ZS * (portrait ? 1.0 : 1.03);
-  const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * (portrait ? 0.02 : 0.1)); camera.lookAt(0, 0, 0.004);
+  const hz = 0.35 * ZS * (portrait && !rot ? 1.0 : 1.03);
+  if (rot) { const dist = Math.max(hz / (tf * camera.aspect), hw / tf); camera.up.set(-1, 0, 0); camera.position.set(dist * 0.02, dist * 0.995, 0); camera.lookAt(0.004, 0, 0); }
+  else { const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * (portrait ? 0.02 : 0.1)); camera.lookAt(0, 0, 0.004); }
   camera.updateProjectionMatrix();
 }
 const BW2 = 1.0;

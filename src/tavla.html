@@ -140,6 +140,8 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
 .f4{background-image:url(/img/tiles/d4.jpg)!important}.f5{background-image:url(/img/tiles/d5.jpg)!important}.f6{background-image:url(/img/tiles/d6.jpg)!important}
 .die{filter:drop-shadow(0 6px 6px rgba(0,0,0,.45))}
 
+/* dikeyde ikram düğmesi en alta: büyüyen tahtanın altındaki düğmelere binmesin */
+@media (orientation:portrait){ html.ikTavla #ikBtn{bottom:calc(16px + var(--safe-b,0px))!important} }
 /* 3D tahta açıkken */
 .tv3d-on .bwrap{transform:none;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px rgba(60,30,10,.35)}
 @media (orientation:portrait){
@@ -185,7 +187,7 @@ html body #cvSelf{top:calc(62px + var(--safe-t));bottom:auto!important;left:auto
   /* isim satırları ince: tahta büyüsün */
   .game .pl{padding:4px 12px;min-height:0;border-radius:12px;gap:8px}.game .pl .pc{width:24px;height:24px}.game .pl .n{font-size:15px}.game .pl .s{font-size:17px}.game .pl .pip{font-size:11px}
   /* tahta kenardan kenara */
-  .tv3d-on .bwrap{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw);border-radius:0!important;height:min(calc(100vw * 1.06), calc(100dvh - 335px))!important} /* dikeyde tahta boyuna büyür, boş alan kalmaz */
+  .tv3d-on .bwrap{width:100vw!important;max-width:none!important;margin-left:calc(50% - 50vw);border-radius:0!important;height:min(calc(100vw * 1.45), calc(100dvh - 355px))!important} /* dikeyde tahta boyuna büyür, boş alan kalmaz */
   /* Zar At belirgin: tek başına, yeşil, büyük */
   .game .controls{flex-wrap:wrap}
   #rollBtn{order:-1;flex:1 0 100%;font-size:21px;padding:15px 10px;background:linear-gradient(180deg,#5fe08f,#1f9d55);color:#fff;border-color:#178046;box-shadow:0 5px 0 #146c3b,0 8px 18px rgba(31,157,85,.35)}
