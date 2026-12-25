@@ -1,0 +1,355 @@
+diff --git a/src/admin.js b/src/admin.js
+index 4baef03..8ab82d6 100644
+--- a/src/admin.js
++++ b/src/admin.js
+@@ -114,6 +114,15 @@ function kodAl(yol) { if (!YOL.test(String(yol || ''))) return { error: 'Masa bi
+ // Davet linki Safari'de açılınca iz bırakır; aynı telefondaki uygulama açılınca davet kendiliğinden sorulur (iPhone link → Safari açtığı için)
+-const IZ = {};
+-function izBirak(cihaz, yol) { if (!cihaz || !YOL.test(String(yol || ''))) return { ok: true }; const now = Date.now();
+-  for (const [k, v] of Object.entries(IZ)) if (now - v.t > 15 * 60e3) delete IZ[k]; IZ[cihaz] = { yol, t: now }; return { ok: true }; }
+-function izAl(cihaz, sil) { const v = IZ[cihaz]; if (!v || Date.now() - v.t > 15 * 60e3) return { ok: true }; if (sil) { delete IZ[cihaz]; return { ok: true }; } return { ok: true, yol: v.yol }; }
++const IZ = {}, IZT = {};
++/* eşleşme: önce aynı internet adresi + aynı telefon modeli/iOS sürümü; iCloud Özel Geçiş Safari'nin internet adresini değiştirdiği için
++   bulunamazsa son 15 dakikada aynı model/sürümden tek bir iz varsa o da kabul edilir */
++function izBirak(cihaz, yol, tel, oto) { if (!cihaz || !YOL.test(String(yol || ''))) return { ok: true }; const now = Date.now();
++  for (const [k, v] of Object.entries(IZ)) if (now - v.t > 15 * 60e3) delete IZ[k];
++  for (const [k, v] of Object.entries(IZT)) if (now - v.t > 15 * 60e3) delete IZT[k];
++  IZ[cihaz] = { yol, t: now, tel: tel || '', oto: !!oto };
++  if (tel) { const o = IZT[tel]; IZT[tel] = o && o.yol !== yol && now - o.t < 15 * 60e3 ? { yol: null, t: now, cok: true } : { yol, t: now, cihaz, oto: !!oto }; }
++  return { ok: true }; }
++function izAl(cihaz, sil, tel) { const now = Date.now(); let v = IZ[cihaz], anah = cihaz;
++  if (!v || now - v.t > 15 * 60e3) { const t = tel && IZT[tel]; if (t && t.yol && now - t.t < 15 * 60e3) { v = { yol: t.yol, t: t.t, oto: t.oto }; anah = t.cihaz; } else return { ok: true }; }
++  if (sil) { delete IZ[anah]; for (const [k, x] of Object.entries(IZT)) if (x.yol === v.yol) delete IZT[k]; return { ok: true }; }
++  return { ok: true, yol: v.yol, oto: !!v.oto && now - v.t < 3 * 60e3 }; }
+ function kodCoz(kod) { const v = KOD[String(kod || '').trim()]; if (!v || Date.now() - v.t > 6 * 3600e3) return { error: 'Kod bulunamadı ya da süresi geçti.' }; return { ok: true, yol: v.yol }; }
+diff --git a/src/batak.html b/src/batak.html
+index f2209bc..f821c80 100644
+--- a/src/batak.html
++++ b/src/batak.html
+@@ -9,3 +9,3 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Batak ve İskambil — Aile Oyunları"><meta property="og:description" content="Ücretsiz iskambil oyunları: Batak (koz maça, ihaleli), Pişti, Pis Yedili ve Solitaire. Bilgisayara karşı ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/iskambil"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<meta property="og:title" content="Batak ve İskambil — Aile Oyunları"><meta property="og:description" content="Ücretsiz iskambil oyunları: Batak (koz maça, ihaleli), Pişti, Pis Yedili ve Solitaire. Bilgisayara karşı ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/iskambil"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_batak.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Batak", "url": "https://aile-oyunlari-vwp1.onrender.com/iskambil", "description": "Ücretsiz iskambil oyunları: Batak (koz maça, ihaleli), Pişti, Pis Yedili ve Solitaire. Bilgisayara karşı ya da online oyna.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+@@ -257,2 +257,4 @@ function show(id){ ['scrHome','scrBatak','scrMode','scrWait','game'].forEach(fun
+ document.querySelectorAll('[data-back]').forEach(function(b){ b.onclick=function(){ show(b.dataset.back); }; });
++/* ana menüden doğrudan Batak'a gelindiyse Batak ekranındaki Geri ana menüye döner (İskambil listesine değil) */
++if(location.hash==='#batak' && !new URLSearchParams(location.search).get('m')){ var bkG=document.querySelector('#scrBatak [data-back]'); if(bkG) bkG.onclick=function(){ location.href='/'; }; }
+ document.querySelector('[data-go="batak"]').onclick=function(){ show('scrBatak'); history.replaceState(null,'','/iskambil#batak'); };
+diff --git a/src/bilardo.html b/src/bilardo.html
+index 47eb940..0381393 100644
+--- a/src/bilardo.html
++++ b/src/bilardo.html
+@@ -7,3 +7,7 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Bilardo 8 Top ve 3 Top — Aile Oyunları"><meta property="og:description" content="Ücretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/bilardo"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta property="og:title" content="Bilardo 8 Top ve 3 Top — Aile Oyunları"><meta property="og:description" content="Ücretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/bilardo"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_bilardo.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Bilardo", "url": "https://aile-oyunlari-vwp1.onrender.com/bilardo", "description": "Ücretsiz 3D bilardo: 8 Top cepli masa ve 3 Top karambol (serbest, 3 bant). Bilgisayara karşı, aynı telefonda ya da online.", "inLanguage": "tr", "genre": "Spor oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/blok.html b/src/blok.html
+index db83f5b..1111b04 100644
+--- a/src/blok.html
++++ b/src/blok.html
+@@ -9,3 +9,7 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Blok Patlat — Aile Oyunları"><meta property="og:description" content="Ücretsiz Blok Patlat bulmaca oyunu: blokları yerleştir, satırları patlat, rekorunu kır."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/blok"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta property="og:title" content="Blok Patlat — Aile Oyunları"><meta property="og:description" content="Ücretsiz Blok Patlat bulmaca oyunu: blokları yerleştir, satırları patlat, rekorunu kır."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/blok"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_blok.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Blok Patlat", "url": "https://aile-oyunlari-vwp1.onrender.com/blok", "description": "Ücretsiz Blok Patlat bulmaca oyunu: blokları yerleştir, satırları patlat, rekorunu kır.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/dama.html b/src/dama.html
+index 1cf147e..11d6b58 100644
+--- a/src/dama.html
++++ b/src/dama.html
+@@ -10,3 +10,7 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Dama — Aile Oyunları"><meta property="og:description" content="Ücretsiz Türk Daması: bilgisayara karşı, aynı telefonda iki kişi ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/dama"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta property="og:title" content="Dama — Aile Oyunları"><meta property="og:description" content="Ücretsiz Türk Daması: bilgisayara karşı, aynı telefonda iki kişi ya da online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/dama"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_dama.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Dama", "url": "https://aile-oyunlari-vwp1.onrender.com/dama", "description": "Ücretsiz Türk Daması: bilgisayara karşı, aynı telefonda iki kişi ya da online oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/index.html b/src/index.html
+index 8c17d15..dc264dc 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -10,3 +10,3 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Tombala — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<meta property="og:title" content="Tombala — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tombala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_tombala.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tombala", "url": "https://aile-oyunlari-vwp1.onrender.com/tombala", "description": "Ücretsiz online Tombala: ailece yılbaşı tombalası, kartını al, çekilişe katıl.", "inLanguage": "tr", "genre": "Şans oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/kizma.html b/src/kizma.html
+index 9b5b492..c47a999 100644
+--- a/src/kizma.html
++++ b/src/kizma.html
+@@ -8,3 +8,7 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Kızma Birader — Aile Oyunları"><meta property="og:description" content="Ücretsiz Kızma Birader: 2–6 kişi, bilgisayara karşı ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/kizma"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta property="og:title" content="Kızma Birader — Aile Oyunları"><meta property="og:description" content="Ücretsiz Kızma Birader: 2–6 kişi, bilgisayara karşı ya da ailenle online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/kizma"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_kizma.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Kızma Birader", "url": "https://aile-oyunlari-vwp1.onrender.com/kizma", "description": "Ücretsiz Kızma Birader: 2–6 kişi, bilgisayara karşı ya da ailenle online oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/kur.html b/src/kur.html
+new file mode 100644
+index 0000000..27c2429
+--- /dev/null
++++ b/src/kur.html
+@@ -0,0 +1,100 @@
++<!DOCTYPE html>
++<html lang="tr">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
++<title>Aile Oyunları'nı Telefonuna Kur — Ücretsiz</title>
++<meta name="description" content="Aile Oyunları'nı telefonuna ücretsiz kur: Okey, Tavla, Batak, Pişti, Tombala, Kızma Birader, Bilardo, Candy Burst ve daha fazlası. Ailenle online oyna.">
++<link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/kur">
++<meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
++<meta property="og:title" content="Aile Oyunları'na davetlisin — telefonuna kur"><meta property="og:description" content="Okey, Tavla, Batak, Tombala, Candy Burst ve daha fazlası. Ücretsiz, ailece online oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/kur"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_aile.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta name="theme-color" content="#0c1a4a">
++<style>
++*{box-sizing:border-box}
++html,body{margin:0;min-height:100%;background:linear-gradient(180deg,#0a1640,#182a6e);color:#fff;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
++.w{max-width:440px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));text-align:center}
++.ic{width:104px;height:104px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.45);margin:4px auto 12px;display:block}
++h1{margin:0;font-size:30px;font-weight:900;letter-spacing:1px;background:linear-gradient(180deg,#fff7d6,#ffd36b 45%,#e8a130);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
++.alt{margin:6px 0 4px;font-size:15px;color:#d7e2ff;line-height:1.45}
++.kim{display:inline-block;margin:8px 0 2px;padding:6px 12px;border-radius:999px;background:rgba(255,111,174,.2);color:#ffd0e6;font-weight:800;font-size:14px}
++.kart{background:#fffaf0;color:#2a1e12;border-radius:20px;padding:16px 14px 14px;margin-top:16px;text-align:left;box-shadow:0 10px 28px rgba(0,0,0,.35)}
++.kart h2{margin:0 0 10px;font-size:17px;text-align:center}
++.ad{display:flex;align-items:center;gap:12px;background:#f3e9d6;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14.5px;font-weight:700;line-height:1.35}
++.ad b.n{font-size:24px;color:#c9822b;min-width:20px;text-align:center}
++.ad small{display:block;font-weight:600;color:#7a6650;font-size:12.5px}
++.ik{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);font-size:17px}
++.bt{display:block;width:100%;border:0;border-radius:14px;padding:14px;margin-top:10px;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer;text-decoration:none;text-align:center}
++.bt.p{background:linear-gradient(180deg,#ff7bb5,#ff4f9a);color:#fff;box-shadow:0 4px 0 #c93a78}
++.bt.s{background:rgba(255,255,255,.14);color:#fff;font-size:15px;font-weight:800}
++.not{font-size:12.5px;color:#7a6650;margin-top:8px;text-align:center}
++.oy{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0 0}
++.oy span{background:rgba(255,255,255,.1);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:#e6edff}
++.gz{display:none}
++#aoBdB,#aoLdB,#aoAyB,#aoAdmB{display:none!important}
++</style>
++</head>
++<body>
++<div class="w">
++  <img class="ic" src="/icon-180.png" alt="Aile Oyunları">
++  <h1>Aile Oyunları</h1>
++  <div class="kim" id="kim" style="display:none"></div>
++  <p class="alt">Ücretsiz Türkçe aile oyunları. Bilgisayara karşı ya da ailenle online, görüntülü konuşarak oyna.</p>
++  <div class="oy"><span>🀄 Okey</span><span>🎲 Tavla</span><span>🃏 Batak</span><span>🃏 Pişti</span><span>🎱 Tombala</span><span>🎲 Kızma Birader</span><span>🎱 Bilardo</span><span>🍬 Candy Burst</span><span>♟️ Dama</span><span>🫘 Mangala</span></div>
++
++  <!-- iPhone / iPad: Safari'de ana ekrana ekleme -->
++  <div class="kart gz" id="iosK">
++    <h2>📱 iPhone'una 3 adımda kur</h2>
++    <div class="ad" id="iosWA" style="display:none;background:#ffe9e0"><b class="n">!</b><span>Önce bu sayfayı <b>Safari'de aç</b><small>WhatsApp içinde açıldıysa sağ alttaki ya da üstteki <b>Safari</b> simgesine dokun</small></span></div>
++    <div class="ad"><b class="n">1</b><span>Altta <span class="ik">⬆️</span> <b>Paylaş</b>'a dokun<small>yeni iPhone'larda önce sağ alttaki <b>⋯</b> menüsüne dokun</small></span></div>
++    <div class="ad"><b class="n">2</b><span><b>Ana Ekrana Ekle</b>'yi seç <span class="ik">➕</span><small>listede görünmüyorsa aşağı kaydır</small></span></div>
++    <div class="ad"><b class="n">3</b><span>Sağ üstte <b>Ekle</b>'ye bas<small>“Web Uygulaması olarak aç” açık kalsın</small></span></div>
++    <p class="not">Kurulunca ana ekranda <b>Aile Oyunları</b> simgesi çıkar; oradan aç.</p>
++  </div>
++
++  <!-- Android: yükle düğmesi ya da menüden -->
++  <div class="kart gz" id="andK">
++    <h2>📱 Telefonuna kur</h2>
++    <button class="bt p" id="yukle" style="display:none;margin-top:0">📲 Uygulamayı yükle</button>
++    <div id="andAd">
++      <div class="ad"><b class="n">1</b><span>Sağ üstte <span class="ik">⋮</span> menüsüne dokun<small>Chrome'da açılmadıysa önce “Chrome'da aç” de</small></span></div>
++      <div class="ad"><b class="n">2</b><span><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç</span></div>
++      <div class="ad"><b class="n">3</b><span><b>Yükle</b>'ye bas</span></div>
++    </div>
++    <p class="not">Kurulunca ana ekranda <b>Aile Oyunları</b> simgesi çıkar.</p>
++  </div>
++
++  <!-- bilgisayar -->
++  <div class="kart gz" id="pcK">
++    <h2>💻 Bilgisayarda</h2>
++    <button class="bt p" id="yukle2" style="display:none;margin-top:0">📲 Uygulama olarak yükle</button>
++    <p class="not" style="font-size:14px">Telefonda kurmak için bu linki telefonuna gönder. Bilgisayarda doğrudan oynayabilirsin.</p>
++  </div>
++
++  <a class="bt p" id="oyna" href="/" style="display:none">▶ Oyunları aç</a>
++  <a class="bt s" href="/">Kurmadan, şimdi tarayıcıda oyna</a>
++</div>
++<script src="/fs.js"></script>
++<script>
++(function(){
++  var $ = function(i){ return document.getElementById(i); }, ua = navigator.userAgent;
++  var uyg = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
++  if (uyg) { location.replace('/'); return; }
++  var q = new URLSearchParams(location.search), kim = (q.get('k') || '').slice(0, 24);
++  if (kim) { $('kim').textContent = '💌 ' + kim + ' seni davet etti'; $('kim').style.display = 'inline-block'; }
++  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), and = /Android/i.test(ua);
++  var uygIci = /FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//i.test(ua) || (ios && !/Safari\//.test(ua));
++  if (ios) { $('iosK').style.display = 'block'; if (uygIci || /CriOS|FxiOS|EdgiOS/.test(ua)) $('iosWA').style.display = 'flex'; }
++  else if (and) $('andK').style.display = 'block'; else $('pcK').style.display = 'block';
++  var ist = null;
++  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); ist = e; $('yukle').style.display = 'block'; $('yukle2').style.display = 'block'; $('andAd').style.display = 'none'; });
++  function kur(){ if (!ist) return; ist.prompt(); ist.userChoice.then(function(c){ if (c && c.outcome === 'accepted') { $('oyna').style.display = 'block'; } ist = null; }); }
++  $('yukle').onclick = kur; $('yukle2').onclick = kur;
++  window.addEventListener('appinstalled', function(){ $('yukle').style.display = 'none'; $('yukle2').style.display = 'none'; $('oyna').style.display = 'block'; });
++})();
++</script>
++</body>
++</html>
+diff --git a/src/mangala.html b/src/mangala.html
+index 5ece3b5..900ee52 100644
+--- a/src/mangala.html
++++ b/src/mangala.html
+@@ -10,3 +10,7 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Mangala — Aile Oyunları"><meta property="og:description" content="Ücretsiz Mangala, geleneksel Türk zekâ oyunu: bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/mangala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta property="og:title" content="Mangala — Aile Oyunları"><meta property="og:description" content="Ücretsiz Mangala, geleneksel Türk zekâ oyunu: bilgisayara karşı, aynı telefonda ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/mangala"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_mangala.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mangala", "url": "https://aile-oyunlari-vwp1.onrender.com/mangala", "description": "Ücretsiz Mangala, geleneksel Türk zekâ oyunu: bilgisayara karşı, aynı telefonda ya da online.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/okey.html b/src/okey.html
+index bf96071..d304446 100644
+--- a/src/okey.html
++++ b/src/okey.html
+@@ -9,3 +9,3 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Okey — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara karşı ya da ailenle, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/okey"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<meta property="og:title" content="Okey — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara karşı ya da ailenle, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/okey"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_okey.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Okey", "url": "https://aile-oyunlari-vwp1.onrender.com/okey", "description": "Ücretsiz online Okey: Klasik, Renkli ve 101 Okey. Bilgisayara karşı ya da ailenle, görüntülü konuşarak oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/okey3d.js b/src/okey3d.js
+index 2c462eb..3012b93 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -980,3 +980,6 @@ function showScores101(w) {
+ // ---------- Dağıtım ----------
++/* dağıtım kuşağı: masa temizlenince ya da sunucudan yeniden kurulunca, önceki dağıtımın bekleyen adımları ıstakaya taş eklemesin */
++let DEAL_GEN = 0; const DEAL_MESH = [];
+ function clearTable() {
++  DEAL_GEN++; DEAL_MESH.forEach((m) => scene.remove(m)); DEAL_MESH.length = 0;
+   hideWinHand(); if (typeof O !== 'undefined') { O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t))); (O.chips || []).forEach((c) => scene.remove(c)); O.chips = []; } /* perlerin isim levhaları da kalksın */
+@@ -1022,3 +1025,3 @@ function deal(given) {
+   G.ind = ind; G.okey = nextOf(ind); G.indOpen = false; // gösterge açılana kadar okey belli olmasın
+-  shuffleSnd(); whir();
++  shuffleSnd(); whir(); const GEN = DEAL_GEN;
+   // 1) Gerçek okey: 106 taşın hepsi yüzü kapalı 5'li kuleler halinde oyuncuların önünde
+@@ -1031,3 +1034,3 @@ function deal(given) {
+       const t = makeTile('back'); const target = six ? resPos(s, nst * 5 - 1, nst, true).add(new THREE.Vector3(0, TD, 0)) : resPos(s, k, nst, true); const q = resQ(s);
+-      t.quaternion.copy(q); t.position.set((Math.random() - .5) * 0.06, -0.06, (Math.random() - .5) * 0.06); t.visible = false; scene.add(t);
++      t.quaternion.copy(q); t.position.set((Math.random() - .5) * 0.06, -0.06, (Math.random() - .5) * 0.06); t.visible = false; scene.add(t); DEAL_MESH.push(t);
+       animate(t, target, q, 650, 900 + n * 16, 0.16, n % 2 === 0 ? tap : null); n++; /* makineden çıkan her taş masaya inerken ses */
+@@ -1047,3 +1050,4 @@ function deal(given) {
+     setTimeout(() => { /* önce ıstakanın önüne kapalı 5'li desteler halinde */
+-      const t = si === 0 ? swap(b, code) : b; recv[si][r] = t;
++      if (GEN !== DEAL_GEN) return;
++      const t = si === 0 ? swap(b, code) : b; recv[si][r] = t; if (t !== b) DEAL_MESH.push(t);
+       animate(t, recvPos(si, r), resQ(si), 420, 0, 0.14, tap); /* ıstakanın önüne inen her taşta hafif ses */
+@@ -1054,2 +1058,3 @@ function deal(given) {
+   setTimeout(() => { /* sonra desteler sırayla, hızlıca ıstakalara dizilir (her taşta hafif ses) */
++    if (GEN !== DEAL_GEN) return;
+     let z = 0; const NR = Math.max(...recv.map((h) => h.length));
+@@ -1063,3 +1068,3 @@ function deal(given) {
+   const qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+-  setTimeout(() => {
++  setTimeout(() => { if (GEN !== DEAL_GEN) return;
+     indicator = swap(bInd, ind); indicator.userData.ts = IND_S;
+@@ -1069,3 +1074,3 @@ function deal(given) {
+   const rest = order.slice(oi);
+-  setTimeout(() => {
++  setTimeout(() => { if (GEN !== DEAL_GEN) return;
+     const nRes = rest.length - ACT_N; const per = resPer(nRes);
+@@ -1075,3 +1080,3 @@ function deal(given) {
+     syncDeck();
+-    setTimeout(() => {
++    setTimeout(() => { if (GEN !== DEAL_GEN) return; DEAL_MESH.length = 0; /* dağıtım bitti: taşlar artık ıstaka, deste ve ortada */
+       applyOrder(sortSeri(myCodes())); G.busy = false; G.turn = starter; G.phase = 'discard'; turnUI();
+@@ -2353,3 +2358,3 @@ function netRebuild(sn) {
+   if (!sn) return;
+-  NET.q.length = 0; clearDice();
++  NET.q.length = 0; NET.dealing = false; NET.busy = false; clearDice();
+   clearTable(); act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
+@@ -2395,3 +2400,3 @@ function netApply(e) {
+   if (e.t === 'sit') { toast('🪑 ' + e.name + ' masaya oturdu' + (e.was ? ' (' + e.was + ' yerine)' : '')); return 0; }
+-  if (e.t === 'dice') { clearDice(); G.phase = 'dice'; showNetDice(Object.assign({}, sn, { cand: e.cand, rolls: [null, null, null, null] })); if (e.tie) toast('Berabere! Eşit atanlar tekrar atacak'); return 300; }
++  if (e.t === 'dice') { clearDice(); if (e.round === 1 && !e.tie) { clearTable(); act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0; G.deck = []; R2.sig = ''; } G.phase = 'dice'; showNetDice(Object.assign({}, sn, { cand: e.cand, rolls: [null, null, null, null] })); if (e.tie) toast('Berabere! Eşit atanlar tekrar atacak'); return 300; }
+   if (e.t === 'roll') { const v = vis(e.s); throwDie(v, e.v, () => { showNetDice(NET.snap); }); return 700; }
+diff --git a/src/pisti.html b/src/pisti.html
+index 67f7182..96c6521 100644
+--- a/src/pisti.html
++++ b/src/pisti.html
+@@ -9,3 +9,3 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Pişti — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pişti: 2 kişi ya da 4 kişi eşli. Bilgisayara karşı ya da ailenle oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/pisti"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<meta property="og:title" content="Pişti — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pişti: 2 kişi ya da 4 kişi eşli. Bilgisayara karşı ya da ailenle oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/pisti"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_pisti.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pişti", "url": "https://aile-oyunlari-vwp1.onrender.com/pisti", "description": "Ücretsiz online Pişti: 2 kişi ya da 4 kişi eşli. Bilgisayara karşı ya da ailenle oyna.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/server.js b/src/server.js
+index 197f9e2..12e12c8 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -38,2 +38,3 @@ const KIZMA_PAGE = require('./kizma.html');
+ const SOL_PAGE = require('./solitaire.html');
++const KUR_PAGE = require('./kur.html'); /* davet: Aile Oyunları'nı telefona kurma sayfası */
+ const AKIDE_PAGE = require('./seker1.txt') + require('./seker2.txt') + require('./seker3.txt'); /* Candy Burst sayfası (kaynak/seker.html'den parçalanır) */
+@@ -83,3 +84,3 @@ const JS = 'application/javascript; charset=utf-8';
+ const MANIFEST = JSON.stringify({
+-  name: 'Aile Oyunları', short_name: 'Aile Oyunları', start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any',
++  id: '/', name: 'Aile Oyunları', short_name: 'Aile Oyunları', start_url: '/', scope: '/', launch_handler: { client_mode: ['navigate-existing', 'auto'] }, handle_links: 'preferred', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any',
+   background_color: '#0a1640', theme_color: '#0c1a4a', lang: 'tr',
+@@ -424,3 +425,4 @@ const server = http.createServer(async (req, res) => {
+     if (req.method === 'GET' && p === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /yonetim\n\nSitemap: ' + SITE + '/sitemap.xml\n'); }
+-    if (req.method === 'GET' && p === '/sitemap.xml') { res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + SITE + '/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>' + SITE + '/okey</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tavla</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/iskambil</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/pisti</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/yedili</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/solitaire</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/akide</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/kizma</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tombala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/bilardo</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/blok</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/dama</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/mangala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url></urlset>\n'); }
++    if (req.method === 'GET' && p === '/sitemap.xml') { res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + SITE + '/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>' + SITE + '/okey</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tavla</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/iskambil</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/pisti</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/yedili</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/solitaire</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/akide</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/kizma</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tombala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/bilardo</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/blok</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/dama</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/mangala</loc><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/kur</loc><changefreq>monthly</changefreq><priority>0.6</priority></url></urlset>\n'); }
++    if (req.method === 'GET' && p === '/kur') return sendC(req, res, 'text/html; charset=utf-8', KUR_PAGE);
+     if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/akide' || p === '/yonetici' || p === '/yonetim')) {
+@@ -442,2 +444,6 @@ const server = http.createServer(async (req, res) => {
+     }
++    /* paylaşım kartları (WhatsApp, Google): src/ekresim/og_*.jpg, her oyunun kendi kartı + og_aile (ana menü ve kurulum daveti) */
++    const ogk = /^\/img\/(og_[a-z]+)\.jpg$/.exec(p);
++    if (req.method === 'GET' && ogk) { const v = IMGS[ogk[1]] || IMGS.og_aile; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[ogk[1]] || (IBUF[ogk[1]] = Buffer.from(v, 'base64'));
++      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
+     const im = /^\/img\/(tombala|tavla|okey|board|chkL|chkD|u_tombala|u_tavla|u_pullar|u_okey|u_okey2|istaka|rack|felt|okeytable|room|rackw|rack_modern|rack_wood|rback_modern|rback_wood|woodtable|rack_carved|rback_carved|walnut|tablewood|rback_photo|walnut_photo|chip|paper|tv_L|tv_R|tv_lid|tv_side|tv_ebony|tv_tray|tv_pw|tv_pd|tv_medal|tv_side2|tv_pbump|tv_pbump2|paper2|paper2b|m_klasik|m_renkli|m_c101|m_c101klasik|m_c101katlamali)\.(jpg|png|webp)$/.exec(p);
+@@ -592,3 +598,4 @@ const server = http.createServer(async (req, res) => {
+       const cihaz = crypto.createHash('sha1').update(ip + '|' + ua).digest('hex').slice(0, 16);
+-      return json(res, 200, p === '/api/davet/iz' ? ADM.izBirak(cihaz, String(b.yol || '')) : ADM.izAl(cihaz, !!b.sil)); }
++      const tel = /iPhone|iPad/.test(ua) ? crypto.createHash('sha1').update(ua).digest('hex').slice(0, 16) : '';
++      return json(res, 200, p === '/api/davet/iz' ? ADM.izBirak(cihaz, String(b.yol || ''), tel, !!b.oto) : ADM.izAl(cihaz, !!b.sil, tel)); }
+     if (p === '/api/bildir/cevap') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.oyuncuCevap(b); if (r.ok) { AL.add('bildir', '💬 CEVAP · ' + r.m.ad + ': ' + String(b.metin || '').slice(0, 80)); ADM.log('💬 ' + r.m.ad + ' cevap yazdı: ' + String(b.metin || '').slice(0, 80)); } return json(res, 200, r.ok ? { ok: true } : r); }
+diff --git a/src/solitaire.html b/src/solitaire.html
+index 2dbfe3c..7a669c2 100644
+--- a/src/solitaire.html
++++ b/src/solitaire.html
+@@ -10,3 +10,7 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Solitaire — Aile Oyunları"><meta property="og:description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<link rel="apple-touch-icon" href="/icon-180.png">
++<link rel="manifest" href="/manifest.webmanifest">
++<meta name="apple-mobile-web-app-capable" content="yes">
++<meta name="apple-mobile-web-app-title" content="Aile Oyunları">
++<meta property="og:title" content="Solitaire — Aile Oyunları"><meta property="og:description" content="Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/solitaire"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_solitaire.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Solitaire", "url": "https://aile-oyunlari-vwp1.onrender.com/solitaire", "description": "Ücretsiz Solitaire: Klasik (Kâğıt Falı) 1 ve 3 kart, Örümcek 1, 2 ve 4 tür.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/tavla.html b/src/tavla.html
+index 31d5bd6..0da82ee 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -10,3 +10,3 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Tavla — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tavla: mars, bilgisayara karşı üç zorluk ya da arkadaşınla online, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tavla"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<meta property="og:title" content="Tavla — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Tavla: mars, bilgisayara karşı üç zorluk ya da arkadaşınla online, görüntülü konuşarak oyna."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/tavla"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_tavla.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Tavla", "url": "https://aile-oyunlari-vwp1.onrender.com/tavla", "description": "Ücretsiz online Tavla: mars, bilgisayara karşı üç zorluk ya da arkadaşınla online, görüntülü konuşarak oyna.", "inLanguage": "tr", "genre": "Masa oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
+diff --git a/src/yedili.html b/src/yedili.html
+index c29c135..ed4d75b 100644
+--- a/src/yedili.html
++++ b/src/yedili.html
+@@ -9,3 +9,3 @@
+ <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
+-<meta property="og:title" content="Pis Yedili — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 kişi, bilgisayara karşı ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/yedili"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/u_okey2.jpg">
++<meta property="og:title" content="Pis Yedili — Aile Oyunları"><meta property="og:description" content="Ücretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 kişi, bilgisayara karşı ya da online."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/yedili"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_yedili.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+ <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Pis Yedili", "url": "https://aile-oyunlari-vwp1.onrender.com/yedili", "description": "Ücretsiz online Pis Yedili (Uno benzeri kart oyunu): 2, 3 ya da 4 kişi, bilgisayara karşı ya da online.", "inLanguage": "tr", "genre": "Kart oyunu", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
