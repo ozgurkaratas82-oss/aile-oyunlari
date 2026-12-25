@@ -350,12 +350,12 @@ function seatPos(v){ var W=innerWidth, H=innerHeight, port=H>W, sa=safe();
   return {x:8+sa.l+(port?0:30), y:port?H*0.30:H*0.42, a:'l'}; }
 function CW(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')); }
 function layout(){ var W=innerWidth, H=innerHeight, port=H>W;
-  var cw=port?Math.max(56,Math.min(92,W*0.2,H*0.12)):Math.max(44,Math.min(80,H*0.155));
+  var cw=port?Math.max(60,Math.min(104,W*0.245,H*0.13)):Math.max(48,Math.min(96,H*0.19));
   document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');
   for(var v=0;v<4;v++){ var e=$('seat'+v); e.classList.toggle('hidden', ST&&ST.n===2&&(v===1||v===3)); var p=seatPos(v); e.style.left=p.x+'px'; e.style.top=p.y+'px'; e.style.transform=p.a==='r'?'translate(-100%,-50%)':p.a==='l'?'translate(0,-50%)':''; }
   var cy=port?H*0.47:H*0.40; /* yan ekranda yığın, üstteki oyuncu ile alttaki 'Sen' arasında kalır */ $('pile').style.top=cy+'px'; $('pileN').style.top=(cy+cw*0.71+(port?14:10))+'px';
   var rs=document.documentElement.style; rs.setProperty('--oy',cy+'px'); rs.setProperty('--ow',(port?Math.min(W*0.92,cw*5.2):Math.min(W*0.5,cw*6.6))+'px'); rs.setProperty('--oh',(cw*(port?2.6:2.3))+'px'); /* ortadaki oval alan */
-  var db=$('deckBox'); db.style.top=(cy-cw*0.71)+'px'; db.style.left=(W/2-cw*(port?1.95:2.4)-cw/2)+'px'; }
+  var db=$('deckBox'); db.style.top=(cy-cw*0.71)+'px'; db.style.left=Math.max(10,W/2-cw*(port?1.95:2.4)-cw/2)+'px'; }
 addEventListener('resize',function(){ if(ST&&ST.phase!=='wait'){ layout(); $('hand')._k=''; renderHand(ST); renderSeats(ST); renderPile(ST,ST,true); } });
 function renderSeats(sn){ var tk=(window.CALL&&CALL.talking)?CALL.talking():[];
   for(var s=0;s<sn.n;s++){ var v=V(s), x=sn.seats[s], e=$('seat'+v); if(!x){ e.innerHTML=''; continue; }

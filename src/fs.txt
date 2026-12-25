@@ -238,7 +238,14 @@ window.AO_ISIM = (function () {
       '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
     document.body.appendChild(m);
     /* davet linkiyle gelindiyse: telefonunda uygulama yüklüyse kodla oradan kendi ismiyle katılsın */
-    if (window.AO_DAVET) AO_DAVET.linkKodu(function (k) { var e = document.getElementById('aoIsimKod'); if (!k || !e) return; e.innerHTML = '📲 <b>Aile Oyunları telefonunda yüklüyse simgeden aç</b>: davet orada seni bekliyor, kendi isminle masaya oturursun.<div style="margin-top:4px;font-size:12.5px;opacity:.85">Sormazsa ana menüde Davet Et → 🔢 Davet kodum var → <b style="font-size:17px;letter-spacing:2px">' + k + '</b></div>'; e.style.display = 'block'; });
+    if (window.AO_DAVET) AO_DAVET.linkKodu(function (k) { var e = document.getElementById('aoIsimKod'); if (!k || !e) return; e.innerHTML = '📲 <b>Aile Oyunları telefonunda yüklüyse simgeden aç</b>: davet orada seni bekliyor, kendi isminle masaya oturursun.<div style="margin-top:4px;font-size:12.5px;opacity:.85">Sormazsa ana menüde Davet Et → 🔢 Davet kodum var → <b style="font-size:17px;letter-spacing:2px">' + k + '</b></div>'; e.style.display = 'block';
+      /* iPhone: tek dokunuşla uygulamayı aç; uygulama açılınca soru sormadan bu masaya gider */
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios && !navigator.standalone) { var b = document.createElement('button'); b.textContent = '📲 Bu masayı uygulamada aç'; b.style.cssText = 'display:block;width:100%;margin-top:10px;border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:900;font-family:inherit;background:linear-gradient(180deg,#ff7bb5,#ff4f9a);color:#fff;box-shadow:0 3px 0 #c93a78';
+        b.onclick = function () { var yol = location.pathname + location.search + location.hash, git = function () { try { location.href = 'webapp://' + location.host + '/'; } catch (x) {} }; b.textContent = '⏳ Açılıyor…';
+          try { fetch('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: yol, oto: true }) }).then(git, git); } catch (x) { git(); }
+          setTimeout(function () { if (!document.hidden) { b.textContent = 'Telefon izin vermedi: ana ekrandaki Aile Oyunları simgesine dokun'; b.style.fontSize = '13px'; b.style.background = '#e9dfcc'; b.style.color = '#3a2a18'; b.style.boxShadow = 'none'; } }, 1800); };
+        e.appendChild(b); } });
     var err = function (t) { document.getElementById('aoIsimE').textContent = t; };
     document.getElementById('aoIsimB').onclick = function () { var k = document.getElementById('aoIsimK').value.trim(); if (!/^\d{4}$/.test(k)) return err('4 haneli kodu yaz.');
       api('bagla', { ad: name, kod: k }).then(function (r) { if (r && r.ok) { lastChecked = name; rm(); location.reload(); } else err((r && r.error) || 'Bağlantı hatası.'); }); };
@@ -746,7 +753,7 @@ window.AO_DAVET = (function () {
   var azHareket = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var st = document.createElement('style'), bg = document.createElement('div'); bg.id = 'aoTemaBg';
   st.textContent = 'html.aot body{background:none!important}html.aot #scrBatak,html.aot #scrPisti,html.aot #scrTop{background:transparent!important}' +
-    '#aoTemaBg{position:fixed;inset:0;z-index:-1;pointer-events:none;display:none}html.aot #aoTemaBg{display:block}' +
+    '#aoTemaBg{position:fixed;top:-120px;bottom:-160px;left:0;right:0;z-index:-1;pointer-events:none;display:none}html.aot #aoTemaBg{display:block}' +
     '#aoKar{position:fixed;inset:0;pointer-events:none;z-index:60;display:none}html.aok #aoKar{display:block}';
   var c = null, x, F = [], W = 0, H = 0, last = 0, kr = null, raf = 0;
   function boy() { if (!c) return; var d = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); }
@@ -762,7 +769,13 @@ window.AO_DAVET = (function () {
     F.forEach(function (f) { f.y += f.v; f.s += .025; f.x += Math.sin(f.s) * .5 + .15; if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; } if (f.x > W + 8) f.x = -8; x.globalAlpha = f.o;
       if (f.k) { f.a += .01; var z = f.r * 4.2; x.save(); x.translate(f.x, f.y); x.rotate(f.a); x.drawImage(kr, -z / 2, -z / 2, z, z); x.restore(); } else { x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); } });
     x.globalAlpha = 1; }
-  function uygula(yeni) { t = BG[yeni] ? yeni : 'sik'; try { localStorage.setItem('ao_tema', t); } catch (e) {} bg.style.background = BG[t] || 'none'; karKur(); bak(); }
+  /* tam ekran: telefonun alt çubuğu ve kenar boşlukları da tema renginde olsun, altta beyaz şerit kalmasın */
+  function zemin() { var h = document.documentElement, renk = '';
+    if (BG[t]) { var m = BG[t].match(/#[0-9a-f]{6}/gi); renk = m ? m[m.length - 1] : ''; }
+    else if (document.body) { var cs = getComputedStyle(document.body); renk = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : ''; if (!renk) { var m2 = (cs.backgroundImage || '').match(/rgba?\([^)]*\)|#[0-9a-f]{6}/gi); renk = m2 ? m2[m2.length - 1] : ''; } }
+    h.style.backgroundColor = renk || ''; }
+  function uygula(yeni) { t = BG[yeni] ? yeni : 'sik'; try { localStorage.setItem('ao_tema', t); } catch (e) {} bg.style.background = BG[t] || 'none'; karKur(); bak(); zemin(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { zemin(); }); else setTimeout(zemin, 0); addEventListener('load', function () { zemin(); });
   function bak() { var m = null; try { m = window.AO_MASA && AO_MASA(); } catch (e) {} var oyunda = !!(m && m.masa), h = document.documentElement.classList;
     if (!oyunda && p.indexOf('/okey') === 0) { var sm = document.getElementById('startMenu'); oyunda = !!(sm && sm.classList.contains('hidden')); }
     h.toggle('aot', !!BG[t] && !oyunda && p.indexOf('/okey') !== 0); h.toggle('aok', !!c && !oyunda); }

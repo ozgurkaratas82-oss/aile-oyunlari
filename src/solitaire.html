@@ -36,14 +36,19 @@
   }
   /* masa */
   #masa{position:fixed;inset:0;z-index:5}
-  .yuva{position:absolute;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.11);border:2px dashed rgba(255,255,255,.28);box-sizing:border-box;background:rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.32);font-weight:900;font-size:calc(var(--cw)*.42)}
+  .yuva{position:absolute;width:var(--cw);height:var(--ch,calc(var(--cw)*1.42));border-radius:calc(var(--cw)*.11);border:2px dashed rgba(255,255,255,.28);box-sizing:border-box;background:rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.32);font-weight:900;font-size:calc(var(--cw)*.42)}
   .yuva svg{width:55%;height:55%}
   .yuva.deste{cursor:pointer}
-  .kart{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.11);box-sizing:border-box;background:linear-gradient(180deg,#fffefa,#f1ebdd);border:1px solid #8f7f60;box-shadow:0 1px 3px rgba(0,0,0,.35);color:#1b1b1b;overflow:hidden;
+  .kart{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch,calc(var(--cw)*1.42));border-radius:calc(var(--cw)*.11);box-sizing:border-box;background:linear-gradient(180deg,#fffefa,#f1ebdd);border:1px solid #8f7f60;box-shadow:0 1px 3px rgba(0,0,0,.35);color:#1b1b1b;overflow:hidden;
     transition:transform .2s ease;will-change:transform;cursor:pointer}
   .kart.kir{color:#c8102e}
   .kart .ku{position:absolute;left:6%;right:5%;top:2%;display:flex;align-items:center;justify-content:space-between;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:calc(var(--cw)*.4);line-height:1.05;letter-spacing:-1px}
   .kart .ku svg{width:calc(var(--cw)*.3);height:calc(var(--cw)*.3)}
+  .dar .kart .ku{font-size:calc(var(--cw)*.6);left:4%;right:3%;top:1%;letter-spacing:-2px}
+  .dar .kart .ku svg{width:calc(var(--cw)*.42);height:calc(var(--cw)*.42)}
+  .dar .kart .ko{left:10%;right:10%;bottom:5%;height:50%}
+  .dar .kart .ky{left:9%;right:9%;bottom:5%;height:50%;font-size:calc(var(--cw)*.5)}
+  .dar .kart .ky svg{width:calc(var(--cw)*.34);height:calc(var(--cw)*.34)}
   .kart .ko{position:absolute;left:18%;right:18%;bottom:9%;height:48%;display:flex;align-items:center;justify-content:center}
   .kart .ko svg{width:100%;height:100%}
   .kart .ky{position:absolute;left:14%;right:14%;bottom:7%;height:56%;border-radius:calc(var(--cw)*.06);border:1.5px solid currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:calc(var(--cw)*.38);line-height:1;
@@ -52,6 +57,8 @@
   .kart.arka{background:repeating-linear-gradient(45deg,#c23a4c 0 5px,#a4263a 5px 10px);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
   .kart.arka>*{display:none}
   .kart.arka::after{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,214,120,.75);border-radius:calc(var(--cw)*.07)}
+  #aoAyB{top:auto!important;bottom:calc(110px + env(safe-area-inset-bottom,0px))!important} /* ayar sekmesi kartların üstüne binmesin */
+  @media (orientation:landscape){#aoAyB{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}}
   .kart.ipucu{box-shadow:0 0 0 3px #ffd34d,0 0 14px 4px rgba(255,210,60,.9)}
   .kart.sur{transition:none;box-shadow:0 8px 18px rgba(0,0,0,.45)}
   .tamam{position:absolute;color:#ffe08a;font-weight:900;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
@@ -184,10 +191,13 @@ function duzen(){
   if (!S) return;
   var W = innerWidth, H = innerHeight, yatay = W > H && H < 560;
   var ust = ($('ust').getBoundingClientRect().bottom || 50) + 6, alt = yatay ? 6 : (H - ($('alt').getBoundingClientRect().top || H - 56)) + 4;
-  var n = klasik() ? 7 : 10, pad = Math.max(6, W*.015), gap = Math.max(3, Math.min(10, W*.012));
+  var n = klasik() ? 7 : 10, pad = Math.max(2, W*.005), gap = Math.max(2, Math.min(8, W*.006)); /* kartlar ekranın kenarına kadar: en büyük boy */
   var kul = H - ust - alt, yan = W > H*1.15; /* yatay ekran: deste solda, yuvalar sağda, sütunlar tam boy */
   var top_ = yan ? (klasik() ? n + 3 : n + 2) : n, ek = yan ? gap*1.5 : 0;
-  cw = Math.min((W - 2*pad - gap*(top_-1) - 2*ek) / top_, kul / (yan ? 2.7 : 4.4), 110); ch = cw*1.42;
+  cw = Math.min((W - 2*pad - gap*(top_-1) - 2*ek) / top_, kul / (yan ? 2.7 : 4.4), 110);
+  var darE = !yan && cw < 66; ch = cw*(darE ? 1.58 : 1.42); /* dikey telefonda kartlar uzun ve büyük yazılı (büyük kart) */
+  document.documentElement.style.setProperty('--ch', ch.toFixed(1)+'px');
+  document.body.classList.toggle('dar', darE); /* dar ekranda köşedeki sayı ve işaret büyük yazılır */
   document.documentElement.style.setProperty('--cw', cw.toFixed(1)+'px');
   var gen = top_*cw + (top_-1)*gap + 2*ek, x0 = (W - gen)/2 + (yan ? cw + gap + ek : 0), sx = function(i){ return x0 + i*(cw+gap); };
   POZ = {}; YER = {}; ALAN = {};
@@ -212,7 +222,7 @@ function duzen(){
   }
   var dip = H - alt;
   tabAd().forEach(function(t, k){ var x = sx(k); yuva(t, x, tY); var a = S.P[t]; if (!a.length) return;
-    var dk = ch*.12, ac = ch*.3, top = 0; a.forEach(function(c,i){ if (i < a.length-1) top += c.u ? ac : dk; });
+    var dar = document.body.classList.contains('dar'), dk = ch*(dar?.12:.12), ac = ch*(dar?.42:.3), top = 0; a.forEach(function(c,i){ if (i < a.length-1) top += c.u ? ac : dk; });
     var sig = dip - tY - ch, oran = top > sig && top > 0 ? Math.max(.25, sig/top) : 1, y = tY;
     a.forEach(function(c, i){ koy(t, i, x, y, 100+i); y += (c.u ? ac : dk) * oran; }); });
   hepsi().forEach(function(c){ var p = POZ[c.id], e = EL[c.id]; if (!p || !e) return; ciz(c); e.style.transform = 'translate('+p.x+'px,'+p.y+'px)'; e.style.zIndex = p.z; });

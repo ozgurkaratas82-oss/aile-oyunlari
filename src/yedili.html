@@ -381,7 +381,7 @@ function seatPos(v){ var W=innerWidth, H=innerHeight, port=H>W, sa=safe();
 function CW(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')); }
 var CY=0;
 function layout(){ var W=innerWidth, H=innerHeight, port=H>W;
-  var cw=port?Math.max(54,Math.min(86,W*0.19,H*0.115)):Math.max(44,Math.min(78,H*0.155));
+  var cw=port?Math.max(60,Math.min(100,W*0.235,H*0.125)):Math.max(48,Math.min(92,H*0.185));
   document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');
   var used={}; if(ST) for(var s=0;s<ST.n;s++) used[V(s)]=1;
   for(var v=0;v<4;v++){ var e=$('seat'+v); e.classList.toggle('hidden', !!ST&&!used[v]); var p=seatPos(v); e.style.left=p.x+'px'; e.style.top=p.y+'px'; e.style.transform=p.a==='r'?'translate(-100%,-50%)':p.a==='l'?'translate(0,-50%)':''; }

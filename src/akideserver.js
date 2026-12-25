@@ -15,7 +15,7 @@ function save() { clearTimeout(saveT); saveT = setTimeout(() => { const s = JSON
 const key = (n) => String(n || '').trim().toLocaleLowerCase('tr');
 const ad = (n) => String(n || '').replace(/[<>]/g, '').trim().slice(0, 30);
 const sayi = (v, en) => Math.max(0, Math.min(en, Math.floor(+v || 0)));
-const BOLUM_SAYI = 60;
+const BOLUM_SAYI = 60 * 999; // her 60 bölüm bir Level, bölümler bitmez
 
 /* haftanın bölümü: her pazartesi değişir, herkes aynı bölümde yarışır */
 function haftaNo() { return Math.floor((Date.now() + 3 * 864e5) / (7 * 864e5)); }

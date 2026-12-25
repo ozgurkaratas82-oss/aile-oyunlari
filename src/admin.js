@@ -119,7 +119,7 @@ function izBirak(cihaz, yol, tel, oto) { if (!cihaz || !YOL.test(String(yol || '
   for (const [k, v] of Object.entries(IZ)) if (now - v.t > 15 * 60e3) delete IZ[k];
   for (const [k, v] of Object.entries(IZT)) if (now - v.t > 15 * 60e3) delete IZT[k];
   IZ[cihaz] = { yol, t: now, tel: tel || '', oto: !!oto };
-  if (tel) { const o = IZT[tel]; IZT[tel] = o && o.yol !== yol && now - o.t < 15 * 60e3 ? { yol: null, t: now, cok: true } : { yol, t: now, cihaz, oto: !!oto }; }
+  if (tel) IZT[tel] = { yol, t: now, cihaz, oto: !!oto }; /* aynı model/sürümden en son açılan davet geçerli */
   return { ok: true }; }
 function izAl(cihaz, sil, tel) { const now = Date.now(); let v = IZ[cihaz], anah = cihaz;
   if (!v || now - v.t > 15 * 60e3) { const t = tel && IZT[tel]; if (t && t.yol && now - t.t < 15 * 60e3) { v = { yol: t.yol, t: t.t, oto: t.oto }; anah = t.cihaz; } else return { ok: true }; }

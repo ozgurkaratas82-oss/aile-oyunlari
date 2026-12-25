@@ -80,6 +80,7 @@ button{font:inherit}
 .card{position:absolute;width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.11);background:linear-gradient(180deg,#fffefa,#f3eee2);border:1px solid #9a8a6a;box-shadow:0 3px 8px rgba(0,0,0,.35);color:#1b1b1b;overflow:hidden}
 .card.red{color:#c8102e}
 .card .cr{position:absolute;left:5%;top:3%;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:calc(var(--cw)*.36);line-height:1;letter-spacing:-1px;text-align:center;width:calc(var(--cw)*.34)}
+.card .cr.t10{letter-spacing:-3px;transform:scaleX(.78);transform-origin:left top} /* 10 sık dizilen elde de okunur */
 .card .cr svg{display:block;width:calc(var(--cw)*.26);height:calc(var(--cw)*.26);margin:2px auto 0}
 .card .cb{position:absolute;right:8%;bottom:6%;width:52%;height:46%}
 .card .cb svg{width:100%;height:100%}
@@ -224,7 +225,7 @@ function suitSvg(s,col){ return '<svg viewBox="0 0 100 100"><path d="'+SP[s]+'" 
 var RN={11:'J',12:'Q',13:'K',14:'A'};
 function cardEl(c){ var s=c[0], r=+c.slice(1), e=document.createElement('div'); e.className='card'+((s==='H'||s==='D')?' red':'')+(r>=11&&r<=13?' face':''); e.dataset.c=c;
   var rt=RN[r]||String(r);
-  e.innerHTML='<div class="cr">'+rt+suitSvg(s)+'</div>'+(r>=11&&r<=13?'<div class="fc">'+rt+'</div>':'<div class="cb">'+suitSvg(s)+'</div>'); return e; }
+  e.innerHTML='<div class="cr'+(rt.length>1?' t10':'')+'">'+rt+suitSvg(s)+'</div>'+(r>=11&&r<=13?'<div class="fc">'+rt+'</div>':'<div class="cb">'+suitSvg(s)+'</div>'); return e; }
 // menü çizimleri (kendi çizimimiz)
 function fanSvg(cards,badge){ var h='<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">';
   cards.forEach(function(x,i){ var a=-32+i*(64/(cards.length-1||1)), col=(x[1]==='H'||x[1]==='D')?'#c8102e':'#1d1d1d';
@@ -343,7 +344,8 @@ function seatPos(v){ var W=innerWidth, H=innerHeight, port=H>W, sa=safe();
   if(v===1) return {x:W-8-sa.r-(port?0:30), y:port?H*0.27:H*0.40, a:'r'};
   return {x:8+sa.l+(port?0:30), y:port?H*0.27:H*0.40, a:'l'}; }
 function layout(){ var W=innerWidth, H=innerHeight; var n=Math.max(13,(ST&&ST.myHand.length)||13);
-  var cw=Math.max(44,Math.min(86, H*0.16, (W-24)/(1+0.42*(n-1)) )); if(W>H) cw=Math.max(44,Math.min(cw, H*0.19, 86));
+  /* kartlar büyük: kartlar daha sık dizilir (köşedeki sayı yine görünür), ekrana sığacak en büyük boy */
+  var cw=Math.max(48,Math.min(100, H*0.16, (W-24)/(1+0.31*(n-1)) )); if(W>H) cw=Math.max(48,Math.min(100, H*0.21, (W-24)/(1+0.31*(n-1)) ));
   document.documentElement.style.setProperty('--cw',cw.toFixed(1)+'px');
   for(var v=0;v<4;v++){ var p=seatPos(v), e=$('seat'+v); e.style.left=p.x+'px'; e.style.top=p.y+'px'; e.style.transform=p.a==='r'?'translate(-100%,-50%)':p.a==='l'?'translate(0,-50%)':''; }
   var tr=$('trick'); tr.style.top=(H>W? H*0.46 : H*0.40)+'px'; }
