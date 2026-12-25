@@ -18,7 +18,7 @@ const BASE = 0.012, RAIL = 0.018, TOP = BASE, RT = BASE + RAIL;
 const R = 0.0298, PH = 0.0152; // pul (büyütüldü)
 const LEAN = THREE.MathUtils.degToRad(62), TRAYF = 0.004; // haznedeki pulların yatış açısı
 // dikeyde tahta boyuna uzar (ZS): pullar kenardan aynı aralıkla dizilir, tahta ortası açılır
-let ZS = 1;
+let ZS = 1, PS = 1; /* PS: dikeyde pullar biraz büyür */
 function zOf(y) { const d = y - 350, a = Math.abs(d), s = Math.sign(d); return (d + s * 350 * (ZS - 1) * Math.min(1, a / 10)) / 1000; } /* yığındaki pullar eşit aralıklı kalsın (5. pul ayrık durmasın) */
 function yOf(z) { let lo = -300, hi = 1000; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (zOf(m) < z) lo = m; else hi = m; } return (lo + hi) / 2; }
 function S(x, y) { return new THREE.Vector3((x - 500) / 1000, TOP, zOf(y)); }
@@ -234,22 +234,22 @@ function pulDoku(c) { // pulun üst yüzü: beyaz = sedef + kakma halka; siyah =
   if (c === 'w') {
     const g = x.createRadialGradient(C * 0.8, C * 0.7, 10, C, C, R0); g.addColorStop(0, '#fffdf7'); g.addColorStop(1, '#e9e2d4'); x.fillStyle = g; x.fillRect(0, 0, N, N);
     x.save(); x.globalAlpha = 0.55; x.beginPath(); x.arc(C, C, R0, 0, Math.PI * 2); x.clip(); const mm = mermer(false); x.drawImage(mm, 0, 0, mm.width, mm.width, 0, 0, N, N); x.restore();
-    ring(R0 * 0.7, R0 * 0.8, '#0a0a0a'); { const sp = seritDesen(x); x.save(); x.translate(C, C); x.scale(3, 3); x.translate(-C, -C); ring(R0 * 0.72, R0 * 0.78, sp); x.restore(); }
+    ring(R0 * 0.74, R0 * 0.78, '#c9a15a'); /* beyaz pul açık kalsın: koyu kakma halka yok (siyahla karışmasın) */
     { // dış kenar: yakma (yanık) görünüm, içten dışa kahverengiden kömür siyahına, düzensiz
-      const g2 = x.createRadialGradient(C, C, R0 * 0.8, C, C, N * 0.5); g2.addColorStop(0, 'rgba(150,95,45,0)'); g2.addColorStop(0.08, 'rgba(140,85,40,0.8)'); g2.addColorStop(0.24, '#3a1d0b'); g2.addColorStop(0.5, '#150a05'); g2.addColorStop(1, '#070302');
+      const g2 = x.createRadialGradient(C, C, R0 * 0.8, C, C, N * 0.5); g2.addColorStop(0, 'rgba(230,214,180,0)'); g2.addColorStop(0.15, '#efe4cc'); g2.addColorStop(0.6, '#e2d2b0'); g2.addColorStop(1, '#c9b48a');
       x.fillStyle = g2; x.beginPath(); x.arc(C, C, N * 0.5, 0, Math.PI * 2); x.arc(C, C, R0 * 0.8, 0, Math.PI * 2, true); x.fill('evenodd');
-      for (let k = 0; k < 260; k++) { const a = Math.random() * Math.PI * 2, rr = R0 * (0.8 + Math.random() * 0.22); x.fillStyle = `rgba(${20 + Math.random() * 40 | 0},${10 + Math.random() * 20 | 0},4,${0.15 + Math.random() * 0.35})`; x.beginPath(); x.arc(C + Math.cos(a) * rr, C + Math.sin(a) * rr, 1 + Math.random() * 3.5, 0, Math.PI * 2); x.fill(); } // is lekeleri
+      
     }
   } else {
     const g = x.createRadialGradient(C * 0.8, C * 0.7, 10, C, C, R0); g.addColorStop(0, '#3a2a22'); g.addColorStop(1, '#0d0907'); x.fillStyle = g; x.fillRect(0, 0, N, N);
-    ring(R0 * 0.8, R0 * 0.89, '#f4efe2'); for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; if (k % 2) continue; x.fillStyle = '#e0141d'; x.beginPath(); x.arc(C + Math.cos(a) * R0 * 0.845, C + Math.sin(a) * R0 * 0.845, R0 * 0.03, 0, Math.PI * 2); x.fill(); }
+    ring(R0 * 0.83, R0 * 0.86, '#9c7a3c'); /* siyah pul koyu kalsın: beyaz halka yok (beyazla karışmasın) */
     ring(R0 * 0.9, R0 * 0.95, '#b8924e');
   }
   const star = (rr, ri, col) => { x.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, q = k % 2 ? ri : rr; x.lineTo(C + Math.cos(a) * q, C + Math.sin(a) * q); } x.closePath(); x.fillStyle = col; x.fill(); };
   const dish = () => { const g = x.createRadialGradient(C + R0 * 0.12, C + R0 * 0.14, R0 * 0.1, C, C, R0 * 0.71); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(0.65, 'rgba(0,0,0,0)'); g.addColorStop(0.9, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0.5)'); x.fillStyle = g; x.beginPath(); x.arc(C, C, R0 * 0.71, 0, Math.PI * 2); x.fill();
     x.strokeStyle = c === 'w' ? 'rgba(255,255,255,0.8)' : 'rgba(255,240,220,0.35)'; x.lineWidth = R0 * 0.025; x.beginPath(); x.arc(C, C, R0 * 0.715, Math.PI * 0.15, Math.PI * 0.85); x.stroke(); }; // çanak: kenarı gölgeli, alt kenarı ışıklı
-  if (c === 'w') { star(R0 * 0.58, R0 * 0.3, '#0a0a0a'); star(R0 * 0.44, R0 * 0.23, '#e0141d'); star(R0 * 0.24, R0 * 0.12, '#16903c'); }
-  else { star(R0 * 0.4, R0 * 0.21, '#fbf7ee'); star(R0 * 0.27, R0 * 0.14, '#e0141d'); star(R0 * 0.12, R0 * 0.06, '#fbf7ee'); }
+  if (c === 'w') { star(R0 * 0.44, R0 * 0.23, '#e0141d'); star(R0 * 0.24, R0 * 0.12, '#16903c'); }
+  else { star(R0 * 0.3, R0 * 0.16, '#9c7a3c'); star(R0 * 0.16, R0 * 0.08, '#b3121a'); }
   dish();
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
@@ -266,7 +266,7 @@ const pearlM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, roughness: 0.15
 const pieces = { w: [], b: [] };
 let sideGeoW = null, sideMatW = null;
 function makePiece(c) {
-  const m = new THREE.Mesh(pieceGeo, pieceMat(c)); m.castShadow = true; m.receiveShadow = true; m.userData.c = c;
+  const m = new THREE.Mesh(pieceGeo, pieceMat(c)); m.scale.setScalar(PS); m.castShadow = true; m.receiveShadow = true; m.userData.c = c;
   if (c === 'w' && TV.tema === 'turk') { /* beyaz pul: yan kenar fildişi */
     if (!sideGeoW) { sideGeoW = new THREE.CylinderGeometry(R + 0.00006, R + 0.00006, PH - 0.0012, LOW ? 40 : 72, 1, true); sideMatW = new THREE.MeshPhysicalMaterial({ color: 0xf3ead6, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.18, iridescence: 0.25, iridescenceIOR: 1.4, envMapIntensity: 0.45 }); }
     const sd = new THREE.Mesh(sideGeoW, sideMatW); sd.receiveShadow = true; m.add(sd);
@@ -474,10 +474,10 @@ TV.grab = function (bx, by) {
 TV.dragTo = function (bx, by) {
   if (!drag) return; const p = S(bx, by); const m = drag.m;
   m.position.set(Math.max(-0.49, Math.min(0.49, p.x)), RT + PH + 0.012, Math.max(-0.34 - 0.35 * (ZS - 1), Math.min(0.34 + 0.35 * (ZS - 1), p.z)));
-  m.quaternion.setFromEuler(_e.set(0, 0, 0)); m.scale.setScalar(1.22);
+  m.quaternion.setFromEuler(_e.set(0, 0, 0)); m.scale.setScalar(1.22 * PS);
 };
 TV.release = function (ok) { dirty = 6;
-  if (!drag) return; const d = drag; drag = null; d.m.scale.setScalar(1);
+  if (!drag) return; const d = drag; drag = null; d.m.scale.setScalar(PS);
   if (!ok) animate(d.m, d.p0, d.q0, 260, 0, 0.02);
   else { d.m.position.y = TOP + PH / 2 + 0.004; }
 };
@@ -493,15 +493,14 @@ function resize() {
   // tepeden, düz ve net görünüm: dar açılı kamera neredeyse dik bakar, tahta ekranı doldurur
   camera.fov = 24;
   const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  /* dikeyde yer yeterliyse tahta yan çevrilir: uzun kenarı ekranın boyuna gelir, pullar yaklaşık 1,5 kat büyür */
-  const rot = portrait && h > w * 1.2; TV.yan = rot;
-  const hw = rot ? 0.5 * 1.012 : 0.5 * (portrait ? 1.03 : 1.012), hh = 0.35 * (portrait && !rot ? 1.0 : 1.03); // dikeyde çerçeve kenarı hafif kırpılır, tahta büyür
-  // dikeyde (çevrilmemişse) tahta boyuna uzar: kare gibi olur, ekranın genişliğini doldurur (pullar aynı boyda kalır)
-  const zs = portrait && !rot ? Math.max(1, Math.min(1.9, (h / w) * (hw / 0.35) * 0.985)) : 1;
+  /* dikeyde sol kenar çıtası kırpılır (hanelerden önceki boşluk), kamera hanelere ortalanır; pullar da %6 büyür: ekranda yaklaşık %18 büyük */
+  const hw = portrait ? 0.4645 : 0.5 * 1.012, hh = 0.35 * (portrait ? 1.0 : 1.03), CX = portrait ? 0.0385 : 0;
+  const ps = portrait ? 1.06 : 1; if (ps !== PS){ PS = ps; ['w', 'b'].forEach((c) => (pieces[c] || []).forEach((m) => { if (!(drag && drag.m === m)) m.scale.setScalar(PS); })); }
+  // dikeyde tahta boyuna uzar: kare gibi olur, ekranın genişliğini doldurur (pullar aynı boyda kalır)
+  const zs = portrait ? Math.max(1, Math.min(1.9, (h / w) * (hw / 0.35) * 0.985)) : 1;
   if (Math.abs(zs - ZS) > 0.001) { ZS = zs; leftH.scale.z = rightH.scale.z = ZS; motifler.forEach((m) => { m.scale.y = 1 / ZS; }); if (TV._cloth) TV._cloth.scale.y = ZS; if (TV._last) { const L = TV._last; TV._last = null; ['w', 'b'].forEach((c) => pieces[c].forEach((m) => { m.visible = false; })); lastKey = '__'; TV.setState(Object.assign({}, L, { dice: L.dice ? Object.assign({}, L.dice, { animate: false }) : L.dice })); } }
-  const hz = 0.35 * ZS * (portrait && !rot ? 1.0 : 1.03);
-  if (rot) { const dist = Math.max(hz / (tf * camera.aspect), hw / tf); camera.up.set(-1, 0, 0); camera.position.set(dist * 0.02, dist * 0.995, 0); camera.lookAt(0.004, 0, 0); }
-  else { const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(0, dist * 0.995, dist * (portrait ? 0.02 : 0.1)); camera.lookAt(0, 0, 0.004); }
+  const hz = 0.35 * ZS * (portrait ? 1.0 : 1.03);
+  const dist = Math.max(hw / (tf * camera.aspect), hz / tf); camera.up.set(0, 1, 0); camera.position.set(CX, dist * 0.995, dist * (portrait ? 0.02 : 0.1)); camera.lookAt(CX, 0, 0.004);
   camera.updateProjectionMatrix();
 }
 const BW2 = 1.0;
