@@ -45,9 +45,13 @@ function restore(name, r) { const k = key(name); if (!k || !r || typeof r !== 'o
   if ((+r.v || 0) < (+c.v || 0)) return false; // yönetici sonradan puan düzeltti: eski yedek düzeltmeyi bozmasın
   let ch = false; GAMES.forEach((g) => ['pts', 'win', 'lose'].forEach((f) => { if (b.g[g][f] > c.g[g][f]) { c.g[g][f] = b.g[g][f]; ch = true; } })); if (ch) { fix(c); save(); } return ch; }
 /* ana menü unvanı: oynanan oyunların (puanı ya da maçı olan) puan ortalamasına göre */
-function overall(name) { const r = fix(P[key(name)]); const pl = r ? GAMES.filter((g) => r.g[g].pts || r.g[g].win || r.g[g].lose) : [];
+/* ana menü unvanı yalnız rakipli oyunlardan: tek kişilik oyunlar (Candy Burst, Blok Patlat, Solitaire) hızlı puan verdiği için ortalamaya girmez, kendi içlerinde unvanları sürer */
+const RAKIPLI = ['okey', 'tavla', 'tombala', 'batak', 'pisti', 'yedili', 'bilardo', 'dama', 'mangala', 'kizma'];
+function overall(name) { const r = fix(P[key(name)]); const pl = r ? RAKIPLI.filter((g) => r.g[g] && (r.g[g].pts || r.g[g].win || r.g[g].lose)) : [];
   const avg = pl.length ? Math.round(pl.reduce((a, g) => a + r.g[g].pts, 0) / pl.length) : 0; return Object.assign({ pts: avg, games: pl.length }, level(avg)); }
-function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gs(b, game).pts - gs(a, game).pts).slice(0, n || 10).map((r) => { const x = gs(r, game), L = level(x.pts); return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name }; }); }
+function rk(r) { return { pts: RAKIPLI.reduce((a, g) => a + r.g[g].pts, 0), win: RAKIPLI.reduce((a, g) => a + r.g[g].win, 0) }; } /* genel liste: yalnız rakipli oyunların toplamı */
+function gx(r, game) { return game ? gs(r, game) : rk(r); }
+function top(n, game) { return Object.values(P).map(fix).sort((a, b) => gx(b, game).pts - gx(a, game).pts).slice(0, n || 10).filter((r) => gx(r, game).pts > 0 || game).map((r) => { const x = gx(r, game), L = level(x.pts); return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name }; }); }
 // tek seferlik düzeltme: Özgür'ün kaybolan 160 Okey puanı geri verilir (bir kez; sonra tekrar etmez)
 upReady.then(() => { const r = rec('Özgür'); if (!r || r.fix160) return; if (r.g.okey.pts < 160) r.g.okey.pts = 160; r.fix160 = 1; fix(r); save(); });
 function adjust(name, game, delta) { const r = rec(name); if (!r || !GAMES.includes(game)) return null; const x = r.g[game]; x.pts = Math.max(0, x.pts + (parseInt(delta, 10) || 0)); r.v = Date.now(); fix(r); save(); return x.pts; }

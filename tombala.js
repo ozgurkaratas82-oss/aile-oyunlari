@@ -3317,7 +3317,7 @@ body.nfm .cards{display:none!important}
   $('rankChip').onclick=function(e){ e.stopPropagation(); var r=window.__rank; if(!r) return;
     var d=$('rankModal'); if(!d){ d=document.createElement('div'); d.id='rankModal'; d.className='modal'; d.onclick=function(ev){ if(ev.target===d) d.remove(); }; document.body.appendChild(d); }
     var m=r.me, h='<div class="sheet" style="background:#fffdf8;color:#3b2a1d;border-radius:20px;padding:18px;border:3px solid #c99a3e;margin:auto;max-width:420px">';
-    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Oyunlar\u0131n\u0131n ortalamas\u0131: '+ov.pts+' puan'+(ov.next?' \xB7 '+ov.nextName+' i\xE7in '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo','blok'].filter(function(g){return G[g];}).map(function(g){ var x=G[g]; return '<tr><td><b>'+({okey:'\u{1F004} Okey',tavla:'\u{1F3B2} Tavla',tombala:'\u{1F3B1} Tombala',batak:'\u{1F0CF} Batak',pisti:'\u{1F0CF} Pi\u015Fti',yedili:'\u{1F0CF} Pis Yedili',bilardo:'\u{1F3B1} Bilardo',blok:'\u{1F9F1} Blok Patlat',dama:'\u26AB Dama',mangala:'\u{1FAA8} Mangala',kizma:'\u{1F3B2} K\u0131zma Birader',solitaire:'\u{1F0CF} Solitaire',akide:'\u{1F36C} Candy Burst'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan \xB7 '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' i\xE7in '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puan\u0131 ayr\u0131 tutulur. Ana men\xFCdeki unvan, oynad\u0131\u011F\u0131n oyunlar\u0131n puan ortalamas\u0131d\u0131r.</div>';
+    var G=r.games||{}, ov=r.overall||m; h+='<h2 style="margin:0;text-align:center;color:#7b4421">'+ov.icon+' '+ov.name+'</h2><div style="text-align:center;color:#7d6655;margin:2px 0 10px">Rakipli oyunlar\u0131n\u0131n ortalamas\u0131: '+ov.pts+' puan'+(ov.next?' \xB7 '+ov.nextName+' i\xE7in '+(ov.next-ov.pts)+' puan':'')+'</div><table style="margin-bottom:8px">'+['okey','tavla','tombala','batak','pisti','yedili','bilardo','dama','mangala','kizma','-','akide','blok','solitaire'].filter(function(g){ var o=function(k){ return G[k]&&(G[k].pts||G[k].win||G[k].lose); }; return g==='-' ? ['akide','blok','solitaire'].some(o) : o(g); }).map(function(g){ if(g==='-') return '<tr><td colspan="3" style="padding-top:8px;font-size:12px;color:#9c6f1c"><b>Tek ki\u015Filik oyunlar</b> \xB7 ana men\xFC ortalamas\u0131na girmez</td></tr>'; var x=G[g]; return '<tr><td><b>'+({okey:'\u{1F004} Okey',tavla:'\u{1F3B2} Tavla',tombala:'\u{1F3B1} Tombala',batak:'\u{1F0CF} Batak',pisti:'\u{1F0CF} Pi\u015Fti',yedili:'\u{1F0CF} Pis Yedili',bilardo:'\u{1F3B1} Bilardo',blok:'\u{1F9F1} Blok Patlat',dama:'\u26AB Dama',mangala:'\u{1FAA8} Mangala',kizma:'\u{1F3B2} K\u0131zma Birader',solitaire:'\u{1F0CF} Solitaire',akide:'\u{1F36C} Candy Burst'}[g])+'</b></td><td>'+x.icon+' '+x.name+'</td><td>'+x.pts+' puan \xB7 '+x.win+' galibiyet'+(x.next?'<br><small style="color:#9c6f1c">'+x.nextName+' i\xE7in '+(x.next-x.pts)+' puan</small>':'')+'</td></tr>'; }).join('')+'</table><div style="font-size:12px;color:#7d6655;margin-bottom:8px">Her oyunun puan\u0131 ayr\u0131 tutulur. Ana men\xFCdeki unvan, rakipli oyunlar\u0131n\u0131n (Okey, Tavla, Tombala, Batak, Pi\u015Fti, Pis Yedili, Bilardo, Dama, Mangala, K\u0131zma Birader) puan ortalamas\u0131d\u0131r. Candy Burst, Blok Patlat ve Solitaire kendi unvanlar\u0131n\u0131 kendi i\xE7lerinde tutar.</div>';
     h+='<div class="lvl">'+r.levels.map(function(l){ return '<span>'+l.icon+' '+l.name+' '+l.min+'+</span>'; }).join('')+'</div>';
     h+='<b>\u{1F3C6} En iyiler</b><table>'+r.top.map(function(x,i){ return '<tr><td>'+(i+1)+'.</td><td>'+x.icon+' '+x.name.replace(/</g,'')+' <small style="color:#9c6f1c">'+x.lv+'</small></td><td>'+x.pts+' puan</td></tr>'; }).join('')+'</table>';
     h+='<div style="font-size:12px;color:#7d6655;margin-top:8px">Okey: eli bitiren +10 (\xE7iftten/okey atarak +5). Tavla: el +5 (mars +10), ma\xE7 +20. Bilgisayara kar\u015F\u0131 yar\u0131s\u0131. Tombala: \xE7inko +5, tombala +15. Batak, Pi\u015Fti, Pis Yedili ve Bilardo: online kazanan +20; bilgisayara kar\u015F\u0131 Kolay +5, Orta +10, Zor +15. Bilardoda online oyunu yar\u0131da b\u0131rakan \u221210.</div>';
@@ -5550,15 +5550,22 @@ var require_ranks = __commonJS({
       }
       return ch;
     }
+    var RAKIPLI = ["okey", "tavla", "tombala", "batak", "pisti", "yedili", "bilardo", "dama", "mangala", "kizma"];
     function overall(name) {
       const r = fix(P[key(name)]);
-      const pl = r ? GAMES.filter((g) => r.g[g].pts || r.g[g].win || r.g[g].lose) : [];
+      const pl = r ? RAKIPLI.filter((g) => r.g[g] && (r.g[g].pts || r.g[g].win || r.g[g].lose)) : [];
       const avg = pl.length ? Math.round(pl.reduce((a, g) => a + r.g[g].pts, 0) / pl.length) : 0;
       return Object.assign({ pts: avg, games: pl.length }, level(avg));
     }
+    function rk(r) {
+      return { pts: RAKIPLI.reduce((a, g) => a + r.g[g].pts, 0), win: RAKIPLI.reduce((a, g) => a + r.g[g].win, 0) };
+    }
+    function gx(r, game) {
+      return game ? gs(r, game) : rk(r);
+    }
     function top(n, game) {
-      return Object.values(P).map(fix).sort((a, b) => gs(b, game).pts - gs(a, game).pts).slice(0, n || 10).map((r) => {
-        const x = gs(r, game), L = level(x.pts);
+      return Object.values(P).map(fix).sort((a, b) => gx(b, game).pts - gx(a, game).pts).slice(0, n || 10).filter((r) => gx(r, game).pts > 0 || game).map((r) => {
+        const x = gx(r, game), L = level(x.pts);
         return { name: r.name, pts: x.pts, win: x.win, icon: L.icon, lv: L.name };
       });
     }
