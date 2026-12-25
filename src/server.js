@@ -443,6 +443,9 @@ const server = http.createServer(async (req, res) => {
       return res.end(tileBuf(tm[1]));
     }
     /* paylaşım kartları (WhatsApp, Google): src/ekresim/og_*.jpg, her oyunun kendi kartı + og_aile (ana menü ve kurulum daveti) */
+    /* Candy Burst maskotu Pars: src/ekresim/pars_*.webp */
+    const prk = /^\/img\/(pars_[a-z]+)\.webp$/.exec(p);
+    if (req.method === 'GET' && prk) { const v = IMGS[prk[1]]; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[prk[1]] || (IBUF[prk[1]] = Buffer.from(v, 'base64')); res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
     const ogk = /^\/img\/(og_[a-z]+)\.jpg$/.exec(p);
     if (req.method === 'GET' && ogk) { const v = IMGS[ogk[1]] || IMGS.og_aile; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[ogk[1]] || (IBUF[ogk[1]] = Buffer.from(v, 'base64'));
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }

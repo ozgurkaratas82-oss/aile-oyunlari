@@ -1,12 +1,3 @@
-  if (Math.random() < .5) PAR.push({ tip:'y', x:k.c+.5 + (Math.random()-.5)*.4, y:k.r+.3, vx:(Math.random()-.5)*1.5, vy:-2.5, l:.6, r:.18, gr:2, a:0, va:0 }); }
-function parcaRenk(c, r, R){ for (var i=0;i<8;i++){ var a = Math.random()*Math.PI*2, v = 2 + Math.random()*4; PAR.push({ tip:'p', x:c+.5, y:r+.5, vx:Math.cos(a)*v, vy:Math.sin(a)*v - 2, l:.5 + Math.random()*.3, r:.07 + Math.random()*.06, k:R[i%R.length], a:Math.random()*6, va:(Math.random()-.5)*12 }); } }
-/* düşme: delikler ve engellerin üstünden geçer */
-async function dusur(){
-  var dusen = [];
-  ZN.forEach(function(z){
-    var H = z.h, dA = z.d, ix = {}; H.forEach(function(p, i){ ix[anahtar(p[0], p[1])] = i; });
-    /* kafesli şekerler ve engeller yerinde kalır; diğerleri onların arkasından geçerek akar */
-    var P = []; H.forEach(function(p, i){ if (oynar(p[0], p[1]) && !(B[p[0]][p[1]] && B[p[0]][p[1]].kafes)) P.push(i); });
     if (!P.length) return;
     var dolu = P.filter(function(i){ return B[H[i][0]][H[i][1]]; }).map(function(i){ var k = B[H[i][0]][H[i][1]]; k.ix = i; return k; }); P.forEach(function(i){ B[H[i][0]][H[i][1]] = null; });
     var yer = P.length - 1;
@@ -79,13 +70,14 @@ function kazan(y){ try { localStorage.removeItem('akide_yarim'); } catch(e){}
   var ad = benAd(); if (ad && window.AO_PUAN) AO_PUAN.ekle({ name:ad, g:'akide', k:'win', p:[8, 14, 20][y-1] + (Bb.ozel ? 6 : 0) });
   sunucuKaydet(y);
   if (ilk && (LI+1) % LV_BOY === 0) setTimeout(function(){ levelBitti(lvOf(LI)); }, 2600);
+  var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(parsRes(Bb.L, 'mutlu'), 'zip') + '<div class="parsB">' + (y === 3 ? 'Muhteşemsin! Üç yıldız! 🌟' : 'Hav hav! Harika iş! 🎉') + '</div>'; setTimeout(parsHav, 700);
   $('sonT').textContent = 'Tebrikler!'; $('sonA').textContent = (Bb.L ? 'Level ' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? 'Özel bölüm ' : 'Bölüm ') + (LI%LV_BOY+1) + ' tamamlandı'; $('sonO').innerHTML = (rekor ? '<div class="odul" style="background:#e6fbef;color:#18b05a;margin-bottom:4px">🏆 Yeni rekor!</div><br>' : '') + '<span class="odul">🪙 +' + jet + '</span> <span class="odul" style="background:#f1e8ff;color:#7a4fb0">🎁 ' + hed.join(' · ') + '</span>'; $('sonDev').style.display = ''; $('sonDev').textContent = (LI+1) % LV_BOY === 0 ? 'Level ' + (lvOf(LI)+2) + ' ▶' : 'Sonraki ▶';
   var ys = document.querySelectorAll('#sonY span'); ys.forEach(function(s){ s.classList.remove('on'); }); $('sonP').textContent = '0';
   setTimeout(function(){ $('sonE').classList.add('on'); ses('kazan');
     var t0 = performance.now(); (function say(){ var q = Math.min(1, (performance.now() - t0)/900); $('sonP').textContent = Math.round(PUAN*q).toLocaleString('tr-TR'); if (q<1) requestAnimationFrame(say); })();
     ys.forEach(function(s, i){ if (i < y) setTimeout(function(){ s.classList.add('on'); ses('yildiz', i); titre(30); konfeti(); }, 500 + i*420); }); }, 300); }
 function konfeti(){ for (var i=0;i<26;i++){ var a = -Math.PI/2 + (Math.random()-.5)*1.6, v = 6 + Math.random()*7; PAR.push({ tip:'k', x:NC/2, y:NR*.4, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:1.3 + Math.random()*.6, r:.08 + Math.random()*.05, k:RENK[i%6].b, a:Math.random()*6, va:(Math.random()-.5)*18, gr:8 }); } }
-function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); ses('kaybet'); $('sonT').textContent = 'Olmadı!'; $('sonA').textContent = '1 can gitti · Kalan: ' + canSay() + ' ❤️'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
+function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(parsRes(Bb.L, 'uzgun'), 'uz') + '<div class="parsB">Üzülme, bir daha deneyelim! 🐾</div>'; ses('kaybet'); $('sonT').textContent = 'Olmadı!'; $('sonA').textContent = '1 can gitti · Kalan: ' + canSay() + ' ❤️'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
 function yazi(t){ var e = $('yaziE'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 
 /* ipucu ve öğretici el */
@@ -158,7 +150,8 @@ function levelBitti(L){ var jet = 500 + 250*L, ver = cubuk(L).concat(cubuk(L+1))
   ENV.hamle5 = (ENV.hamle5||0) + 3; od.push('+5 Hamle ×3'); envKaydet(); canEkle(CAN_EN); od.push('❤️ Canlar doldu');
   var T = temaBul((L+1)*LV_BOY), e = $('lvE');
   if (!e){ e = document.createElement('div'); e.className = 'ekran'; e.id = 'lvE'; e.style.zIndex = 70; document.body.appendChild(e); }
-  e.innerHTML = '<div class="kutu lvKutu"><div class="bas">🏆 Level ' + (L+1) + ' bitti!</div><p style="font-weight:800">60 bölümün hepsini geçtin, harikasın! Ödüllerin:</p><div class="od">' + od.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>'
+  var yk = parsKost(L+1);
+  e.innerHTML = '<div class="kutu lvKutu"><div class="parsK">' + parsImg(parsRes(L+1, 'mutlu'), 'zip') + '<div class="parsB">' + (yk !== 'normal' ? 'Yeni kostümüm: ' + PARS_AD[yk] + '! 🦸' : 'Hav hav! Yeni maceraya! 🐾') + '</div></div><div class="bas">🏆 Level ' + (L+1) + ' bitti!</div><p style="font-weight:800">60 bölümün hepsini geçtin, harikasın! Ödüllerin:</p><div class="od">' + od.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div>'
     + (yeni ? '<div class="yeniG"><i>' + GIC[yeni] + '</i>Yeni patlayıcı açıldı: <b>' + GAD[yeni] + '</b><br>' + GACIK[yeni] + '</div>' : '<div class="yeniG">Alttaki patlayıcılar yenilendi: ' + cubuk(L+1).map(function(g){ return GIC[g]; }).join(' ') + '</div>')
     + '<p style="font-weight:800">Sırada <b>Level ' + (L+2) + '</b>: ' + T.ad + ' ve 5 yeni dünya. Bölümler daha zor, şekiller daha farklı!</p><div class="bb"><button class="bt" id="lvTamam">Level ' + (L+2) + "'ye geç ▶</button></div></div>";
   e.classList.add('on'); ses('kazan'); titre(80);
@@ -437,6 +430,19 @@ $('sirC').onclick = function(){ sirAc(); senkron().then(function(){ if ($('sirE'
 $('haftaB').onclick = function(){ sirAc('hafta'); };
 
 /* =================== HARİTA =================== */
+/* =================== MASKOT: PARS (Özgür'ün Fransız Bulldog'u) =================== */
+var PARS_K = ['sekermaske','seker','maske','gece','normal'] /* ana maskot: Maskeli Şeker Kahramanı Pars */, PARS_AD = { normal:'Pars', seker:'Şeker Kahramanı Pars', maske:'Maskeli Kahraman Pars', gece:'Gece Kahramanı Pars', sekermaske:'Maskeli Şeker Kahramanı Pars' };
+function parsKost(L){ return PARS_K[(L||0) % PARS_K.length]; }
+function parsRes(L, an){ var k = parsKost(L); if (k !== 'normal') return '/img/pars_' + k + '.webp'; return '/img/pars_' + ({ selam:'selam', mutlu:'mutlu', hav:'gulen' }[an] || 'sakin') + '.webp'; }
+function parsImg(src, cls, st){ return '<img class="pars ' + (cls||'') + '" src="' + src + '" alt="Pars" draggable="false" style="' + (st||'') + '" onerror="this.parentNode && this.parentNode.classList && this.parentNode.classList.contains(\'parsK\') ? this.parentNode.style.display=\'none\' : this.style.display=\'none\'">'; }
+function parsHav(){ if (!AYAR.ses) return; try { var A = acx(); if (!A) return; var t0 = A.currentTime; [0, .24].forEach(function(dt){ var o = A.createOscillator(), g = A.createGain(), fl = A.createBiquadFilter(); o.type = 'sawtooth'; fl.type = 'bandpass'; fl.frequency.value = 800; fl.Q.value = 1.3;
+  o.frequency.setValueAtTime(380, t0 + dt); o.frequency.exponentialRampToValueAtTime(210, t0 + dt + .13); g.gain.setValueAtTime(0, t0 + dt); g.gain.linearRampToValueAtTime(.45, t0 + dt + .015); g.gain.exponentialRampToValueAtTime(.001, t0 + dt + .17);
+  var nb = A.createBufferSource(), bf = A.createBuffer(1, A.sampleRate*.15, A.sampleRate), d = bf.getChannelData(0); for (var i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*(1 - i/d.length); nb.buffer = bf; var ng = A.createGain(); ng.gain.value = .3;
+  o.connect(fl); nb.connect(ng); ng.connect(fl); fl.connect(g); g.connect(A.destination); o.start(t0 + dt); o.stop(t0 + dt + .19); nb.start(t0 + dt); }); } catch(e){} }
+var PARS_SOZ = ['Hav! Hadi oynayalım!','Bu bölümü birlikte geçeriz!','Şekerleri patlatmaya hazır mısın?','Hav hav! 🍬','Ben Pars, şeker avcısıyım!','Bir bölüm daha? 🐾'];
+function parsBalon(kap, yazi, x, y){ var b = document.createElement('div'); b.className = 'parsB'; b.textContent = yazi; b.style.left = x + 'px'; b.style.top = y + 'px'; kap.appendChild(b); setTimeout(function(){ b.remove(); }, 2600); }
+function parsDokun(img, kap, bx, by, L){ parsHav(); titre(30); img.classList.remove('zip'); void img.offsetWidth; img.classList.add('zip'); var eski = img.src; if (parsKost(L) === 'normal'){ img.src = parsRes(L, 'hav'); setTimeout(function(){ img.src = eski; }, 1300); }
+  if (kap) parsBalon(kap, PARS_SOZ[Math.floor(Math.random()*PARS_SOZ.length)], bx, by); }
 var HL = null; /* haritada görüntülenen Level */
 $('lvG').onclick = function(){ if (HL > 0){ HL--; ses('sec'); haritaAc(); } };
 $('lvI').onclick = function(){ if (HL < lvOf(acik())){ HL++; ses('sec'); haritaAc(); } };
@@ -454,7 +460,9 @@ function haritaAc(){ SON_DOKUN = performance.now(); oyunda = false; SEC = null; 
   for (var w2=0; w2<6; w2++){ var p0 = pts[w2*10]; var T2 = temaBul(L0 + w2*10); html += '<div class="dunya" style="top:' + (p0[1] + 56) + 'px;color:' + T2.a2 + '">' + (w2+1) + '. ' + T2.ad + '</div>'; }
   pts.forEach(function(p, k){ var i = L0 + k, ki = i > ac, yy = Y[i] || 0, bb = bolumBilgi(i), ic = bb.tip==='malzeme' ? RES.malz : bb.tip==='buz' ? RES.buz : bb.tip==='cikolata' ? RES.cik : bb.tip==='recel' ? RES.recel : bb.ozel ? RES.b : RES[i%6];
     html += '<button class="dg' + (bb.ozel ? ' ozel' : '') + (bb.zor ? ' zor' : '') + (ki ? ' kilit' : '') + (i===ac ? ' simdi' : '') + '" data-i="' + i + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px"><img src="' + ic + '"><b>' + (k+1) + '</b>' + (yy ? '<i>' + '⭐'.repeat(yy) + '</i>' : '') + '</button>'; });
+  if (HL === acL){ var pp = pts[Math.min(ac - L0, n-1)], sag = pp[0] < wv/2, px = sag ? pp[0] + 46 : pp[0] - 46 - 76; html += parsImg(parsRes(HL, 'bekle'), '', 'left:' + px + 'px;top:' + (pp[1] - 100) + 'px;height:118px'); }
   yol.innerHTML = html;
+  var pim = yol.querySelector('.pars'); if (pim) pim.onclick = function(ev){ ev.stopPropagation(); parsDokun(pim, yol, parseFloat(pim.style.left) - 30, parseFloat(pim.style.top) - 34, HL); };
   yol.querySelectorAll('.dg').forEach(function(b){ b.onclick = function(){ var i = +b.dataset.i; if (i > acik()) { ses('hata'); tost('🔒', 'Önce ' + bAd(acik()) + ' geç'); return; } ses('sec'); LI = i; basla(); }; });
   haftaYaz(); oyuncuYaz(); ciplerYaz(); muzikSec();
   var sonB = LSg('akide_son'), odak = sonB != null ? Math.min(+sonB, ac) : ac; /* kaldığın yer: en son oynadığın bölüm */
@@ -466,6 +474,7 @@ function basla(){
   LSs('akide_son', LI); var bb = bolumBilgi(LI); temaUygula(LI);
   if (canSay() <= 0){ $('canE2').textContent = canKalan(); $('canE').classList.add('on'); return; }
   $('basT').textContent = (bb.L ? 'Level ' + (bb.L+1) + ' · ' : '') + (bb.ozel ? '★ Özel Bölüm ' : 'Bölüm ') + (LI%LV_BOY+1); $('basT').classList.toggle('ozel', bb.ozel);
+  var pb = $('parsBas'); pb.style.display = ''; pb.innerHTML = parsImg(parsRes(bb.L, 'selam'), '') + '<div class="parsB">' + (bb.zor ? 'Dikkat, bu bölüm çok zor! Patlayıcılarını kullan! 💪' : bb.pasta ? 'Pastanın yanında patlat, kat kat yık! 🎂' : bb.bant ? 'Bant her hamlede döner, iyi bak! 🎢' : bb.cesme ? 'Çeşmeyi kurut, çikolata yayılmasın! ⛲' : bb.yagmur ? 'Yukarıdan sürprizler yağacak! 🐟💣' : PARS_SOZ[LI % PARS_SOZ.length]) + '</div>'; var pbi = pb.querySelector('.pars'); if (pbi) pbi.onclick = function(){ parsDokun(pbi, null, 0, 0, bb.L); };
   var mek = []; if (bb.zor) mek.push(bb.zor === 2 ? '💀💀 Süper zor bölüm!' : '💀 Çok zor bölüm'); if (bb.bant) mek.push('🎢 Yürüyen bant: her hamleden sonra bant bir adım döner'); if (bb.pasta) mek.push('🎂 Pastayı yanında patlatarak kat kat yık'); if (bb.cikHp > 1) mek.push('🍫 Kalın çikolata: ' + bb.cikHp + ' vuruşta kırılır'); if (bb.cesme) mek.push('⛲ Çikolata çeşmesi: çikolata kırmazsan çevresini çikolataya çevirir'); if (bb.yagmur) mek.push(bb.yagmur === 'f' ? '🐟 Yukarıdan balık şekerleri yağar!' : bb.yagmur === 'w' ? '💣 Yukarıdan bombalar yağar!' : '🐟💣 Yukarıdan balık ve bomba yağar!'); if (bb.akis === 'uzay') mek.push('🌀 Uzay geçidi: portala düşen şeker başka sütundan çıkar');
   $('basA').innerHTML = bb.hamle + ' hamlede hedefi bitir' + (bb.ozel ? ' · ödül 🪙 100' : '') + (mek.length ? '<br><span style="font-size:13px;font-weight:900;color:var(--a2)">' + mek.join('<br>') + '</span>' : '') + '<br><span class="bcan2">❤️ ' + canSay() + ' can' + (canSay() < CAN_EN ? ' · sonraki can ' + canKalan() : ' · canların dolu') + '</span>';
   $('basH').innerHTML = bb.hedef.map(function(h){ var img = h.k==='renk' ? RES[h.t] : RES[h.k]; return '<span><img src="' + img + '">' + (h.n || (h.k==='recel' ? 'Hepsi' : 'Hepsi')) + '</span>'; }).join('');
