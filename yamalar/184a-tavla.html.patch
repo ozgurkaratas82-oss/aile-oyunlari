@@ -1,0 +1,50 @@
+diff --git a/src/tavla.html b/src/tavla.html
+index eb94cc0..0a38715 100644
+--- a/src/tavla.html
++++ b/src/tavla.html
+@@ -142,2 +142,26 @@ input,select{-webkit-user-select:text;user-select:text;font:inherit}
+ 
++/* dikeyde alt kısım: ikram düğmesi sol alt köşede, uyarı yazısı tahtanın üstünde, düğmeler tek sırada */
++@media (orientation:portrait){
++  html.ikTavla #ikBtn{bottom:calc(14px + var(--safe-b,0px))!important;top:auto!important}
++  .toast{bottom:auto!important;top:calc(64px + var(--safe-t,0px))!important}
++  .game .controls{flex-wrap:nowrap;gap:6px}
++  .game .controls .btn:not(.hidden){flex:1 1 0;min-width:0;padding:9px 6px;font-size:13.5px;line-height:1.15;white-space:normal}
++}
++#leaveBtn .ksa{display:none}
++/* Tavla telefonda yalnızca dik oynanır: yan çevrilince oyun yerine "telefonu dik tut" ekranı */
++#dikUyari{display:none;position:fixed;inset:0;z-index:2147483000;background:#0e2a2c;color:#f3e7d0;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:800;font-size:20px;padding:20px}
++#dikUyari .tel{font-size:64px;animation:dikDon 2.2s ease-in-out infinite}
++#dikUyari small{font-size:14px;font-weight:700;color:#d8c7a8}
++@keyframes dikDon{0%,25%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
++@media (orientation:landscape) and (max-height:600px) and (max-width:1000px){ #dikUyari{display:flex} }
++/* dikeyde: düğmeler üstte küçük bir sırada, tahta ekranın boyunu doldurur */
++@media (orientation:portrait){
++  html.tv3d-on #vGame .ctlbox{display:contents}
++  html.tv3d-on #vGame .controls{order:-1;flex-wrap:nowrap;gap:5px;min-height:0;margin:0;width:100%}
++  html.tv3d-on #vGame .controls .btn:not(.hidden){flex:1 1 0;min-width:0;padding:6px 4px;font-size:12.5px;line-height:1.1;border-radius:10px;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.3)}
++  html.tv3d-on #vGame .bwrap{height:calc(100dvh - 350px - var(--safe-b,0px))!important}
++  html.tv3d-on .toast{top:calc(160px + var(--safe-t,0px))!important}
++  html.tv3d-on #vGame .uzn{display:none} html.tv3d-on #vGame .ksa{display:inline}
++  html.tv3d-on #vGame{justify-content:flex-start}
++}
+ /* 3D tahta açıkken */
+@@ -297,2 +321,3 @@ function pcSrc(c){ if(!document.body.classList.contains('th-ahsap')) return c===
+ <div id="turnWarn" class="hidden"></div>
++<div id="dikUyari"><div class="tel">📱</div>Tavla dik oynanır<small>Telefonunu dik tut, oyun kaldığı yerden devam eder</small></div>
+ <section id="vGame" class="game hidden">
+@@ -318,3 +343,3 @@ function pcSrc(c){ if(!document.body.classList.contains('th-ahsap')) return c===
+     <div class="hint" id="hint">Pulu tut, işaretli yerlerden birine sürükleyip bırak.</div>
+-    <div class="hint rotate-hint">📱 Telefonu yan çevirirsen tahta büyür.</div>
++
+   </div>
+@@ -689,3 +714,3 @@ function renderGame(){
+   $('rematchBtn').classList.toggle('hidden', !(me && t.phase==='matchover'));
+-  $('leaveBtn').textContent = me ? '🚪 Masadan kalk' : '← Masalara dön';
++  $('leaveBtn').innerHTML = me ? '🚪 <span class="uzn">Masadan kalk</span><span class="ksa">Kalk</span>' : '← <span class="uzn">Masalara dön</span><span class="ksa">Masalar</span>';
+   var msg=t.msg||'';
+@@ -882,3 +907,3 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
+       if(!dg || e.pointerId!==dg.id) return; var d=dg; dg=null;
+-      if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Oynayabileceğin pullar işaretli; pulu tutup sürükle'); } return; }
++      if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Altın halkalı pulları oynayabilirsin'); } return; }
+       var b=TV3D.toBoard(e.clientX,e.clientY); if(b) b.y-=d.off; var to=b&&ptFromBoard(b.x,b.y);
