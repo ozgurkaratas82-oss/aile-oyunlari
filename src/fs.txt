@@ -1,3 +1,13 @@
+/* iPhone: uygulama bir oyun sayfasından ana ekrana eklendiyse bile simgeden her açılışta Aile Oyunları ana menüsü açılsın
+   (iPhone, eklendiği sayfayı başlangıç sayfası yapar; Android manifest'teki ana sayfayı kullanır). Açılıştan sonraki geçişlere dokunulmaz. */
+(function () {
+  if (window !== window.top) return;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var uyg = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+  if (!ios || !uyg) return;
+  try { if (sessionStorage.getItem('ao_acildi')) return; sessionStorage.setItem('ao_acildi', '1'); } catch (e) { return; }
+  if (location.pathname !== '/') location.replace('/');
+})();
 /* Yeni alan adına geçiş: sunucuda SITE_URL girilince eski adreste açılan sayfa, telefondaki oyun bilgilerini (isim, rekorlar, Candy Burst bölümleri, kayıtlı oyunlar) yanına alıp yeni adrese geçer.
    Yeni adreste bilgiler bir kez yerine yazılır ve sayfa yenilenir. Adres girilmediyse hiçbir şey yapmaz. Yönetici şifresi taşınmaz. */
 (function () {
@@ -11,6 +21,40 @@
       history.replaceState(null, '', location.pathname + location.search);
       if (!localStorage.getItem('ao_tasindi')) { Object.keys(v).forEach(function (k) { try { localStorage.setItem(k, v[k]); } catch (e) {} }); localStorage.setItem('ao_tasindi', '1'); location.reload(); } }
   } catch (e) {}
+})();
+/* iPhone'da davet linki Safari'de açılınca: Apple linkleri ana ekrandaki uygulamada açtırmıyor. Safari iz bırakır (aşağıdaki davet bölümü);
+   kullanıcıya uygulamayı açmasını söyleriz, uygulama açılınca davet kendiliğinden sorulur. Çıkmazsa diye 4 haneli masa kodu da gösterilir. */
+(function () {
+  if (window !== window.top) return;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var uyg = navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches));
+  var yol = location.pathname + location.search + location.hash;
+  if (!ios || uyg || !(/[?#&](masa|m)=/.test(yol) || location.pathname === '/tombala')) return;
+  try { if (sessionStorage.getItem('ao_iosB') === yol) return; sessionStorage.setItem('ao_iosB', yol); } catch (e) {}
+  var OY = { tavla:'Tavla', okey:'Okey', iskambil:'Batak', batak:'Batak', pisti:'Pişti', yedili:'Pis Yedili', tombala:'Tombala', bilardo:'Bilardo', dama:'Dama', mangala:'Mangala', kizma:'Kızma Birader' };
+  function kur() { var b = document.createElement('div');
+    b.style.cssText = 'position:fixed;inset:0;z-index:99975;background:rgba(5,10,25,.72);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
+    b.innerHTML = '<div style="background:#fffaf0;color:#2a1e12;border-radius:22px;padding:20px 18px 16px;max-width:330px;width:100%;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)">' +
+      '<div style="font-size:19px;font-weight:900;margin-bottom:4px">📨 ' + (OY[(location.pathname.split('/')[1] || '')] || 'Oyun') + ' masasına davet</div>' +
+      '<div style="font-size:14px;line-height:1.45;color:#5a4632;margin-bottom:12px">iPhone linkleri Safari\'de açar. Bu masaya uygulamadan katılmak için:</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;text-align:left;background:#f3e9d6;border-radius:16px;padding:10px 12px;margin-bottom:8px"><span style="font-size:26px;font-weight:900;color:#c9822b">1</span><span style="font-size:14.5px;font-weight:700">Ana ekrana dön<br><span style="font-weight:600;color:#7a6650;font-size:13px">(ekranın altından yukarı kaydır)</span></span></div>' +
+      '<div style="display:flex;align-items:center;gap:12px;text-align:left;background:#f3e9d6;border-radius:16px;padding:10px 12px;margin-bottom:10px"><span style="font-size:26px;font-weight:900;color:#c9822b">2</span><img src="/icon-180.png" alt="" style="width:46px;height:46px;border-radius:11px;box-shadow:0 2px 6px rgba(0,0,0,.3)"><span style="font-size:14.5px;font-weight:700">Aile Oyunları simgesine dokun<br><span style="font-weight:600;color:#7a6650;font-size:13px">aynı masaya katılmak için “Katıl” de</span></span></div>' +
+      '<div class="kd" style="font-size:13px;color:#5a4632;margin-bottom:12px"></div>' +
+      '<button class="ac" style="width:100%;border:0;border-radius:14px;padding:14px;margin-bottom:8px;font-size:17px;font-weight:900;font-family:inherit;background:linear-gradient(180deg,#ff7bb5,#ff4f9a);color:#fff;box-shadow:0 4px 0 #c93a78">📲 Bu masayı uygulamada aç</button>' +
+      '<div class="ol" style="display:none;font-size:13px;color:#b04a1a;font-weight:700;margin-bottom:8px">Telefonun bu kısayola izin vermedi. Yukarıdaki iki adımı yapman yeterli.</div>' +
+      '<button class="bu" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;font-family:inherit;background:#e9dfcc;color:#3a2a18">Burada, Safari\'de oyna</button>' +
+      '<a href="/kur" style="display:block;margin-top:10px;font-size:13.5px;font-weight:800;color:#c9822b;text-decoration:none">Aile Oyunları telefonunda yok mu? Ücretsiz kur →</a></div>';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    b.querySelector('.bu').onclick = function () { b.remove(); };
+    /* iPhone'un ana ekran uygulamalarını açan webapp:// adresi; uygulama ana sayfada açılır ve Safari'nin bıraktığı izle davet penceresini gösterir */
+    b.querySelector('.ac').onclick = function () { var bt = this; bt.textContent = '⏳ Açılıyor…'; var git = function () { try { location.href = 'webapp://' + location.host + '/'; } catch (e) {} };
+      /* izi "doğrudan masaya git" olarak yenile: uygulama açılınca soru sormadan bu masaya gider */
+      try { fetch('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: yol, oto: true }) }).then(git, git); } catch (e) { git(); }
+      setTimeout(function () { if (!document.hidden && b.parentNode) { bt.style.display = 'none'; b.querySelector('.ol').style.display = 'block'; } }, 1800); };
+    document.body.appendChild(b);
+    fetch('/api/davet/kod', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: yol }) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.kod && b.parentNode) b.querySelector('.kd').innerHTML = 'Pencere çıkmazsa uygulamada <b>Davet Et → 🔢 Davet kodum var</b>:<div style="font-size:26px;font-weight:900;letter-spacing:6px;color:#c9822b;margin-top:2px">' + r.kod + '</div>'; }).catch(function () {}); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur); else kur();
 })();
 /* Bütün oyunlarda: ekran kararıp açılınca (ekran koruyucu, kilit) telefonun durdurduğu ya da kesintiye uğrattığı sesleri ilk dokunuşta yeniden aç.
    Oyun bilerek durdurulduysa (⏸) dokunulmaz; ses kapalıysa oyunun kendi ayarı zaten çalmaz. */
@@ -653,6 +697,7 @@ window.AO_DAVET = (function () {
   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
     (window.__aoFetch || fetch)('/api/davet/izim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.yol || D.getElementById('aoDvG')) return; var yol = r.yol, simdi = location.pathname + location.search + location.hash; if (simdi === yol) { izSil(); return; }
+      if (r.oto) { izSil().then(function () { location.href = yol; }); return; }
       css(); var oy = OYUN[(yol.split(/[/?#]/)[1] || '')] || 'oyun'; var g = D.createElement('div'); g.id = 'aoDvG';
       g.innerHTML = '<div class="b"><h3>📨 Davet</h3><p>Az önce açtığın davet: <b>' + oy + '</b> masası.</p><button class="y">✅ Katıl</button><button class="n">Hayır</button></div>';
       g.querySelector('.y').onclick = function () { this.textContent = '⏳ Masaya gidiyor…'; izSil().then(function () { location.href = yol; }); };

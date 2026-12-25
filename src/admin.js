@@ -112,10 +112,19 @@ function kodAl(yol) { if (!YOL.test(String(yol || ''))) return { error: 'Masa bi
   for (const [k, v] of Object.entries(KOD)) { if (now - v.t > 6 * 3600e3) delete KOD[k]; else if (v.yol === yol) return { ok: true, kod: k }; }
   let k = ''; for (let i = 0; i < 50 && (!k || KOD[k]); i++) k = String(crypto.randomInt(1000, 10000)); KOD[k] = { yol, t: now }; return { ok: true, kod: k }; }
 // Davet linki Safari'de açılınca iz bırakır; aynı telefondaki uygulama açılınca davet kendiliğinden sorulur (iPhone link → Safari açtığı için)
-const IZ = {};
-function izBirak(cihaz, yol) { if (!cihaz || !YOL.test(String(yol || ''))) return { ok: true }; const now = Date.now();
-  for (const [k, v] of Object.entries(IZ)) if (now - v.t > 15 * 60e3) delete IZ[k]; IZ[cihaz] = { yol, t: now }; return { ok: true }; }
-function izAl(cihaz, sil) { const v = IZ[cihaz]; if (!v || Date.now() - v.t > 15 * 60e3) return { ok: true }; if (sil) { delete IZ[cihaz]; return { ok: true }; } return { ok: true, yol: v.yol }; }
+const IZ = {}, IZT = {};
+/* eşleşme: önce aynı internet adresi + aynı telefon modeli/iOS sürümü; iCloud Özel Geçiş Safari'nin internet adresini değiştirdiği için
+   bulunamazsa son 15 dakikada aynı model/sürümden tek bir iz varsa o da kabul edilir */
+function izBirak(cihaz, yol, tel, oto) { if (!cihaz || !YOL.test(String(yol || ''))) return { ok: true }; const now = Date.now();
+  for (const [k, v] of Object.entries(IZ)) if (now - v.t > 15 * 60e3) delete IZ[k];
+  for (const [k, v] of Object.entries(IZT)) if (now - v.t > 15 * 60e3) delete IZT[k];
+  IZ[cihaz] = { yol, t: now, tel: tel || '', oto: !!oto };
+  if (tel) { const o = IZT[tel]; IZT[tel] = o && o.yol !== yol && now - o.t < 15 * 60e3 ? { yol: null, t: now, cok: true } : { yol, t: now, cihaz, oto: !!oto }; }
+  return { ok: true }; }
+function izAl(cihaz, sil, tel) { const now = Date.now(); let v = IZ[cihaz], anah = cihaz;
+  if (!v || now - v.t > 15 * 60e3) { const t = tel && IZT[tel]; if (t && t.yol && now - t.t < 15 * 60e3) { v = { yol: t.yol, t: t.t, oto: t.oto }; anah = t.cihaz; } else return { ok: true }; }
+  if (sil) { delete IZ[anah]; for (const [k, x] of Object.entries(IZT)) if (x.yol === v.yol) delete IZT[k]; return { ok: true }; }
+  return { ok: true, yol: v.yol, oto: !!v.oto && now - v.t < 3 * 60e3 }; }
 function kodCoz(kod) { const v = KOD[String(kod || '').trim()]; if (!v || Date.now() - v.t > 6 * 3600e3) return { error: 'Kod bulunamadı ya da süresi geçti.' }; return { ok: true, yol: v.yol }; }
 
 function nabizCevap(b, yer) {

@@ -4,10 +4,11 @@
   else if (tip==='malzeme'){ B.hamle = 22; B.malz = 2 + Math.min(2, Math.floor(w/2)); if (j===7) B.buz = 6 + w; B.hedef.push({ k:'malz', n:B.malz }); }
   else if (tip==='cikolata'){ B.hamle = 22; B.cik = 4 + w; B.hedef.push({ k:'cik' }); renkSec(1).forEach(function(t){ B.hedef.push({ k:'renk', t:t, n:20 + w*3 }); }); }
   else if (tip==='ozel'){ B.hamle = 25; B.recel = 1; B.buz = 6 + w*2; B.buz2 = w ? 4 : 0; B.kafes = 3 + w; if (j===9 && w) { B.malz = 2; B.hedef.push({ k:'malz', n:2 }); } B.hedef.unshift({ k:'recel' }); if (j===4) B.hedef.push({ k:'buz' }); }
-  B.hamle = Math.max(16, Math.round(B.hamle - zor*6));
+  /* hamle sayısı hedefin ağırlığına göre: ilk dünyalar aynı kalır, sonraki dünyalarda ve ek engellerde hamle artar */
+  B.hamle = Math.round(B.hamle + w*1.5 + (B.recel2 ? 3 : 0) + B.kafes*.3 + B.buz2*.4 + (B.malz > 2 ? 3 : 0) + (tip==='ozel' && w ? 2 : 0));
   /* 13. bölümden sonra zorlaştıran akışlar: hortum (üst alandan giren alt alanın tepesinden düşer), soldan sağa akış, iki ayrı alan */
   B.akis = i >= 12 ? [ 'hortum', 'yan', null, 'iki', null ][(i - 12) % 5] : null;
-  if (B.akis) { B.sekil = 'tam'; B.hamle += 2; }
+  if (B.akis) { B.sekil = 'tam'; B.hamle += 3; }
   B.y = [B.hamle*320, B.hamle*560, B.hamle*820];
   return B;
 }
@@ -213,6 +214,8 @@ function ciz(){
   g.globalAlpha = 1;
   FX.forEach(function(f){ fxCiz(f, 1); });
   g.restore();
+  if (IP && IP.a && IP.b){ var ipA = .35 + .65*Math.abs(Math.sin(IP.f*.5)); g.save(); g.globalAlpha = ipA; g.lineWidth = Math.max(4, CS*.11); g.strokeStyle = '#fff3a0'; g.fillStyle = 'rgba(255,236,140,.28)'; g.shadowColor = '#ffc400'; g.shadowBlur = CS*.5;
+    [IP.a, IP.b].forEach(function(k){ yuvar(g, OX + k.c*CS + 3, OY + k.r*CS + 3, CS - 6, CS - 6, CS*.28); g.fill(); g.stroke(); }); g.restore(); }
   if (KIP && KIP.r != null){ g.save(); g.strokeStyle = '#ff4f9a'; g.lineWidth = 4; g.setLineDash([6,5]); yuvar(g, OX + KIP.c*CS + 2, OY + KIP.r*CS + 2, CS - 4, CS - 4, CS*.26); g.stroke(); g.restore(); }
   PAR.forEach(function(p){ var px = OX + p.x*CS, py = OY + p.y*CS, al = Math.min(1, p.l*2.5); g.globalAlpha = al;
     if (p.tip==='y'){ piril(g, px, py, CS*p.r, al); return; }
@@ -416,3 +419,7 @@ async function malzemeTopla(){ var top = [], yon = (ZN[0] && ZN[0].d) || [1,0];
 /* çikolata: o hamlede hiç çikolata kırılmadıysa bir komşu şekeri yutar */
 async function cikYay(){ if (CIK_KIRILDI || bitti) return; var ad = [];
   for (var r=0;r<NR;r++) for (var c=0;c<NC;c++) if (E[r][c] && E[r][c].tip==='cik') [[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){ var r2 = r+d[0], c2 = c+d[1]; if (icinde(r2,c2) && M[r2][c2] && !E[r2][c2] && B[r2][c2] && !B[r2][c2].sp && B[r2][c2].t < 6 && !B[r2][c2].kafes) ad.push([r2,c2]); });
+  if (!ad.length) return; var p = ad[Math.floor(Math.random()*ad.length)], k = B[p[0]][p[1]];
+  OLEN = [k]; B[p[0]][p[1]] = null; E[p[0]][p[1]] = { tip:'cik', hp:1, s:.2 }; ses('cik');
+  await tween(320, function(q){ k.s = 1 - q; k.al = 1 - q; E[p[0]][p[1]].s = .2 + q*.8; }); OLEN = [];
+  HD.forEach(function(h){ if (h.k==='cik'){ h.n++; h.kalan++; } }); hudYaz(); }

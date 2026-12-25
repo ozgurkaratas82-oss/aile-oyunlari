@@ -1,7 +1,3 @@
-  if (!ad.length) return; var p = ad[Math.floor(Math.random()*ad.length)], k = B[p[0]][p[1]];
-  OLEN = [k]; B[p[0]][p[1]] = null; E[p[0]][p[1]] = { tip:'cik', hp:1, s:.2 }; ses('cik');
-  await tween(320, function(q){ k.s = 1 - q; k.al = 1 - q; E[p[0]][p[1]].s = .2 + q*.8; }); OLEN = [];
-  HD.forEach(function(h){ if (h.k==='cik'){ h.n++; h.kalan++; } }); hudYaz(); }
 async function karistir(){ yazi('Karıştır!'); await bekle(450);
   var hepsi = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.kafes && k.t !== 7) hepsi.push(k); }); });
   for (var tur=0; tur<80; tur++){ var ts = hepsi.map(function(k){ return [k.t, k.sp]; }); for (var i=ts.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = ts[i]; ts[i] = ts[j]; ts[j] = t; }
@@ -38,7 +34,7 @@ function kazan(y){ try { localStorage.removeItem('akide_yarim'); } catch(e){}
   var yz = yildizlar(), eski = yz[LI] || 0; if (eski < y) yz[LI] = y; LSw('akide_yildiz', yz);
   var en = eniyi(), rekor = !!en[LI] && en[LI] < PUAN; if (!en[LI] || en[LI] < PUAN) en[LI] = PUAN; LSw('akide_eniyi', en);
   var ilk = LI >= acik(); if (LI+1 > acik()) LSs('akide_acik', Math.min(BOLUM_SAYI-1, LI+1));
-  var jet = 10*y + (Bb.ozel ? 100 : 0) + (ilk ? 20 : 0); jetonEkle(jet);
+  var jet = 15*y + (Bb.ozel ? 100 : 0) + (ilk ? 30 : 0); jetonEkle(jet);
   var hed = []; for (var hk=0; hk<(y===3 ? 2 : 1); hk++){ var tt = ['kepce','top','fisek','ufo'][Math.floor(Math.random()*4)]; ENV[tt] = (ENV[tt]||0) + 1; hed.push(GIC[tt] + ' ' + GAD[tt]); } envKaydet();
   SAY.bolum = (SAY.bolum||0) + (ilk ? 1 : 0); if (y===3) SAY.uc = (SAY.uc||0) + 1; gorevSay('bolum', null, 1); gorevSay('yildiz', null, y); sayKaydet(); rozetBak();
   var ad = benAd(); if (ad && window.AO_PUAN) AO_PUAN.ekle({ name:ad, g:'akide', k:'win', p:[8, 14, 20][y-1] + (Bb.ozel ? 6 : 0) });
@@ -55,9 +51,9 @@ function yazi(t){ var e = $('yaziE'); e.textContent = t; e.classList.remove('on'
 /* ipucu ve öğretici el */
 var ipSay = 0;
 var ipTekrar = 0; document.addEventListener('pointerdown', function(){ ipTekrar = 0; }, true);
-setInterval(function(){ if (!oyunda || mesgul || bitti || IP || KIP || document.querySelector('.ekran.on')) { ipSay = 0; return; } if (LI >= 1) return; /* ipucu yalnız 1. bölümde */ if (++ipSay < (LI < 2 ? 2 : 5)) return; ipSay = 0; if (++ipTekrar > 3) return; /* dokunulmazsa 3 ipucundan sonra durur: pil */ var h = ipucuBul(); if (!h) return;
+setInterval(function(){ if (!oyunda || mesgul || bitti || IP || KIP || document.querySelector('.ekran.on')) { ipSay = 0; return; } /* ipucu: oyuncu bir süre hamle bulamazsa geçerli hamle yanıp söner (1. bölümde 2 sn, sonra 7 sn) */ if (++ipSay < (LI < 1 ? 2 : 7)) return; ipSay = 0; if (++ipTekrar > 4) return; /* dokunulmazsa 4 kez gösterip durur: pil */ var h = ipucuBul(); if (!h) return;
   if (LI < 2 && !(SAY.oynadi > 2)) { elGoster(h[0], h[1]); return; }
-  IP = { a:h[0], b:h[1], f:0 }; tween(1400, function(q){ if (IP) IP.f = q*Math.PI*6; }).then(function(){ IP = null; }); }, 1000);
+  IP = { a:h[0], b:h[1], f:0 }; tween(2400, function(q){ if (IP) IP.f = q*Math.PI*8; }).then(function(){ IP = null; }); }, 1000);
 var elT = 0; function elGoster(a, b){ var e = $('el'), x0 = OX + (a.c+.5)*CS, y0 = OY + (a.r+.5)*CS, x1 = OX + (b.c+.5)*CS, y1 = OY + (b.r+.5)*CS; e.style.display = 'block'; var t0 = performance.now();
   cancelAnimationFrame(elT); (function ad(){ var q = ((performance.now() - t0) % 1400)/1400, u = q < .6 ? q/.6 : 1; e.style.transform = 'translate(' + (x0 + (x1-x0)*u - 14) + 'px,' + (y0 + (y1-y0)*u - 6) + 'px)'; e.style.opacity = q > .85 ? (1-q)/.15 : 1; if (e.style.display==='block') elT = requestAnimationFrame(ad); })(); }
 function elGizle(){ $('el').style.display = 'none'; cancelAnimationFrame(elT); }
@@ -133,7 +129,19 @@ function ciplerYaz(){ var d = canDurum(); $('yzS').textContent = Object.values(y
 setInterval(function(){ if (!oyunda) ciplerYaz(); }, 1000);
 $('canC').onclick = function(){ if (canSay() >= CAN_EN) tost('❤️', 'Canların dolu!'); else { $('canE2').textContent = canKalan(); $('canE').classList.add('on'); } };
 $('canAl').onclick = function(){ if (harca(200)){ canEkle(CAN_EN); $('canE').classList.remove('on'); tost('❤️', 'Canların doldu!'); } };
-$('jetC').onclick = function(){ tost('🪙', 'Jeton: bölüm geç, yıldız topla, görev bitir'); };
+function nasilAc(bolum){ var sat = function(img, b, a){ return '<div class="sat">' + (img.length < 4 ? '<i>' + img + '</i>' : '<img src="' + img + '">') + '<div><b>' + b + '</b><br>' + a + '</div></div>'; };
+  var h = '<h3>Temel</h3><p>Yan yana iki şekerin yerini kaydırarak değiştir. Aynı renkten 3 ya da daha fazla şeker yan yana gelince patlar. Hedefi hamlelerin bitmeden tamamla; kalan hamlen yıldızına yansır.</p><p>Hamle bulamazsan bir süre sonra yapılabilecek hamle yanıp söner.</p>'
+    + '<h3>Özel şekerler</h3>' + ['h','v','w','f','b'].map(function(k){ return sat(k === 'b' ? RES.b : RES[k + '0'], TANIT[k][0].replace('!',''), TANIT[k][1]); }).join('')
+    + '<h3>Hedefler ve engeller</h3>' + ['recel','buz','kafes','cik','malz'].map(function(k){ return sat(RES[k], TANIT_E[k][0], TANIT_E[k][1]); }).join('')
+    + '<h3>Bölüm düzenleri</h3>' + ['m_malz','m_hortum','m_yan','m_iki'].map(function(k){ return sat(mekResim(k), MEK_AD[k][0], MEK_AD[k][1]); }).join('')
+    + '<h3>Özel patlayıcılar (alttaki düğmeler)</h3>' + sat('🥄','Kepçe','Dokunduğun tek şekeri ya da engeli kırar.') + sat('💣','Gülle','Dokunduğun yere düşer, 3 kez seker; her düştüğü yerde artı (+) şeklinde patlar.') + sat('🎆','Havai Fişek','Dokunduğun yerde 3×3 alanı patlatır, kıvılcımlar 4 şekeri daha kırar.') + sat('🛸','UFO','Kendiliğinden uçar, hedefe en çok yarayan 6 göze ışın atar.') + '<p>Her galibiyette 1, 3 yıldızda 2 özel patlayıcı kazanırsın. Çarktan da çıkar, bitince jetonla alınır.</p>'
+    + '<h3>Can</h3><p>5 canın var; kaybedince 1 can gider, her saatte 1 can dolar. Bölümü yarıda bırakırsan da 1 can gider. Ailenden biri sana can gönderebilir, canları jetonla da doldurabilirsin.</p>'
+    + '<h3 id="nasilJet">Jeton nasıl kazanılır?</h3><p style="line-height:1.7">' + $('jetE').querySelector('.kutu > div:nth-of-type(2)').innerHTML + '</p><p style="opacity:.8">Jetonla can, +5 hamle ve özel patlayıcılar alınır.</p>';
+  $('nasilI').innerHTML = h; $('nasilE').classList.add('on'); $('nasilE').querySelector('.kutu').scrollTop = 0;
+  if (bolum === 'jeton') setTimeout(function(){ var j = $('nasilJet'); if (j) j.scrollIntoView({ block:'start' }); }, 50); }
+$('nasilB').onclick = function(){ $('ayarE').classList.remove('on'); nasilAc(); };
+$('jetC').onclick = function(){ nasilAc('jeton'); };
+$('jetGun').onclick = function(){ $('jetE').classList.remove('on'); if (typeof gunAc === 'function') gunAc(); };
 
 /* =================== GÜNLÜK: seri, çark, görevler =================== */
 function bugun(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate(); }
@@ -215,7 +223,7 @@ $('rozC').onclick = function(){ var al = LSj('akide_rozet', {}); $('rozL').inner
 var TANIT = { h:['Yatay Yıldırım!','4 şekeri dikey diz: bütün satırı temizler.'], v:['Dikey Yıldırım!','4 şekeri yatay diz: bütün sütunu temizler.'], w:['Bomba!','L ya da T şeklinde eşleştir: çevresini patlatır.'], f:['Balık!','4 şekeri kare yap: yüzüp hedefteki bir şeyi vurur.'], b:['Renkli Akide!','5 şekeri yan yana getir. Bir şekerle kaydır: o renkteki her şey gider. Bomba, yıldırım ya da balıkla kaydır: o renkteki bütün şekerler ona dönüşüp patlar!'] };
 var TANIT_E = { recel:['Reçel','Şekerin altındaki reçeli temizlemek için üstündeki şekeri patlat.'], buz:['Buz Kalıbı','Yanında eşleşme yap ya da özel şekerle vur. Kalın buz iki vuruşta kırılır.'], kafes:['Kafes','Kafesteki şeker yer değiştiremez. Onunla eşleşme yap, kafes kırılsın.'], cik:['Çikolata','Kırmazsan her hamlede bir şekeri yutup büyür!'], malz:['Fındık','Fındığı en alttaki kara deliğe indir, toplansın.'] };
 var tanitK = [];
-function tanit(sp, t){ var gor = LSj('akide_tanit', {}); if (gor[sp]) return; gor[sp] = 1; LSw('akide_tanit', gor); tanitK.push({ r: sp==='b' ? RES.b : RES[sp + t], a:TANIT[sp] }); if (tanitK.length === 1) setTimeout(tanitGoster, 700); }
+function tanit(sp, t){ /* oyun içinde uyarı penceresi açılmaz: anlatımlar Ayarlar › Nasıl oynanır'da */ }
 function tanitGoster(){ var x = tanitK[0]; if (!x) return; $('tanT').textContent = x.a[0]; $('tanA').textContent = x.a[1]; $('tanR').src = x.r; $('tanE').classList.add('on'); }
 $('tanB').onclick = function(){ $('tanE').classList.remove('on'); tanitK.shift(); if (tanitK.length) setTimeout(tanitGoster, 200); };
 
@@ -377,7 +385,7 @@ function basla(){
   /* bu bölümde ilk kez görülen engel */
   var gor = LSj('akide_tanit', {}), yen = []; [['recel', bb.recel],['buz', bb.buz],['kafes', bb.kafes],['cik', bb.cik],['malz', bb.malz]].forEach(function(p){ if (p[1] && !gor['e_'+p[0]]) { yen.push(p[0]); gor['e_'+p[0]] = 1; } }); LSw('akide_tanit', gor);
   var yenM = []; [['m_malz', bb.malz],['m_hortum', bb.akis==='hortum'],['m_yan', bb.akis==='yan'],['m_iki', bb.akis==='iki']].forEach(function(p){ if (p[1] && !gor[p[0]]) { yenM.push(p[0]); gor[p[0]] = 1; } }); LSw('akide_tanit', gor);
-  $('basY').innerHTML = yen.map(function(k){ return '<div class="yeni"><img src="' + RES[k] + '"><div><b>Yeni: ' + TANIT_E[k][0] + '</b><br>' + TANIT_E[k][1] + '</div></div>'; }).join('')
+  $('basY').innerHTML = ''; void yen.map(function(k){ return '<div class="yeni"><img src="' + RES[k] + '"><div><b>Yeni: ' + TANIT_E[k][0] + '</b><br>' + TANIT_E[k][1] + '</div></div>'; }).join('')
     + yenM.map(function(k){ return '<div class="yeni"><img src="' + mekResim(k) + '"><div><b>Yeni: ' + MEK_AD[k][0] + '</b><br>' + MEK_AD[k][1] + '</div></div>'; }).join('');
   HAZIR = {}; $('basHz').innerHTML = [['hbomba','w'],['hyildirim','h']].map(function(p){ return '<button data-h="' + p[0] + '"><img src="' + RES[p[1] + '0'] + '">' + GAD[p[0]] + '<i>' + (ENV[p[0]] || '🪙' + FIYAT[p[0]]) + '</i></button>'; }).join('');
   $('basHz').querySelectorAll('button').forEach(function(b){ b.onclick = function(){ var k = b.dataset.h; if (HAZIR[k]) { delete HAZIR[k]; b.classList.remove('on'); return; } if (!(ENV[k] > 0)) return satinAl(k, function(){ basla(); }); HAZIR[k] = 1; b.classList.add('on'); }; });
@@ -387,8 +395,7 @@ function basla(){
 var HAZIR = {};
 $('basB').onclick = function(){ if (canSay() <= 0) return; $('basE').classList.remove('on'); $('harita').classList.remove('on'); $('hud').style.display = ''; $('alt').style.display = ''; oyunda = true;
   Bb = bolumBilgi(LI); HD = []; hudYaz(true); boyut(); kur(); hudYaz(true); mesgul = true; muzikSec();
-  if (Bb.malz > 0 && !Bb.akis) setTimeout(function(){ tost('🌰', 'Fındıkları en alttaki kara deliklere indir; deliğe düşen fındık toplanır'); }, 900);
-  if (Bb.akis) setTimeout(function(){ tost({ hortum:'🌀', yan:'➡️', iki:'🔀' }[Bb.akis], { hortum:'Hortumlu bölüm: yukarıdaki hortuma giren şeker aşağıdaki aynı renkli hortumdan düşer', yan:'Şekerler bu bölümde soldan sağa akıyor', iki:'İki ayrı alan: şekerler soldan girip cam borudan sağ alana geçer' }[Bb.akis]); }, 900);
+  /* bölüm türü anlatımları Ayarlar › Nasıl oynanır'da */
   kaydir(750, function(q){ return 1 - Math.pow(1-q, 3); }).then(function(){ B.forEach(function(row){ row.forEach(function(k){ if (k) k.sq = 1; }); }); ses('dus');
     Object.keys(HAZIR).forEach(function(h){ if (!(ENV[h] > 0)) return; ENV[h]--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)]; if (k){ k.sp = h==='hbomba' ? 'w' : (Math.random()<.5 ? 'h' : 'v'); k.fl = 1; FX.push({ tip:'halka', r:k.r, c:k.c, m:1.4, l:1, k:'#fff' }); ses('ozel'); } }); envKaydet();
     setTimeout(function(){ B.forEach(function(row){ row.forEach(function(k){ if (k) k.fl = 0; }); }); }, 400);

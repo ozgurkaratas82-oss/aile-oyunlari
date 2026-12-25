@@ -978,7 +978,10 @@ function showScores101(w) {
 }
 
 // ---------- Dağıtım ----------
+/* dağıtım kuşağı: masa temizlenince ya da sunucudan yeniden kurulunca, önceki dağıtımın bekleyen adımları ıstakaya taş eklemesin */
+let DEAL_GEN = 0; const DEAL_MESH = [];
 function clearTable() {
+  DEAL_GEN++; DEAL_MESH.forEach((m) => scene.remove(m)); DEAL_MESH.length = 0;
   hideWinHand(); if (typeof O !== 'undefined') { O.melds.forEach((m) => m.meshes.forEach((t) => scene.remove(t))); (O.chips || []).forEach((c) => scene.remove(c)); O.chips = []; } /* perlerin isim levhaları da kalksın */
   myTiles.forEach((m) => m && scene.remove(m)); myTiles.fill(null);
   seats.forEach((s) => { s.tiles.forEach((t) => scene.remove(t)); s.tiles = []; });
@@ -1020,7 +1023,7 @@ function deal(given) {
     G.deck = pool; G.bot = hands.map((h, i) => i === 0 ? [] : h);
   }
   G.ind = ind; G.okey = nextOf(ind); G.indOpen = false; // gösterge açılana kadar okey belli olmasın
-  shuffleSnd(); whir();
+  shuffleSnd(); whir(); const GEN = DEAL_GEN;
   // 1) Gerçek okey: 106 taşın hepsi yüzü kapalı 5'li kuleler halinde oyuncuların önünde
   /* makineden çıkan 106 taş: 21 deste — hepsi 5'li, yalnız 1 tanesi 6'lı (bizim önümüzde 6 deste: 5+5+5+5+5+6, diğerlerinde 5'er deste) */
   const PER = [31, 25, 25, 25]; const order = []; let n = 0;
@@ -1029,7 +1032,7 @@ function deal(given) {
     for (let k = 0; k < PER[s]; k++) {
       const six = k >= nst * 5; /* 6'lı destenin en üstteki taşı */
       const t = makeTile('back'); const target = six ? resPos(s, nst * 5 - 1, nst, true).add(new THREE.Vector3(0, TD, 0)) : resPos(s, k, nst, true); const q = resQ(s);
-      t.quaternion.copy(q); t.position.set((Math.random() - .5) * 0.06, -0.06, (Math.random() - .5) * 0.06); t.visible = false; scene.add(t);
+      t.quaternion.copy(q); t.position.set((Math.random() - .5) * 0.06, -0.06, (Math.random() - .5) * 0.06); t.visible = false; scene.add(t); DEAL_MESH.push(t);
       animate(t, target, q, 650, 900 + n * 16, 0.16, n % 2 === 0 ? tap : null); n++; /* makineden çıkan her taş masaya inerken ses */
       const ti = six ? nst - 1 : Math.floor(k / 5); (st[ti] = st[ti] || []).push(t);
     }
@@ -1045,13 +1048,15 @@ function deal(given) {
     if (r === NHD && si !== starter) continue;
     const code = hands[si][r]; const b = order[oi++]; const when = T0 + k * 55;
     setTimeout(() => { /* önce ıstakanın önüne kapalı 5'li desteler halinde */
-      const t = si === 0 ? swap(b, code) : b; recv[si][r] = t;
+      if (GEN !== DEAL_GEN) return;
+      const t = si === 0 ? swap(b, code) : b; recv[si][r] = t; if (t !== b) DEAL_MESH.push(t);
       animate(t, recvPos(si, r), resQ(si), 420, 0, 0.14, tap); /* ıstakanın önüne inen her taşta hafif ses */
     }, when);
     k++;
   }
   const recv = [[], [], [], []], TR = T0 + k * 55 + 450, RSTEP = 32;
   setTimeout(() => { /* sonra desteler sırayla, hızlıca ıstakalara dizilir (her taşta hafif ses) */
+    if (GEN !== DEAL_GEN) return;
     let z = 0; const NR = Math.max(...recv.map((h) => h.length));
     for (let r = 0; r < NR; r++) for (let si = 0; si < 4; si++) { const t = recv[si][r]; if (!t) continue; const d = (z++) * RSTEP;
       if (si === 0) { myTiles[r] = t; placeMine(r, t, 260, d, 0.06); }
@@ -1061,19 +1066,19 @@ function deal(given) {
   // 3) gösterge: kulelerden bir taş açılır
   const bInd = order[oi++]; const T1 = TR + (k + 1) * RSTEP + 600;
   const qUp = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
-  setTimeout(() => {
+  setTimeout(() => { if (GEN !== DEAL_GEN) return;
     indicator = swap(bInd, ind); indicator.userData.ts = IND_S;
     animate(indicator, IND_POS.clone(), IND_Q, 800, 0, 0.15, () => { clack(); G.indOpen = true; R2.sig = ''; showIndicator(); gostergeCheck(given, hands, ind); });
   }, T1);
   // 4) kalan 48 taş: 10'u ortaya 10'lu kule, gerisi oyuncuların önüne düzgün 5'li kuleler
   const rest = order.slice(oi);
-  setTimeout(() => {
+  setTimeout(() => { if (GEN !== DEAL_GEN) return;
     const nRes = rest.length - ACT_N; const per = resPer(nRes);
     let j = 0;
     for (let s = 0; s < 4; s++) for (let q = 0; q < per[s]; q++) { const t = rest[j++]; res.push(t); animate(t, resPos(s, q, Math.ceil(per[s] / 5), false, per[s]), resQ(s), 520, j * 12, 0.06, j % 3 === 0 ? tick : null); }
     for (let i = 0; i < ACT_N; i++) { const t = rest[j++]; act.push(t); t.userData.ts = ACT_S; animate(t, actPos(i), backQ(0), 560, 300 + i * 70, 0.14, i % 3 === 0 ? clack : null); }
     syncDeck();
-    setTimeout(() => {
+    setTimeout(() => { if (GEN !== DEAL_GEN) return; DEAL_MESH.length = 0; /* dağıtım bitti: taşlar artık ıstaka, deste ve ortada */
       applyOrder(sortSeri(myCodes())); G.busy = false; G.turn = starter; G.phase = 'discard'; turnUI();
       if (NET.on) { NET.dealing = false; netFlush(); return; }
       saveGame(); if (starter !== 0) setTimeout(botTurn, 900);
@@ -2351,7 +2356,7 @@ function netFlush() {
 }
 function netRebuild(sn) {
   if (!sn) return;
-  NET.q.length = 0; clearDice();
+  NET.q.length = 0; NET.dealing = false; NET.busy = false; clearDice();
   clearTable(); act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0;
   G.scores = [0, 1, 2, 3].map((v) => sn.scores[(v + NET.my) % 4]);
   if (sn.phase === 'dice') { G.phase = 'dice'; showNetDice(sn); return; }
@@ -2393,7 +2398,7 @@ function netApply(e) {
   if (e.t === 'resign') { toast('🏳️ ' + e.name + ' pes etti — yerine bilgisayar oynuyor'); return 0; }
   if (e.t === 'left') { toast('🚪 ' + e.name + ' masadan kalktı — yerine bilgisayar oynuyor' + (NET.watch ? '. Oturmak için "Otur"a bas' : '. Misafir varsa oturabilir')); return 0; }
   if (e.t === 'sit') { toast('🪑 ' + e.name + ' masaya oturdu' + (e.was ? ' (' + e.was + ' yerine)' : '')); return 0; }
-  if (e.t === 'dice') { clearDice(); G.phase = 'dice'; showNetDice(Object.assign({}, sn, { cand: e.cand, rolls: [null, null, null, null] })); if (e.tie) toast('Berabere! Eşit atanlar tekrar atacak'); return 300; }
+  if (e.t === 'dice') { clearDice(); if (e.round === 1 && !e.tie) { clearTable(); act.forEach((t) => scene.remove(t)); res.forEach((t) => scene.remove(t)); act.length = 0; res.length = 0; deck.length = 0; G.deck = []; R2.sig = ''; } G.phase = 'dice'; showNetDice(Object.assign({}, sn, { cand: e.cand, rolls: [null, null, null, null] })); if (e.tie) toast('Berabere! Eşit atanlar tekrar atacak'); return 300; }
   if (e.t === 'roll') { const v = vis(e.s); throwDie(v, e.v, () => { showNetDice(NET.snap); }); return 700; }
   if (e.t === 'starter') { showReady(vis(e.s), e.v); return 300; }
   if (e.t === 'deal') {
