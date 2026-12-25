@@ -1,18 +1,3 @@
-    if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }
-    else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
-    else if (tip==='buz' && ek < .6) B.kafes = 3 + w0;
-    else if (tip==='malzeme' && ek < .6) B.kafes = 3 + w0;
-    else if (tip==='cikolata' && ek < .6) B.buz = 5 + w0;
-    if (tip==='recel' && L >= 2 && ek > .5) B.recel2 = true;
-    B.hamle += 2 + B.cik*.4; }
-  /* bazı bölümlerde yukarıdan balık ve bomba yağar */
-  B.yagmur = (L && (i*5 + L) % 6 === 0) || (!L && i >= 20 && i % 7 === 3) ? ['f','w','k'][(i + L) % 3] : null;
-  /* kafes her bölümde değil, aralarda (özel bölümler hariç) */
-  if (!B.ozel && gi % 3 !== 1) B.kafes = 0;
-  B.cikHp = 1; B.cesme = 0;
-  if (L){ var rc = R();
-    if (B.cik) B.cikHp = 1 + (rc < .65 ? 1 : 0) + (L >= 2 && rc < .3 ? 1 : 0);
-    if ((tip==='cikolata' && rc > .45) || (tip==='recel' && L >= 2 && rc > .75) || (tip==='topla' && rc > .8)) { B.cesme = L >= 3 && rc > .85 ? 2 : 1; if (!B.cik) B.cik = 2; }
     B.hamle += (B.cikHp - 1)*2 + B.cesme*2; }
   /* hamle sayısı hedefin ağırlığına göre: ilk dünyalar aynı kalır, sonraki dünyalarda ve ek engellerde hamle artar */
   B.hamle = Math.round(B.hamle + w*1.5 + (B.recel2 ? 3 : 0) + B.kafes*.3 + B.buz2*.4 + (B.malz > 2 ? 3 : 0) + (tip==='ozel' && w ? 2 : 0));
@@ -527,3 +512,46 @@ async function dusur(){
     var konum = function(k, i0, j){ /* hortumdan geçen şeker, çıkışın arkasından görünmeden gelir */
       if (z.e != null && i0 < z.e && j >= z.e){ var ex = H[z.e], u = (z.e - i0)*1.15; k.y = ex[0] - dA[0]*u; k.x = ex[1] - dA[1]*u; k.gz = ex; }
       else if (i0 < 0){ var s0 = H[0], u2 = -i0*1.15; k.y = s0[0] - dA[0]*u2; k.x = s0[1] - dA[1]*u2; } };
+    for (var i=dolu.length-1;i>=0;i--){ var k = dolu[i], j = P[yer--], p = H[j]; if (k.r !== p[0] || k.c !== p[1]){ konum(k, k.ix, j); k.r = p[0]; k.c = p[1]; dusen.push(k); } B[p[0]][p[1]] = k; }
+    for (var n=1; yer>=0; yer--, n++){ var j2 = P[yer], p2 = H[j2], y = yeni(p2[0], p2[1], rt()); if (Bb && Bb.yagmur && oyunda && !bitti && Math.random() < .045) y.sp = Bb.yagmur === 'k' ? (Math.random() < .5 ? 'f' : 'w') : Bb.yagmur; if (MALZ_KALAN > 0 && Math.random() < .08){ y.t = 7; MALZ_KALAN--; }
+      konum(y, -n, j2); B[p2[0]][p2[1]] = y; dusen.push(y); } });
+  if (!dusen.length) return;
+  var en = 0; dusen.forEach(function(k){ en = Math.max(en, Math.abs(k.r - k.y) + Math.abs(k.c - k.x)); });
+  await kaydir(Math.min(620, 170 + Math.sqrt(en)*115), function(q){ return q*q; });
+  dusen.forEach(function(k){ k.sq = 1; k.gz = null; }); ses('dus');
+}
+/* fındık sütunun en altına inince toplanır */
+async function malzemeTopla(){ var top = [], yon = (ZN[0] && ZN[0].d) || [1,0];
+  ZN.forEach(function(z){ for (var i=z.h.length-1;i>=0;i--){ var p = z.h[i]; if (!oynar(p[0], p[1])) continue; var k = B[p[0]][p[1]]; if (k && k.t===7){ top.push(k); B[p[0]][p[1]] = null; } break; } });
+  if (!top.length) return false;
+  OLEN = top; ses('malz'); titre(40);
+  top.forEach(function(k){ FX.push({ tip:'halka', r:k.r + yon[0]*.66, c:k.c + yon[1]*.66, m:1.4, l:1, k:'#b47cff' }); });
+  await tween(520, function(q){ top.forEach(function(k){ var e = q*q; k.y = k.r + yon[0]*e*.66; k.x = k.c + yon[1]*e*.66; k.s = 1 - e*.85; k.al = 1 - e*e; }); });
+  OLEN = []; top.forEach(function(k){ hedefDus('malz', null, 1); PUAN += 1000; YAZ.push({ t:'+1000', x:k.c+.5, y:k.r, l:1.1, k2:'#8a4a14' }); parcaRenk(k.c, k.r, ['#e8b07a','#b06a30','#fff3c0']); }); hudYaz();
+  await dusur(); return true; }
+/* çikolata: o hamlede hiç çikolata kırılmadıysa bir komşu şekeri yutar */
+async function cikYay(){ if (CIK_KIRILDI || bitti) return; var ad = [];
+  for (var r=0;r<NR;r++) for (var c=0;c<NC;c++) if (E[r][c] && (E[r][c].tip==='cik' || E[r][c].tip==='cesme')) [[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){ var r2 = r+d[0], c2 = c+d[1]; if (icinde(r2,c2) && M[r2][c2] && !E[r2][c2] && !BANTK[anahtar(r2,c2)] && B[r2][c2] && !B[r2][c2].sp && B[r2][c2].t < 6 && !B[r2][c2].kafes) ad.push([r2,c2]); });
+  if (!ad.length) return; var p = ad[Math.floor(Math.random()*ad.length)], k = B[p[0]][p[1]];
+  OLEN = [k]; B[p[0]][p[1]] = null; E[p[0]][p[1]] = { tip:'cik', hp:1, s:.2 }; ses('cik');
+  await tween(320, function(q){ k.s = 1 - q; k.al = 1 - q; E[p[0]][p[1]].s = .2 + q*.8; }); OLEN = [];
+  HD.forEach(function(h){ if (h.k==='cik'){ h.n++; h.kalan++; } }); hudYaz(); }
+async function karistir(){ yazi('Karıştır!'); await bekle(450);
+  var hepsi = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.kafes && k.t !== 7) hepsi.push(k); }); });
+  for (var tur=0; tur<80; tur++){ var ts = hepsi.map(function(k){ return [k.t, k.sp]; }); for (var i=ts.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = ts[i]; ts[i] = ts[j]; ts[j] = t; }
+    hepsi.forEach(function(k, i){ k.t = ts[i][0]; k.sp = ts[i][1]; }); if (!esles().length && hamleVar()) break; }
+  await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
+
+/* =================== HEDEF, PUAN, BİTİŞ =================== */
+function hedefDus(k, t, n){ HD.forEach(function(h, i){ if (h.k===k && (k!=='renk' || h.t===t) && h.kalan > 0){ h.kalan = Math.max(0, h.kalan - n); var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (e){ e.classList.remove('vur'); void e.offsetWidth; e.classList.add('vur'); } } }); }
+function hedefTamam(){ return HD.every(function(h){ return h.kalan <= 0; }); }
+function yildizSay(){ return Bb.y.filter(function(y){ return PUAN >= y; }).length; }
+function hedefResim(h){ return h.k==='renk' ? RES[h.t] : RES[h.k]; }
+function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK').classList.toggle('az', KALAN <= 5 && KALAN > 0 && !bitti); $('puan').textContent = PUAN.toLocaleString('tr-TR');
+  $('bolum').innerHTML = (Bb.L ? 'L' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? '★ ÖZEL ' : 'BÖLÜM ') + (LI%LV_BOY+1) + ' <span class="bcan">❤️ ' + canSay() + '</span>'; $('bolum').classList.toggle('ozel', Bb.ozel);
+  if (tam) $('hedef').innerHTML = HD.map(function(h, i){ return '<div class="h" data-i="' + i + '"><img src="' + hedefResim(h) + '"><b></b></div>'; }).join('');
+  HD.forEach(function(h, i){ var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (!e) return; e.querySelector('b').textContent = h.kalan ? h.kalan : '✓'; e.classList.toggle('ok', !h.kalan); });
+  var m = Bb.y[2]; document.querySelector('#bar i').style.width = Math.min(100, PUAN/m*100) + '%';
+  document.querySelectorAll('#bar em').forEach(function(e, i){ e.style.left = (Bb.y[i]/m*100 - (i===2 ? 5 : 0)) + '%'; e.classList.toggle('on', PUAN >= Bb.y[i]); });
+  var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '🏆 En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
+  guclendiriciYaz(); }
