@@ -142,6 +142,8 @@
   .pUst{position:relative;z-index:2;height:170px;margin-bottom:-18px;flex:none;transform-origin:50% 100%;animation:parsN 2.8s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(70,30,90,.3));pointer-events:none;-webkit-user-select:none;user-select:none}
   .pUst.uz{animation:parsU 3.2s ease-in-out infinite}
   .canP{height:180px;transform-origin:50% 100%;animation:parsU 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(70,30,90,.25))}
+  .pAdim{position:absolute;z-index:4;width:101px;height:112px;pointer-events:none;background:url(/img/pars_adim.webp) 0 0/1013px 112px no-repeat;animation:pAd 1s steps(10) infinite;filter:drop-shadow(0 6px 5px rgba(70,30,90,.3))}
+  @keyframes pAd{to{background-position:-1013px 0}}
   .parsAd{position:absolute;z-index:5;width:76px;text-align:center;pointer-events:none;transition:opacity .3s}
   .parsAd b{display:inline-block;padding:2px 9px;border-radius:10px;background:linear-gradient(180deg,#ff7ab8,#c04ae0);color:#fff;font-size:12px;font-weight:900;box-shadow:0 2px 6px rgba(120,40,140,.35);border:2px solid #fff}
   .parsK{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:-4px 0 2px;min-height:0}
@@ -524,4 +526,3 @@ function bolumBilgi(gi){
   else if (tip==='cikolata'){ B.hamle = 22; B.cik = 4 + w; B.hedef.push({ k:'cik' }); renkSec(1).forEach(function(t){ B.hedef.push({ k:'renk', t:t, n:20 + w*3 }); }); }
   else if (tip==='ozel'){ B.hamle = 25; B.recel = 1; B.buz = 6 + w*2; B.buz2 = w ? 4 : 0; B.kafes = 3 + w; if (j===9 && w) { B.malz = 2; B.hedef.push({ k:'malz', n:2 }); } B.hedef.unshift({ k:'recel' }); if (j===4) B.hedef.push({ k:'buz' }); }
   if (L){ /* Level 2+: engel karışımları */ var ek = R();
-    if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }

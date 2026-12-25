@@ -1,3 +1,4 @@
+    if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }
     else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
     else if (tip==='buz' && ek < .6) B.kafes = 3 + w0;
     else if (tip==='malzeme' && ek < .6) B.kafes = 3 + w0;
