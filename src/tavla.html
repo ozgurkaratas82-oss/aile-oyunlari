@@ -406,7 +406,7 @@ function flip(){ return myColor()==='b'; }
 function Y(y){ return flip()? 700-y : y; }
 function pieceAt(cx,cy,c){ return '<ellipse cx="'+(cx+3)+'" cy="'+(cy+5)+'" rx="29" ry="28" fill="#1a0a03" opacity=".45"/><image href="/img/'+(c==='w'?'chkL':'chkD')+'.png" x="'+(cx-30)+'" y="'+(cy-30)+'" width="60" height="60"/>'; }
 function stackPos(i,k,n){
-  var top=i>=13, s1 = (window.TV3D && TV3D.portrait && document.documentElement.classList.contains('tv3d-on')) ? 65 : 61, sp = n<=5 ? s1 : (245-61)/(n-1); /* uzun yığın ortaya taşmasın */
+  var top=i>=13, s1 = (window.TV3D && TV3D.portrait && document.documentElement.classList.contains('tv3d-on')) ? 69 : 61, sp = n<=5 ? s1 : (245-61)/(n-1); /* uzun yığın ortaya taşmasın */
   var y = top ? FX.T+32+k*sp : FX.B-32-k*sp;
   return {x:ptX(i), y:Y(y)};
 }
