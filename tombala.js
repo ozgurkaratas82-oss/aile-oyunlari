@@ -16129,7 +16129,7 @@ function vurmali(A, tip, t0, guc){ if (!MUZ.gurultu){ var n = A.sampleRate*.3, b
   var s = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain(); s.buffer = MUZ.gurultu;
   if (tip==='dum'){ var o = A.createOscillator(), go = A.createGain(); o.frequency.setValueAtTime(140, t0); o.frequency.exponentialRampToValueAtTime(60, t0 + .15); go.gain.setValueAtTime(.12*guc, t0); go.gain.exponentialRampToValueAtTime(.001, t0 + .2); o.connect(go); go.connect(A.destination); o.start(t0); o.stop(t0 + .25); return; }
   fl.type = 'highpass'; fl.frequency.value = tip==='cingirak' ? 7000 : 2500; g.gain.setValueAtTime(.05*guc, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + (tip==='cingirak' ? .12 : .06)); s.connect(fl); fl.connect(g); g.connect(A.destination); s.start(t0); s.stop(t0 + .15); }
-setInterval(function(){ var st = MUZ.stil; if (!st || !AYAR.muzik || document.hidden || !AC || AC.state !== 'running') return; var A = AC, n = A.currentTime, ad = 60/st.bpm/2; if (MUZ.t < n) MUZ.t = n + .05;
+setInterval(function(){ var st = MUZ.stil; if (!st || !AYAR.muzik || document.hidden || !AC || AC.state !== 'running') return; var A = AC, n = A.currentTime, ad = 60/st.bpm/2; if (MUZ.ac !== A || MUZ.t < n || MUZ.t > n + 2){ MUZ.ac = A; MUZ.t = n + .05; } /* ses motoru yeniden kurulunca (ba\u015Fka oyundan/ekrandan d\xF6n\xFC\u015F) m\xFCzik eski zamana tak\u0131l\u0131p susmas\u0131n */
   var L = st.olc.length, frek = function(d, kok){ var o = Math.floor(d/L), i = ((d % L) + L) % L; return (kok||st.kok)*Math.pow(2, (st.olc[i] + 12*o)/12); }, olcu = st.olcu || 8, akor = [0, 3, 4, 2];
   while (MUZ.t < n + .6){ var i = MUZ.adim++, d = MUZ.mel[i % MUZ.mel.length], bar = Math.floor(i/olcu), k = akor[bar % 4], bas = st.kok/4;
     if (d >= 0 && !(st.olcu && i%2)) notaCal(A, st, frek(d), MUZ.t, ad, .03);
@@ -17257,7 +17257,7 @@ window.AO_DURUM = function () { try { var m = window.AO_MASA && window.AO_MASA()
   function setSession(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
   function inCall() { return !!(D.getElementById('cvBar')); }
   function kick() {
-    if (!inCall()) setSession('playback'); /* iOS 17+: sessiz d\xFC\u011Fmeyi dinlemeyen ses kanal\u0131 */
+    if (!inCall()) { try { if (navigator.audioSession && navigator.audioSession.state && navigator.audioSession.state !== 'active') navigator.audioSession.type = 'auto'; } catch (e) {} setSession('playback'); } /* ses kanal\u0131 ask\u0131da kald\u0131ysa (ba\u015Fka oyundan d\xF6n\xFC\u015F) yeniden etkinle\u015Ftir */ /* iOS 17+: sessiz d\xFC\u011Fmeyi dinlemeyen ses kanal\u0131 */
     if (done) return; done = true;
     if (navigator.audioSession) return; /* iOS 17+: ses kanal\u0131 ayar\u0131 yeter; s\xFCrekli \xE7alan sessiz ses dosyas\u0131 gerekmez (pil yemesin) */
     try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyas\u0131 \xE7alarken web sesleri de sessiz d\xFC\u011Fmeye tak\u0131lmaz */
@@ -17268,7 +17268,9 @@ window.AO_DURUM = function () { try { var m = window.AO_MASA && window.AO_MASA()
          "Okey \u2014 Aile Oyunlar\u0131" \xE7alar kutusu kalmas\u0131n, oyun arkada a\xE7\u0131k g\xF6r\xFCnmesin (pil). D\xF6n\xFC\u015Fte ilk dokunu\u015Fta yeniden kurulur. */
       if (!inCall()) { release(); setSession('auto'); }
       return; }
+    if (!inCall()) setSession('playback'); /* ba\u015Fka oyundan / ekrandan d\xF6n\xFCnce ses kanal\u0131n\u0131 hemen geri a\xE7 */
     if (el) { try { el.play().catch(function () {}); } catch (e) {} } });
+  window.addEventListener('pageshow', function () { if (!inCall()) setSession('playback'); });
   function release() { if (el) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} } el = null; done = false;
     try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } } catch (e) {} }
   window.addEventListener('pagehide', function () { release(); });

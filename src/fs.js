@@ -149,7 +149,7 @@ window.AO_DURUM = function () { try { var m = window.AO_MASA && window.AO_MASA()
   function setSession(t) { try { if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t; } catch (e) {} }
   function inCall() { return !!(D.getElementById('cvBar')); }
   function kick() {
-    if (!inCall()) setSession('playback'); /* iOS 17+: sessiz düğmeyi dinlemeyen ses kanalı */
+    if (!inCall()) { try { if (navigator.audioSession && navigator.audioSession.state && navigator.audioSession.state !== 'active') navigator.audioSession.type = 'auto'; } catch (e) {} setSession('playback'); } /* ses kanalı askıda kaldıysa (başka oyundan dönüş) yeniden etkinleştir */ /* iOS 17+: sessiz düğmeyi dinlemeyen ses kanalı */
     if (done) return; done = true;
     if (navigator.audioSession) return; /* iOS 17+: ses kanalı ayarı yeter; sürekli çalan sessiz ses dosyası gerekmez (pil yemesin) */
     try { el = new Audio(SIL); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); var pr = el.play(); if (pr && pr.catch) pr.catch(function () { done = false; }); } catch (e) { done = false; } /* eski iOS: sessiz bir ses dosyası çalarken web sesleri de sessiz düğmeye takılmaz */
@@ -160,7 +160,9 @@ window.AO_DURUM = function () { try { var m = window.AO_MASA && window.AO_MASA()
          "Okey — Aile Oyunları" çalar kutusu kalmasın, oyun arkada açık görünmesin (pil). Dönüşte ilk dokunuşta yeniden kurulur. */
       if (!inCall()) { release(); setSession('auto'); }
       return; }
+    if (!inCall()) setSession('playback'); /* başka oyundan / ekrandan dönünce ses kanalını hemen geri aç */
     if (el) { try { el.play().catch(function () {}); } catch (e) {} } });
+  window.addEventListener('pageshow', function () { if (!inCall()) setSession('playback'); });
   function release() { if (el) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) {} } el = null; done = false;
     try { if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; } } catch (e) {} }
   window.addEventListener('pagehide', function () { release(); });
