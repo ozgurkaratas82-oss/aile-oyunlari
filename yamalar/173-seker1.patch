@@ -1,0 +1,12 @@
+diff --git a/src/seker1.txt b/src/seker1.txt
+index 6d68934..09754c6 100644
+--- a/src/seker1.txt
++++ b/src/seker1.txt
+@@ -144,2 +144,4 @@
+   .canP{height:180px;transform-origin:50% 100%;animation:parsU 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(70,30,90,.25))}
++  .pAdim{position:absolute;z-index:4;width:101px;height:112px;pointer-events:none;background:url(/img/pars_adim.webp) 0 0/1013px 112px no-repeat;animation:pAd 1s steps(10) infinite;filter:drop-shadow(0 6px 5px rgba(70,30,90,.3))}
++  @keyframes pAd{to{background-position:-1013px 0}}
+   .parsAd{position:absolute;z-index:5;width:76px;text-align:center;pointer-events:none;transition:opacity .3s}
+@@ -526,2 +528 @@ function bolumBilgi(gi){
+   if (L){ /* Level 2+: engel karışımları */ var ek = R();
+-    if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }
