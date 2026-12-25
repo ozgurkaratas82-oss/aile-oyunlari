@@ -4422,7 +4422,7 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
       var L0=myLegal(), isSrc=function(q){ return L0.some(function(m){ return String(m.from)===q; }); };
       if(!isSrc(pt) && !(sel!==null && L0.some(function(m){ return String(m.from)===String(sel) && String(m.to)===pt; }))){ // parmak hafif kayd\u0131ysa yandaki oynanabilir pulu tut
         [-0.55,0.55,-0.9,0.9].some(function(k){ var q=ptFromBoard(b.x+k*FX.W,b.y); if(q && q!=='off' && isSrc(q)){ pt=q; return true; } return false; }); }
-      dg={id:e.pointerId,pt:pt,x:e.clientX,y:e.clientY,on:false,can:false,off:(e.pointerType==='touch'?95:0)};
+      dg={id:e.pointerId,pt:pt,x:e.clientX,y:e.clientY,on:false,can:false,off:(e.pointerType==='touch'?40:0)}; /* off: dokunmatikte pul parma\u011F\u0131n 40 nokta \xFCst\xFCnde durur (ekran \xF6l\xE7\xFCs\xFCyle: tahtan\u0131n ortas\u0131ndan ge\xE7erken z\u0131plamas\u0131n) */
       var L=myLegal(); var tgt = sel!==null && L.some(function(m){ return String(m.from)===String(sel) && String(m.to)===pt; });
       if (!tgt && L.some(function(m){ return String(m.from)===pt; })){ var tp=topPiece(pt); if(tp) dg.can=true, dg.tp=tp; }
       try{ bw.setPointerCapture(e.pointerId); }catch(x){}
@@ -4430,12 +4430,12 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
     bw.addEventListener('pointermove',function(e){
       if(!dg || e.pointerId!==dg.id || !dg.can) return;
       if(!dg.on){ if(Math.hypot(e.clientX-dg.x,e.clientY-dg.y)<5) return; if(!TV3D.grab(dg.tp.x,dg.tp.y)){ dg.can=false; return; } dg.on=true; sel=dg.pt; renderHL(); unlock(); }
-      var b=TV3D.toBoard(e.clientX,e.clientY); if(b) TV3D.dragTo(b.x,b.y-dg.off); // dokunmatikte pul parma\u011F\u0131n biraz \xFCst\xFCnde durur, parmak \xF6rtmez
+      var b=TV3D.toBoard(e.clientX,e.clientY-dg.off); if(b) TV3D.dragTo(b.x,b.y); // dokunmatikte pul parma\u011F\u0131n biraz \xFCst\xFCnde durur, parmak \xF6rtmez
     });
     function endDrag(e,cancel){
       if(!dg || e.pointerId!==dg.id) return; var d=dg; dg=null;
       if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Alt\u0131n halkal\u0131 pullar\u0131 oynayabilirsin'); } return; }
-      var b=TV3D.toBoard(e.clientX,e.clientY); if(b) b.y-=d.off; var to=b&&ptFromBoard(b.x,b.y);
+      var b=TV3D.toBoard(e.clientX,e.clientY-d.off); var to=b&&ptFromBoard(b.x,b.y);
       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
       if(!mv && !cancel && b && to!==d.pt){ // tam hanenin \xFCst\xFCne b\u0131rak\u0131lmad\u0131ysa: en yak\u0131n ge\xE7erli hedefe (bir hane pay\u0131) oynat
         var yy=flip()?700-b.y:b.y, best=null, bd=FX.W*0.6; /* yaln\u0131zca iki hanenin s\u0131n\u0131r\u0131na b\u0131rak\u0131ld\u0131ysa: kom\u015Fu haneye kayd\u0131rma yok (kap\u0131 san\u0131lan yer tek pul kal\u0131yordu) */
