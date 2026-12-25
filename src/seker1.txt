@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#8fd3ff">
-<title>Candy Burst — Aile Oyunları</title>
+<title>Candy Burst — Ücretsiz Şeker Patlatma Oyunu | Aile Oyunları</title>
 <meta name="description" content="Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder.">
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/akide">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunları"><meta property="og:locale" content="tr_TR">
@@ -12,7 +12,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aile Oyunları">
-<meta property="og:title" content="Candy Burst — Aile Oyunları"><meta property="og:description" content="Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_akide.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Candy Burst — Ücretsiz Şeker Patlatma Oyunu | Aile Oyunları"><meta property="og:description" content="Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_akide.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunları"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Candy Burst", "url": "https://aile-oyunlari-vwp1.onrender.com/akide", "description": "Ücretsiz şeker eşleştirme oyunu Candy Burst: 60 bölüm, 6 dünya, günlük çark ve ödüller. Ailenle yarış, can gönder.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web tarayıcısı", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunları", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--mor:#4a2b6b;--pembe:#ff4f9a;--a1:#ff6fae;--a2:#b45cff;--kol:100vw;--kx:0px}

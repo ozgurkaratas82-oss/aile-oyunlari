@@ -14560,7 +14560,7 @@ var require_seker1 = __commonJS({
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#8fd3ff">
-<title>Candy Burst \u2014 Aile Oyunlar\u0131</title>
+<title>Candy Burst \u2014 \xDCcretsiz \u015Eeker Patlatma Oyunu | Aile Oyunlar\u0131</title>
 <meta name="description" content="\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder.">
 <link rel="canonical" href="https://aile-oyunlari-vwp1.onrender.com/akide">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aile Oyunlar\u0131"><meta property="og:locale" content="tr_TR">
@@ -14568,7 +14568,7 @@ var require_seker1 = __commonJS({
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Aile Oyunlar\u0131">
-<meta property="og:title" content="Candy Burst \u2014 Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_akide.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunlar\u0131"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Candy Burst \u2014 \xDCcretsiz \u015Eeker Patlatma Oyunu | Aile Oyunlar\u0131"><meta property="og:description" content="\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder."><meta property="og:url" content="https://aile-oyunlari-vwp1.onrender.com/akide"><meta property="og:image" content="https://aile-oyunlari-vwp1.onrender.com/img/og_akide.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Aile Oyunlar\u0131"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Candy Burst", "url": "https://aile-oyunlari-vwp1.onrender.com/akide", "description": "\xDCcretsiz \u015Feker e\u015Fle\u015Ftirme oyunu Candy Burst: 60 b\xF6l\xFCm, 6 d\xFCnya, g\xFCnl\xFCk \xE7ark ve \xF6d\xFCller. Ailenle yar\u0131\u015F, can g\xF6nder.", "inLanguage": "tr", "genre": "Bulmaca", "gamePlatform": "Web taray\u0131c\u0131s\u0131", "applicationCategory": "Game", "operatingSystem": "Android, iOS, Windows, macOS", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "TRY"}, "isPartOf": {"@type": "WebSite", "name": "Aile Oyunlar\u0131", "url": "https://aile-oyunlari-vwp1.onrender.com/"}}</script>
 <style>
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--mor:#4a2b6b;--pembe:#ff4f9a;--a1:#ff6fae;--a2:#b45cff;--kol:100vw;--kx:0px}
