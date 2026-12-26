@@ -485,9 +485,9 @@ function haritaAc(){ SON_DOKUN = performance.now(); oyunda = false; SEC = null; 
   pts.forEach(function(p, k){ var i = L0 + k, ki = i > ac, yy = Y[i] || 0, bb = bolumBilgi(i), ic = bb.tip==='malzeme' ? RES.malz : bb.tip==='buz' ? RES.buz : bb.tip==='cikolata' ? RES.cik : bb.tip==='recel' ? RES.recel : bb.ozel ? RES.b : RES[i%6];
     html += '<button class="dg' + (bb.ozel ? ' ozel' : '') + (bb.zor ? ' zor' : '') + (ki ? ' kilit' : '') + (i===ac ? ' simdi' : '') + '" data-i="' + i + '" style="left:' + p[0] + 'px;top:' + p[1] + 'px"><img src="' + ic + '"><b>' + (k+1) + '</b>' + (yy ? '<i>' + '⭐'.repeat(yy) + '</i>' : '') + '</button>'; });
   var pPos = function(k){ var pp = pts[Math.min(Math.max(k, 0), n-1)], sag = pp[0] < wv/2; return [sag ? pp[0] + 46 : pp[0] - 46 - 76, pp[1] - 100]; }, yuru = null;
-  if (HL === acL){ var kk = Math.min(ac - L0, n-1), P1 = pPos(kk), eskiY = +LSg('akide_parsYer'); html += parsImg(parsRes(HL, 'bekle'), '', 'left:' + P1[0] + 'px;top:' + P1[1] + 'px;height:118px') + '<div class="parsAd" style="left:' + P1[0] + 'px;top:' + (P1[1] + 112) + 'px"><b>🐾 Pars</b></div>';
+  if (HL === acL){ var kk = Math.min(ac - L0, n-1), P1 = pPos(kk), eskiY = LSg('akide_parsYer') != null ? +LSg('akide_parsYer') : ac - 1; /* kayıt yoksa (ilk açılış, temizlenmiş tarayıcı) bir önceki bölümden yürür */ html += parsImg(parsRes(HL, 'bekle'), '', 'left:' + P1[0] + 'px;top:' + P1[1] + 'px;height:118px') + '<div class="parsAd" style="left:' + P1[0] + 'px;top:' + (P1[1] + 112) + 'px"><b>🐾 Pars</b></div>';
     if (GT && ac === L0 && kk === 0 && ((LSg('akide_parsYer') != null && eskiY === L0 - 1) || LSg('akide_gecT'))) gecis = true;
-    else if (LSg('akide_parsYer') != null && eskiY < ac && ac - eskiY <= 3 && eskiY >= L0){ yuru = []; for (var q = eskiY - L0; q <= kk; q++) yuru.push(pPos(q)); }
+    else if (eskiY < ac && ac - eskiY <= 3 && eskiY >= L0){ yuru = []; for (var q = eskiY - L0; q <= kk; q++) yuru.push(pPos(q)); }
     LSw('akide_parsYer', ac); }
   yol.innerHTML = html;
   if (gecis){ var gpw = yol.querySelector('.pars'), gpad = yol.querySelector('.parsAd'), gson = pPos(0); if (gpw){ gpw.style.visibility = 'hidden'; gpw.style.animation = 'none'; } if (gpad) gpad.style.opacity = '0';

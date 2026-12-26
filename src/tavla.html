@@ -281,7 +281,7 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
 @keyframes roPulse{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 0 rgba(95,224,143,.55)}50%{box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 0 12px rgba(95,224,143,0)}}
 html:not(.tv3d-on) #rollOv{display:none!important}
 html.tv3d-on #rollBtn{display:none!important}
-#bwrap,#bwrap canvas{touch-action:none;-webkit-touch-callout:none}
+#bwrap,#bwrap canvas{touch-action:none!important;-webkit-touch-callout:none}
 html{overscroll-behavior:none}
 #endCard{flex-wrap:wrap;justify-content:center;width:min(360px,92vw);top:50%;bottom:auto!important;transform:translate(-50%,-50%);max-height:96vh;overflow:auto}
 #endCard .ecS{flex-basis:100%;background:#fffaf0;border-radius:18px;padding:12px 14px 4px;box-shadow:0 10px 30px rgba(0,0,0,.45);margin-bottom:4px}
@@ -916,7 +916,9 @@ $('newFamily').onclick=function(){ if(!ensureName()) return; unlock(); post('/ap
     });
     function endDrag(e,cancel){
       if(!dg || e.pointerId!==dg.id) return; var d=dg; dg=null;
-      if(!d.on){ if(!cancel){ var L2=myLegal(); sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Altın halkalı pulları oynayabilirsin'); } return; }
+      if(!d.on){ if(!cancel){ var L2=myLegal();
+        var hm = sel!==null && L2.filter(function(m){ return String(m.from)===String(sel) && String(m.to)===String(d.pt); })[0]; if(hm){ doMove(hm); renderHL(); return; } /* dokun-dokun: pulu seçip sarı noktaya dokununca oynar */
+        sel = L2.some(function(m){ return String(m.from)===d.pt; }) ? d.pt : null; renderHL(); if(sel===null && L2.length) toast('Altın halkalı pulları oynayabilirsin'); } return; }
       var b=TV3D.toBoard(e.clientX,e.clientY-d.off); var to=b&&ptFromBoard(b.x,b.y);
       var mv=!cancel && to && myLegal().filter(function(m){ return String(m.from)===String(d.pt) && String(m.to)===to; })[0];
       if(!mv && !cancel && b && to!==d.pt){ // tam hanenin üstüne bırakılmadıysa: en yakın geçerli hedefe (bir hane payı) oynat

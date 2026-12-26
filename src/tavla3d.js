@@ -515,7 +515,7 @@ function loop(now) {
 TV.init = function (el) {
   if (!TV.supported()) return false;
   host = el; LOW = (navigator.hardwareConcurrency || 4) <= 4 || Math.min(screen.width, screen.height) < 380;
-  canvas = document.createElement('canvas'); canvas.className = 'tv3d'; canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:manipulation';
+  canvas = document.createElement('canvas'); canvas.className = 'tv3d'; canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:block;touch-action:none'; /* sürüklerken sayfa kaymasın: telefon kaydırma sanıp sürüklemeyi iptal ediyordu */
   host.appendChild(canvas);
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   SERIN = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })();
