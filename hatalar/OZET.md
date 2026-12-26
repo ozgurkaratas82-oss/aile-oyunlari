@@ -1,7 +1,12 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 26.12.2026 21:47 · sunucu 5 dakikadır açık · bellek 176 MB · açık masa 1
+Son alınış: 26.12.2026 22:27 · sunucu 30 dakikadır açık · bellek 184 MB · açık masa 0
 
+- 26.12 22:26 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
+- 26.12 22:23 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | @https://aile-oyunlari-vwp1.onrender.com/akide:1681:65
+- 26.12 22:22 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
+- 26.12 22:17 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
+- 26.12 22:16 · **ana** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Barış · iPhone iOS 18.7 (uygulama) · önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı
+- 26.12 22:13 · **ana** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Hatice · iPhone iOS 18.7 (uygulama) · önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı
 - 26.12 21:27 · **okey** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Gürkan · iPhone iOS 18.7 (Safari) · önceki sayfa: ana · 12 sn önce · görünür kalma: açıktı
 - 26.12 21:14 · **sunucu** · yeniden · Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek 187 MB.
-- 26.12 20:09 · **ana** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Özgür · iPhone iOS 18.7 (uygulama) · önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı

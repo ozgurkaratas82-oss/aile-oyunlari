@@ -1,5 +1,83 @@
 [
   {
+    "t": 1798313184674,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
+  },
+  {
+    "t": 1798313001377,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x852",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | @https://aile-oyunlari-vwp1.onrender.com/akide:1681:65"
+  },
+  {
+    "t": 1798312939588,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
+  },
+  {
+    "t": 1798312627996,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
+  },
+  {
+    "t": 1798312590669,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Barış",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "",
+    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
+  },
+  {
+    "t": 1798312415531,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "",
+    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
+  },
+  {
     "t": 1798309631377,
     "k": "tel",
     "oyun": "okey",
@@ -24,18 +102,5 @@
     "ekran": "",
     "surum": "",
     "not": ""
-  },
-  {
-    "t": 1798304993556,
-    "k": "tel",
-    "oyun": "ana",
-    "tur": "kapandi",
-    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
-    "yer": "",
-    "ad": "Özgür",
-    "cihaz": "iPhone iOS 18.7 (uygulama)",
-    "ekran": "402x812",
-    "surum": "",
-    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
   }
 ]
