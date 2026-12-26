@@ -1,7 +1,8 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 26.12.2026 23:20 · sunucu 11 dakikadır açık · bellek 177 MB · açık masa 0
+Son alınış: 27.12.2026 01:55 · sunucu 99 dakikadır açık · bellek 182 MB · açık masa 1
 
+- 27.12 01:27 · **okey** · masa_yok · Oyuncu masasına dönemedi: masa yok (silinmiş ya da sunucu yeniden başlamış) · 👤 i3fhl2ax · masa 66cea8
 - 26.12 23:04 · **sunucu** · yeniden · Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek 188 MB.
 - 26.12 22:55 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
 - 26.12 22:50 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
