@@ -1,5 +1,57 @@
 [
   {
+    "t": 1798297434606,
+    "k": "tel",
+    "oyun": "dama",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Güven",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "430x873",
+    "surum": "",
+    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
+  },
+  {
+    "t": 1798297085475,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Barış",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "",
+    "not": "önceki sayfa: tavla · 0 sn önce · görünür kalma: arka plandaydı"
+  },
+  {
+    "t": 1798296729158,
+    "k": "tel",
+    "oyun": "tavla",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Barış",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "",
+    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
+  },
+  {
+    "t": 1798296019463,
+    "k": "tel",
+    "oyun": "kur",
+    "tur": "sunucu",
+    "mesaj": "Bu isim başka bir cihaza ait. Ana menüde farklı bir isim seç ya da diğer cihazındaki kodla bağla.",
+    "yer": "/api/davetim",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (Safari)",
+    "ekran": "402x714",
+    "surum": "254f95ccd3fa",
+    "not": "durum 403"
+  },
+  {
     "t": 1798295908491,
     "k": "tel",
     "oyun": "kur",
