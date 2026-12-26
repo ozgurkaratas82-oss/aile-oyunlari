@@ -20,6 +20,13 @@
     } catch (e) {}
   }
   window.AO_HATA = gonder;
+  /* 3D ekran (tavla, okey, bilardo) telefon belleği yetmeyince kaybolursa */
+  window.addEventListener('webglcontextlost', function () { gonder('grafik', '3D ekran kayboldu (telefonun belleği yetmedi olabilir)', '', ''); }, true);
+  /* oyun sayfası kendiliğinden kapanıp yeniden açıldı mı? (sekme kapanırken bu işaret silinir; silinmeden yeniden açıldıysa telefon ya da tarayıcı kapatmış demektir) */
+  try { var ck = sessionStorage.getItem('ao_canli'); if (ck) { var o = JSON.parse(ck); var sn = Math.round((Date.now() - o.t) / 1000); if (sn < 1800) gonder('kapandi', 'Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)', '', 'önceki sayfa: ' + o.o + ' · ' + sn + ' sn önce · görünür kalma: ' + (o.v ? 'açıktı' : 'arka plandaydı')); } } catch (e) {}
+  function canli() { try { sessionStorage.setItem('ao_canli', JSON.stringify({ o: oyun, t: Date.now(), v: document.visibilityState === 'visible' ? 1 : 0 })); } catch (e) {} }
+  canli(); setInterval(canli, 20000); document.addEventListener('visibilitychange', canli);
+  window.addEventListener('pageshow', canli); window.addEventListener('pagehide', function () { try { sessionStorage.removeItem('ao_canli'); } catch (e) {} });
   window.addEventListener('error', function (e) {
     if (!e || !e.message) return; if (/Script error/i.test(e.message)) return;
     gonder('kod', e.message, (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || ''), e.error && e.error.stack ? String(e.error.stack).split('\n').slice(1, 3).join(' | ') : '');

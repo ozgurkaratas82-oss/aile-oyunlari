@@ -6,7 +6,7 @@ const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
 const KEY = 'aile-hatalar';
 const L = []; // en yeni sonda
 let AL = null; try { AL = require('./adminlog.js'); } catch (e) {}
-const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', basladi: '🔄 Sunucu yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı' };
+const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', basladi: '🔄 Sunucu yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu' };
 let bildT = 0, bekleyen = 0;
 const can = UP && UPT && typeof fetch === 'function';
 function up(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }

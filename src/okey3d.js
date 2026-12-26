@@ -2505,7 +2505,7 @@ $('autoCift').onclick = () => { unlock(); if (NET.watch) return; if (G.phase !==
 $('finishBtn').onclick = () => { unlock(); if (NET.watch) return; if (is101()) { open101Me(); return; } meFinish(null); };
 $('scoreBtn').onclick = () => (is101() ? showScores101(-2) : showScores(-2, 'şu anki durum', false));
 $('scoreModal').addEventListener('click', (e) => { if (e.target.closest('button') || G.scMatch >= 0) return; $('okBtn').onclick(); }); /* oyun sonu tablosu dokununca kapanmaz */ /* tabloya dokununca da kapansın */
-$('okCik').onclick = () => { $('okCik').disabled = true; const git = () => { location.href = '/'; }; if (NET.on && NET.id) { try { LSs('okey_table', ''); } catch (e) {} Promise.race([netPost('leave', {}), new Promise((r) => setTimeout(r, 1500))]).then(git, git); } else git(); };
+$('okCik').onclick = () => { $('okCik').disabled = true; canli(null); const git = () => { location.href = '/'; }; if (NET.on && NET.id) { try { LSs('okey_table', ''); } catch (e) {} Promise.race([netPost('leave', {}), new Promise((r) => setTimeout(r, 1500))]).then(git, git); } else git(); };
 $('okBtn').onclick = () => { $('scoreModal').querySelector('.sheet').classList.remove('bitti'); $('okCik').style.display = 'none'; clearInterval(G.scT); const mw = G.scMatch; G.scMatch = -1; $('scoreModal').classList.add('hidden'); if (NET.on) { netPost('next', {}); return; }
   if (G.phase === 'over' && mw >= 0) { machineShuffle(() => { G.busy = false; newGame(G.mode); }); return; } /* oyun bitti: yeni puan tablosuyla yeni oyun */
   if (G.phase === 'over') { G.hand++; G.busy = false; G.starter = ((G.starter || 0) + 1) % 4; machineShuffle(() => { G.busy = false; deal(); }); } };
@@ -2519,12 +2519,14 @@ function lsSet(v, m) { try { const k = skey(m || (v && v.mode) || G.mode); if (v
 function saveGame() {
   if (typeof NET !== 'undefined' && NET.on) return;
   if (G.phase !== 'draw' && G.phase !== 'discard') return;
+  canli(G.mode);
   if (is101()) { lsSet({ v: 1, mode: G.mode, next: true, cur: true, scores: G.scores.slice(), hand: G.hand, starter: G.starter || 0, level: G.level, t: Date.now() }); return; } /* 101: devam edince bu el yeniden dağıtılır */
   lsSet({ v: 1, mode: G.mode, ind: G.ind, okey: G.okey, deck: G.deck.slice(), bot: G.bot.map((h) => h.slice()),
     disc: G.disc.map((d) => d.map((m) => m.userData.code)), mine: myTiles.map((m) => m ? m.userData.code : null),
     turn: G.turn, phase: G.phase, scores: G.scores.slice(), hand: G.hand, starter: G.starter || 0, level: G.level, t: Date.now() });
 }
-function saveNext() { if (NET.on) return; lsSet({ v: 1, mode: G.mode, next: true, scores: G.scores.slice(), hand: G.hand + 1, level: G.level, t: Date.now() }); }
+function canli(m) { try { if (m) sessionStorage.setItem('okey_canli', m); else sessionStorage.removeItem('okey_canli'); } catch (e) {} }
+function saveNext() { if (NET.on) return; canli(G.mode); lsSet({ v: 1, mode: G.mode, next: true, scores: G.scores.slice(), hand: G.hand + 1, level: G.level, t: Date.now() }); }
 setInterval(() => { if (!G.busy && G.turn === 0 && (G.phase === 'draw' || G.phase === 'discard')) saveGame(); }, 2000);
 function restore(st) {
   clearTable();
@@ -2552,6 +2554,7 @@ function askLevel(go) { /* bilgisayara karşı: zorluk sorulur */
 }
 function newGame(mode) { try { fetch('/api/stat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ g: 'okey', k: 'bot' }) }).catch(() => {}); } catch (e) {} lsSet(null, mode); G.took = [[], [], [], []]; if (!G.level) G.level = LSg('okey_level') || 'orta'; G.mode = mode; G.scores = mode === '101' || mode === '101k' || mode === '101h' ? [0, 0, 0, 0] : [20, 20, 20, 20]; G.hand = 0; G.phase = 'idle'; clearTable(); localDice((st) => { G.starter = st; deal(); }); }
 function openMenu(fromButton) {
+  if (fromButton !== false) canli(null); /* kişi menüye kendisi döndü */
   $('smCont').classList.add('hidden'); /* Devam Et artık her oyun türünün içinde ayrı sorulur */
   $('smMain').classList.remove('hidden'); $('smModes').classList.add('hidden'); if (window.__menuSeg) { window.__menuEl.style.display = ''; window.__menuSeg('l'); }
   $('smBack').classList.remove('hidden'); $('smNet').classList.add('hidden'); $('smRoom').classList.add('hidden');
@@ -2642,7 +2645,13 @@ document.querySelectorAll('#smModes [data-mode]').forEach((b) => b.onclick = () 
   seg.querySelectorAll('button').forEach((x) => x.onclick = () => { unlock(); setSeg(x.dataset.s); });
   window.__menuSeg = setSeg; window.__menuEl = seg;
 })();
-setTimeout(() => { if (autoJoinFromLink()) return; if (/[?&]online=1/.test(location.search)) { try { history.replaceState(null, '', '/okey'); } catch (e) {} openMenu(false); setTimeout(() => { if (window.__menuSeg) window.__menuSeg('n'); }, 50); return; } /* davetle gelen online giriş ekranına düşer */ const tb = LSg('okey_table'); if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
+setTimeout(() => { if (autoJoinFromLink()) return; if (/[?&]online=1/.test(location.search)) { try { history.replaceState(null, '', '/okey'); } catch (e) {} openMenu(false); setTimeout(() => { if (window.__menuSeg) window.__menuSeg('n'); }, 50); return; } /* davetle gelen online giriş ekranına düşer */ const tb = LSg('okey_table'); if (!tb && devamEt()) return; if (tb) { NET.id = tb; netConnect(tb); setTimeout(() => { if (!NET.on && $('startMenu').classList.contains('hidden')) openMenu(false); }, 1500); } else openMenu(false); }, 300);
+// sayfa oyun ortasında kendiliğinden kapanıp açıldıysa (telefon belleği, uygulama arka plana gidip kapandı) oyuncu menüye atılmasın: kaldığı yerden sürer
+function devamEt() { let m = null; try { m = sessionStorage.getItem('okey_canli'); } catch (e) {} if (!m) return false;
+  const st = lsGet(m); if (!st || Date.now() - (st.t || 0) > 6 * 3600e3) { canli(null); return false; }
+  G.level = st.level || LSg('okey_level') || 'orta'; $('startMenu').classList.add('hidden'); if (window.__menuEl) window.__menuEl.style.display = 'none';
+  try { if (st.next && !(st.mode === '101' || st.mode === '101k' || st.mode === '101h') && (st.scores || []).some((x) => x <= 0)) newGame(st.mode); else restore(st); } catch (e) { canli(null); openMenu(false); return true; }
+  setTimeout(() => toast('Kaldığın yerden devam ediyorsun'), 800); return true; }
 // test kancası
 
 // yönetici çekmecesi sıra bende olunca küçülsün; şikâyette masadaki kişiler listelensin
@@ -2660,6 +2669,7 @@ window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) =>
 (function () { const b = document.getElementById('quitBtn'); if (!b) return;
   b.onclick = () => {
     try { if (!NET.on) saveGame(); } catch (e) {}
+    canli(null);
     const done = () => {
       window.__quit = 1;
       try { window.CALL && CALL.leave && CALL.leave(); } catch (e) {}

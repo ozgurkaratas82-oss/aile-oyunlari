@@ -78,7 +78,7 @@ textarea{width:100%;min-height:60px}
     <div class="card" id="s-isim"><h2>🏷️ Kayıtlı isimler</h2><div class="meta">Biri kodunu unutursa ismini serbest bırak; ilk giren yeniden sahiplenir. Puanları silinmez.</div><div id="names2"></div></div>
     <div class="card" id="s-gecmis"><h2>📜 İşlem geçmişi</h2><div id="log"></div></div>
     <div class="card" id="s-hata"><h2>🐞 Hata kaydı</h2><div class="meta">Oyunlarda çıkan hatalar, oyundan atılmalar ve sunucunun yeniden başlamaları burada toplanır (son 7 gün, en yeni üstte). Oyuncu hiçbir şey görmez.</div>
-      <div class="row"><select id="hF"><option value="">Hepsi</option><option value="onemli">Sadece önemli</option><option value="masa_yok">🚪 Oyundan atılmalar</option><option value="kod">💥 Oyun hataları</option><option value="sunucu">🖥️ Sunucu</option></select><button class="btn" id="hYen">🔄 Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="hDurum"></span></div>
+      <div class="row"><select id="hF"><option value="">Hepsi</option><option value="onemli">Sadece önemli</option><option value="masa_yok">🚪 Oyundan atılmalar</option><option value="kod">💥 Oyun hataları</option><option value="kapandi">📴 Kapanan sayfalar</option><option value="sunucu">🖥️ Sunucu</option></select><button class="btn" id="hYen">🔄 Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="hDurum"></span></div>
       <div id="hatalar"><div class="empty">Yükleniyor…</div></div></div>
     <div class="card" id="s-stat"><h2>📊 Açılan masa sayısı</h2><div id="stat"></div></div>
     <datalist id="names"></datalist>
@@ -247,7 +247,7 @@ function watch(t){ live('👁 '+GN[t.oyun]+' masası',function(){ return islem({
 function sekAkt(){ try{ return sessionStorage.getItem('yon_sek')||'ana'; }catch(e){ return 'ana'; } }
 function hataGor(){ try{ return +localStorage.getItem('yon_hataGor')||0; }catch(e){ return 0; } }
 function hataYeni(r){ var g=hataGor(); return (r.hataT||[]).filter(function(t){ return t>g; }).length; }
-var HTUR={masa_yok:'🚪 Oyundan atıldı',masa_silindi:'🧹 Boş masa kapatıldı',kod:'💥 Oyun hatası',sunucu:'⚠️ Sunucu hata cevabı',cokme:'💥 Sunucu çöktü',soz:'💥 Sunucu hatası',basladi:'🔄 Sunucu başladı',bellek:'⚠️ Bellek yüksek'};
+var HTUR={masa_yok:'🚪 Oyundan atıldı',masa_silindi:'🧹 Boş masa kapatıldı',kod:'💥 Oyun hatası',sunucu:'⚠️ Sunucu hata cevabı',cokme:'💥 Sunucu çöktü',soz:'💥 Sunucu hatası',basladi:'🔄 Sunucu başladı',bellek:'⚠️ Bellek yüksek',kapandi:'📴 Sayfa kendiliğinden kapandı',grafik:'🖼️ 3D ekran kayboldu'};
 var HOYUN={okey:'Okey',tavla:'Tavla',batak:'Batak',pisti:'Pişti',yedili:'Yedili',tombala:'Tombala',kizma:'Kızma Birader',ikili:'İkili',seker:'Candy Burst',candy:'Candy Burst',solitaire:'Solitaire',sunucu:'Sunucu',ana:'Ana sayfa'};
 var hBusy=false, H=[];
 function hataYukle(){ if(hBusy) return; hBusy=true; $('hDurum').textContent='yükleniyor…';
@@ -258,7 +258,7 @@ function hataCiz(){ var f=$('hF').value, g=+($('hatalar').dataset.g||0);
   var L=H.filter(function(x){ if(!f) return true; if(f==='onemli') return x.tur!=='masa_silindi'&&x.tur!=='basladi'; if(f==='sunucu') return x.oyun==='sunucu'||x.tur==='sunucu'||x.tur==='masa_silindi'; return x.tur===f; });
   if(!L.length){ $('hatalar').innerHTML='<div class="empty">'+(H.length?'Bu filtrede kayıt yok.':'Hiç hata yok 🎉')+'</div>'; return; }
   var gor=hataGor();
-  $('hatalar').innerHTML=L.slice(0,200).map(function(x){ var yeni=x.t>gor&&x.tur!=='masa_silindi', kirmizi=/masa_yok|kod|cokme|soz/.test(x.tur);
+  $('hatalar').innerHTML=L.slice(0,200).map(function(x){ var yeni=x.t>gor&&x.tur!=='masa_silindi', kirmizi=/masa_yok|kod|cokme|soz|kapandi|grafik/.test(x.tur);
     return '<div class="msg'+(yeni&&kirmizi?' yeni':'')+'"><div><b>'+(HTUR[x.tur]||esc(x.tur))+'</b> · <b>'+esc(HOYUN[x.oyun]||x.oyun||'—')+'</b>'+(x.ad?' · 👤 '+esc(x.ad):'')+(x.say>1?' <span class="pill red">×'+x.say+'</span>':'')+' <span class="meta">· '+dt(x.t)+' ('+ago(x.t)+')</span>'+(yeni?' <span class="pill red">YENİ</span>':'')+'</div>'+
       '<div class="tx">'+esc(x.mesaj)+'</div>'+((x.yer||x.cihaz||x.ekran||x.not)?'<div class="meta">'+[x.yer,x.cihaz,x.ekran,x.not].filter(Boolean).map(esc).join(' · ')+'</div>':'')+'</div>'; }).join(''); }
 $('hF').onchange=hataCiz; $('hYen').onclick=hataYukle;
