@@ -313,18 +313,32 @@ window.AO_ISIM = (function () {
   function start() { ids(); check(LS.g('tb_name')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   /* Google ile giriş: düğme yalnız kişi isterse görünür (kendiliğinden açılan pencere yok) */
-  function googleButon(el, bitti) { if (!el) return; fetch('/api/google/ayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: LS.g('tb_name') || '', ids: ids() }) }).then(function (r) { return r.json(); }).then(function (a) {
+  function googleButon(el, bitti, adAl, tek, herZaman) { if (!el) return; fetch('/api/google/ayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: LS.g('tb_name') || '', ids: ids() }) }).then(function (r) { return r.json(); }).then(function (a) {
       if (!a || !a.id) { el.style.display = 'none'; return; }
-      if (a.bagli) { el.innerHTML = '<div style="font-weight:800;color:#2f8f4e">✅ Google hesabınla bağlı. Hangi telefondan girersen gir ismin ve puanın seninle gelir.</div>'; return; }
-      var yukle = function (cb) { if (window.google && google.accounts && google.accounts.id) return cb(); var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = cb; s.onerror = function () { el.innerHTML = '<small>Google\'a şu an ulaşılamıyor.</small>'; }; document.head.appendChild(s); };
+      if (a.bagli && !herZaman) { el.innerHTML = '<div style="font-weight:800;color:#2f8f4e">✅ Google hesabınla bağlı. Hangi telefondan girersen gir ismin ve puanın seninle gelir.</div>'; return; }
+      var yukle = function (cb) { if (window.google && google.accounts && google.accounts.id) return cb(); var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = cb; s.onerror = function () { el.style.display = 'none'; }; document.head.appendChild(s); };
       yukle(function () { try {
-        google.accounts.id.initialize({ client_id: a.id, auto_select: false, cancel_on_tap_outside: true, callback: function (c) {
-          var msg = el.querySelector('.gMsg'); if (msg) { msg.style.color = '#5a6b7d'; msg.textContent = '⏳ Giriş yapılıyor…'; }
-          api('google', { credential: c && c.credential, ad: LS.g('tb_name') || '' }).then(function (r) {
-            if (r && r.ok) { setRaw('tb_name', r.ad); setRaw('ao_named', '1'); lastChecked = r.ad; rm(); if (msg) { msg.style.color = '#2f8f4e'; msg.textContent = r.geri ? '✅ Hoş geldin ' + r.ad + '! İsmin ve puanın geldi.' : '✅ Google hesabınla bağlandı.'; } setTimeout(function () { if (bitti) bitti(r); else location.reload(); }, 900); }
-            else if (msg) { msg.style.color = '#c8102e'; msg.textContent = (r && r.error) || 'Giriş yapılamadı.'; } }); } });
-        var kutu = document.createElement('div'); el.innerHTML = ''; el.appendChild(kutu); var m = document.createElement('div'); m.className = 'gMsg'; m.style.cssText = 'font-weight:800;font-size:13px;margin-top:6px;min-height:16px'; el.appendChild(m);
-        google.accounts.id.renderButton(kutu, { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', locale: 'tr', width: Math.min(300, (el.clientWidth || 300)) });
+        var kutu = document.createElement('div'); el.innerHTML = ''; el.appendChild(kutu); var msg = document.createElement('div'); msg.className = 'gMsg'; msg.style.cssText = 'font-weight:800;font-size:13px;margin-top:6px;min-height:16px;text-align:center'; el.appendChild(msg);
+        var gonder = function (veri, profil) { msg.style.color = '#5a6b7d'; msg.textContent = '⏳ Giriş yapılıyor…';
+          if (profil) setRaw('ao_gprofil', JSON.stringify(profil)); /* hesap kartı için yalnız bu telefonda tutulur, sunucuya gönderilmez */
+          veri.ad = (adAl && String(adAl() || '').trim()) || LS.g('tb_name') || '';
+          api('google', veri).then(function (r) {
+            if (r && r.ok) { setRaw('tb_name', r.ad); setRaw('ao_named', '1'); lastChecked = r.ad; rm(); msg.style.color = '#2f8f4e'; msg.textContent = r.geri ? '✅ Hoş geldin ' + r.ad + '! İsmin ve puanın geldi.' : '✅ Google hesabınla bağlandı.'; setTimeout(function () { if (bitti) bitti(r); else location.reload(); }, 900); }
+            else { msg.style.color = '#c8102e'; msg.textContent = (r && r.error) || 'Giriş yapılamadı.'; } }); };
+        /* Google'ın alttan açılan hesap kartı (telefon izin verirse) */
+        google.accounts.id.initialize({ client_id: a.id, auto_select: false, cancel_on_tap_outside: true, context: 'signin', callback: function (c) {
+          var pr = null; try { var pl = JSON.parse(decodeURIComponent(escape(atob(String(c.credential).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); pr = { ad: pl.name || '', ep: pl.email || '', foto: pl.picture || '' }; } catch (e) {}
+          gonder({ credential: c && c.credential }, pr); } });
+        /* bizim düğmemiz: gri yuvarlak, renkli G simgesi; dokununca Google'ın "Hesap seçin" listesi açılır */
+        var b = document.createElement('button'); b.type = 'button';
+        b.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:320px;border:0;border-radius:999px;background:#e9eef6;color:#1f1f1f;padding:13px 18px;font:700 16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer';
+        b.innerHTML = '<svg width="22" height="22" viewBox="0 0 48 48" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Google ile devam et</span>'; kutu.appendChild(b);
+        var tc = google.accounts.oauth2.initTokenClient({ client_id: a.id, scope: 'openid email profile', prompt: 'select_account', callback: function (t) {
+          if (!t || !t.access_token) { msg.style.color = '#c8102e'; msg.textContent = 'Giriş iptal edildi.'; return; }
+          fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + t.access_token } }).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (u) {
+            gonder({ access_token: t.access_token }, u ? { ad: u.name || '', ep: u.email || '', foto: u.picture || '' } : null); }); } });
+        b.onclick = function () { msg.textContent = ''; try { tc.requestAccessToken(); } catch (e) { msg.style.color = '#c8102e'; msg.textContent = 'Google açılamadı, tekrar dene.'; } };
+        if (tek) try { google.accounts.id.prompt(); } catch (e) {}
       } catch (e) { el.style.display = 'none'; } }); }).catch(function () { el.style.display = 'none'; }); }
   return { googleButon: googleButon, bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
 })();

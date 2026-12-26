@@ -616,8 +616,10 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/google/ayar') return json(res, 200, { id: String(process.env.GOOGLE_CLIENT_ID || '').trim(), bagli: NM.googleMu(b.ad, b.ids) });
     if (p === '/api/isim/google') { // Google ile giriş: kimlik belgesini Google'a doğrulatır, yalnız hesap kimliğini (sub) kullanır
       const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim(); if (!cid) return json(res, 200, { error: 'Google ile giriş henüz açılmadı.' });
-      let tk = null; try { const r = await fetch((process.env.GOOGLE_TOKENINFO_URL || 'https://oauth2.googleapis.com/tokeninfo') + '?id_token=' + encodeURIComponent(String(b.credential || '').slice(0, 4000))); tk = await r.json(); } catch (e) { return json(res, 200, { error: 'Google\'a ulaşılamadı, tekrar dene.' }); }
-      if (!tk || tk.aud !== cid || !/^(https:\/\/)?accounts\.google\.com$/.test(tk.iss || '') || !tk.sub || +tk.exp * 1000 < Date.now()) return json(res, 200, { error: 'Google girişi doğrulanamadı.' });
+      const TI = process.env.GOOGLE_TOKENINFO_URL || 'https://oauth2.googleapis.com/tokeninfo', erisim = !b.credential && b.access_token; /* bizim düğme erişim anahtarı, Google kartı kimlik belgesi gönderir */
+      let tk = null; try { const r = await fetch(TI + (erisim ? '?access_token=' + encodeURIComponent(String(b.access_token).slice(0, 4000)) : '?id_token=' + encodeURIComponent(String(b.credential || '').slice(0, 4000)))); tk = await r.json(); } catch (e) { return json(res, 200, { error: 'Google\'a ulaşılamadı, tekrar dene.' }); }
+      const gecerli = tk && tk.sub && (erisim ? ((tk.aud === cid || tk.azp === cid) && +tk.expires_in > 0) : (tk.aud === cid && /^(https:\/\/)?accounts\.google\.com$/.test(tk.iss || '') && +tk.exp * 1000 > Date.now()));
+      if (!gecerli) return json(res, 200, { error: 'Google girişi doğrulanamadı.' });
       return json(res, 200, await NM.google(tk.sub, b.ad, b.ids)); }
     if (p === '/api/blok/rekor') return json(res, 200, { ok: RK.blokKaydet(b.ad, b.p), rekor: RK.blokRekor() });
     if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire', 'akide'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }

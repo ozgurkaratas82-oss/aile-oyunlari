@@ -500,7 +500,8 @@ body.nfm .cards{display:none!important}
   <input class="inp" id="nameInp" maxlength="20" placeholder="Adın" autocomplete="off" autocapitalize="words">
   <button class="play g" id="nameOk">✓ ONAYLA</button>
   <div class="hint" style="margin-top:10px;font-size:12px">İstersen kutuya dokunup değiştirebilirsin.</div>
-  <div id="nameG" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)"><div class="hint" style="font-size:12.5px;margin-bottom:6px">Daha önce Google ile giriş yaptıysan: ismin ve puanın gelsin</div><div id="nameGB" style="display:flex;flex-direction:column;align-items:center"></div></div>
+  <div id="nameG" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)"><div class="hint" id="nameGT" style="font-size:12.5px;margin-bottom:6px">Daha önce Google ile giriş yaptıysan: ismin ve puanın gelsin</div><div id="nameGB" style="display:flex;flex-direction:column;align-items:center"></div>
+    <button id="nameMis" style="display:none;margin:12px auto 0;background:none;border:0;color:#c9d4ff;font-size:13px;text-decoration:underline">Google hesabım yok · misafir olarak oyna</button></div>
 </div></div></div>
 
 <script>
@@ -565,7 +566,11 @@ body.nfm .cards{display:none!important}
   function showName(){ $('whoName').textContent=nm||'Adını gir'; $('avatar').textContent=nm?nm.charAt(0).toLocaleUpperCase('tr'):'?'; }
   function openModal(){
     var inp=$('nameInp'); inp.value=nm; $('nameModal').classList.remove('hidden');
-    if(window.AO_ISIM&&AO_ISIM.googleButon){ AO_ISIM.googleButon($('nameGB'),function(r){ location.reload(); }); setTimeout(function(){ if($('nameGB').style.display==='none') $('nameG').style.display='none'; },2500); } else $('nameG').style.display='none';
+    /* ilk açılış (telefonda isim yok): Google ile giriş zorunlu; Google hesabı olmayan misafir olarak oynar (puanı kaydedilmez) */
+    var yeni=!LSg('tb_name'), acil=function(){ $('nameOk').style.display=''; $('nameMis').style.display='none'; $('nameG').style.display='none'; };
+    if(yeni){ $('nameOk').style.display='none'; $('nameMis').style.display='block'; $('nameGT').innerHTML='<b>Adını yaz, sonra Google ile giriş yap.</b><br>Telefon değişse de ismin ve puanın kaybolmaz.'; $('nameG').style.borderTop='0'; }
+    $('nameMis').onclick=function(){ nm='Misafir'; LSs('tb_name',nm); SSs('ao_named','1'); LSs('ao_named','1'); showName(); $('nameModal').classList.add('hidden'); };
+    if(window.AO_ISIM&&AO_ISIM.googleButon){ AO_ISIM.googleButon($('nameGB'),function(r){ location.reload(); },function(){ return $('nameInp').value; },yeni); setTimeout(function(){ if($('nameGB').style.display==='none'){ $('nameG').style.display='none'; if(yeni) acil(); } },3000); } else acil(); /* Google'a ulaşılamazsa kimse kapıda kalmasın: eski ONAYLA düğmesi döner */
     if(!nm){ $('nameHint').textContent='Adın aranıyor…';
       fetch('/api/whoami').then(function(r){return r.json()}).then(function(r){
         if(r&&r.name&&!inp.value){ inp.value=r.name; $('nameHint').textContent='Telefonundan adını bulduk. Doğru mu?'; }
@@ -575,7 +580,43 @@ body.nfm .cards{display:none!important}
   }
   $('nameOk').onclick=function(){ var v=$('nameInp').value.trim(); if(!v){ $('nameInp').focus(); return; } nm=v.slice(0,20); LSs('tb_name',nm); SSs('ao_named','1'); LSs('ao_named','1'); showName(); $('nameModal').classList.add('hidden'); };
   $('nameInp').addEventListener('keydown',function(e){ if(e.key==='Enter') $('nameOk').click(); });
-  $('avatar').onclick=$('pname').onclick=openModal;
+  $('pname').onclick=openModal;
+  /* Google hesap kartı: avatara dokununca alttan açılır (fotoğraf, ad, e-posta yalnız bu telefonda tutulur) */
+  function gProfil(){ try{ return JSON.parse(LSg('ao_gprofil')||'null'); }catch(e){ return null; } }
+  function avatarGoster(){ var g=gProfil(), a=$('avatar'); if(g&&g.foto&&/^https:\/\//.test(g.foto)){ a.textContent=''; a.style.backgroundImage='url("'+g.foto.replace(/["\\]/g,'')+'")'; a.style.backgroundSize='cover'; a.style.backgroundPosition='center'; } }
+  /* giriş yapılmamışsa aynı kart: gri avatar, "Giriş yapılmadı", Google ile devam et */
+  function girisKarti(){ var e=function(s){ return String(s||'').replace(/[<>&"]/g,''); };
+    var m=document.createElement('div'); m.id='gKart'; m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(5,10,25,.55);display:flex;align-items:flex-end;justify-content:center';
+    m.innerHTML='<div style="width:100%;max-width:520px;background:#eef2f8;color:#1f2430;border-radius:26px 26px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom,0px));font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;transform:translateY(100%);transition:transform .28s ease">'+
+      '<div style="text-align:right"><button id="gKX" style="background:none;border:0;color:#0b57d0;font-size:17px;font-weight:700;padding:6px 4px">Bitti</button></div>'+
+      '<div style="background:#fff;border-radius:22px;padding:16px">'+
+        '<div style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:50%;flex:none;background:#dfe3ea;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="#9aa0a6"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg></div>'+
+        '<div style="min-width:0"><div style="font-size:19px;font-weight:700">'+e(nm||'Misafir')+'</div><div style="font-size:14px;color:#5f6368">Google ile giriş yapılmadı</div></div></div>'+
+        '<div style="margin-top:12px;font-size:14px;color:#3c4043;line-height:1.4">Google ile giriş yap: telefon değişse de ismin ve puanın kaybolmaz.</div>'+
+        '<div id="gKB" style="margin-top:12px;display:flex;flex-direction:column;align-items:center"></div></div>'+
+      '<div style="background:#fff;border-radius:22px;margin-top:10px;overflow:hidden"><button id="gKA" style="display:block;width:100%;text-align:left;background:none;border:0;padding:15px 16px;font-size:15.5px;color:#1f2430">✏️ Oyundaki adını değiştir</button></div>'+
+      '<div style="text-align:center;font-size:12.5px;color:#5f6368;margin-top:12px"><a href="/gizlilik" style="color:#0b57d0">Gizlilik</a></div></div>';
+    document.body.appendChild(m); var k=m.firstChild; requestAnimationFrame(function(){ k.style.transform='translateY(0)'; });
+    var kapat=function(){ k.style.transform='translateY(100%)'; setTimeout(function(){ m.remove(); },280); };
+    m.onclick=function(ev){ if(ev.target===m) kapat(); }; document.getElementById('gKX').onclick=kapat; document.getElementById('gKA').onclick=function(){ m.remove(); openModal(); };
+    if(window.AO_ISIM&&AO_ISIM.googleButon) AO_ISIM.googleButon(document.getElementById('gKB'),function(){ location.reload(); },null,true,true); }
+  function hesapKarti(){ var g=gProfil(); if(!g){ girisKarti(); return; } var e=function(s){ return String(s||'').replace(/[<>&"]/g,''); };
+    var m=document.createElement('div'); m.id='gKart'; m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(5,10,25,.55);display:flex;align-items:flex-end;justify-content:center';
+    m.innerHTML='<div style="width:100%;max-width:520px;background:#eef2f8;color:#1f2430;border-radius:26px 26px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom,0px));font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;transform:translateY(100%);transition:transform .28s ease">'+
+      '<div style="text-align:right"><button id="gKX" style="background:none;border:0;color:#0b57d0;font-size:17px;font-weight:700;padding:6px 4px">Bitti</button></div>'+
+      '<div style="background:#fff;border-radius:22px;padding:16px">'+
+        '<div style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:50%;flex:none;background:#ccd '+(g.foto?'url(&quot;'+e(g.foto)+'&quot;) center/cover':'')+';display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff">'+(g.foto?'':e((g.ad||nm||'?').charAt(0)))+'</div>'+
+        '<div style="min-width:0"><div style="font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(g.ad||nm)+'</div><div style="font-size:14px;color:#5f6368;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(g.ep)+'</div></div></div>'+
+        '<a href="https://myaccount.google.com/" target="_blank" rel="noopener" style="display:block;margin-top:12px;background:#e9eef6;border-radius:999px;padding:11px 14px;text-align:center;font-weight:700;font-size:15px;color:#1f2430;text-decoration:none"><svg width="22" height="22" viewBox="0 0 48 48" style="vertical-align:-5px;margin-right:8px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google Hesabını yönet</a>'+
+        '<div style="margin-top:8px;text-align:center;font-size:13.5px;color:#188038;font-weight:700">✅ Aile Oyunları hesabına bağlı</div></div>'+
+      '<div style="background:#fff;border-radius:22px;margin-top:10px;overflow:hidden">'+
+        '<div style="padding:15px 16px;font-size:15.5px;border-bottom:1px solid #eef0f4">🎮 Oyundaki adın: <b>'+e(nm)+'</b></div>'+
+        '<button id="gKA" style="display:block;width:100%;text-align:left;background:none;border:0;padding:15px 16px;font-size:15.5px;color:#1f2430">✏️ Oyundaki adını değiştir</button></div>'+
+      '<div style="text-align:center;font-size:12.5px;color:#5f6368;margin-top:12px">Hangi telefondan Google ile girersen gir ismin ve puanın seninle gelir. <a href="/gizlilik" style="color:#0b57d0">Gizlilik</a></div></div>';
+    document.body.appendChild(m); var k=m.firstChild; requestAnimationFrame(function(){ k.style.transform='translateY(0)'; });
+    var kapat=function(){ k.style.transform='translateY(100%)'; setTimeout(function(){ m.remove(); },280); };
+    m.onclick=function(ev){ if(ev.target===m) kapat(); }; document.getElementById('gKX').onclick=kapat; document.getElementById('gKA').onclick=function(){ m.remove(); openModal(); }; }
+  $('avatar').onclick=hesapKarti; avatarGoster();
   // beceri puanı ve unvan (Acemi → Usta)
   function rankRestore(){ return window.AO_RANK ? AO_RANK.restore(nm) : Promise.resolve(); }
   function loadRank(){ if(!nm) return; rankRestore().then(function(){ return fetch('/api/rank?name='+encodeURIComponent(nm)); }).then(function(r){return r.json()}).then(function(r){ var m=r.me; if(r.rec&&window.AO_RANK) AO_RANK.save(nm,r.rec); var ov=r.overall||m; $('rankChip').textContent=ov.icon+' '+ov.name+' · ort. '+ov.pts+' puan'; window.__rank=r; if(window.nfPuan) window.nfPuan(r); }).catch(function(){}); }
@@ -599,6 +640,15 @@ body.nfm .cards{display:none!important}
   };
   var _so=showName; showName=function(){ _so(); loadRank(); };
   showName(); if(!SSg('ao_named') && !(LSg('ao_named') || (LSg('tb_name') && LSg('ao_pid')))) openModal(); /* sadece ilk kez (ya da telefonda isim yoksa) sorulur */
+  /* ismi olan ama Google'a bağlı olmayan oyuncu: Google ile giriş yapması istenir (her açılışta, bağlanana kadar) */
+  (function(){ var ad=LSg('tb_name'); if(!ad || /^misafir/i.test(ad) || SSg('ao_gsor') || !window.AO_ISIM || !AO_ISIM.googleButon) return;
+    fetch('/api/google/ayar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ad:ad,ids:AO_ISIM.ids()})}).then(function(r){return r.json();}).then(function(a){
+      if(!a||!a.id||a.bagli) return; var m=document.createElement('div'); m.className='modal'; m.id='gZorla';
+      m.innerHTML='<div class="mbox"><div class="in"><h3>🔐 Google ile giriş yap</h3><div class="hint" style="margin-bottom:10px"><b>'+ad.replace(/[<>&"]/g,'')+'</b>, puanların ve ismin kaybolmasın diye artık Google ile giriş yapman gerekiyor. Bir kere giriş yapman yeter; telefon değişse de her şey seninle gelir.</div><div id="gZB" style="display:flex;flex-direction:column;align-items:center"></div><button id="gZY" style="display:block;margin:14px auto 0;background:none;border:0;color:#c9d4ff;font-size:13px;text-decoration:underline">Google hesabım yok · şimdilik devam et</button></div></div>';
+      document.body.appendChild(m); AO_ISIM.googleButon(document.getElementById('gZB'),function(){ location.reload(); },null,true);
+      document.getElementById('gZY').onclick=function(){ SSs('ao_gsor','1'); m.remove(); };
+      setTimeout(function(){ var b=document.getElementById('gZB'); if(b&&b.style.display==='none') m.remove(); },3500); /* Google'a ulaşılamazsa kimse kapıda kalmasın */
+    }).catch(function(){}); })();
 })();
   /* ana menü kartlarının resmi: içindeki oyunların görsellerinden kolaj (oyun sayısına ve kutunun şekline göre kendini dizer) */
   (function(){

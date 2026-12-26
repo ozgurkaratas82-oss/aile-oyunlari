@@ -3237,7 +3237,8 @@ body.nfm .cards{display:none!important}
   <input class="inp" id="nameInp" maxlength="20" placeholder="Ad\u0131n" autocomplete="off" autocapitalize="words">
   <button class="play g" id="nameOk">\u2713 ONAYLA</button>
   <div class="hint" style="margin-top:10px;font-size:12px">\u0130stersen kutuya dokunup de\u011Fi\u015Ftirebilirsin.</div>
-  <div id="nameG" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)"><div class="hint" style="font-size:12.5px;margin-bottom:6px">Daha \xF6nce Google ile giri\u015F yapt\u0131ysan: ismin ve puan\u0131n gelsin</div><div id="nameGB" style="display:flex;flex-direction:column;align-items:center"></div></div>
+  <div id="nameG" style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)"><div class="hint" id="nameGT" style="font-size:12.5px;margin-bottom:6px">Daha \xF6nce Google ile giri\u015F yapt\u0131ysan: ismin ve puan\u0131n gelsin</div><div id="nameGB" style="display:flex;flex-direction:column;align-items:center"></div>
+    <button id="nameMis" style="display:none;margin:12px auto 0;background:none;border:0;color:#c9d4ff;font-size:13px;text-decoration:underline">Google hesab\u0131m yok \xB7 misafir olarak oyna</button></div>
 </div></div></div>
 
 <script>
@@ -3302,7 +3303,11 @@ body.nfm .cards{display:none!important}
   function showName(){ $('whoName').textContent=nm||'Ad\u0131n\u0131 gir'; $('avatar').textContent=nm?nm.charAt(0).toLocaleUpperCase('tr'):'?'; }
   function openModal(){
     var inp=$('nameInp'); inp.value=nm; $('nameModal').classList.remove('hidden');
-    if(window.AO_ISIM&&AO_ISIM.googleButon){ AO_ISIM.googleButon($('nameGB'),function(r){ location.reload(); }); setTimeout(function(){ if($('nameGB').style.display==='none') $('nameG').style.display='none'; },2500); } else $('nameG').style.display='none';
+    /* ilk a\xE7\u0131l\u0131\u015F (telefonda isim yok): Google ile giri\u015F zorunlu; Google hesab\u0131 olmayan misafir olarak oynar (puan\u0131 kaydedilmez) */
+    var yeni=!LSg('tb_name'), acil=function(){ $('nameOk').style.display=''; $('nameMis').style.display='none'; $('nameG').style.display='none'; };
+    if(yeni){ $('nameOk').style.display='none'; $('nameMis').style.display='block'; $('nameGT').innerHTML='<b>Ad\u0131n\u0131 yaz, sonra Google ile giri\u015F yap.</b><br>Telefon de\u011Fi\u015Fse de ismin ve puan\u0131n kaybolmaz.'; $('nameG').style.borderTop='0'; }
+    $('nameMis').onclick=function(){ nm='Misafir'; LSs('tb_name',nm); SSs('ao_named','1'); LSs('ao_named','1'); showName(); $('nameModal').classList.add('hidden'); };
+    if(window.AO_ISIM&&AO_ISIM.googleButon){ AO_ISIM.googleButon($('nameGB'),function(r){ location.reload(); },function(){ return $('nameInp').value; },yeni); setTimeout(function(){ if($('nameGB').style.display==='none'){ $('nameG').style.display='none'; if(yeni) acil(); } },3000); } else acil(); /* Google'a ula\u015F\u0131lamazsa kimse kap\u0131da kalmas\u0131n: eski ONAYLA d\xFC\u011Fmesi d\xF6ner */
     if(!nm){ $('nameHint').textContent='Ad\u0131n aran\u0131yor\u2026';
       fetch('/api/whoami').then(function(r){return r.json()}).then(function(r){
         if(r&&r.name&&!inp.value){ inp.value=r.name; $('nameHint').textContent='Telefonundan ad\u0131n\u0131 bulduk. Do\u011Fru mu?'; }
@@ -3312,7 +3317,43 @@ body.nfm .cards{display:none!important}
   }
   $('nameOk').onclick=function(){ var v=$('nameInp').value.trim(); if(!v){ $('nameInp').focus(); return; } nm=v.slice(0,20); LSs('tb_name',nm); SSs('ao_named','1'); LSs('ao_named','1'); showName(); $('nameModal').classList.add('hidden'); };
   $('nameInp').addEventListener('keydown',function(e){ if(e.key==='Enter') $('nameOk').click(); });
-  $('avatar').onclick=$('pname').onclick=openModal;
+  $('pname').onclick=openModal;
+  /* Google hesap kart\u0131: avatara dokununca alttan a\xE7\u0131l\u0131r (foto\u011Fraf, ad, e-posta yaln\u0131z bu telefonda tutulur) */
+  function gProfil(){ try{ return JSON.parse(LSg('ao_gprofil')||'null'); }catch(e){ return null; } }
+  function avatarGoster(){ var g=gProfil(), a=$('avatar'); if(g&&g.foto&&/^https:\\/\\//.test(g.foto)){ a.textContent=''; a.style.backgroundImage='url("'+g.foto.replace(/["\\\\]/g,'')+'")'; a.style.backgroundSize='cover'; a.style.backgroundPosition='center'; } }
+  /* giri\u015F yap\u0131lmam\u0131\u015Fsa ayn\u0131 kart: gri avatar, "Giri\u015F yap\u0131lmad\u0131", Google ile devam et */
+  function girisKarti(){ var e=function(s){ return String(s||'').replace(/[<>&"]/g,''); };
+    var m=document.createElement('div'); m.id='gKart'; m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(5,10,25,.55);display:flex;align-items:flex-end;justify-content:center';
+    m.innerHTML='<div style="width:100%;max-width:520px;background:#eef2f8;color:#1f2430;border-radius:26px 26px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom,0px));font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;transform:translateY(100%);transition:transform .28s ease">'+
+      '<div style="text-align:right"><button id="gKX" style="background:none;border:0;color:#0b57d0;font-size:17px;font-weight:700;padding:6px 4px">Bitti</button></div>'+
+      '<div style="background:#fff;border-radius:22px;padding:16px">'+
+        '<div style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:50%;flex:none;background:#dfe3ea;display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="#9aa0a6"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg></div>'+
+        '<div style="min-width:0"><div style="font-size:19px;font-weight:700">'+e(nm||'Misafir')+'</div><div style="font-size:14px;color:#5f6368">Google ile giri\u015F yap\u0131lmad\u0131</div></div></div>'+
+        '<div style="margin-top:12px;font-size:14px;color:#3c4043;line-height:1.4">Google ile giri\u015F yap: telefon de\u011Fi\u015Fse de ismin ve puan\u0131n kaybolmaz.</div>'+
+        '<div id="gKB" style="margin-top:12px;display:flex;flex-direction:column;align-items:center"></div></div>'+
+      '<div style="background:#fff;border-radius:22px;margin-top:10px;overflow:hidden"><button id="gKA" style="display:block;width:100%;text-align:left;background:none;border:0;padding:15px 16px;font-size:15.5px;color:#1f2430">\u270F\uFE0F Oyundaki ad\u0131n\u0131 de\u011Fi\u015Ftir</button></div>'+
+      '<div style="text-align:center;font-size:12.5px;color:#5f6368;margin-top:12px"><a href="/gizlilik" style="color:#0b57d0">Gizlilik</a></div></div>';
+    document.body.appendChild(m); var k=m.firstChild; requestAnimationFrame(function(){ k.style.transform='translateY(0)'; });
+    var kapat=function(){ k.style.transform='translateY(100%)'; setTimeout(function(){ m.remove(); },280); };
+    m.onclick=function(ev){ if(ev.target===m) kapat(); }; document.getElementById('gKX').onclick=kapat; document.getElementById('gKA').onclick=function(){ m.remove(); openModal(); };
+    if(window.AO_ISIM&&AO_ISIM.googleButon) AO_ISIM.googleButon(document.getElementById('gKB'),function(){ location.reload(); },null,true,true); }
+  function hesapKarti(){ var g=gProfil(); if(!g){ girisKarti(); return; } var e=function(s){ return String(s||'').replace(/[<>&"]/g,''); };
+    var m=document.createElement('div'); m.id='gKart'; m.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(5,10,25,.55);display:flex;align-items:flex-end;justify-content:center';
+    m.innerHTML='<div style="width:100%;max-width:520px;background:#eef2f8;color:#1f2430;border-radius:26px 26px 0 0;padding:14px 16px calc(22px + env(safe-area-inset-bottom,0px));font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;transform:translateY(100%);transition:transform .28s ease">'+
+      '<div style="text-align:right"><button id="gKX" style="background:none;border:0;color:#0b57d0;font-size:17px;font-weight:700;padding:6px 4px">Bitti</button></div>'+
+      '<div style="background:#fff;border-radius:22px;padding:16px">'+
+        '<div style="display:flex;align-items:center;gap:14px"><div style="width:58px;height:58px;border-radius:50%;flex:none;background:#ccd '+(g.foto?'url(&quot;'+e(g.foto)+'&quot;) center/cover':'')+';display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff">'+(g.foto?'':e((g.ad||nm||'?').charAt(0)))+'</div>'+
+        '<div style="min-width:0"><div style="font-size:19px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(g.ad||nm)+'</div><div style="font-size:14px;color:#5f6368;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(g.ep)+'</div></div></div>'+
+        '<a href="https://myaccount.google.com/" target="_blank" rel="noopener" style="display:block;margin-top:12px;background:#e9eef6;border-radius:999px;padding:11px 14px;text-align:center;font-weight:700;font-size:15px;color:#1f2430;text-decoration:none"><svg width="22" height="22" viewBox="0 0 48 48" style="vertical-align:-5px;margin-right:8px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google Hesab\u0131n\u0131 y\xF6net</a>'+
+        '<div style="margin-top:8px;text-align:center;font-size:13.5px;color:#188038;font-weight:700">\u2705 Aile Oyunlar\u0131 hesab\u0131na ba\u011Fl\u0131</div></div>'+
+      '<div style="background:#fff;border-radius:22px;margin-top:10px;overflow:hidden">'+
+        '<div style="padding:15px 16px;font-size:15.5px;border-bottom:1px solid #eef0f4">\u{1F3AE} Oyundaki ad\u0131n: <b>'+e(nm)+'</b></div>'+
+        '<button id="gKA" style="display:block;width:100%;text-align:left;background:none;border:0;padding:15px 16px;font-size:15.5px;color:#1f2430">\u270F\uFE0F Oyundaki ad\u0131n\u0131 de\u011Fi\u015Ftir</button></div>'+
+      '<div style="text-align:center;font-size:12.5px;color:#5f6368;margin-top:12px">Hangi telefondan Google ile girersen gir ismin ve puan\u0131n seninle gelir. <a href="/gizlilik" style="color:#0b57d0">Gizlilik</a></div></div>';
+    document.body.appendChild(m); var k=m.firstChild; requestAnimationFrame(function(){ k.style.transform='translateY(0)'; });
+    var kapat=function(){ k.style.transform='translateY(100%)'; setTimeout(function(){ m.remove(); },280); };
+    m.onclick=function(ev){ if(ev.target===m) kapat(); }; document.getElementById('gKX').onclick=kapat; document.getElementById('gKA').onclick=function(){ m.remove(); openModal(); }; }
+  $('avatar').onclick=hesapKarti; avatarGoster();
   // beceri puan\u0131 ve unvan (Acemi \u2192 Usta)
   function rankRestore(){ return window.AO_RANK ? AO_RANK.restore(nm) : Promise.resolve(); }
   function loadRank(){ if(!nm) return; rankRestore().then(function(){ return fetch('/api/rank?name='+encodeURIComponent(nm)); }).then(function(r){return r.json()}).then(function(r){ var m=r.me; if(r.rec&&window.AO_RANK) AO_RANK.save(nm,r.rec); var ov=r.overall||m; $('rankChip').textContent=ov.icon+' '+ov.name+' \xB7 ort. '+ov.pts+' puan'; window.__rank=r; if(window.nfPuan) window.nfPuan(r); }).catch(function(){}); }
@@ -3336,6 +3377,15 @@ body.nfm .cards{display:none!important}
   };
   var _so=showName; showName=function(){ _so(); loadRank(); };
   showName(); if(!SSg('ao_named') && !(LSg('ao_named') || (LSg('tb_name') && LSg('ao_pid')))) openModal(); /* sadece ilk kez (ya da telefonda isim yoksa) sorulur */
+  /* ismi olan ama Google'a ba\u011Fl\u0131 olmayan oyuncu: Google ile giri\u015F yapmas\u0131 istenir (her a\xE7\u0131l\u0131\u015Fta, ba\u011Flanana kadar) */
+  (function(){ var ad=LSg('tb_name'); if(!ad || /^misafir/i.test(ad) || SSg('ao_gsor') || !window.AO_ISIM || !AO_ISIM.googleButon) return;
+    fetch('/api/google/ayar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ad:ad,ids:AO_ISIM.ids()})}).then(function(r){return r.json();}).then(function(a){
+      if(!a||!a.id||a.bagli) return; var m=document.createElement('div'); m.className='modal'; m.id='gZorla';
+      m.innerHTML='<div class="mbox"><div class="in"><h3>\u{1F510} Google ile giri\u015F yap</h3><div class="hint" style="margin-bottom:10px"><b>'+ad.replace(/[<>&"]/g,'')+'</b>, puanlar\u0131n ve ismin kaybolmas\u0131n diye art\u0131k Google ile giri\u015F yapman gerekiyor. Bir kere giri\u015F yapman yeter; telefon de\u011Fi\u015Fse de her \u015Fey seninle gelir.</div><div id="gZB" style="display:flex;flex-direction:column;align-items:center"></div><button id="gZY" style="display:block;margin:14px auto 0;background:none;border:0;color:#c9d4ff;font-size:13px;text-decoration:underline">Google hesab\u0131m yok \xB7 \u015Fimdilik devam et</button></div></div>';
+      document.body.appendChild(m); AO_ISIM.googleButon(document.getElementById('gZB'),function(){ location.reload(); },null,true);
+      document.getElementById('gZY').onclick=function(){ SSs('ao_gsor','1'); m.remove(); };
+      setTimeout(function(){ var b=document.getElementById('gZB'); if(b&&b.style.display==='none') m.remove(); },3500); /* Google'a ula\u015F\u0131lamazsa kimse kap\u0131da kalmas\u0131n */
+    }).catch(function(){}); })();
 })();
   /* ana men\xFC kartlar\u0131n\u0131n resmi: i\xE7indeki oyunlar\u0131n g\xF6rsellerinden kolaj (oyun say\u0131s\u0131na ve kutunun \u015Fekline g\xF6re kendini dizer) */
   (function(){
@@ -15001,7 +15051,7 @@ a{color:#8fd3ff}
 <li><b>Oyunda g\xF6r\xFCnen ad\u0131n:</b> Oyunlarda ve puan tablolar\u0131nda g\xF6r\xFCnmesi i\xE7in kendi yazd\u0131\u011F\u0131n ad.</li>
 <li><b>Puanlar\u0131n ve oyun ilerlemen:</b> Unvan, puan tablosu ve haftal\u0131k s\u0131ralama i\xE7in.</li>
 <li><b>Rastgele cihaz kimli\u011Fi:</b> Telefonun ilk a\xE7\u0131l\u0131\u015Fta kendine rastgele bir kimlik olu\u015Fturur. Ad\u0131n\u0131n ba\u015Fka biri taraf\u0131ndan kullan\u0131lmas\u0131n\u0131 \xF6nlemek i\xE7in kullan\u0131l\u0131r. Telefon numaran, rehberin ya da telefonundaki ba\u015Fka bir bilgi al\u0131nmaz.</li>
-<li><b>Google ile giri\u015F yaparsan:</b> Yaln\u0131z Google'\u0131n verdi\u011Fi hesap kimlik numaras\u0131 saklan\u0131r; b\xF6ylece ba\u015Fka bir cihazdan girdi\u011Finde ad\u0131n ve puan\u0131n seninle gelir. E-posta adresin ve foto\u011Fraf\u0131n saklanmaz, kimseye g\xF6sterilmez.</li>
+<li><b>Google ile giri\u015F yaparsan:</b> Yaln\u0131z Google'\u0131n verdi\u011Fi hesap kimlik numaras\u0131 saklan\u0131r; b\xF6ylece ba\u015Fka bir cihazdan girdi\u011Finde ad\u0131n ve puan\u0131n seninle gelir. E-posta adresin ve foto\u011Fraf\u0131n sunucuda saklanmaz, kimseye g\xF6sterilmez; yaln\u0131z kendi telefonundaki hesap kart\u0131nda g\xF6r\xFCn\xFCr.</li>
 <li><b>Hata kay\u0131tlar\u0131:</b> Oyunda bir hata olursa, d\xFCzeltebilmemiz i\xE7in hatan\u0131n ne oldu\u011Fu, hangi oyunda oldu\u011Fu, oyundaki ad\u0131n ve telefonun t\xFCr\xFC (\xF6rne\u011Fin "iPhone iOS 18") 7 g\xFCn saklan\u0131r.</li>
 <li><b>G\xF6nderdi\u011Fin geri bildirimler:</b> Ayarlar b\xF6l\xFCm\xFCnden yazd\u0131\u011F\u0131n mesajlar, cevap verebilmemiz i\xE7in saklan\u0131r.</li>
 </ul>
@@ -17920,18 +17970,32 @@ window.AO_ISIM = (function () {
   function start() { ids(); check(LS.g('tb_name')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   /* Google ile giri\u015F: d\xFC\u011Fme yaln\u0131z ki\u015Fi isterse g\xF6r\xFCn\xFCr (kendili\u011Finden a\xE7\u0131lan pencere yok) */
-  function googleButon(el, bitti) { if (!el) return; fetch('/api/google/ayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: LS.g('tb_name') || '', ids: ids() }) }).then(function (r) { return r.json(); }).then(function (a) {
+  function googleButon(el, bitti, adAl, tek, herZaman) { if (!el) return; fetch('/api/google/ayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: LS.g('tb_name') || '', ids: ids() }) }).then(function (r) { return r.json(); }).then(function (a) {
       if (!a || !a.id) { el.style.display = 'none'; return; }
-      if (a.bagli) { el.innerHTML = '<div style="font-weight:800;color:#2f8f4e">\u2705 Google hesab\u0131nla ba\u011Fl\u0131. Hangi telefondan girersen gir ismin ve puan\u0131n seninle gelir.</div>'; return; }
-      var yukle = function (cb) { if (window.google && google.accounts && google.accounts.id) return cb(); var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = cb; s.onerror = function () { el.innerHTML = '<small>Google\\'a \u015Fu an ula\u015F\u0131lam\u0131yor.</small>'; }; document.head.appendChild(s); };
+      if (a.bagli && !herZaman) { el.innerHTML = '<div style="font-weight:800;color:#2f8f4e">\u2705 Google hesab\u0131nla ba\u011Fl\u0131. Hangi telefondan girersen gir ismin ve puan\u0131n seninle gelir.</div>'; return; }
+      var yukle = function (cb) { if (window.google && google.accounts && google.accounts.id) return cb(); var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = cb; s.onerror = function () { el.style.display = 'none'; }; document.head.appendChild(s); };
       yukle(function () { try {
-        google.accounts.id.initialize({ client_id: a.id, auto_select: false, cancel_on_tap_outside: true, callback: function (c) {
-          var msg = el.querySelector('.gMsg'); if (msg) { msg.style.color = '#5a6b7d'; msg.textContent = '\u23F3 Giri\u015F yap\u0131l\u0131yor\u2026'; }
-          api('google', { credential: c && c.credential, ad: LS.g('tb_name') || '' }).then(function (r) {
-            if (r && r.ok) { setRaw('tb_name', r.ad); setRaw('ao_named', '1'); lastChecked = r.ad; rm(); if (msg) { msg.style.color = '#2f8f4e'; msg.textContent = r.geri ? '\u2705 Ho\u015F geldin ' + r.ad + '! \u0130smin ve puan\u0131n geldi.' : '\u2705 Google hesab\u0131nla ba\u011Fland\u0131.'; } setTimeout(function () { if (bitti) bitti(r); else location.reload(); }, 900); }
-            else if (msg) { msg.style.color = '#c8102e'; msg.textContent = (r && r.error) || 'Giri\u015F yap\u0131lamad\u0131.'; } }); } });
-        var kutu = document.createElement('div'); el.innerHTML = ''; el.appendChild(kutu); var m = document.createElement('div'); m.className = 'gMsg'; m.style.cssText = 'font-weight:800;font-size:13px;margin-top:6px;min-height:16px'; el.appendChild(m);
-        google.accounts.id.renderButton(kutu, { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', locale: 'tr', width: Math.min(300, (el.clientWidth || 300)) });
+        var kutu = document.createElement('div'); el.innerHTML = ''; el.appendChild(kutu); var msg = document.createElement('div'); msg.className = 'gMsg'; msg.style.cssText = 'font-weight:800;font-size:13px;margin-top:6px;min-height:16px;text-align:center'; el.appendChild(msg);
+        var gonder = function (veri, profil) { msg.style.color = '#5a6b7d'; msg.textContent = '\u23F3 Giri\u015F yap\u0131l\u0131yor\u2026';
+          if (profil) setRaw('ao_gprofil', JSON.stringify(profil)); /* hesap kart\u0131 i\xE7in yaln\u0131z bu telefonda tutulur, sunucuya g\xF6nderilmez */
+          veri.ad = (adAl && String(adAl() || '').trim()) || LS.g('tb_name') || '';
+          api('google', veri).then(function (r) {
+            if (r && r.ok) { setRaw('tb_name', r.ad); setRaw('ao_named', '1'); lastChecked = r.ad; rm(); msg.style.color = '#2f8f4e'; msg.textContent = r.geri ? '\u2705 Ho\u015F geldin ' + r.ad + '! \u0130smin ve puan\u0131n geldi.' : '\u2705 Google hesab\u0131nla ba\u011Fland\u0131.'; setTimeout(function () { if (bitti) bitti(r); else location.reload(); }, 900); }
+            else { msg.style.color = '#c8102e'; msg.textContent = (r && r.error) || 'Giri\u015F yap\u0131lamad\u0131.'; } }); };
+        /* Google'\u0131n alttan a\xE7\u0131lan hesap kart\u0131 (telefon izin verirse) */
+        google.accounts.id.initialize({ client_id: a.id, auto_select: false, cancel_on_tap_outside: true, context: 'signin', callback: function (c) {
+          var pr = null; try { var pl = JSON.parse(decodeURIComponent(escape(atob(String(c.credential).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); pr = { ad: pl.name || '', ep: pl.email || '', foto: pl.picture || '' }; } catch (e) {}
+          gonder({ credential: c && c.credential }, pr); } });
+        /* bizim d\xFC\u011Fmemiz: gri yuvarlak, renkli G simgesi; dokununca Google'\u0131n "Hesap se\xE7in" listesi a\xE7\u0131l\u0131r */
+        var b = document.createElement('button'); b.type = 'button';
+        b.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:320px;border:0;border-radius:999px;background:#e9eef6;color:#1f1f1f;padding:13px 18px;font:700 16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer';
+        b.innerHTML = '<svg width="22" height="22" viewBox="0 0 48 48" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Google ile devam et</span>'; kutu.appendChild(b);
+        var tc = google.accounts.oauth2.initTokenClient({ client_id: a.id, scope: 'openid email profile', prompt: 'select_account', callback: function (t) {
+          if (!t || !t.access_token) { msg.style.color = '#c8102e'; msg.textContent = 'Giri\u015F iptal edildi.'; return; }
+          fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + t.access_token } }).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (u) {
+            gonder({ access_token: t.access_token }, u ? { ad: u.name || '', ep: u.email || '', foto: u.picture || '' } : null); }); } });
+        b.onclick = function () { msg.textContent = ''; try { tc.requestAccessToken(); } catch (e) { msg.style.color = '#c8102e'; msg.textContent = 'Google a\xE7\u0131lamad\u0131, tekrar dene.'; } };
+        if (tek) try { google.accounts.id.prompt(); } catch (e) {}
       } catch (e) { el.style.display = 'none'; } }); }).catch(function () { el.style.display = 'none'; }); }
   return { googleButon: googleButon, bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
 })();
@@ -19863,14 +19927,16 @@ var server = http.createServer(async (req, res) => {
     if (p === "/api/isim/google") {
       const cid = String(process.env.GOOGLE_CLIENT_ID || "").trim();
       if (!cid) return json(res, 200, { error: "Google ile giri\u015F hen\xFCz a\xE7\u0131lmad\u0131." });
+      const TI = process.env.GOOGLE_TOKENINFO_URL || "https://oauth2.googleapis.com/tokeninfo", erisim = !b.credential && b.access_token;
       let tk = null;
       try {
-        const r = await fetch((process.env.GOOGLE_TOKENINFO_URL || "https://oauth2.googleapis.com/tokeninfo") + "?id_token=" + encodeURIComponent(String(b.credential || "").slice(0, 4e3)));
+        const r = await fetch(TI + (erisim ? "?access_token=" + encodeURIComponent(String(b.access_token).slice(0, 4e3)) : "?id_token=" + encodeURIComponent(String(b.credential || "").slice(0, 4e3))));
         tk = await r.json();
       } catch (e) {
         return json(res, 200, { error: "Google'a ula\u015F\u0131lamad\u0131, tekrar dene." });
       }
-      if (!tk || tk.aud !== cid || !/^(https:\/\/)?accounts\.google\.com$/.test(tk.iss || "") || !tk.sub || +tk.exp * 1e3 < Date.now()) return json(res, 200, { error: "Google giri\u015Fi do\u011Frulanamad\u0131." });
+      const gecerli = tk && tk.sub && (erisim ? (tk.aud === cid || tk.azp === cid) && +tk.expires_in > 0 : tk.aud === cid && /^(https:\/\/)?accounts\.google\.com$/.test(tk.iss || "") && +tk.exp * 1e3 > Date.now());
+      if (!gecerli) return json(res, 200, { error: "Google giri\u015Fi do\u011Frulanamad\u0131." });
       return json(res, 200, await NM.google(tk.sub, b.ad, b.ids));
     }
     if (p === "/api/blok/rekor") return json(res, 200, { ok: RK.blokKaydet(b.ad, b.p), rekor: RK.blokRekor() });
