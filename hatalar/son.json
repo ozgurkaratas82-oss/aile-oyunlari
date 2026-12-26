@@ -1,5 +1,18 @@
 [
   {
+    "t": 1798315449696,
+    "k": "sunucu",
+    "oyun": "sunucu",
+    "tur": "yeniden",
+    "mesaj": "Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek 188 MB.",
+    "yer": "",
+    "ad": "",
+    "cihaz": "",
+    "ekran": "",
+    "surum": "",
+    "not": ""
+  },
+  {
     "t": 1798314928341,
     "k": "tel",
     "oyun": "akide",
