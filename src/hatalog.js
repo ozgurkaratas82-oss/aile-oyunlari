@@ -8,6 +8,7 @@ const L = []; // en yeni sonda
 let AL = null; try { AL = require('./adminlog.js'); } catch (e) {}
 const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', basladi: '🔄 Sunucu yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu' };
 let bildT = 0, bekleyen = 0;
+const OAD = { okey: 'Okey', tavla: 'Tavla', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', kizma: 'Kızma Birader', akide: 'Candy Burst', seker: 'Candy Burst', solitaire: 'Solitaire', bilardo: 'Bilardo', blok: 'Blok', dama: 'Dama', mangala: 'Mangala', ana: 'Ana sayfa', sunucu: 'Sunucu' };
 const can = UP && UPT && typeof fetch === 'function';
 function up(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
 const kisa = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').slice(0, n);
@@ -24,7 +25,7 @@ function add(e, kaynak) {
   if (o && x.t - o.t < 60e3) { o.say = (o.say || 1) + 1; return; }
   son[anahtar] = x; if (Object.keys(son).length > 300) son = {};
   L.push(x); if (L.length > 500) L.shift();
-  if (AL && ONEMLI[x.tur] && x.tur !== 'basladi') { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
+  if (AL && ONEMLI[x.tur] && x.tur !== 'basladi') { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
   if (can) up(['LPUSH', KEY, JSON.stringify(x)]).then(() => up(['LTRIM', KEY, '0', '499'])).then(() => up(['EXPIRE', KEY, String(7 * 864e2)])).catch(() => {});
 }
 async function list() {

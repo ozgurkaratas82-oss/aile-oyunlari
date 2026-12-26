@@ -273,14 +273,14 @@ window.AO_ISIM = (function () {
   function api(path, body) { body.ids = ids(); return fetch('/api/isim/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
   var busy = false, lastChecked = '';
   function check(name) { name = String(name || '').trim(); if (!name || name === lastChecked || busy) return; busy = true;
-    api('al', { ad: name }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis') modal(r.ad || name); }); }
+    api('al', { ad: name }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis' || r.error === 'aktif') modal(r.ad || name, r.error === 'aktif'); }); }
   function rm() { var e = document.getElementById('aoIsimM'); if (e) e.remove(); }
-  function modal(name) { rm(); var m = document.createElement('div'); m.id = 'aoIsimM';
+  function modal(name, aktifMi) { rm(); var m = document.createElement('div'); m.id = 'aoIsimM';
     m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(5,10,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
     var esc = function (s) { return String(s).replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); };
     m.innerHTML = '<div style="max-width:360px;width:100%;box-sizing:border-box;max-height:calc(100% - 8px);overflow:auto;background:#fffdf8;color:#3b2a1d;border:3px solid #c99a3e;border-radius:18px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.5)">' +
-      '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">“' + esc(name) + '” ismi başka bir cihaza ait</h3>' +
-      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;text-align:center">Aynı isimle iki kişi oynayınca puanlar karışmasın diye her isim tek kişiye ait.</p>' +
+      '<h3 style="margin:0 0 6px;color:#7b4421;font-size:19px;text-align:center">“' + esc(name) + '” ismi ' + (aktifMi ? 'şu anda kullanımda' : 'başka bir oyuncuya ait') + '</h3>' +
+      '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.4;text-align:center">' + (aktifMi ? 'Bu isimle şu anda başka biri oyunda. Aynı anda iki kişi aynı isimle oynayamaz.' : 'Bu isim puanı olan bir oyuncuya ait, başkası kullanamaz.') + '</p>' +
       '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Diğer cihazında ana menüde unvanına dokun, orada 4 haneli kod yazar.</div>' +
       '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
       '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
@@ -300,14 +300,14 @@ window.AO_ISIM = (function () {
     document.getElementById('aoIsimB').onclick = function () { var k = document.getElementById('aoIsimK').value.trim(); if (!/^\d{4}$/.test(k)) return err('4 haneli kodu yaz.');
       api('bagla', { ad: name, kod: k }).then(function (r) { if (r && r.ok) { lastChecked = name; rm(); location.reload(); } else err((r && r.error) || 'Bağlantı hatası.'); }); };
     document.getElementById('aoIsimS').onclick = function () { var n = document.getElementById('aoIsimN').value.trim().slice(0, 20); if (!n) return err('Bir isim yaz.');
-      api('al', { ad: n }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && r.error === 'alinmis' ? '“' + n + '” de başkasına ait, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
+      api('al', { ad: n }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && (r.error === 'alinmis' || r.error === 'aktif') ? '“' + n + '” de şu anda başkasında, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
   }
   // isim herhangi bir sayfada değişince kontrol et
   var t = null;
   try { Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && k === 'tb_name') { clearTimeout(t); t = setTimeout(function () { check(v); }, 900); } }; } catch (e) {}
   function start() { ids(); check(LS.g('tb_name')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  return { check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { return r && r.ok ? r.kod : null; }); }, ids: ids };
+  return { bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
 })();
 // Yönetici bu cihazda giriş yaptıysa: oyundayken sol kenarda 🛠️ düğmesi (panel oyunun üstünde açılır, oyun sürer) + yeni olay bildirimleri.
 (function () {

@@ -32,7 +32,9 @@ function level(pts) { let L = LEVELS[0], i = 0; LEVELS.forEach((l, j) => { if (p
 function gs(r, game) { return r && game && r.g && r.g[game] ? r.g[game] : r; }
 function info(name, game) { const r = fix(P[key(name)]); const x = gs(r, game); const pts = x ? x.pts : 0; return Object.assign({ pts, win: x ? x.win : 0, lose: x ? x.lose : 0, game: game || null }, level(pts)); }
 function badge(name, game) { if (!key(name)) return null; const i = info(name, game); return { lv: i.name, ic: i.icon, pts: i.pts }; }
-function win(name, game, pts) { const r = rec(name); if (!r) return; const x = r.g[game] || r.g.okey; x.pts += pts; x.win++; fix(r); save(); }
+let onWin = null; // isim sistemi bağlar: puan kazanan isim belli puanı geçince sahibine bağlansın
+function toplam(name) { const r = fix(P[key(name)]); if (!r || !r.g) return 0; return Object.values(r.g).reduce((a, x) => a + ((x && x.pts) || 0), 0); }
+function win(name, game, pts) { const r = rec(name); if (!r) return; const x = r.g[game] || r.g.okey; x.pts += pts; x.win++; fix(r); save(); if (onWin) try { onWin(name); } catch (e) {} }
 function lose(name, game) { const r = rec(name); if (!r) return; (r.g[game] || r.g.okey).lose++; fix(r); save(); }
 // pes eden: kaybetmiş sayılır ve o oyunun beceri puanı düşer
 function penalty(name, pts, game) { const r = rec(name); if (!r) return; const x = r.g[game] || r.g.okey; x.lose++; x.pts = Math.max(0, x.pts - pts); fix(r); save(); }
@@ -65,4 +67,4 @@ function blokListe(ad, p) { ad = String(ad || '').trim().slice(0, 30); p = Math.
 function blokRekor() { return BR; }
 function blokKaydet(ad, p) { p = Math.floor(+p || 0); ad = String(ad || '').trim().slice(0, 30); if (!ad || p <= 0 || p > 1e7) return false; const listede = blokListe(ad, p), rek = p > BR.p; if (rek) { BR.p = p; BR.ad = ad; }
   if (!listede && !rek) return false; try { fs.writeFileSync(BFILE, JSON.stringify(BR)); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'blok-rekor', JSON.stringify(BR)]).catch(() => {}); return rek; }
-module.exports = { blokRekor, blokKaydet, adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
+module.exports = { toplam, onWinBagla: (f) => { onWin = f; }, blokRekor, blokKaydet, adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
