@@ -622,13 +622,14 @@ window.AO_PUAN = (function () {
   /* yönetici yeni sürüm yayınlayınca herkes kendiliğinden güncellenir: menüdeyken hemen, oyundayken masadan çıkınca */
   var otoT = null;
   function otoGuncelle(zorla) { var onceki = 0; try { onceki = +sessionStorage.getItem('ao_oto') || 0; } catch (e) {}
-    if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az önce denendi ve olmadı: eski usul sor */
     clearTimeout(otoT);
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
+    if (!oyunda) try { oyunda = !!(window.AO_OYUNDA && AO_OYUNDA()); } catch (e) {} /* tek kişilik oyunlar (Candy Burst vb.) el sürerken kendini bildirir */
     if (!oyunda && location.pathname.indexOf('/okey') === 0) { var sm = D.getElementById('startMenu'); oyunda = !!(sm && sm.classList.contains('hidden')); } /* bilgisayara karşı Okey: oyun sürerken yenilenmesin */
     if (oyunda) { var bitti = D.querySelectorAll('.aoSon, #endCard .ecS'); for (var i = 0; i < bitti.length; i++) if (bitti[i].offsetParent !== null) { oyunda = false; break; } } /* oyun bitti ekranı: güncellenebilir */
     var yaziyor = D.activeElement && /INPUT|TEXTAREA/.test(D.activeElement.tagName);
     if (!zorla && (oyunda || yaziyor || D.hidden)) { otoT = setTimeout(otoGuncelle, 3000); return; } /* oyun sürerken hiçbir şey çıkmaz; bitince ya da menüye dönünce güncellenir */
+    if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az önce denendi ve olmadı: eski usul sor (oyun dışındayken) */
     try { sessionStorage.setItem('ao_oto', Date.now()); } catch (e) {} yenile(); }
   function guncelleSor(hazir, bekle) { if (D.getElementById('aoGunM')) return; css();
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}

@@ -15861,7 +15861,7 @@ function kur(){
     if (hamleVar()) break; }
   sec(bos(function(r,c){ return B[r][c] && r >= 1; }), Bb.kafes).forEach(function(p){ B[p[0]][p[1]].kafes = true; });
   MALZ_TOP = Bb.malz; MALZ_KALAN = Bb.malz; var ilk = Math.min(Bb.malz, 2);
-  for (var m=0; m<ilk; m++){ var bas2 = {}; ZN.forEach(function(z){ z.h.slice(0, 2).forEach(function(p){ bas2[anahtar(p[0], p[1])] = 1; }); }); var ust = bos(function(r,c){ return bas2[anahtar(r,c)] && B[r][c] && !B[r][c].kafes; }); if (!ust.length) break; var p2 = ust[Math.floor(R()*ust.length)]; B[p2[0]][p2[1]].t = 7; B[p2[0]][p2[1]].sp = null; MALZ_KALAN--; }
+  for (var m=0; m<ilk; m++){ var bas2 = {}; ZN.forEach(function(z){ z.h.slice(0, 2).forEach(function(p){ bas2[anahtar(p[0], p[1])] = 1; }); }); var ust = bos(function(r,c){ return bas2[anahtar(r,c)] && B[r][c] && !B[r][c].kafes && B[r][c].t !== 7; }); if (!ust.length) break; var p2 = ust[Math.floor(R()*ust.length)]; B[p2[0]][p2[1]].t = 7; B[p2[0]][p2[1]].sp = null; MALZ_KALAN--; }
   HD = Bb.hedef.map(function(h){ var n = h.n; if (h.k==='recel') n = J.reduce(function(a, row){ return a + row.reduce(function(b, v){ return b + v; }, 0); }, 0); if (h.k==='buz') n = sayEngel('buz'); if (h.k==='cik') n = sayEngel('cik'); if (h.k==='pasta') n = pastaSay(); return { k:h.k, t:h.t, n:n, kalan:n }; });
   B.forEach(function(row){ row.forEach(function(k){ if (k) k.y = k.r - NR - 1 - (NR - k.r)*.3 - Math.random()*.6; }); });
   hudYaz(true); arkaPlan(); }
@@ -16312,7 +16312,7 @@ async function dusur(){
       if (z.e != null && i0 < z.e && j >= z.e){ var ex = H[z.e], u = (z.e - i0)*1.15; k.y = ex[0] - dA[0]*u; k.x = ex[1] - dA[1]*u; k.gz = ex; }
       else if (i0 < 0){ var s0 = H[0], u2 = -i0*1.15; k.y = s0[0] - dA[0]*u2; k.x = s0[1] - dA[1]*u2; } };
     for (var i=dolu.length-1;i>=0;i--){ var k = dolu[i], j = P[yer--], p = H[j]; if (k.r !== p[0] || k.c !== p[1]){ konum(k, k.ix, j); k.r = p[0]; k.c = p[1]; dusen.push(k); } B[p[0]][p[1]] = k; }
-    for (var n=1; yer>=0; yer--, n++){ var j2 = P[yer], p2 = H[j2], y = yeni(p2[0], p2[1], rt()); if (Bb && Bb.yagmur && oyunda && !bitti && Math.random() < .045) y.sp = Bb.yagmur === 'k' ? (Math.random() < .5 ? 'f' : 'w') : Bb.yagmur; if (MALZ_KALAN > 0 && Math.random() < .08){ y.t = 7; MALZ_KALAN--; }
+    for (var n=1; yer>=0; yer--, n++){ var j2 = P[yer], p2 = H[j2], y = yeni(p2[0], p2[1], rt()); if (Bb && Bb.yagmur && oyunda && !bitti && Math.random() < .045) y.sp = Bb.yagmur === 'k' ? (Math.random() < .5 ? 'f' : 'w') : Bb.yagmur; if (MALZ_KALAN > 0 && (Math.random() < .08 || !malzTahtada())){ y.t = 7; MALZ_KALAN--; }
       konum(y, -n, j2); B[p2[0]][p2[1]] = y; dusen.push(y); } });
   if (!dusen.length) return;
   var en = 0; dusen.forEach(function(k){ en = Math.max(en, Math.abs(k.r - k.y) + Math.abs(k.c - k.x)); });
@@ -16320,6 +16320,9 @@ async function dusur(){
   dusen.forEach(function(k){ k.sq = 1; k.gz = null; }); ses('dus');
 }
 /* f\u0131nd\u0131k s\xFCtunun en alt\u0131na inince toplan\u0131r */
+/* tahtada f\u0131nd\u0131k var m\u0131; gereken f\u0131nd\u0131k say\u0131s\u0131 tahtadakilerle bekleyenlerden fazlaysa eksik tamamlan\u0131r (f\u0131nd\u0131k hi\xE7 gelmeyip el bitmesin) */
+function malzTahtada(){ var n = 0; for (var r=0;r<NR;r++) for (var c=0;c<NC;c++){ var k = B[r] && B[r][c]; if (k && k.t===7) n++; }
+  var h = HD.filter(function(x){ return x.k==='malz'; })[0]; if (h && h.kalan > n + MALZ_KALAN) MALZ_KALAN = h.kalan - n; return n > 0; }
 async function malzemeTopla(){ var top = [], yon = (ZN[0] && ZN[0].d) || [1,0];
   ZN.forEach(function(z){ for (var i=z.h.length-1;i>=0;i--){ var p = z.h[i]; if (!oynar(p[0], p[1])) continue; var k = B[p[0]][p[1]]; if (k && k.t===7){ top.push(k); B[p[0]][p[1]] = null; } break; } });
   if (!top.length) return false;
@@ -16354,9 +16357,6 @@ function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK
   document.querySelectorAll('#bar em').forEach(function(e, i){ e.style.left = (Bb.y[i]/m*100 - (i===2 ? 5 : 0)) + '%'; e.classList.toggle('on', PUAN >= Bb.y[i]); });
   var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '\u{1F3C6} En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
   guclendiriciYaz(); }
-async function kontrol(){
-  if (hedefTamam()){ bitti = true; hudYaz(); yazi('Hedef tamam!'); await bekle(800);
-    while (KALAN > 0){ KALAN--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)];
 `;
   }
 });
@@ -16364,7 +16364,10 @@ async function kontrol(){
 // src/seker3.txt
 var require_seker3 = __commonJS({
   "src/seker3.txt"(exports2, module2) {
-    module2.exports = `      if (k){ k.sp = Math.random()<.5 ? 'h' : 'v'; k.fl = 1; FX.push({ tip:'halka', r:k.r, c:k.c, m:1, l:1, k:'#fff' }); PUAN += 300; ses('ozel'); } hudYaz(); await bekle(100); if (k) k.fl = 0; }
+    module2.exports = `async function kontrol(){
+  if (hedefTamam()){ bitti = true; hudYaz(); yazi('Hedef tamam!'); await bekle(800);
+    while (KALAN > 0){ KALAN--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)];
+      if (k){ k.sp = Math.random()<.5 ? 'h' : 'v'; k.fl = 1; FX.push({ tip:'halka', r:k.r, c:k.c, m:1, l:1, k:'#fff' }); PUAN += 300; ses('ozel'); } hudYaz(); await bekle(100); if (k) k.fl = 0; }
     for (var tur=0; tur<6; tur++){ var ozl = []; B.forEach(function(row, r){ row.forEach(function(k, c){ if (k && k.sp) ozl.push([r,c]); }); }); if (!ozl.length) break;
       KOMBO = 1; await patlat(genislet(ozl, []), [], null); for (var z=0; z<20; z++){ var runs = esles(); if (!runs.length) break; await coz(runs, null); } }
     kazan(Math.max(1, yildizSay())); }
@@ -16914,6 +16917,7 @@ function onay(t, a, f){ $('onT').textContent = t; $('onA').textContent = a; $('o
 var tostT = 0; function tost(ic, t){ var e = $('tost'); e.innerHTML = '<b>' + ic + '</b>' + t; e.classList.add('on'); clearTimeout(tostT); tostT = setTimeout(function(){ e.classList.remove('on'); }, 2600); }
 
 window.AO_SIRA_BENDE = function(){ return true; };
+window.AO_OYUNDA = function(){ return !!(oyunda && !bitti); }; /* el s\xFCrerken yeni s\xFCr\xFCm beklesin (can gitmesin); el bitince ya da haritada g\xFCncellenir */
 window.__akide = { kayb:function(L){ if(!Bb) Bb={}; Bb.L=L; kaybet(); }, fx:function(){ return FX.map(function(f){ return f.tip; }); }, bant:function(){ return [BANT.length, Bb && Bb.bant, Bb && Bb.i]; }, muz:function(){ return { ad:MUZ.ad, stil:MUZ.stil ? MUZ.stil.ses : null, durdu:MUZ.el ? MUZ.el.paused : null, ac:AC ? AC.state : null }; }, B:function(){ return B; }, E:function(){ return E; }, J:function(){ return J; }, M:function(){ return M; }, hamle:hamle, esles:esles, ipucuBul:ipucuBul, ozel:function(r,c,sp){ B[r][c].sp = sp; if (sp==='b') B[r][c].t = 6; }, durum:function(){ return { PUAN:PUAN, KALAN:KALAN, HD:HD, mesgul:mesgul, bitti:bitti, NR:NR, NC:NC, LI:LI }; }, bol:function(i){ LI = i; basla(); }, oyna:function(){ $('basB').onclick(); }, harita:haritaAc, kazan:kazan, bilgi:bolumBilgi, gun:gunAc, sir:sirAc, tost:tost };
 
 resimler();
@@ -18308,13 +18312,14 @@ window.AO_PUAN = (function () {
   /* y\xF6netici yeni s\xFCr\xFCm yay\u0131nlay\u0131nca herkes kendili\u011Finden g\xFCncellenir: men\xFCdeyken hemen, oyundayken masadan \xE7\u0131k\u0131nca */
   var otoT = null;
   function otoGuncelle(zorla) { var onceki = 0; try { onceki = +sessionStorage.getItem('ao_oto') || 0; } catch (e) {}
-    if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az \xF6nce denendi ve olmad\u0131: eski usul sor */
     clearTimeout(otoT);
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
+    if (!oyunda) try { oyunda = !!(window.AO_OYUNDA && AO_OYUNDA()); } catch (e) {} /* tek ki\u015Filik oyunlar (Candy Burst vb.) el s\xFCrerken kendini bildirir */
     if (!oyunda && location.pathname.indexOf('/okey') === 0) { var sm = D.getElementById('startMenu'); oyunda = !!(sm && sm.classList.contains('hidden')); } /* bilgisayara kar\u015F\u0131 Okey: oyun s\xFCrerken yenilenmesin */
     if (oyunda) { var bitti = D.querySelectorAll('.aoSon, #endCard .ecS'); for (var i = 0; i < bitti.length; i++) if (bitti[i].offsetParent !== null) { oyunda = false; break; } } /* oyun bitti ekran\u0131: g\xFCncellenebilir */
     var yaziyor = D.activeElement && /INPUT|TEXTAREA/.test(D.activeElement.tagName);
     if (!zorla && (oyunda || yaziyor || D.hidden)) { otoT = setTimeout(otoGuncelle, 3000); return; } /* oyun s\xFCrerken hi\xE7bir \u015Fey \xE7\u0131kmaz; bitince ya da men\xFCye d\xF6n\xFCnce g\xFCncellenir */
+    if (Date.now() - onceki < 90e3) return guncelleSor(true); /* az \xF6nce denendi ve olmad\u0131: eski usul sor (oyun d\u0131\u015F\u0131ndayken) */
     try { sessionStorage.setItem('ao_oto', Date.now()); } catch (e) {} yenile(); }
   function guncelleSor(hazir, bekle) { if (D.getElementById('aoGunM')) return; css();
     var oyunda = false; try { var mm = window.AO_MASA && AO_MASA(); oyunda = !!(mm && mm.masa); } catch (e) {}
