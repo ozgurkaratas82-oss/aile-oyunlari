@@ -1,5 +1,57 @@
 [
   {
+    "t": 1798304993556,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x812",
+    "surum": "",
+    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
+  },
+  {
+    "t": 1798304946667,
+    "k": "sunucu",
+    "oyun": "sunucu",
+    "tur": "basladi",
+    "mesaj": "Sunucu başladı (bellek 165 MB). Bu satır yayın dışında görünürse sunucu kendiliğinden yeniden başlamış demektir.",
+    "yer": "",
+    "ad": "",
+    "cihaz": "",
+    "ekran": "",
+    "surum": "",
+    "not": ""
+  },
+  {
+    "t": 1798304714633,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x812",
+    "surum": "",
+    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
+  },
+  {
+    "t": 1798303865139,
+    "k": "sunucu",
+    "oyun": "sunucu",
+    "tur": "basladi",
+    "mesaj": "Sunucu başladı (bellek 167 MB). Bu satır yayın dışında görünürse sunucu kendiliğinden yeniden başlamış demektir.",
+    "yer": "",
+    "ad": "",
+    "cihaz": "",
+    "ekran": "",
+    "surum": "",
+    "not": ""
+  },
+  {
     "t": 1798299551102,
     "k": "tel",
     "oyun": "akide",
