@@ -1,0 +1,147 @@
+diff --git a/src/fs.js b/src/fs.js
+index f10a442..f7645f8 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -41,3 +41,3 @@
+       return f0.apply(this, arguments).then(function (r) {
+-        try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
++        try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429 && r.status !== 403 /* isim/engel reddi: hata değil */) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
+         return r;
+@@ -276,3 +276,5 @@ window.AO_ISIM = (function () {
+   function check(name) { name = String(name || '').trim(); if (!name || name === lastChecked || busy) return; busy = true;
+-    api('al', { ad: name }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis' || r.error === 'aktif') modal(r.ad || name, r.error === 'aktif'); }); }
++    api('al', { ad: name, uyg: uyg() }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis' || r.error === 'aktif') modal(r.ad || name, r.error === 'aktif'); }); }
++  /* telefona kurulu uygulamadan mı açıldı (ana ekran simgesi)? */
++  function uyg() { try { return navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } }
+   function rm() { var e = document.getElementById('aoIsimM'); if (e) e.remove(); }
+@@ -303,3 +305,3 @@ window.AO_ISIM = (function () {
+     document.getElementById('aoIsimS').onclick = function () { var n = document.getElementById('aoIsimN').value.trim().slice(0, 20); if (!n) return err('Bir isim yaz.');
+-      api('al', { ad: n }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && (r.error === 'alinmis' || r.error === 'aktif') ? '“' + n + '” de şu anda başkasında, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
++      api('al', { ad: n, uyg: uyg() }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && (r.error === 'alinmis' || r.error === 'aktif') ? '“' + n + '” de şu anda başkasında, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
+   }
+diff --git a/src/fs.txt b/src/fs.txt
+index f10a442..f7645f8 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -41,3 +41,3 @@
+       return f0.apply(this, arguments).then(function (r) {
+-        try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
++        try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429 && r.status !== 403 /* isim/engel reddi: hata değil */) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
+         return r;
+@@ -276,3 +276,5 @@ window.AO_ISIM = (function () {
+   function check(name) { name = String(name || '').trim(); if (!name || name === lastChecked || busy) return; busy = true;
+-    api('al', { ad: name }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis' || r.error === 'aktif') modal(r.ad || name, r.error === 'aktif'); }); }
++    api('al', { ad: name, uyg: uyg() }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis' || r.error === 'aktif') modal(r.ad || name, r.error === 'aktif'); }); }
++  /* telefona kurulu uygulamadan mı açıldı (ana ekran simgesi)? */
++  function uyg() { try { return navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } }
+   function rm() { var e = document.getElementById('aoIsimM'); if (e) e.remove(); }
+@@ -303,3 +305,3 @@ window.AO_ISIM = (function () {
+     document.getElementById('aoIsimS').onclick = function () { var n = document.getElementById('aoIsimN').value.trim().slice(0, 20); if (!n) return err('Bir isim yaz.');
+-      api('al', { ad: n }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && (r.error === 'alinmis' || r.error === 'aktif') ? '“' + n + '” de şu anda başkasında, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
++      api('al', { ad: n, uyg: uyg() }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && (r.error === 'alinmis' || r.error === 'aktif') ? '“' + n + '” de şu anda başkasında, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
+   }
+diff --git a/src/hatalog.js b/src/hatalog.js
+index 35e12ac..c1aedfd 100644
+--- a/src/hatalog.js
++++ b/src/hatalog.js
+@@ -8,3 +8,3 @@ const L = []; // en yeni sonda
+ let AL = null; try { AL = require('./adminlog.js'); } catch (e) {}
+-const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', basladi: '🔄 Sunucu yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu' };
++const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', yeniden: '🔄 Sunucu kendiliğinden yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu' };
+ let bildT = 0, bekleyen = 0;
+@@ -27,8 +27,9 @@ function add(e, kaynak) {
+   L.push(x); if (L.length > 500) L.shift();
+-  if (AL && ONEMLI[x.tur] && x.tur !== 'basladi') { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
++  if (AL && ONEMLI[x.tur]) { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
+   if (can) up(['LPUSH', KEY, JSON.stringify(x)]).then(() => up(['LTRIM', KEY, '0', '499'])).then(() => up(['EXPIRE', KEY, String(7 * 864e2)])).catch(() => {});
+ }
++const gercek = (x) => x && x.tur !== 'basladi' && x.tur !== 'masa_silindi' && !(x.tur === 'kapandi' && x.t < 1798304940000) && !(x.tur === 'sunucu' && /durum 403/.test(x.not || '') ) && !(x.tur === 'sunucu' && /başka bir (cihaza|oyuncuya) ait|şu anda başka/.test(x.mesaj));
+ async function list() {
+-  if (can) { try { const r = await up(['LRANGE', KEY, '0', '499']); if (r && Array.isArray(r.result)) return r.result.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean).reverse(); } catch (e) {} }
+-  return L.slice();
++  if (can) { try { const r = await up(['LRANGE', KEY, '0', '499']); if (r && Array.isArray(r.result)) return r.result.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(gercek).reverse(); } catch (e) {} }
++  return L.filter(gercek);
+ }
+@@ -36,3 +37,6 @@ async function list() {
+ const mb = () => Math.round(process.memoryUsage().rss / 1048576);
+-add({ oyun: 'sunucu', tur: 'basladi', mesaj: 'Sunucu başladı (bellek ' + mb() + ' MB). Bu satır yayın dışında görünürse sunucu kendiliğinden yeniden başlamış demektir.' }, 'sunucu');
++// sunucu açılışı: yeni yayınsa (program değiştiyse) kayıt yok; aynı programla yeniden açıldıysa sunucu kendiliğinden çökmüş/yeniden başlamış demektir
++const BASLA = Date.now();
++(function () { let surum = ''; try { surum = require('crypto').createHash('sha1').update(require('fs').readFileSync(process.argv[1] || __filename)).digest('hex').slice(0, 12); } catch (e) { return; }
++  if (!can) return; up(['GETSET', KEY + '-surum', surum]).then((r) => { const once = r && r.result; if (once && once === surum) add({ oyun: 'sunucu', tur: 'yeniden', mesaj: 'Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek ' + mb() + ' MB.' }, 'sunucu'); }).catch(() => {}); })();
+ let uyarildi = 0;
+@@ -41,3 +45,3 @@ process.on('uncaughtException', (err) => { try { add({ oyun: 'sunucu', tur: 'cok
+ process.on('unhandledRejection', (err) => { try { add({ oyun: 'sunucu', tur: 'soz', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} });
+-function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && x.tur !== 'masa_silindi').map((x) => x.t); }
++function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && gercek(x)).map((x) => x.t); }
+ module.exports = { add, list, zamanlar };
+diff --git a/src/names.js b/src/names.js
+index 5337a4f..da99e54 100644
+--- a/src/names.js
++++ b/src/names.js
+@@ -2,3 +2,3 @@
+ // 40 puanı geçen isim kendiliğinden onu kazanan cihaza bağlanır; kodla bağlanan isim de sahibinde kalır.
+-// Sahibi 60 gün oynamazsa isim serbest kalır. Cihaz kimlikleri telefonda gizli tutulur, kimseye gösterilmez.
++// Uygulamadan girenin ve kodla bağlananın ismi kalıcıdır; yalnız Safari'den giren 60 gün oynamazsa isim serbest kalır. Cihaz kimlikleri telefonda gizli tutulur, kimseye gösterilmez.
+ // Kayıt Upstash'te kalıcı (anahtar: aile-isim). Kod ve cihaz kimlikleri kimseye gösterilmez; kodu yalnız sahibi görür.
+@@ -17,4 +17,4 @@ let puan = () => 0, sonIds = () => []; // sunucu bağlar: ismin toplam puanı; b
+ const SINIR = 40, BOS_GUN = 60 * 864e5;
+-const korumali = (r) => !!r && (r.kodlu || puan(r.ad) >= SINIR);
+-function eskidiMi(k) { const r = R[k]; if (r && Date.now() - (r.son || r.t || 0) > BOS_GUN) { delete R[k]; save(); return true; } return false; }
++const korumali = (r) => !!r && (r.kodlu || r.uyg || puan(r.ad) >= SINIR); /* kodla bağlı, uygulamadan giren ya da 40+ puanlı */
++function eskidiMi(k) { const r = R[k]; if (r && !r.uyg && !r.kodlu && Date.now() - (r.son || r.t || 0) > BOS_GUN) { /* uygulamadan girenin ve kodla bağlananın ismi hiç silinmez; yalnız Safari'den girenin ismi 60 gün oynamazsa serbest kalır */ delete R[k]; save(); return true; } return false; }
+ function gordum(r) { if (Date.now() - (r.son || 0) > 864e5) { r.son = Date.now(); save(); } }
+@@ -23,2 +23,3 @@ const gecis = ready.then(() => { let ch = false; const yedek = JSON.stringify(R)
+   for (const k of Object.keys(R)) { const r = R[k]; if (!r.son) { r.son = Date.now(); ch = true; } if (!r.kodlu && (r.ids || []).length > 2) { r.kodlu = true; ch = true; } } /* tek cihazlık kayıtlar silinmez: puanı 40'ı geçenler korunur, geçmeyenler serbest sayılır */
++  for (const ad of ['Güven', 'Özkan']) { const r = R[key(ad)]; if (r && !r.kodlu) { r.kodlu = true; r.son = Date.now(); ch = true; } } /* yöneticinin isteğiyle bu isimler sahiplerine geri bağlandı */
+   if (ch && useUp()) { up(['SETNX', KEY + '-yedek', yedek]).catch(() => {}); save(); } });
+@@ -30,3 +31,3 @@ function clean_ids(ids) { return [...new Set((Array.isArray(ids) ? ids : [ids]).
+ // ismi al (ilk kez) ya da sahibi olduğunu doğrula
+-async function al(ad, ids) {
++async function al(ad, ids, uyg) {
+   await gecis; ad = String(ad || '').trim().slice(0, 20); ids = clean_ids(ids); const k = key(ad);
+@@ -34,3 +35,6 @@ async function al(ad, ids) {
+   const r = R[k];
+-  if (r && !eskidiMi(k) && korumali(r)) { if (has(r, ids)) { gordum(r); return { ok: true, korumali: true }; } return { error: 'alinmis', ad: r.ad }; }
++  if (r && !eskidiMi(k) && korumali(r)) { if (has(r, ids)) { if (uyg && !r.uyg) { r.uyg = true; save(); } gordum(r); return { ok: true, korumali: true }; } return { error: 'alinmis', ad: r.ad }; }
++  // telefona kurulu uygulamadan giren: ismi bu cihaza ayrılır (kaydı varsa ve kendisininse ya da hiç kaydı yoksa)
++  if (uyg && R[k] && has(R[k], ids)) { R[k].uyg = true; gordum(R[k]); save(); return { ok: true, korumali: true }; }
++  if (uyg && !R[k] && !aktif(ad, ids)) { R[k] = { ad, ids, kod: kod4(), t: Date.now(), son: Date.now(), uyg: true }; save(); return { ok: true, korumali: true }; }
+   // puanlı ama kaydı olmayan isim: en son bu isimle oynayan cihaza bağlanır
+diff --git a/src/okeyserver.js b/src/okeyserver.js
+index cb0b054..bf66e5f 100644
+--- a/src/okeyserver.js
++++ b/src/okeyserver.js
+@@ -388,3 +388,3 @@ setInterval(() => {
+     if (!t.emptySince) { t.emptySince = now; gone = true; continue; }
+-    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ try { require('./hatalog.js').add({ oyun: 'okey', tur: 'masa_silindi', mesaj: 'Masa kapatıldı: ' + Math.round((now - t.emptySince) / 60e3) + ' dakikadır bağlı oyuncu yok (durum: ' + t.phase + ')', not: 'masa ' + t.id + ' · robotlu: ' + t.seats.filter((x) => x && x.bot).length }, 'sunucu'); } catch (e) {} clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
++    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
+   }
+diff --git a/src/server.js b/src/server.js
+index 0b48eca..7205737 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -588,3 +588,3 @@ const server = http.createServer(async (req, res) => {
+     if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
+-    if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids)); }
++    if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg)); }
+     if (p === '/api/nabiz') { await ADM.ready; return json(res, 200, ADM.nabizCevap(b, String(b.yer || '').slice(0, 20))); }
+@@ -608,3 +608,3 @@ const server = http.createServer(async (req, res) => {
+     if (p === '/api/mesajlarim') { await ADM.ready; return json(res, 200, { ok: true, liste: ADM.mesajlarim(b.ad, b.ids) }); }
+-    if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids));
++    if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg));
+     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 993bbfc..c9d0823 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -249,3 +249,3 @@ function hataGor(){ try{ return +localStorage.getItem('yon_hataGor')||0; }catch(
+ function hataYeni(r){ var g=hataGor(); return (r.hataT||[]).filter(function(t){ return t>g; }).length; }
+-var HTUR={masa_yok:'🚪 Oyundan atıldı',masa_silindi:'🧹 Boş masa kapatıldı',kod:'💥 Oyun hatası',sunucu:'⚠️ Sunucu hata cevabı',cokme:'💥 Sunucu çöktü',soz:'💥 Sunucu hatası',basladi:'🔄 Sunucu başladı',bellek:'⚠️ Bellek yüksek',kapandi:'📴 Sayfa kendiliğinden kapandı',grafik:'🖼️ 3D ekran kayboldu'};
++var HTUR={masa_yok:'🚪 Oyundan atıldı',masa_silindi:'🧹 Boş masa kapatıldı',kod:'💥 Oyun hatası',sunucu:'⚠️ Sunucu hata cevabı',cokme:'💥 Sunucu çöktü',soz:'💥 Sunucu hatası',yeniden:'🔄 Sunucu kendiliğinden yeniden başladı',basladi:'🔄 Sunucu başladı',bellek:'⚠️ Bellek yüksek',kapandi:'📴 Sayfa kendiliğinden kapandı',grafik:'🖼️ 3D ekran kayboldu'};
+ var HOYUN={akide:'Candy Burst',iskambil:'Batak',bilardo:'Bilardo',blok:'Blok',dama:'Dama',mangala:'Mangala',okey:'Okey',tavla:'Tavla',batak:'Batak',pisti:'Pişti',yedili:'Yedili',tombala:'Tombala',kizma:'Kızma Birader',ikili:'İkili',seker:'Candy Burst',candy:'Candy Burst',solitaire:'Solitaire',sunucu:'Sunucu',ana:'Ana sayfa'};
+@@ -260,3 +260,3 @@ function hataCiz(){ var f=$('hF').value, g=+($('hatalar').dataset.g||0);
+   var gor=hataGor();
+-  $('hatalar').innerHTML=L.slice(0,200).map(function(x){ var yeni=x.t>gor&&x.tur!=='masa_silindi', kirmizi=/masa_yok|kod|cokme|soz|kapandi|grafik/.test(x.tur);
++  $('hatalar').innerHTML=L.slice(0,200).map(function(x){ var yeni=x.t>gor&&x.tur!=='masa_silindi', kirmizi=/masa_yok|kod|cokme|soz|kapandi|grafik|yeniden/.test(x.tur);
+     return '<div class="msg'+(yeni&&kirmizi?' yeni':'')+'"><div><b>'+(HTUR[x.tur]||esc(x.tur))+'</b> · <b>'+esc(HOYUN[x.oyun]||x.oyun||'—')+'</b>'+(x.ad?' · 👤 '+esc(x.ad):'')+(x.say>1?' <span class="pill red">×'+x.say+'</span>':'')+' <span class="meta">· '+dt(x.t)+' ('+ago(x.t)+')</span>'+(yeni?' <span class="pill red">YENİ</span>':'')+'</div>'+
