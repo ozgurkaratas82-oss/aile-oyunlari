@@ -28,7 +28,7 @@ function add(e, kaynak) {
   if (AL && ONEMLI[x.tur]) { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
   if (can) up(['LPUSH', KEY, JSON.stringify(x)]).then(() => up(['LTRIM', KEY, '0', '499'])).then(() => up(['EXPIRE', KEY, String(7 * 864e2)])).catch(() => {});
 }
-const gercek = (x) => x && x.tur !== 'basladi' && x.tur !== 'masa_silindi' && !(x.tur === 'kapandi' && x.t < 1798304940000) && !(x.tur === 'sunucu' && /durum 403/.test(x.not || '') ) && !(x.tur === 'sunucu' && /başka bir (cihaza|oyuncuya) ait|şu anda başka/.test(x.mesaj));
+const gercek = (x) => x && x.tur !== 'basladi' && x.tur !== 'masa_silindi' && !(x.tur === 'kapandi' && x.t < 1798305600000) && !(x.tur === 'sunucu' && /durum 403/.test(x.not || '') ) && !(x.tur === 'sunucu' && /başka bir (cihaza|oyuncuya) ait|şu anda başka/.test(x.mesaj));
 async function list() {
   if (can) { try { const r = await up(['LRANGE', KEY, '0', '499']); if (r && Array.isArray(r.result)) return r.result.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(gercek).reverse(); } catch (e) {} }
   return L.filter(gercek);
@@ -37,7 +37,7 @@ async function list() {
 const mb = () => Math.round(process.memoryUsage().rss / 1048576);
 // sunucu açılışı: yeni yayınsa (program değiştiyse) kayıt yok; aynı programla yeniden açıldıysa sunucu kendiliğinden çökmüş/yeniden başlamış demektir
 const BASLA = Date.now();
-(function () { let surum = ''; try { surum = require('crypto').createHash('sha1').update(require('fs').readFileSync(process.argv[1] || __filename)).digest('hex').slice(0, 12); } catch (e) { return; }
+(function () { let surum = ''; try { surum = require('crypto').createHash('sha1').update(require('fs').readFileSync(process.argv[1] || __filename)).digest('hex').slice(0, 12); surum += require('crypto').createHash('sha1').update(['GOOGLE_CLIENT_ID', 'ADMIN_SIFRE', 'UPSTASH_REDIS_REST_URL'].map((k) => k + '=' + (process.env[k] || '')).join('|')).digest('hex').slice(0, 6); /* ayar değişince (Render'da değişken kaydedilince) yeniden başlama hata sayılmasın */ } catch (e) { return; }
   if (!can) return; up(['GETSET', KEY + '-surum', surum]).then((r) => { const once = r && r.result; if (once && once === surum) add({ oyun: 'sunucu', tur: 'yeniden', mesaj: 'Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek ' + mb() + ' MB.' }, 'sunucu'); }).catch(() => {}); })();
 let uyarildi = 0;
 setInterval(() => { const m = mb(); if (m > 420 && Date.now() - uyarildi > 30 * 60e3) { uyarildi = Date.now(); add({ oyun: 'sunucu', tur: 'bellek', mesaj: 'Bellek yüksek: ' + m + ' MB' }, 'sunucu'); } }, 60e3).unref();

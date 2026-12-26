@@ -613,6 +613,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg));
     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
     if (p === '/api/isim/kod') return json(res, 200, await NM.kod(b.ad, b.ids));
+    if (p === '/api/isim/cikis') return json(res, 200, await NM.cikis(b.ad, b.ids));
     if (p === '/api/google/ayar') return json(res, 200, { id: String(process.env.GOOGLE_CLIENT_ID || '').trim(), bagli: NM.googleMu(b.ad, b.ids) });
     if (p === '/api/isim/google') { // Google ile giriş: kimlik belgesini Google'a doğrulatır, yalnız hesap kimliğini (sub) kullanır
       const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim(); if (!cid) return json(res, 200, { error: 'Google ile giriş henüz açılmadı.' });

@@ -96,5 +96,8 @@ async function google(sub, ad, ids) {
   r.g = sub; r.son = Date.now(); ids.forEach((x) => { if (!r.ids.includes(x)) r.ids.push(x); }); save();
   G[sub] = { ad: r.ad, t: Date.now() }; gSave(); return { ok: true, ad: r.ad };
 }
+// oturumu kapat: bu cihaz Google'a bağlı ismin sahiplerinden çıkarılır (isim ve puan hesapta kalır; Google ile girince geri gelir)
+async function cikis(ad, ids) { await gecis; ids = clean_ids(ids); const r = R[key(ad)]; if (!r || !has(r, ids)) return { ok: true };
+  if (!r.g) return { error: 'Bu isim Google hesabına bağlı değil.' }; r.ids = r.ids.filter((x) => !ids.includes(x)); save(); return { ok: true }; }
 function googleMu(ad, ids) { const r = R[key(ad)]; return !!(r && r.g && has(r, clean_ids(ids))); }
-module.exports = { google, googleMu, misafirAd, puanKazandi, puanBagla: (f) => { puan = f; }, sonIdsBagla: (f) => { sonIds = f; }, aktifBagla: (f) => { aktif = f; }, idsOf, al, bagla, kod, ok, MSG, liste, birak, ready };
+module.exports = { cikis, google, googleMu, misafirAd, puanKazandi, puanBagla: (f) => { puan = f; }, sonIdsBagla: (f) => { sonIds = f; }, aktifBagla: (f) => { aktif = f; }, idsOf, al, bagla, kod, ok, MSG, liste, birak, ready };

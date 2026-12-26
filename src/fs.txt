@@ -23,7 +23,7 @@
   /* 3D ekran (tavla, okey, bilardo) telefon belleği yetmeyince kaybolursa */
   window.addEventListener('webglcontextlost', function () { gonder('grafik', '3D ekran kayboldu (telefonun belleği yetmedi olabilir)', '', ''); }, true);
   /* oyun sayfası kendiliğinden kapanıp yeniden açıldı mı? (sekme kapanırken bu işaret silinir; silinmeden yeniden açıldıysa telefon ya da tarayıcı kapatmış demektir) */
-  try { var ck = sessionStorage.getItem('ao_canli'); if (ck) { var o = JSON.parse(ck); var sn = Math.round((Date.now() - o.t) / 1000); if (sn < 1800) gonder('kapandi', 'Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)', '', 'önceki sayfa: ' + o.o + ' · ' + sn + ' sn önce · görünür kalma: ' + (o.v ? 'açıktı' : 'arka plandaydı')); } } catch (e) {}
+  try { var ck = sessionStorage.getItem('ao_canli'); if (ck) { var o = JSON.parse(ck); var sn = Math.round((Date.now() - o.t) / 1000); if (sn < 1800 && o.o === oyun) gonder('kapandi', 'Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)', '', 'önceki sayfa: ' + o.o + ' · ' + sn + ' sn önce · görünür kalma: ' + (o.v ? 'açıktı' : 'arka plandaydı')); } } catch (e) {}
   var gitti = false; /* sayfadan çıkılırken (pagehide sonrası gelen görünürlük olayı) işaret yeniden yazılmasın */
   function canli() { if (gitti) return; try { sessionStorage.setItem('ao_canli', JSON.stringify({ o: oyun, t: Date.now(), v: document.visibilityState === 'visible' ? 1 : 0 })); } catch (e) {} }
   canli(); setInterval(canli, 20000); document.addEventListener('visibilitychange', canli);
@@ -340,7 +340,10 @@ window.AO_ISIM = (function () {
         b.onclick = function () { msg.textContent = ''; try { tc.requestAccessToken(); } catch (e) { msg.style.color = '#c8102e'; msg.textContent = 'Google açılamadı, tekrar dene.'; } };
         if (tek) try { google.accounts.id.prompt(); } catch (e) {}
       } catch (e) { el.style.display = 'none'; } }); }).catch(function () { el.style.display = 'none'; }); }
-  return { googleButon: googleButon, bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
+  function cikisYap() { var n = LS.g('tb_name') || ''; return api('cikis', { ad: n }).then(function (r) { if (r && r.error) return r;
+      ['tb_name', 'ao_gprofil', 'ao_named', 'ao_rank'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); try { sessionStorage.removeItem('ao_named'); sessionStorage.removeItem('ao_gsor'); } catch (e) {}
+      try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {} lastChecked = ''; return { ok: true }; }); }
+  return { cikis: cikisYap, googleButon: googleButon, bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
 })();
 // Yönetici bu cihazda giriş yaptıysa: oyundayken sol kenarda 🛠️ düğmesi (panel oyunun üstünde açılır, oyun sürer) + yeni olay bildirimleri.
 (function () {
