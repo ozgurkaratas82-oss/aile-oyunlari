@@ -23,7 +23,7 @@
   /* 3D ekran (tavla, okey, bilardo) telefon belleği yetmeyince kaybolursa */
   window.addEventListener('webglcontextlost', function () { gonder('grafik', '3D ekran kayboldu (telefonun belleği yetmedi olabilir)', '', ''); }, true);
   /* oyun sayfası kendiliğinden kapanıp yeniden açıldı mı? (sekme kapanırken bu işaret silinir; silinmeden yeniden açıldıysa telefon ya da tarayıcı kapatmış demektir) */
-  try { var ck = sessionStorage.getItem('ao_canli'); if (ck) { var o = JSON.parse(ck); var sn = Math.round((Date.now() - o.t) / 1000); if (sn < 1800 && o.o === oyun) gonder('kapandi', 'Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)', '', 'önceki sayfa: ' + o.o + ' · ' + sn + ' sn önce · görünür kalma: ' + (o.v ? 'açıktı' : 'arka plandaydı')); } } catch (e) {}
+  try { var ck = sessionStorage.getItem('ao_canli'); if (ck) { var o = JSON.parse(ck); var sn = Math.round((Date.now() - o.t) / 1000); if (sn < 1800 && o.o === oyun && !(sn < 3 && !o.v)) gonder('kapandi', 'Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)', '', 'önceki sayfa: ' + o.o + ' · ' + sn + ' sn önce · görünür kalma: ' + (o.v ? 'açıktı' : 'arka plandaydı')); } } catch (e) {}
   var gitti = false; /* sayfadan çıkılırken (pagehide sonrası gelen görünürlük olayı) işaret yeniden yazılmasın */
   function canli() { if (gitti) return; try { sessionStorage.setItem('ao_canli', JSON.stringify({ o: oyun, t: Date.now(), v: document.visibilityState === 'visible' ? 1 : 0 })); } catch (e) {} }
   canli(); setInterval(canli, 20000); document.addEventListener('visibilitychange', canli);

@@ -17,7 +17,7 @@
   B.y = [B.hamle*320, B.hamle*560, B.hamle*820];
   return B;
 }
-var BOLUM_SAYI = LV_BOY*999; /* bölümler bitmez: her 60 bölüm yeni bir Level */
+var BOLUM_SAYI = LV_BOY*999; /* bölümler bitmez: her 30 bölüm yeni bir Level */
 
 /* =================== DURUM =================== */
 var Bb = null, LI = 0, B = [], M = [], J = [], E = [], ID = 1, PUAN = 0, KALAN = 0, TOP = {}, HD = [], mesgul = false, bitti = false, oyunda = false, TUR = 6, MALZ_KALAN = 0, MALZ_TOP = 0, HAMLE_YAPTI = false, CIK_KIRILDI = false, KIP = null;
@@ -206,9 +206,9 @@ function arkaPlan(){
     y.fillStyle = 'rgba(120,90,200,.5)'; y.font = '900 ' + Math.round(CS*.24) + 'px sans-serif'; y.textAlign = 'center'; y.fillText('▶', OX + 3.5*CS, by2 + bh*.68); y.restore(); }
   /* buzlu cam oyun alanı: yalnız oynanan gözler */
   y.save(); y.shadowColor = 'rgba(110,70,190,.28)'; y.shadowBlur = 22; y.shadowOffsetY = 8; y.fillStyle = 'rgba(255,255,255,.4)';
-  for (var r=0;r<NR;r++) for (var c=0;c<NC;c++){ if (!M[r][c]) continue; yuvar(y, OX + c*CS - 3, OY + r*CS - 3, CS + 6, CS + 6, CS*.3); y.fill(); }
+  for (var r=0;r<NR;r++) for (var c=0;c<NC;c++){ if (!M[r] || !M[r][c]) continue; yuvar(y, OX + c*CS - 3, OY + r*CS - 3, CS + 6, CS + 6, CS*.3); y.fill(); }
   y.restore();
-  for (var r2=0;r2<NR;r2++) for (var c2=0;c2<NC;c2++){ if (!M[r2][c2]) continue; var m = CS*.05; yuvar(y, OX + c2*CS + m, OY + r2*CS + m, CS - m*2, CS - m*2, CS*.26); y.fillStyle = (r2+c2)%2 ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.36)'; y.fill(); }
+  for (var r2=0;r2<NR;r2++) for (var c2=0;c2<NC;c2++){ if (!M[r2] || !M[r2][c2]) continue; var m = CS*.05; yuvar(y, OX + c2*CS + m, OY + r2*CS + m, CS - m*2, CS - m*2, CS*.26); y.fillStyle = (r2+c2)%2 ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.36)'; y.fill(); }
   /* yürüyen bant: koyu yol + yön okları */
   BANT.forEach(function(h){ var n = h.length; y.save();
     h.forEach(function(p, i){ var x0 = OX + p[1]*CS, y0 = OY + p[0]*CS, gr = y.createLinearGradient(x0, y0, x0 + CS, y0 + CS); gr.addColorStop(0, 'rgba(60,40,100,.62)'); gr.addColorStop(1, 'rgba(90,60,140,.5)');
@@ -551,7 +551,7 @@ function hedefTamam(){ return HD.every(function(h){ return h.kalan <= 0; }); }
 function yildizSay(){ return Bb.y.filter(function(y){ return PUAN >= y; }).length; }
 function hedefResim(h){ return h.k==='renk' ? RES[h.t] : RES[h.k]; }
 function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK').classList.toggle('az', KALAN <= 5 && KALAN > 0 && !bitti); $('puan').textContent = PUAN.toLocaleString('tr-TR');
-  $('bolum').innerHTML = (Bb.L ? 'L' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? '★ ÖZEL ' : 'BÖLÜM ') + (LI%LV_BOY+1) + ' <span class="bcan">❤️ ' + canSay() + '</span>'; $('bolum').classList.toggle('ozel', Bb.ozel);
+  $('bolum').innerHTML = (Bb.L ? 'L' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? '★ ÖZEL ' : 'BÖLÜM ') + (ici(LI)+1) + ' <span class="bcan">❤️ ' + canSay() + '</span>'; $('bolum').classList.toggle('ozel', Bb.ozel);
   if (tam) $('hedef').innerHTML = HD.map(function(h, i){ return '<div class="h" data-i="' + i + '"><img src="' + hedefResim(h) + '"><b></b></div>'; }).join('');
   HD.forEach(function(h, i){ var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (!e) return; e.querySelector('b').textContent = h.kalan ? h.kalan : '✓'; e.classList.toggle('ok', !h.kalan); });
   var m = Bb.y[2]; document.querySelector('#bar i').style.width = Math.min(100, PUAN/m*100) + '%';
