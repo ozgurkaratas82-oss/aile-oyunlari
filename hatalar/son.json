@@ -1,5 +1,57 @@
 [
   {
+    "t": 1798314928341,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
+  },
+  {
+    "t": 1798314636643,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
+  },
+  {
+    "t": 1798314279675,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
+  },
+  {
+    "t": 1798314177291,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "kod",
+    "mesaj": "TypeError: undefined is not an object (evaluating 'M[r][c]')",
+    "yer": "akide:772:59",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a7b79fab6dd4",
+    "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
+  },
+  {
     "t": 1798313184674,
     "k": "tel",
     "oyun": "akide",

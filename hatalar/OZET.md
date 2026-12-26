@@ -1,7 +1,11 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 26.12.2026 22:27 · sunucu 30 dakikadır açık · bellek 184 MB · açık masa 0
+Son alınış: 26.12.2026 22:56 · sunucu 60 dakikadır açık · bellek 180 MB · açık masa 0
 
+- 26.12 22:55 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
+- 26.12 22:50 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
+- 26.12 22:44 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
+- 26.12 22:42 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
 - 26.12 22:26 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
 - 26.12 22:23 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | @https://aile-oyunlari-vwp1.onrender.com/akide:1681:65
 - 26.12 22:22 · **akide** · kod · TypeError: undefined is not an object (evaluating 'M[r][c]') · akide:772:59 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42
