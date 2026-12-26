@@ -39,7 +39,7 @@
     var f1 = function (u, o) {
       var url = typeof u === 'string' ? u : (u && u.url) || '';
       return f0.apply(this, arguments).then(function (r) {
-        try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
+        try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429 && r.status !== 403 /* isim/engel reddi: hata değil */) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
         return r;
       });
     };
@@ -274,7 +274,9 @@ window.AO_ISIM = (function () {
   function api(path, body) { body.ids = ids(); return fetch('/api/isim/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).catch(function () { return null; }); }
   var busy = false, lastChecked = '';
   function check(name) { name = String(name || '').trim(); if (!name || name === lastChecked || busy) return; busy = true;
-    api('al', { ad: name }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis' || r.error === 'aktif') modal(r.ad || name, r.error === 'aktif'); }); }
+    api('al', { ad: name, uyg: uyg() }).then(function (r) { busy = false; if (!r) return; if (r.ok) { lastChecked = name; rm(); return; } if (r.error === 'alinmis' || r.error === 'aktif') modal(r.ad || name, r.error === 'aktif'); }); }
+  /* telefona kurulu uygulamadan mı açıldı (ana ekran simgesi)? */
+  function uyg() { try { return navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } }
   function rm() { var e = document.getElementById('aoIsimM'); if (e) e.remove(); }
   function modal(name, aktifMi) { rm(); var m = document.createElement('div'); m.id = 'aoIsimM';
     m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(5,10,20,.7);display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
@@ -301,7 +303,7 @@ window.AO_ISIM = (function () {
     document.getElementById('aoIsimB').onclick = function () { var k = document.getElementById('aoIsimK').value.trim(); if (!/^\d{4}$/.test(k)) return err('4 haneli kodu yaz.');
       api('bagla', { ad: name, kod: k }).then(function (r) { if (r && r.ok) { lastChecked = name; rm(); location.reload(); } else err((r && r.error) || 'Bağlantı hatası.'); }); };
     document.getElementById('aoIsimS').onclick = function () { var n = document.getElementById('aoIsimN').value.trim().slice(0, 20); if (!n) return err('Bir isim yaz.');
-      api('al', { ad: n }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && (r.error === 'alinmis' || r.error === 'aktif') ? '“' + n + '” de şu anda başkasında, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
+      api('al', { ad: n, uyg: uyg() }).then(function (r) { if (r && r.ok) { setRaw('tb_name', n); lastChecked = n; rm(); location.reload(); } else err(r && (r.error === 'alinmis' || r.error === 'aktif') ? '“' + n + '” de şu anda başkasında, başka bir isim dene.' : ((r && r.error) || 'Bağlantı hatası.')); }); };
   }
   // isim herhangi bir sayfada değişince kontrol et
   var t = null;

@@ -587,7 +587,7 @@ const server = http.createServer(async (req, res) => {
 
     // ---- Tavla ----
     if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
-    if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids)); }
+    if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg)); }
     if (p === '/api/nabiz') { await ADM.ready; return json(res, 200, ADM.nabizCevap(b, String(b.yer || '').slice(0, 20))); }
     if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }
     // oyun içinden davet (çevrimiçi oyuncuya çağrı) ve kodla katılma
@@ -607,7 +607,7 @@ const server = http.createServer(async (req, res) => {
       return json(res, 200, p === '/api/davet/iz' ? ADM.izBirak(cihaz, String(b.yol || ''), tel, !!b.oto) : ADM.izAl(cihaz, !!b.sil, tel)); }
     if (p === '/api/bildir/cevap') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.oyuncuCevap(b); if (r.ok) { AL.add('bildir', '💬 CEVAP · ' + r.m.ad + ': ' + String(b.metin || '').slice(0, 80)); ADM.log('💬 ' + r.m.ad + ' cevap yazdı: ' + String(b.metin || '').slice(0, 80)); } return json(res, 200, r.ok ? { ok: true } : r); }
     if (p === '/api/mesajlarim') { await ADM.ready; return json(res, 200, { ok: true, liste: ADM.mesajlarim(b.ad, b.ids) }); }
-    if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids));
+    if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg));
     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
     if (p === '/api/isim/kod') return json(res, 200, await NM.kod(b.ad, b.ids));
     if (p === '/api/blok/rekor') return json(res, 200, { ok: RK.blokKaydet(b.ad, b.p), rekor: RK.blokRekor() });

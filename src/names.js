@@ -1,6 +1,6 @@
 // İsimler: puanı olmayan (40 altı) isim serbesttir, kaydedilmez; yalnız o anda oyunda olan biri varsa başkası alamaz.
 // 40 puanı geçen isim kendiliğinden onu kazanan cihaza bağlanır; kodla bağlanan isim de sahibinde kalır.
-// Sahibi 60 gün oynamazsa isim serbest kalır. Cihaz kimlikleri telefonda gizli tutulur, kimseye gösterilmez.
+// Uygulamadan girenin ve kodla bağlananın ismi kalıcıdır; yalnız Safari'den giren 60 gün oynamazsa isim serbest kalır. Cihaz kimlikleri telefonda gizli tutulur, kimseye gösterilmez.
 // Kayıt Upstash'te kalıcı (anahtar: aile-isim). Kod ve cihaz kimlikleri kimseye gösterilmez; kodu yalnız sahibi görür.
 const crypto = require('crypto');
 const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -15,12 +15,13 @@ const ready = useUp() ? up(['GET', KEY]).then((r) => { try { const d = JSON.pars
 let aktif = () => false; // sunucu bağlar: bu isimle şu anda başka bir cihaz oyunda mı (nabız)
 let puan = () => 0, sonIds = () => []; // sunucu bağlar: ismin toplam puanı; bu isimle en son görülen cihaz
 const SINIR = 40, BOS_GUN = 60 * 864e5;
-const korumali = (r) => !!r && (r.kodlu || puan(r.ad) >= SINIR);
-function eskidiMi(k) { const r = R[k]; if (r && Date.now() - (r.son || r.t || 0) > BOS_GUN) { delete R[k]; save(); return true; } return false; }
+const korumali = (r) => !!r && (r.kodlu || r.uyg || puan(r.ad) >= SINIR); /* kodla bağlı, uygulamadan giren ya da 40+ puanlı */
+function eskidiMi(k) { const r = R[k]; if (r && !r.uyg && !r.kodlu && Date.now() - (r.son || r.t || 0) > BOS_GUN) { /* uygulamadan girenin ve kodla bağlananın ismi hiç silinmez; yalnız Safari'den girenin ismi 60 gün oynamazsa serbest kalır */ delete R[k]; save(); return true; } return false; }
 function gordum(r) { if (Date.now() - (r.son || 0) > 864e5) { r.son = Date.now(); save(); } }
 // ilk açılışta: kodla bağlanmamış (tek cihazlı) eski kayıtlar serbest bırakılır; eski liste bir kez yedeklenir
 const gecis = ready.then(() => { let ch = false; const yedek = JSON.stringify(R);
   for (const k of Object.keys(R)) { const r = R[k]; if (!r.son) { r.son = Date.now(); ch = true; } if (!r.kodlu && (r.ids || []).length > 2) { r.kodlu = true; ch = true; } } /* tek cihazlık kayıtlar silinmez: puanı 40'ı geçenler korunur, geçmeyenler serbest sayılır */
+  for (const ad of ['Güven', 'Özkan']) { const r = R[key(ad)]; if (r && !r.kodlu) { r.kodlu = true; r.son = Date.now(); ch = true; } } /* yöneticinin isteğiyle bu isimler sahiplerine geri bağlandı */
   if (ch && useUp()) { up(['SETNX', KEY + '-yedek', yedek]).catch(() => {}); save(); } });
 let saveT = null;
 function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (useUp()) up(['SET', KEY, JSON.stringify(R)]).catch(() => {}); }, 1500); }
@@ -28,11 +29,14 @@ const kod4 = () => String(crypto.randomInt(1000, 10000));
 const fails = {}; // yanlış kod denemesi sınırı
 function clean_ids(ids) { return [...new Set((Array.isArray(ids) ? ids : [ids]).map((x) => String(x || '').slice(0, 64)).filter((x) => x.length >= 6))]; }
 // ismi al (ilk kez) ya da sahibi olduğunu doğrula
-async function al(ad, ids) {
+async function al(ad, ids, uyg) {
   await gecis; ad = String(ad || '').trim().slice(0, 20); ids = clean_ids(ids); const k = key(ad);
   if (!ad || !ids.length) return { error: 'İsim ya da cihaz kimliği yok.' };
   const r = R[k];
-  if (r && !eskidiMi(k) && korumali(r)) { if (has(r, ids)) { gordum(r); return { ok: true, korumali: true }; } return { error: 'alinmis', ad: r.ad }; }
+  if (r && !eskidiMi(k) && korumali(r)) { if (has(r, ids)) { if (uyg && !r.uyg) { r.uyg = true; save(); } gordum(r); return { ok: true, korumali: true }; } return { error: 'alinmis', ad: r.ad }; }
+  // telefona kurulu uygulamadan giren: ismi bu cihaza ayrılır (kaydı varsa ve kendisininse ya da hiç kaydı yoksa)
+  if (uyg && R[k] && has(R[k], ids)) { R[k].uyg = true; gordum(R[k]); save(); return { ok: true, korumali: true }; }
+  if (uyg && !R[k] && !aktif(ad, ids)) { R[k] = { ad, ids, kod: kod4(), t: Date.now(), son: Date.now(), uyg: true }; save(); return { ok: true, korumali: true }; }
   // puanlı ama kaydı olmayan isim: en son bu isimle oynayan cihaza bağlanır
   if (!R[k] && puan(ad) >= SINIR) { const s = clean_ids(sonIds(ad)); R[k] = { ad, ids: s.length ? s : ids, kod: kod4(), t: Date.now(), son: Date.now() }; save(); if (!has(R[k], ids)) return { error: 'alinmis', ad }; return { ok: true, korumali: true }; }
   // serbest isim: kaydedilmez; yalnız bu isimle şu anda başka biri oyundaysa kabul edilmez

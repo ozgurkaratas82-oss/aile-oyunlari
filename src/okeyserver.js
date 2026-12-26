@@ -386,7 +386,7 @@ setInterval(() => {
     const anyone = [...okClients].some((c) => c.table === t.id);
     if (anyone) { if (t.emptySince) { t.emptySince = 0; gone = true; } continue; }
     if (!t.emptySince) { t.emptySince = now; gone = true; continue; }
-    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ try { require('./hatalog.js').add({ oyun: 'okey', tur: 'masa_silindi', mesaj: 'Masa kapatıldı: ' + Math.round((now - t.emptySince) / 60e3) + ' dakikadır bağlı oyuncu yok (durum: ' + t.phase + ')', not: 'masa ' + t.id + ' · robotlu: ' + t.seats.filter((x) => x && x.bot).length }, 'sunucu'); } catch (e) {} clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
+    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
   }
   if (gone) pushLobby();
 }, 20000);

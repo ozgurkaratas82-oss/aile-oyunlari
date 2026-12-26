@@ -6,7 +6,7 @@ const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
 const KEY = 'aile-hatalar';
 const L = []; // en yeni sonda
 let AL = null; try { AL = require('./adminlog.js'); } catch (e) {}
-const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', basladi: '🔄 Sunucu yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu' };
+const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', yeniden: '🔄 Sunucu kendiliğinden yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu' };
 let bildT = 0, bekleyen = 0;
 const OAD = { okey: 'Okey', tavla: 'Tavla', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', kizma: 'Kızma Birader', akide: 'Candy Burst', seker: 'Candy Burst', solitaire: 'Solitaire', bilardo: 'Bilardo', blok: 'Blok', dama: 'Dama', mangala: 'Mangala', ana: 'Ana sayfa', sunucu: 'Sunucu' };
 const can = UP && UPT && typeof fetch === 'function';
@@ -25,19 +25,23 @@ function add(e, kaynak) {
   if (o && x.t - o.t < 60e3) { o.say = (o.say || 1) + 1; return; }
   son[anahtar] = x; if (Object.keys(son).length > 300) son = {};
   L.push(x); if (L.length > 500) L.shift();
-  if (AL && ONEMLI[x.tur] && x.tur !== 'basladi') { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
+  if (AL && ONEMLI[x.tur]) { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
   if (can) up(['LPUSH', KEY, JSON.stringify(x)]).then(() => up(['LTRIM', KEY, '0', '499'])).then(() => up(['EXPIRE', KEY, String(7 * 864e2)])).catch(() => {});
 }
+const gercek = (x) => x && x.tur !== 'basladi' && x.tur !== 'masa_silindi' && !(x.tur === 'kapandi' && x.t < 1798304940000) && !(x.tur === 'sunucu' && /durum 403/.test(x.not || '') ) && !(x.tur === 'sunucu' && /başka bir (cihaza|oyuncuya) ait|şu anda başka/.test(x.mesaj));
 async function list() {
-  if (can) { try { const r = await up(['LRANGE', KEY, '0', '499']); if (r && Array.isArray(r.result)) return r.result.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean).reverse(); } catch (e) {} }
-  return L.slice();
+  if (can) { try { const r = await up(['LRANGE', KEY, '0', '499']); if (r && Array.isArray(r.result)) return r.result.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(gercek).reverse(); } catch (e) {} }
+  return L.filter(gercek);
 }
 // sunucu olayları
 const mb = () => Math.round(process.memoryUsage().rss / 1048576);
-add({ oyun: 'sunucu', tur: 'basladi', mesaj: 'Sunucu başladı (bellek ' + mb() + ' MB). Bu satır yayın dışında görünürse sunucu kendiliğinden yeniden başlamış demektir.' }, 'sunucu');
+// sunucu açılışı: yeni yayınsa (program değiştiyse) kayıt yok; aynı programla yeniden açıldıysa sunucu kendiliğinden çökmüş/yeniden başlamış demektir
+const BASLA = Date.now();
+(function () { let surum = ''; try { surum = require('crypto').createHash('sha1').update(require('fs').readFileSync(process.argv[1] || __filename)).digest('hex').slice(0, 12); } catch (e) { return; }
+  if (!can) return; up(['GETSET', KEY + '-surum', surum]).then((r) => { const once = r && r.result; if (once && once === surum) add({ oyun: 'sunucu', tur: 'yeniden', mesaj: 'Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek ' + mb() + ' MB.' }, 'sunucu'); }).catch(() => {}); })();
 let uyarildi = 0;
 setInterval(() => { const m = mb(); if (m > 420 && Date.now() - uyarildi > 30 * 60e3) { uyarildi = Date.now(); add({ oyun: 'sunucu', tur: 'bellek', mesaj: 'Bellek yüksek: ' + m + ' MB' }, 'sunucu'); } }, 60e3).unref();
 process.on('uncaughtException', (err) => { try { add({ oyun: 'sunucu', tur: 'cokme', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} console.error(err); });
 process.on('unhandledRejection', (err) => { try { add({ oyun: 'sunucu', tur: 'soz', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} });
-function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && x.tur !== 'masa_silindi').map((x) => x.t); }
+function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && gercek(x)).map((x) => x.t); }
 module.exports = { add, list, zamanlar };
