@@ -1,3 +1,6 @@
+  /* kafes her bölümde değil, aralarda (özel bölümler hariç) */
+  if (!B.ozel && gi % 3 !== 1) B.kafes = 0;
+  B.cikHp = 1; B.cesme = 0;
   if (L){ var rc = R();
     if (B.cik) B.cikHp = 1 + (rc < .65 ? 1 : 0) + (L >= 2 && rc < .3 ? 1 : 0);
     if ((tip==='cikolata' && rc > .45) || (tip==='recel' && L >= 2 && rc > .75) || (tip==='topla' && rc > .8)) { B.cesme = L >= 3 && rc > .85 ? 2 : 1; if (!B.cik) B.cik = 2; }
@@ -558,6 +561,3 @@ function yildizSay(){ return Bb.y.filter(function(y){ return PUAN >= y; }).lengt
 function hedefResim(h){ return h.k==='renk' ? RES[h.t] : RES[h.k]; }
 function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK').classList.toggle('az', KALAN <= 5 && KALAN > 0 && !bitti); $('puan').textContent = PUAN.toLocaleString('tr-TR');
   $('bolum').innerHTML = (Bb.L ? 'L' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? '★ ÖZEL ' : 'BÖLÜM ') + (ici(LI)+1) + ' <span class="bcan">❤️ ' + canSay() + '</span>'; $('bolum').classList.toggle('ozel', Bb.ozel);
-  if (tam) $('hedef').innerHTML = HD.map(function(h, i){ return '<div class="h" data-i="' + i + '"><img src="' + hedefResim(h) + '"><b></b></div>'; }).join('');
-  HD.forEach(function(h, i){ var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (!e) return; e.querySelector('b').textContent = h.kalan ? h.kalan : '✓'; e.classList.toggle('ok', !h.kalan); });
-  var m = Bb.y[2]; document.querySelector('#bar i').style.width = Math.min(100, PUAN/m*100) + '%';

@@ -711,7 +711,7 @@ const server = http.createServer(async (req, res) => {
     { const m = /^\/api\/(dama|mangala)\/(\w+)$/.exec(p); if (m) return IK.api(m[1], m[2], b, res, json); }
     { const m = /^\/api\/kizma\/(\w+)$/.exec(p); if (m) return KZ.api(m[1], b, res, json); }
     if (p.startsWith('/api/akide/')) { await AKS.ready; const ne = p.slice(11), nm = cleanName(b.ad), izin = !!nm && NM.ok(nm, b.dev) && !ADM.engelli(nm, b.dev);
-      if (ne === 'durum') return json(res, 200, AKS.durum(izin ? nm : null));
+      if (ne === 'durum') return json(res, 200, AKS.durum(izin ? nm : null, b));
       if (ne === 'bolum') return json(res, 200, { liste: AKS.bolumListe(b.b) });
       if (!izin) return json(res, 403, { error: NM.MSG });
       if (ne === 'kaydet') return json(res, 200, AKS.kaydet(Object.assign({}, b, { ad: nm })));
