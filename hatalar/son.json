@@ -1,5 +1,31 @@
 [
   {
+    "t": 1798309631377,
+    "k": "tel",
+    "oyun": "okey",
+    "tur": "kapandi",
+    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
+    "yer": "",
+    "ad": "Gürkan",
+    "cihaz": "iPhone iOS 18.7 (Safari)",
+    "ekran": "695x393",
+    "surum": "",
+    "not": "önceki sayfa: ana · 12 sn önce · görünür kalma: açıktı"
+  },
+  {
+    "t": 1798308877386,
+    "k": "sunucu",
+    "oyun": "sunucu",
+    "tur": "yeniden",
+    "mesaj": "Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek 187 MB.",
+    "yer": "",
+    "ad": "",
+    "cihaz": "",
+    "ekran": "",
+    "surum": "",
+    "not": ""
+  },
+  {
     "t": 1798304993556,
     "k": "tel",
     "oyun": "ana",
