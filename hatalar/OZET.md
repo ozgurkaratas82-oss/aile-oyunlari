@@ -1,7 +1,9 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 26.12.2026 18:10 · sunucu 43 dakikadır açık · bellek 161 MB · açık masa 0
+Son alınış: 26.12.2026 18:39 · sunucu 71 dakikadır açık · bellek 167 MB · açık masa 0
 
+- 26.12 18:39 · **akide** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Hatice · iPhone iOS 18.7 (uygulama) · önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı
+- 26.12 18:11 · **ana** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Güven · iPhone iOS 18.7 (uygulama) · önceki sayfa: dama · 0 sn önce · görünür kalma: arka plandaydı
 - 26.12 18:03 · **dama** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Güven · iPhone iOS 18.7 (uygulama) · önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı
 - 26.12 17:58 · **ana** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Barış · iPhone iOS 18.7 (uygulama) · önceki sayfa: tavla · 0 sn önce · görünür kalma: arka plandaydı
 - 26.12 17:52 · **tavla** · kapandi · Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma) · 👤 Barış · iPhone iOS 18.7 (uygulama) · önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı
