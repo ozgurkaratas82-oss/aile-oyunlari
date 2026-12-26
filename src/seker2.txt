@@ -417,7 +417,10 @@ function balikHedef(r0, c0, haric){
   HD.forEach(function(h){ if (h.kalan <= 0) return;
     for (var r=0;r<NR;r++) for (var c=0;c<NC;c++){ if (!M[r][c]) continue;
       if (h.k==='recel' && J[r][c]) al(r,c, 3 + J[r][c]); if ((h.k==='buz' || h.k==='cik' || h.k==='pasta') && E[r][c] && E[r][c].tip===h.k) al(r,c,3); if (h.k==='renk' && B[r][c] && B[r][c].t===h.t && !B[r][c].sp) al(r,c,2);
-      if (h.k==='malz' && B[r][c] && B[r][c].t===7 && r+1<NR && B[r+1][c] && B[r+1][c].t!==7) al(r+1,c,2.5); } });
+    }
+    /* fındık: kara deliğe giden yolda fındığın hemen önündeki şekeri vur; deliğe ne kadar yakınsa o kadar öncelikli (son taş kırılınca fındık deliğe düşer) */
+    if (h.k==='malz') ZN.forEach(function(z){ var H = z.h || []; for (var i=0;i<H.length-1;i++){ var p = H[i], k = B[p[0]] && B[p[0]][p[1]]; if (!k || k.t!==7) continue;
+      var q = H[i+1], kq = B[q[0]] && B[q[0]][q[1]]; if (!kq || kq.t===7) continue; var kalan = H.length - 1 - i; al(q[0], q[1], 3 + 4/kalan); } }); });
   if (!aday.length) for (var r2=0;r2<NR;r2++) for (var c2=0;c2<NC;c2++) if (B[r2][c2] || E[r2][c2]) al(r2,c2,0);
   aday.sort(function(a, b){ return b.p - a.p; }); return aday[0] || null; }
 var BHED = {};
@@ -558,6 +561,3 @@ function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK
   if (tam) $('hedef').innerHTML = HD.map(function(h, i){ return '<div class="h" data-i="' + i + '"><img src="' + hedefResim(h) + '"><b></b></div>'; }).join('');
   HD.forEach(function(h, i){ var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (!e) return; e.querySelector('b').textContent = h.kalan ? h.kalan : '✓'; e.classList.toggle('ok', !h.kalan); });
   var m = Bb.y[2]; document.querySelector('#bar i').style.width = Math.min(100, PUAN/m*100) + '%';
-  document.querySelectorAll('#bar em').forEach(function(e, i){ e.style.left = (Bb.y[i]/m*100 - (i===2 ? 5 : 0)) + '%'; e.classList.toggle('on', PUAN >= Bb.y[i]); });
-  var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '🏆 En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
-  guclendiriciYaz(); }

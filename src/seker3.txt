@@ -1,3 +1,6 @@
+  document.querySelectorAll('#bar em').forEach(function(e, i){ e.style.left = (Bb.y[i]/m*100 - (i===2 ? 5 : 0)) + '%'; e.classList.toggle('on', PUAN >= Bb.y[i]); });
+  var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '🏆 En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
+  guclendiriciYaz(); }
 async function kontrol(){
   if (hedefTamam()){ bitti = true; hudYaz(); yazi('Hedef tamam!'); await bekle(800);
     while (KALAN > 0){ KALAN--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)];
@@ -8,9 +11,11 @@ async function kontrol(){
   else if (KALAN <= 0){ bitti = true; await bekle(500); ekHamle(); }
 }
 function ekHamle(){ $('ekA').textContent = 'Hedefe az kaldı:'; $('ekH').innerHTML = HD.filter(function(h){ return h.kalan > 0; }).map(function(h){ return '<span><img src="' + hedefResim(h) + '">' + h.kalan + '</span>'; }).join('');
-  var var_ = (ENV.hamle5||0) > 0; $('ekEvet').textContent = var_ ? '+5 Hamle (' + ENV.hamle5 + ' hakkın var)' : '+5 Hamle · 🪙 90'; $('ekE').classList.add('on'); }
+  var var_ = (ENV.hamle5||0) > 0; $('ekEvet').textContent = var_ ? '+5 Hamle 🎁' + ENV.hamle5 : '+5 · 🪙 90'; $('ekS').textContent = var_ ? '5 hamle daha ister misin? Hediye hakkından düşer, jeton gitmez.' : '5 hamle daha ister misin? 90 jetonun düşer (jetonun: ' + (ENV.jeton||0) + ').'; $('ekE').classList.add('on'); }
 $('ekEvet').onclick = function(){ if ((ENV.hamle5||0) > 0) ENV.hamle5--; else if (!harca(90)) return; envKaydet(); $('ekE').classList.remove('on'); KALAN += 5; bitti = false; hudYaz(); yazi('+5 Hamle!'); };
 $('ekHayir').onclick = function(){ $('ekE').classList.remove('on'); kaybet(); };
+$('sonCik').onclick = $('canCik').onclick = function(){ location.href = '/'; }; /* kaybedince / can bitince oyundan çık (can zaten gitti) */
+$('ekCik').onclick = function(){ /* oynamak istemeyen çıkar: bölüm kaybedilmiş sayılır (1 can), ana menüye dönülür */ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); bitti = true; oyunda = false; location.href = '/'; };
 function kazan(y){ try { localStorage.removeItem('akide_yarim'); } catch(e){}
   var yz = yildizlar(), eski = yz[LI] || 0; if (eski < y) yz[LI] = y; LSw('akide_yildiz', yz);
   var en = eniyi(), rekor = !!en[LI] && en[LI] < PUAN; if (!en[LI] || en[LI] < PUAN) en[LI] = PUAN; LSw('akide_eniyi', en);
@@ -22,13 +27,13 @@ function kazan(y){ try { localStorage.removeItem('akide_yarim'); } catch(e){}
   sunucuKaydet(y);
   if (ilk && lvOf(LI+1) !== lvOf(LI)) setTimeout(function(){ levelBitti(lvOf(LI)); }, 2600);
   var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(parsRes(Bb.L, 'mutlu'), 'zip') + '<div class="parsB">' + (y === 3 ? 'Muhteşemsin! Üç yıldız! 🌟' : 'Hav hav! Harika iş! 🎉') + '</div>'; setTimeout(parsHav, 700);
-  $('sonT').textContent = 'Tebrikler!'; $('sonA').textContent = (Bb.L ? 'Level ' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? 'Özel bölüm ' : 'Bölüm ') + (ici(LI)+1) + ' tamamlandı'; $('sonO').innerHTML = (rekor ? '<div class="odul" style="background:#e6fbef;color:#18b05a;margin-bottom:4px">🏆 Yeni rekor!</div><br>' : '') + '<span class="odul">🪙 +' + jet + '</span> <span class="odul" style="background:#f1e8ff;color:#7a4fb0">🎁 ' + hed.join(' · ') + '</span>'; $('sonDev').style.display = ''; $('sonDev').textContent = (LI+1) % LV_BOY === 0 ? 'Level ' + (lvOf(LI)+2) + ' ▶' : 'Sonraki ▶';
+  $('sonCik').style.display = 'none'; $('sonT').textContent = 'Tebrikler!'; $('sonA').textContent = (Bb.L ? 'Level ' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? 'Özel bölüm ' : 'Bölüm ') + (ici(LI)+1) + ' tamamlandı'; $('sonO').innerHTML = (rekor ? '<div class="odul" style="background:#e6fbef;color:#18b05a;margin-bottom:4px">🏆 Yeni rekor!</div><br>' : '') + '<span class="odul">🪙 +' + jet + '</span> <span class="odul" style="background:#f1e8ff;color:#7a4fb0">🎁 ' + hed.join(' · ') + '</span>'; $('sonDev').style.display = ''; $('sonDev').textContent = (LI+1) % LV_BOY === 0 ? 'Level ' + (lvOf(LI)+2) + ' ▶' : 'Sonraki ▶';
   var ys = document.querySelectorAll('#sonY span'); ys.forEach(function(s){ s.classList.remove('on'); }); $('sonP').textContent = '0';
   setTimeout(function(){ $('sonE').classList.add('on'); ses('kazan');
     var t0 = performance.now(); (function say(){ var q = Math.min(1, (performance.now() - t0)/900); $('sonP').textContent = Math.round(PUAN*q).toLocaleString('tr-TR'); if (q<1) requestAnimationFrame(say); })();
     ys.forEach(function(s, i){ if (i < y) setTimeout(function(){ s.classList.add('on'); ses('yildiz', i); titre(30); konfeti(); }, 500 + i*420); }); }, 300); }
 function konfeti(){ for (var i=0;i<26;i++){ var a = -Math.PI/2 + (Math.random()-.5)*1.6, v = 6 + Math.random()*7; PAR.push({ tip:'k', x:NC/2, y:NR*.4, vx:Math.cos(a)*v, vy:Math.sin(a)*v, l:1.3 + Math.random()*.6, r:.08 + Math.random()*.05, k:RENK[i%6].b, a:Math.random()*6, va:(Math.random()-.5)*18, gr:8 }); } }
-function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(/maske/.test(parsKost(Bb.L)) ? '/img/pars_maskeuzgun.webp' : '/img/pars_uzgun.webp', 'uz') + '<div class="parsB">Üzülme, bir daha deneyelim! 🐾</div>'; ses('kaybet'); $('sonT').textContent = 'Olmadı!'; $('sonA').textContent = '1 can gitti · Kalan: ' + canSay() + ' ❤️'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
+function kaybet(){ try { localStorage.removeItem('akide_yarim'); } catch(e){} canHarca(); $('sonCik').style.display = ''; var ps = $('parsSon'); ps.style.display = ''; ps.innerHTML = parsImg(/maske/.test(parsKost(Bb.L)) ? '/img/pars_maskeuzgun.webp' : '/img/pars_uzgun.webp', 'uz') + '<div class="parsB">Üzülme, bir daha deneyelim! 🐾</div>'; ses('kaybet'); $('sonT').textContent = 'Olmadı!'; $('sonA').textContent = '1 can gitti · Kalan: ' + canSay() + ' ❤️'; $('sonO').innerHTML = ''; $('sonP').textContent = PUAN.toLocaleString('tr-TR'); document.querySelectorAll('#sonY span').forEach(function(s){ s.classList.remove('on'); }); $('sonDev').style.display = 'none'; $('sonE').classList.add('on'); }
 function yazi(t){ var e = $('yaziE'); e.textContent = t; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }
 
 /* ipucu ve öğretici el */

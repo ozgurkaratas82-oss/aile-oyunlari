@@ -345,6 +345,9 @@ window.AO_ISIM = (function () {
       try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch (e) {} lastChecked = ''; return { ok: true }; }); }
   return { cikis: cikisYap, googleButon: googleButon, bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
 })();
+// Bu oyunlar telefonda yalnız dik oynanır: yan çevrilince ekran dönmez, oyun dik kalır (rot.js yapar; sayfada yoksa eklenir)
+(function () { if (window.__rotInit || window !== window.top || !/^\/(iskambil|batak|pisti|yedili|solitaire|akide|blok|tavla)(\/|$)/.test(location.pathname)) return;
+  var sc = document.createElement('script'); sc.src = '/rot.js'; (document.head || document.documentElement).appendChild(sc); })();
 // Yönetici bu cihazda giriş yaptıysa: oyundayken sol kenarda 🛠️ düğmesi (panel oyunun üstünde açılır, oyun sürer) + yeni olay bildirimleri.
 (function () {
   var pw = null; try { pw = localStorage.getItem('ao_admin'); } catch (e) {}
@@ -382,7 +385,7 @@ window.AO_ISIM = (function () {
       '#aoAdmO.mini{transform:translateX(calc(100% - 0px));pointer-events:none}@media (orientation:portrait){#aoAdmO.mini{transform:translateY(-100%)}}' +
       '#aoAdmTab{position:fixed;z-index:99986;right:0;top:40%;background:#2e2418;color:#fff;border:2px solid #f2bf4a;border-right:0;border-radius:12px 0 0 12px;padding:8px 6px;font:800 12px Arial;cursor:pointer;writing-mode:vertical-rl;display:none}@media (orientation:portrait){#aoAdmTab{top:0;right:auto;left:50%;transform:translateX(-50%);writing-mode:horizontal-tb;border:2px solid #f2bf4a;border-top:0;border-radius:0 0 12px 12px;padding:4px 12px}}';
     document.head.appendChild(s); }
-  function setBadge() { badge.textContent = unread > 9 ? '9+' : unread; badge.style.display = unread ? 'block' : 'none'; if (dil) { dil.classList.toggle('yeni', !!unread); dil.querySelector('b').textContent = unread ? (unread > 9 ? '9+' : unread) : ''; } }
+  function setBadge() { badge.textContent = unread > 9 ? '9+' : unread; badge.style.display = unread ? 'block' : 'none'; menuRozet(); if (dil) { dil.classList.toggle('yeni', !!unread); dil.querySelector('b').textContent = unread ? (unread > 9 ? '9+' : unread) : ''; } }
   function lojik(dx, dy) { return { x: dx, y: dy }; } /* Okey'in döndürülmüş ekranında dokunma koordinatları zaten sayfanın yönüne çevrilmiş gelir (rot.js) */
   function yanMi() { var h = document.body; return h.offsetWidth > h.offsetHeight; } /* sayfanın kendi yönü: yan mı dik mi */
   // Yöneticinin ekranında üstte hafif sarı dil: aşağı çekince (ya da dokununca) panel açılır; yeni bildirim gelince kırmızı olur.
@@ -406,14 +409,14 @@ window.AO_ISIM = (function () {
       if (yon === 'asagi' && dy > TAM) ac(true); else if (!yon || dy > 30) ac(false); }
     dil.addEventListener('pointerup', bit); dil.addEventListener('pointercancel', function () { y0 = null; dil.style.transition = ''; dil.style.transform = ''; dil.classList.remove('cek'); setBadge(); });
     dilGuncelle(); }
-  function toast(t) { var box = document.getElementById('aoAdmT'); if (!box) { box = document.createElement('div'); box.id = 'aoAdmT'; document.body.appendChild(box); }
-    var d = document.createElement('div'); d.textContent = '🛠️ ' + t; d.onclick = open; box.appendChild(d); while (box.children.length > 3) box.firstChild.remove();
+  function toast(t) { var box = document.getElementById('aoAdmT'); if (!box) { box = document.createElement('div'); box.id = 'aoAdmT'; document.documentElement.appendChild(box); }
+    var d = document.createElement('div'); d.className = 'zarfM'; d.innerHTML = '<span class="zi">✉️</span><span></span>'; d.lastChild.textContent = t; d.onclick = function () { open('bil'); }; box.appendChild(d); while (box.children.length > 3) box.firstChild.remove();
     setTimeout(function () { d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, 5000); }
   // Panel yan çekmecede açılır: oyun görünür ve oynanabilir kalır. Sıra sana gelince çekmece küçülür, sıra geçince yeniden büyür (uyarı yok).
   var userClosed = false, miniT = null;
-  function open() { unread = 0; setBadge(); userClosed = false; var o = document.getElementById('aoAdmO'); if (o) { o.classList.remove('mini'); o.dataset.manual = '1'; dilGuncelle(); return; }
-    o = document.createElement('div'); o.id = 'aoAdmO'; o.innerHTML = '<div class="hd"><i class="tut"></i><span>🛠️ Yönetici<small class="ip">yukarı kaydır: kapat</small></span><button class="fx" title="Tam ekran / küçük">⤢</button><button class="x">✕ Kapat</button></div><iframe src="/yonetim?embed=1"></iframe>';
-    function kapat() { userClosed = true; o.remove(); var t = document.getElementById('aoAdmTab'); if (t) t.style.display = 'none'; clearInterval(miniT); dilGuncelle(); }
+  function open(sek) { menuKapat(); if (sek) try { sessionStorage.setItem('yon_sek', sek); } catch (e) {} unread = 0; setBadge(); userClosed = false; var o = document.getElementById('aoAdmO'); if (o) { o.classList.remove('mini'); o.dataset.manual = '1'; dilGuncelle(); if (sek) try { o.querySelector('iframe').contentWindow.location.reload(); } catch (e) {} return; }
+    o = document.createElement('div'); o.id = 'aoAdmO'; o.innerHTML = '<div class="hd"><i class="tut"></i><span>🛠️ Yönetici paneli</span><button class="fx" title="Tam ekran / küçük">⤢</button><button class="x">✕ Kapat</button></div><iframe src="/yonetim?embed=1"></iframe>';
+    function kapat() { userClosed = true; o.remove(); oyunSigdir(); var t = document.getElementById('aoAdmTab'); if (t) t.style.display = 'none'; clearInterval(miniT); dilGuncelle(); }
     o.querySelector('.x').onclick = kapat;
     (function () { /* başlıktan tutup kaydırınca panel kapanır, oyuna dönülür: dikte yukarı; yanda yukarı ya da sağa */
       var hd = o.querySelector('.hd'), y0 = null, x0 = 0, dy = 0, dx = 0, yon = '';
@@ -433,7 +436,9 @@ window.AO_ISIM = (function () {
     })();
     o.querySelector('.fx').onclick = function () { o.classList.toggle('full'); };
     o.dataset.manual = '1'; /* kendin açtıysan sıra sende olsa da açık kalır; sıra geçip yeniden sana gelince küçülür */
-    document.body.appendChild(o);
+    if (anaMenu()) o.classList.add('full'); else o.classList.add('sag'); /* ana menüde tam ekran; oyunda sağdan açılır, oyun solda sürer */
+    o.querySelector('.fx').style.display = 'none';
+    document.documentElement.appendChild(o); oyunSigdir();
     var tab = { style: {} }; dilGuncelle(); /* küçülen paneli geri açmak için artık üstteki sarı dil kullanılır */
     clearInterval(miniT); miniT = setInterval(function () { var x = document.getElementById('aoAdmO'); if (!x) return clearInterval(miniT);
       var sira = false; try { sira = !!(window.AO_SIRA && window.AO_SIRA()); } catch (e) {}
@@ -456,12 +461,63 @@ window.AO_ISIM = (function () {
     addEventListener('resize', function () { if (pos) place(pos.x * innerWidth, pos.y * innerHeight); }); }
   /* 🛠️ düğmesi ve üstteki dil artık görünmez: yönetim paneli ana menüde kendi harfine (yuvarlak simge) 1,5 sn basılı tutunca açılır */
   function gizliGiris() { var st = document.createElement('style'); st.textContent = '#aoAdmB,#aoAdmDil{display:none!important}#avatar.aoYeni{box-shadow:0 0 0 3px #e2463a,0 0 12px #e2463a}'; document.head.appendChild(st);
+    return; /* panel artık ☰ Menü düğmesinden açılır */
     var av = document.getElementById('avatar'); if (!av) return; var t = null, bas = function (e) { clearTimeout(t); t = setTimeout(function () { t = null; try { navigator.vibrate && navigator.vibrate(30); } catch (x) {} open(); }, 1500); }, birak = function () { clearTimeout(t); t = null; };
     av.addEventListener('pointerdown', bas); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { av.addEventListener(ev, birak); }); av.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     av.style.webkitUserSelect = 'none'; av.style.webkitTouchCallout = 'none';
     try { new MutationObserver(function () { av.classList.toggle('aoYeni', !!(badge && badge.textContent && badge.textContent !== '0' && getComputedStyle(badge).display !== 'none')); }).observe(badge, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (x) {} }
   window.AO_YON = { ac: function () { open(); } };
-  function start() { css(); dilKur(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll(); gizliGiris();
+  /* ☰ Menü düğmesi (yalnız yönetici cihazında): sağ kenarda; yeni bildirim gelince üstünde ✉️ sayısı çıkar ve düğme kırmızı yanıp söner.
+     Dokununca menü açılır: Yönetici paneli · Bildirimler. Düğme yukarı-aşağı sürüklenip başka yere konabilir (yeri hatırlanır). */
+  var menu = null, menuK = null;
+  function anaMenu() { return location.pathname === '/' || location.pathname === ''; }
+  /* oyunda panel sağdan açıkken oyunun tamamı soldaki boş alana sığacak şekilde küçülür; oyun oynanmaya devam eder. Panel kapanınca ya da kenara kayınca eski boyuna döner */
+  var sigT = null;
+  function oyunSigdir() { var o = document.getElementById('aoAdmO'), ac = !!(o && o.classList.contains('sag') && !o.classList.contains('mini')), H = document.documentElement, B = document.body;
+    /* dik telefonda panel alttan yarım ekran açılır, oyun üst yarıya ortalanıp sığar; yatayda panel sağdan dar açılır, oyun sola sığar */
+    var vw = H.clientWidth, vh = H.clientHeight, dik = vh > vw; if (o) o.classList.toggle('alt', ac && dik);
+    if (!ac || H.classList.contains('frot')) { if (H.classList.contains('aoSig')) { H.classList.remove('aoSig'); SIG = 1; OX = 0; B.style.transform = ''; B.style.width = ''; B.style.height = ''; try { dispatchEvent(new Event('resize')); } catch (e) {} } return; }
+    var pr = gbr.call(o), k = dik ? Math.max(.3, (vh - pr.height) / vh) : Math.max(.3, (vw - pr.width) / vw);
+    SIG = +k.toFixed(3); OX = dik ? Math.round((vw - vw * SIG) / 2) : 0; H.classList.add('aoSig'); B.style.width = innerWidth + 'px'; B.style.height = innerHeight + 'px'; B.style.transform = 'translateX(' + OX + 'px) scale(' + SIG + ')'; }
+  /* küçültülmüş oyunda dokunma yerleri oyunun kendi ölçüsüne çevrilir: hem dokunma koordinatları hem öğe konumları küçültmeden önceki ölçüde verilir, oyunlar fark etmez */
+  var SIG = 1, OX = 0, gbr = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function () { var r = gbr.call(this); if (SIG === 1 || !document.body || !document.body.contains(this)) return r; var k = SIG, x = (r.x - OX) / k; try { return new DOMRect(x, r.y / k, r.width / k, r.height / k); } catch (e) { return { x: x, y: r.y / k, left: x, top: r.top / k, right: x + r.width / k, bottom: r.bottom / k, width: r.width / k, height: r.height / k }; } };
+  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'mousedown', 'mousemove', 'mouseup', 'dblclick', 'contextmenu'].forEach(function (t) { addEventListener(t, function (e) { if (SIG === 1 || !document.body.contains(e.target)) return; var k = SIG;
+    try { var cx = (e.clientX - OX) / k, cy = e.clientY / k; Object.defineProperties(e, { clientX: { value: cx }, clientY: { value: cy }, x: { value: cx }, y: { value: cy }, pageX: { value: cx }, pageY: { value: cy }, offsetX: { value: e.offsetX }, offsetY: { value: e.offsetY } }); } catch (x) {} }, true); });
+  setInterval(function () { var o = document.getElementById('aoAdmO'); var ac = !!(o && o.classList.contains('sag') && !o.classList.contains('mini')); if (ac !== document.documentElement.classList.contains('aoSig')) oyunSigdir(); }, 500); /* sıra gelince panel kayar, oyun büyür */
+  addEventListener('resize', function () { clearTimeout(sigT); sigT = setTimeout(function () { if (document.documentElement.classList.contains('aoSig')) oyunSigdir(); }, 150); });
+  function menuRozet() { if (!menu) return; var z = menu.querySelector('.zarf'); z.style.display = unread ? 'flex' : 'none'; z.lastChild.textContent = unread > 9 ? '9+' : unread; menu.classList.toggle('yeni', !!unread);
+    if (menuK) { var b = menuK.querySelector('.bs'); if (b) b.textContent = unread ? unread : ''; } }
+  function menuKapat() { if (menuK) { menuK.remove(); menuK = null; } }
+  function menuAc() { if (menuK) return menuKapat(); menuK = document.createElement('div'); menuK.id = 'aoMenuK';
+    menuK.innerHTML = '<button class="i" data-k="ana">🛠️ <span>Yönetici paneli</span></button><button class="i" data-k="bil">✉️ <span>Bildirimler</span><b class="bs"></b></button><button class="i" data-k="hata">🐞 <span>Hatalar</span></button><button class="i kp" data-k="x">✕ <span>Kapat</span></button>';
+    var r = menu.getBoundingClientRect(); menuK.style.top = Math.max(8, Math.min(innerHeight - 230, r.top)) + 'px';
+    menuK.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var k = b.dataset.k; if (k === 'x') return menuKapat(); open(k); };
+    document.documentElement.appendChild(menuK); menuRozet(); setTimeout(function () { document.addEventListener('pointerdown', function d(e) { if (menuK && !menuK.contains(e.target) && !menu.contains(e.target)) { menuKapat(); } if (!menuK) document.removeEventListener('pointerdown', d); }); }, 0); }
+  function menuKur() { var st = document.createElement('style');
+    st.textContent = '#aoMenu{position:fixed;z-index:99972;right:calc(6px + env(safe-area-inset-right,0px));top:30%;width:44px;height:44px;border-radius:50%;border:2px solid #f2bf4a;background:rgba(30,20,8,.86);color:#fff;font:900 22px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.45);touch-action:none;cursor:pointer}' +
+      '#aoMenu.yeni{animation:aoYan 1s ease-in-out infinite}@keyframes aoYan{0%,100%{background:rgba(30,20,8,.86);border-color:#f2bf4a}50%{background:#d61f3a;border-color:#ffb3b3}}' +
+      '#aoMenu .zarf{position:absolute;top:-10px;left:-14px;display:none;align-items:center;gap:2px;background:#fff;color:#c8102e;border:2px solid #c8102e;border-radius:12px;padding:1px 5px;font:900 12px/16px Arial;box-shadow:0 2px 6px rgba(0,0,0,.35)}' +
+      '#aoMenuK{position:fixed;z-index:99973;right:calc(58px + env(safe-area-inset-right,0px));width:210px;background:#fffdf8;border:2px solid #c99a3e;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}' +
+      '#aoMenuK .i{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid #efe4cf;background:none;padding:13px 14px;font-size:15.5px;font-weight:700;color:#3b2a1d;text-align:left;cursor:pointer}#aoMenuK .i span{flex:1}#aoMenuK .kp{color:#8a6a4a;font-weight:600;border-bottom:0}' +
+      '#aoMenuK .bs{background:#c8102e;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;line-height:20px}#aoMenuK .bs:empty{display:none}' +
+      '#aoAdmT .zarfM{display:flex;gap:8px;align-items:center;background:#fffdf8;border:2px solid #c99a3e}#aoAdmT .zarfM .zi{font-size:20px}' +
+      '#aoAdmO.sag{left:auto!important;right:0!important;top:0!important;bottom:0!important;height:auto!important;width:min(430px,78vw)!important;border-bottom:0!important;border-left:3px solid #c99a3e!important;box-shadow:-8px 0 24px rgba(0,0,0,.35)!important;flex-direction:column!important}' +
+      'html.aoSig{background:#1d160d;overflow:hidden}html.aoSig body{transform-origin:0 0;overflow:hidden;position:relative}' +
+      '#aoAdmO.sag{width:min(360px,36vw)!important}#aoAdmO.sag.mini{transform:translateX(100%)!important}' +
+      '#aoAdmO.sag.alt{top:auto!important;left:0!important;width:auto!important;height:52%!important;border-left:0!important;border-top:3px solid #c99a3e!important;border-radius:16px 16px 0 0!important;box-shadow:0 -8px 24px rgba(0,0,0,.35)!important}#aoAdmO.sag.alt.mini{transform:translateY(100%)!important}html.ao-iosapp #aoAdmO.sag.alt{padding-top:8px!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}'+
+      '#aoAdmO.sag .hd{padding-top:6px!important}' +
+      'html.ao-iosapp #aoAdmO.sag{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}';
+    document.head.appendChild(st);
+    menu = document.createElement('button'); menu.id = 'aoMenu'; menu.setAttribute('aria-label', 'Menü'); menu.innerHTML = '☰<span class="zarf">✉️<b></b></span>'; document.documentElement.appendChild(menu);
+    var key = 'ao_menu_y', y = null; try { y = parseFloat(localStorage.getItem(key)); } catch (e) {} if (y >= 6 && y <= 90) menu.style.top = y + '%';
+    var y0 = null, t0 = 0, moved = false;
+    menu.addEventListener('pointerdown', function (e) { y0 = e.clientY; t0 = menu.getBoundingClientRect().top; moved = false; try { menu.setPointerCapture(e.pointerId); } catch (x) {} });
+    menu.addEventListener('pointermove', function (e) { if (y0 === null) return; var dy = e.clientY - y0; if (!moved && Math.abs(dy) < 8) return; moved = true; menuKapat(); var p = Math.max(6, Math.min(90, (t0 + dy) / innerHeight * 100)); menu.style.top = p + '%'; });
+    menu.addEventListener('pointerup', function () { if (y0 === null) return; y0 = null; if (moved) { try { localStorage.setItem(key, parseFloat(menu.style.top)); } catch (x) {} return; } if (anaMenu()) open(); else menuAc(); });
+    menu.addEventListener('pointercancel', function () { y0 = null; });
+    menuRozet(); }
+  function start() { css(); menuKur(); btn = document.createElement('button'); btn.id = 'aoAdmB'; btn.textContent = '🛠️'; btn.title = 'Yönetici paneli (sürükleyerek yerini değiştirebilirsin)'; badge = document.createElement('i'); btn.appendChild(badge); btn.onclick = open; document.body.appendChild(btn); drag(); poll(); gizliGiris();
     document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); else clearTimeout(timer); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
