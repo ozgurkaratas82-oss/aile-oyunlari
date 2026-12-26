@@ -3675,7 +3675,7 @@ html.tvLobi,html.tvLobi body{background:radial-gradient(120% 70% at 50% 0%,#1f5c
 .tvDevamB small{font-size:13px;font-weight:700;opacity:.85}
 #vLobby .tvYeni .tcards{grid-template-columns:1fr!important;gap:12px!important;margin:0!important}
 #vLobby .tcard{outline:3px solid #d9b46a!important;border-radius:18px!important;box-shadow:0 8px 18px rgba(0,0,0,.45)!important}
-#vLobby .tcard svg{display:block;width:100%;height:clamp(150px,23dvh,210px)}
+#vLobby .tcard svg{display:block;width:100%;height:auto;aspect-ratio:520/380} /* resim kutuyu tam doldurur, k\u0131rp\u0131lmaz: tavla tahtas\u0131 b\xFCt\xFCn g\xF6r\xFCn\xFCr */
 .tvAd{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid rgba(217,180,106,.45);border-radius:14px;padding:6px 6px 6px 14px;margin:0}
 .tvAd span{color:#f5d27a;font-weight:900;font-size:14px;letter-spacing:1px;white-space:nowrap}
 #vLobby .tvAd .inp{flex:1;min-width:0;font-size:17px!important;padding:9px 12px!important;background:#fffaf0!important;color:#3a2410!important;border:0!important;border-radius:10px!important}
@@ -4152,7 +4152,6 @@ function onTavla(st){
     }
   }
 }
-try { document.querySelectorAll('#vLobby .tcard svg').forEach(function(v){ v.setAttribute('preserveAspectRatio','xMidYMax slice'); }); } catch(e){}
 function renderLobby(){
   $('vLobby').classList.remove('hidden'); $('vGame').classList.add('hidden'); $('ttl').textContent='\u{1F3B2} Tavla';
   document.documentElement.classList.add('tvLobi');
@@ -14925,7 +14924,13 @@ var require_seker1 = __commonJS({
   #yaziE{position:fixed;z-index:9;left:50%;top:44%;font-weight:900;font-size:48px;letter-spacing:-.5px;pointer-events:none;white-space:nowrap;color:#fff;text-shadow:0 3px 0 var(--a1),0 6px 0 var(--a2),0 12px 24px rgba(120,60,200,.45);opacity:0;transform:translate(-50%,-50%) scale(.3)}
   #yaziE.on{animation:yz 1.05s cubic-bezier(.2,1.6,.4,1) forwards}
   @keyframes yz{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(3deg)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-75%) scale(1.05)}}
-  #tost{position:fixed;z-index:40;left:50%;top:calc(12px + var(--st));transform:translate(-50%,-140%);background:#fff;border-radius:18px;padding:10px 16px;font-weight:900;font-size:14px;box-shadow:0 10px 24px rgba(90,60,160,.3);transition:transform .35s cubic-bezier(.2,1.4,.4,1);display:flex;align-items:center;gap:8px;max-width:88vw}
+    #cark{position:relative}
+  .carkSon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;z-index:3;background:#fff;border:4px solid #ff4f9a;border-radius:22px;padding:10px 18px;text-align:center;box-shadow:0 12px 30px rgba(120,40,120,.35);animation:carkSonA .45s cubic-bezier(.2,1.5,.4,1) forwards;pointer-events:none;white-space:nowrap}
+  .carkSon small{display:block;font-weight:900;color:#c03f8f;font-size:14px}
+  .carkSon b{display:block;font-size:26px;color:#4a2b6b}
+  .carkSon.git{transition:opacity .35s;opacity:0!important}
+  @keyframes carkSonA{to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#tost{position:fixed;z-index:40;left:50%;top:calc(12px + var(--st));transform:translate(-50%,-140%);background:#fff;border-radius:18px;padding:10px 16px;font-weight:900;font-size:14px;box-shadow:0 10px 24px rgba(90,60,160,.3);transition:transform .35s cubic-bezier(.2,1.4,.4,1);display:flex;align-items:center;gap:8px;max-width:88vw}
   #tost.on{transform:translate(-50%,0)}
   #tost b{font-size:24px}
   #el{position:fixed;z-index:8;font-size:44px;pointer-events:none;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
@@ -15273,8 +15278,6 @@ function bolumBilgi(gi){
   /* kafes her b\xF6l\xFCmde de\u011Fil, aralarda (\xF6zel b\xF6l\xFCmler hari\xE7) */
   if (!B.ozel && gi % 3 !== 1) B.kafes = 0;
   B.cikHp = 1; B.cesme = 0;
-  if (L){ var rc = R();
-    if (B.cik) B.cikHp = 1 + (rc < .65 ? 1 : 0) + (L >= 2 && rc < .3 ? 1 : 0);
 `;
   }
 });
@@ -15282,7 +15285,9 @@ function bolumBilgi(gi){
 // src/seker2.txt
 var require_seker2 = __commonJS({
   "src/seker2.txt"(exports2, module2) {
-    module2.exports = `    if ((tip==='cikolata' && rc > .45) || (tip==='recel' && L >= 2 && rc > .75) || (tip==='topla' && rc > .8)) { B.cesme = L >= 3 && rc > .85 ? 2 : 1; if (!B.cik) B.cik = 2; }
+    module2.exports = `  if (L){ var rc = R();
+    if (B.cik) B.cikHp = 1 + (rc < .65 ? 1 : 0) + (L >= 2 && rc < .3 ? 1 : 0);
+    if ((tip==='cikolata' && rc > .45) || (tip==='recel' && L >= 2 && rc > .75) || (tip==='topla' && rc > .8)) { B.cesme = L >= 3 && rc > .85 ? 2 : 1; if (!B.cik) B.cik = 2; }
     B.hamle += (B.cikHp - 1)*2 + B.cesme*2; }
   /* hamle say\u0131s\u0131 hedefin a\u011F\u0131rl\u0131\u011F\u0131na g\xF6re: ilk d\xFCnyalar ayn\u0131 kal\u0131r, sonraki d\xFCnyalarda ve ek engellerde hamle artar */
   B.hamle = Math.round(B.hamle + w*1.5 + (B.recel2 ? 3 : 0) + B.kafes*.3 + B.buz2*.4 + (B.malz > 2 ? 3 : 0) + (tip==='ozel' && w ? 2 : 0));
@@ -15841,6 +15846,8 @@ function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK
   var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '\u{1F3C6} En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
   guclendiriciYaz(); }
 async function kontrol(){
+  if (hedefTamam()){ bitti = true; hudYaz(); yazi('Hedef tamam!'); await bekle(800);
+    while (KALAN > 0){ KALAN--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)];
 `;
   }
 });
@@ -15848,9 +15855,7 @@ async function kontrol(){
 // src/seker3.txt
 var require_seker3 = __commonJS({
   "src/seker3.txt"(exports2, module2) {
-    module2.exports = `  if (hedefTamam()){ bitti = true; hudYaz(); yazi('Hedef tamam!'); await bekle(800);
-    while (KALAN > 0){ KALAN--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)];
-      if (k){ k.sp = Math.random()<.5 ? 'h' : 'v'; k.fl = 1; FX.push({ tip:'halka', r:k.r, c:k.c, m:1, l:1, k:'#fff' }); PUAN += 300; ses('ozel'); } hudYaz(); await bekle(100); if (k) k.fl = 0; }
+    module2.exports = `      if (k){ k.sp = Math.random()<.5 ? 'h' : 'v'; k.fl = 1; FX.push({ tip:'halka', r:k.r, c:k.c, m:1, l:1, k:'#fff' }); PUAN += 300; ses('ozel'); } hudYaz(); await bekle(100); if (k) k.fl = 0; }
     for (var tur=0; tur<6; tur++){ var ozl = []; B.forEach(function(row, r){ row.forEach(function(k, c){ if (k && k.sp) ozl.push([r,c]); }); }); if (!ozl.length) break;
       KOMBO = 1; await patlat(genislet(ozl, []), [], null); for (var z=0; z<20; z++){ var runs = esles(); if (!runs.length) break; await coz(runs, null); } }
     kazan(Math.max(1, yildizSay())); }
@@ -16058,12 +16063,17 @@ function carkDon(hiz){ if (GUN.cark === bugun()) return; GUN.cark = bugun(); gun
     if (Math.abs(hiz) < 250) { $('carkS').style.transition = 'transform .4s'; tost('\u{1F446}', '\xC7ark\u0131 h\u0131zl\u0131ca d\xF6nd\xFCr\xFCp b\u0131rak'); return; } carkDon(hiz); });
 })();
 $('carkB').onclick = function(){ carkDon(1600 + Math.random()*1200); };
-function carkSonuc(i){ { var d = CARK[i]; if (d.j) jetonEkle(d.j); if (d.k){ ENV[d.k] = (ENV[d.k]||0) + 1; envKaydet(); } if (d.can) canEkle(1); ses('kazan'); tost(d.j ? '\u{1FA99}' : d.a, d.j ? d.j + ' jeton kazand\u0131n!' : (d.can ? '1 can kazand\u0131n!' : GAD[d.k] + ' kazand\u0131n!')); gunAc(); } }
+function carkSonuc(i){ { var d = CARK[i]; GUN.carkI = i; gunKaydet(); carkGoster(d); if (d.j) jetonEkle(d.j); if (d.k){ ENV[d.k] = (ENV[d.k]||0) + 1; envKaydet(); } if (d.can) canEkle(1); ses('kazan'); tost(d.j ? '\u{1FA99}' : d.a, d.j ? d.j + ' jeton kazand\u0131n!' : (d.can ? '1 can kazand\u0131n!' : GAD[d.k] + ' kazand\u0131n!')); gunAc(); } }
+function carkAd(d){ return d.j ? '\u{1FA99} ' + d.j + ' jeton' : (d.can ? '\u2764\uFE0F 1 can' : d.a + ' ' + GAD[d.k]); }
+/* \xE7ark durunca kazan\u0131lan \xF6d\xFCl \xE7ark\u0131n ortas\u0131nda b\xFCy\xFCk\xE7e g\xF6r\xFCn\xFCr (\xFCstteki k\u0131sa bildirim g\xF6zden ka\xE7\u0131yordu) */
+function carkGoster(d){ var c = $('cark'), e = document.createElement('div'); e.className = 'carkSon'; e.innerHTML = '<small>Kazand\u0131n!</small><b>' + carkAd(d) + '</b>'; c.appendChild(e); setTimeout(function(){ e.classList.add('git'); setTimeout(function(){ e.remove(); }, 400); }, 2600); }
 function gunAc(){ var b = bugun(); $('seriA').textContent = GUN.seri + '. g\xFCn \xFCst \xFCste geldin!';
   $('seri').innerHTML = SERI_O.map(function(o, i){ var gun = ((GUN.seri - 1) % 7); return '<div class="' + (i <= gun ? 'on' : '') + (i === gun ? ' bu' : '') + '">' + (i+1) + '.g\xFCn<b>' + o + '</b></div>'; }).join('');
-  var oo = SERI_O[(GUN.seri - 1) % 7]; $('seriB').innerHTML = GUN.odul === b ? '<span class="odul">\u2714 Bug\xFCn\xFCn \xF6d\xFCl\xFC al\u0131nd\u0131</span>' : '<button class="bt ys" id="seriAl" style="width:100%">\u{1F381} G\xFCnl\xFCk \xF6d\xFCl\xFC al: \u{1FA99} ' + oo + '</button>';
+  var oo = SERI_O[(GUN.seri - 1) % 7]; $('seriB').innerHTML = GUN.odul === b ? '<span class="odul">\u2714 Bug\xFCn\xFCn \xF6d\xFCl\xFC al\u0131nd\u0131</span>' : '<button class="bt ys" id="seriAl" style="width:100%">\u{1F381} Bug\xFCn\xFCn giri\u015F \xF6d\xFCl\xFCn\xFC al: \u{1FA99} ' + oo + '</button>';
   var sa = $('seriAl'); if (sa) sa.onclick = function(){ GUN.odul = b; gunKaydet(); jetonEkle(oo); ses('kazan'); tost('\u{1FA99}', oo + ' jeton!'); gunAc(); };
-  carkCiz(); $('carkB').disabled = GUN.cark === b; $('carkB').textContent = GUN.cark === b ? '\u{1F3A1} Yar\u0131n yine \xE7evir' : '\u{1F446} \xC7ark\u0131 parma\u011F\u0131nla d\xF6nd\xFCr ya da dokun';
+  carkCiz(); $('carkB').disabled = GUN.cark === b; var cd = GUN.cark === b && GUN.carkI != null ? CARK[GUN.carkI] : null;
+  if (cd && !$('carkS').style.transition){ carkAci = -GUN.carkI*45; $('carkS').style.transform = 'rotate(' + carkAci + 'deg)'; } /* \xE7ark bug\xFCnk\xFC sonucu g\xF6stererek a\xE7\u0131l\u0131r */
+  $('carkB').textContent = GUN.cark === b ? (cd ? '\u2714 \xC7arktan: ' + carkAd(cd) + ' \xB7 yar\u0131n yine' : '\u{1F3A1} Yar\u0131n yine \xE7evir') : '\u{1F446} \xC7ark\u0131 parma\u011F\u0131nla d\xF6nd\xFCr ya da dokun';
   $('gorevL').innerHTML = gorevler().map(function(g, i){ var p = gorevPr(g, i), ok = p >= g.n; return '<div class="gorev"><div class="ad">' + g.ad(g.n) + '<div class="pr"><i style="width:' + (p/g.n*100) + '%"></i></div></div><button data-g="' + i + '" ' + (!ok || GUN.al[i] ? 'disabled' : '') + '>' + (GUN.al[i] ? '\u2714' : '\u{1FA99} ' + g.j) + '</button></div>'; }).join('');
   $('gorevL').querySelectorAll('button').forEach(function(bt){ bt.onclick = function(){ var i = +bt.dataset.g, gg = gorevler()[i]; if (GUN.al[i] || gorevPr(gg, i) < gg.n) return; GUN.al[i] = 1; gunKaydet(); jetonEkle(gg.j); ses('yildiz', 2); gunAc(); }; });
   $('gunE').classList.add('on'); }

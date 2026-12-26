@@ -157,7 +157,7 @@ html.tvLobi,html.tvLobi body{background:radial-gradient(120% 70% at 50% 0%,#1f5c
 .tvDevamB small{font-size:13px;font-weight:700;opacity:.85}
 #vLobby .tvYeni .tcards{grid-template-columns:1fr!important;gap:12px!important;margin:0!important}
 #vLobby .tcard{outline:3px solid #d9b46a!important;border-radius:18px!important;box-shadow:0 8px 18px rgba(0,0,0,.45)!important}
-#vLobby .tcard svg{display:block;width:100%;height:clamp(150px,23dvh,210px)}
+#vLobby .tcard svg{display:block;width:100%;height:auto;aspect-ratio:520/380} /* resim kutuyu tam doldurur, kırpılmaz: tavla tahtası bütün görünür */
 .tvAd{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border:1px solid rgba(217,180,106,.45);border-radius:14px;padding:6px 6px 6px 14px;margin:0}
 .tvAd span{color:#f5d27a;font-weight:900;font-size:14px;letter-spacing:1px;white-space:nowrap}
 #vLobby .tvAd .inp{flex:1;min-width:0;font-size:17px!important;padding:9px 12px!important;background:#fffaf0!important;color:#3a2410!important;border:0!important;border-radius:10px!important}
@@ -634,7 +634,6 @@ function onTavla(st){
     }
   }
 }
-try { document.querySelectorAll('#vLobby .tcard svg').forEach(function(v){ v.setAttribute('preserveAspectRatio','xMidYMax slice'); }); } catch(e){}
 function renderLobby(){
   $('vLobby').classList.remove('hidden'); $('vGame').classList.add('hidden'); $('ttl').textContent='🎲 Tavla';
   document.documentElement.classList.add('tvLobi');

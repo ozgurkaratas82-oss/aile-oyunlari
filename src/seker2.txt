@@ -1,3 +1,5 @@
+  if (L){ var rc = R();
+    if (B.cik) B.cikHp = 1 + (rc < .65 ? 1 : 0) + (L >= 2 && rc < .3 ? 1 : 0);
     if ((tip==='cikolata' && rc > .45) || (tip==='recel' && L >= 2 && rc > .75) || (tip==='topla' && rc > .8)) { B.cesme = L >= 3 && rc > .85 ? 2 : 1; if (!B.cik) B.cik = 2; }
     B.hamle += (B.cikHp - 1)*2 + B.cesme*2; }
   /* hamle sayısı hedefin ağırlığına göre: ilk dünyalar aynı kalır, sonraki dünyalarda ve ek engellerde hamle artar */
@@ -557,3 +559,5 @@ function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK
   var en = eniyi()[LI] || 0; $('eniyiY').textContent = en ? '🏆 En iyi: ' + en.toLocaleString('tr-TR') : ''; $('eniyiY').style.color = en && PUAN > en ? '#18b05a' : '';
   guclendiriciYaz(); }
 async function kontrol(){
+  if (hedefTamam()){ bitti = true; hudYaz(); yazi('Hedef tamam!'); await bekle(800);
+    while (KALAN > 0){ KALAN--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)];
