@@ -1,0 +1,25 @@
+diff --git a/src/seker3.txt b/src/seker3.txt
+index c8db7be..0706976 100644
+--- a/src/seker3.txt
++++ b/src/seker3.txt
+@@ -1,3 +1 @@
+-  if (hedefTamam()){ bitti = true; hudYaz(); yazi('Hedef tamam!'); await bekle(800);
+-    while (KALAN > 0){ KALAN--; var bos = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.sp && !k.kafes && k.t < 6) bos.push(k); }); }); var k = bos[Math.floor(Math.random()*bos.length)];
+       if (k){ k.sp = Math.random()<.5 ? 'h' : 'v'; k.fl = 1; FX.push({ tip:'halka', r:k.r, c:k.c, m:1, l:1, k:'#fff' }); PUAN += 300; ses('ozel'); } hudYaz(); await bekle(100); if (k) k.fl = 0; }
+@@ -210,8 +208,13 @@ function carkDon(hiz){ if (GUN.cark === bugun()) return; GUN.cark = bugun(); gun
+ $('carkB').onclick = function(){ carkDon(1600 + Math.random()*1200); };
+-function carkSonuc(i){ { var d = CARK[i]; if (d.j) jetonEkle(d.j); if (d.k){ ENV[d.k] = (ENV[d.k]||0) + 1; envKaydet(); } if (d.can) canEkle(1); ses('kazan'); tost(d.j ? '🪙' : d.a, d.j ? d.j + ' jeton kazandın!' : (d.can ? '1 can kazandın!' : GAD[d.k] + ' kazandın!')); gunAc(); } }
++function carkSonuc(i){ { var d = CARK[i]; GUN.carkI = i; gunKaydet(); carkGoster(d); if (d.j) jetonEkle(d.j); if (d.k){ ENV[d.k] = (ENV[d.k]||0) + 1; envKaydet(); } if (d.can) canEkle(1); ses('kazan'); tost(d.j ? '🪙' : d.a, d.j ? d.j + ' jeton kazandın!' : (d.can ? '1 can kazandın!' : GAD[d.k] + ' kazandın!')); gunAc(); } }
++function carkAd(d){ return d.j ? '🪙 ' + d.j + ' jeton' : (d.can ? '❤️ 1 can' : d.a + ' ' + GAD[d.k]); }
++/* çark durunca kazanılan ödül çarkın ortasında büyükçe görünür (üstteki kısa bildirim gözden kaçıyordu) */
++function carkGoster(d){ var c = $('cark'), e = document.createElement('div'); e.className = 'carkSon'; e.innerHTML = '<small>Kazandın!</small><b>' + carkAd(d) + '</b>'; c.appendChild(e); setTimeout(function(){ e.classList.add('git'); setTimeout(function(){ e.remove(); }, 400); }, 2600); }
+ function gunAc(){ var b = bugun(); $('seriA').textContent = GUN.seri + '. gün üst üste geldin!';
+   $('seri').innerHTML = SERI_O.map(function(o, i){ var gun = ((GUN.seri - 1) % 7); return '<div class="' + (i <= gun ? 'on' : '') + (i === gun ? ' bu' : '') + '">' + (i+1) + '.gün<b>' + o + '</b></div>'; }).join('');
+-  var oo = SERI_O[(GUN.seri - 1) % 7]; $('seriB').innerHTML = GUN.odul === b ? '<span class="odul">✔ Bugünün ödülü alındı</span>' : '<button class="bt ys" id="seriAl" style="width:100%">🎁 Günlük ödülü al: 🪙 ' + oo + '</button>';
++  var oo = SERI_O[(GUN.seri - 1) % 7]; $('seriB').innerHTML = GUN.odul === b ? '<span class="odul">✔ Bugünün ödülü alındı</span>' : '<button class="bt ys" id="seriAl" style="width:100%">🎁 Bugünün giriş ödülünü al: 🪙 ' + oo + '</button>';
+   var sa = $('seriAl'); if (sa) sa.onclick = function(){ GUN.odul = b; gunKaydet(); jetonEkle(oo); ses('kazan'); tost('🪙', oo + ' jeton!'); gunAc(); };
+-  carkCiz(); $('carkB').disabled = GUN.cark === b; $('carkB').textContent = GUN.cark === b ? '🎡 Yarın yine çevir' : '👆 Çarkı parmağınla döndür ya da dokun';
++  carkCiz(); $('carkB').disabled = GUN.cark === b; var cd = GUN.cark === b && GUN.carkI != null ? CARK[GUN.carkI] : null;
++  if (cd && !$('carkS').style.transition){ carkAci = -GUN.carkI*45; $('carkS').style.transform = 'rotate(' + carkAci + 'deg)'; } /* çark bugünkü sonucu göstererek açılır */
++  $('carkB').textContent = GUN.cark === b ? (cd ? '✔ Çarktan: ' + carkAd(cd) + ' · yarın yine' : '🎡 Yarın yine çevir') : '👆 Çarkı parmağınla döndür ya da dokun';
+   $('gorevL').innerHTML = gorevler().map(function(g, i){ var p = gorevPr(g, i), ok = p >= g.n; return '<div class="gorev"><div class="ad">' + g.ad(g.n) + '<div class="pr"><i style="width:' + (p/g.n*100) + '%"></i></div></div><button data-g="' + i + '" ' + (!ok || GUN.al[i] ? 'disabled' : '') + '>' + (GUN.al[i] ? '✔' : '🪙 ' + g.j) + '</button></div>'; }).join('');
