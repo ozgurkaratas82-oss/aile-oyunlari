@@ -1,0 +1,33 @@
+name: Hatalar
+# Her 15 dakikada sitedeki hata kaydını (yönetici şifresiyle) alır, hatalar/ klasörüne yazar.
+# Gerekli: GitHub > Settings > Secrets and variables > Actions > ADMIN_SIFRE (Render'dakiyle aynı)
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: hatalar
+jobs:
+  al:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hatalari al
+        env:
+          SIFRE: ${{ secrets.ADMIN_SIFRE }}
+        run: |
+          if [ -z "$SIFRE" ]; then echo "ADMIN_SIFRE secret yok"; exit 0; fi
+          mkdir -p hatalar
+          jq -n --arg s "$SIFRE" '{sifre:$s}' > /tmp/b.json
+          curl -s -m 90 -X POST -H 'Content-Type: application/json' --data @/tmp/b.json https://aile-oyunlari-vwp1.onrender.com/api/hatalar > /tmp/h.json || { echo "siteye ulasilamadi"; exit 0; }
+          jq -e '.ok' /tmp/h.json >/dev/null || { echo "gecersiz cevap"; head -c 300 /tmp/h.json; exit 0; }
+          jq '.hatalar | reverse' /tmp/h.json > hatalar/son.json
+          jq -r '"# Hata kaydı (en yeni üstte)\n\nSon alınış: \((.simdi/1000+10800)|strftime("%d.%m.%Y %H:%M")) · sunucu \(.calisma_dk) dakikadır açık · bellek \(.bellek_mb) MB · açık masa \(.masalar)\n\n" + ([.hatalar | reverse | .[] | "- \((.t/1000+10800)|strftime("%d.%m %H:%M")) · **\(.oyun)** · \(.tur) · \(.mesaj)\(if (.say // 1) > 1 then " (×\(.say))" else "" end)\(if .yer != "" then " · " + .yer else "" end)\(if .ad != "" then " · 👤 " + .ad else "" end)\(if .cihaz != "" then " · " + .cihaz else "" end)\(if .not != "" then " · " + .not else "" end)"] | join("\n"))' /tmp/h.json > hatalar/OZET.md
+          git config user.name "Aile Oyunlari Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add hatalar/son.json
+          if git diff --cached --quiet; then echo "yeni hata yok"; exit 0; fi
+          git add hatalar/OZET.md
+          git commit -q -m "Hata kaydı güncellendi"
+          git push
