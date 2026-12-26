@@ -1,3 +1,44 @@
+/* Hata kaydı: oyunda çıkan hatalar, sunucunun "masa bulunamadı" gibi ret cevapları ve bağlantı kopmaları
+   kısa bir kayıt olarak yöneticiye gider (sayfa başına en çok 8 kayıt; aynı hata bir kez). */
+(function () {
+  if (window.__aoHata) return; window.__aoHata = 1;
+  var say = 0, gor = {};
+  var oyun = (location.pathname.replace(/^\/+/, '').split(/[\/?#]/)[0] || 'ana');
+  function cihaz() { var u = navigator.userAgent, m;
+    if ((m = u.match(/iPhone OS (\d+)_(\d+)/))) return 'iPhone iOS ' + m[1] + '.' + m[2] + (navigator.standalone ? ' (uygulama)' : ' (Safari)');
+    if ((m = u.match(/Android (\d+)/))) return 'Android ' + m[1] + (/wv\)/.test(u) ? ' (uygulama)' : ' (Chrome)');
+    return /Mac/.test(u) ? 'Mac' : (/Windows/.test(u) ? 'Windows' : 'Diğer'); }
+  function gonder(tur, mesaj, yer, not) {
+    try {
+      mesaj = String(mesaj || '').slice(0, 300); if (!mesaj) return;
+      var k = tur + '|' + mesaj; if (gor[k] || say >= 8) return; gor[k] = 1; say++;
+      var ad = ''; try { ad = localStorage.getItem('tb_name') || ''; } catch (e) {}
+      var sv = ''; try { sv = window.AO_SURUM && AO_SURUM.surum ? String(AO_SURUM.surum()) : ''; } catch (e) {}
+      var veri = JSON.stringify({ oyun: oyun, tur: tur, mesaj: mesaj, yer: String(yer || '').slice(0, 160), not: String(not || '').slice(0, 200), ad: ad, cihaz: cihaz(), ekran: innerWidth + 'x' + innerHeight, surum: sv });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/hata', veri);
+      else { var x = new XMLHttpRequest(); x.open('POST', '/api/hata'); x.send(veri); }
+    } catch (e) {}
+  }
+  window.AO_HATA = gonder;
+  window.addEventListener('error', function (e) {
+    if (!e || !e.message) return; if (/Script error/i.test(e.message)) return;
+    gonder('kod', e.message, (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || ''), e.error && e.error.stack ? String(e.error.stack).split('\n').slice(1, 3).join(' | ') : '');
+  });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; if (!r) return; var m = String(r.message || r); if (/AbortError|NotAllowedError|play\(\)|Load failed|Failed to fetch|NetworkError/i.test(m)) return; gonder('soz', m, '', r.stack ? String(r.stack).split('\n').slice(0, 2).join(' | ') : ''); });
+  /* sunucu ret cevapları: masa bulunamadı, sıra sende değil vb. */
+  if (window.fetch && !window.fetch.__aoH) {
+    var f0 = window.fetch;
+    var f1 = function (u, o) {
+      var url = typeof u === 'string' ? u : (u && u.url) || '';
+      return f0.apply(this, arguments).then(function (r) {
+        try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
+        return r;
+      });
+    };
+    f1.__aoH = 1; window.fetch = f1;
+  }
+})();
+
 /* iPhone: uygulama bir oyun sayfasından ana ekrana eklendiyse bile simgeden her açılışta Aile Oyunları ana menüsü açılsın
    (iPhone, eklendiği sayfayı başlangıç sayfası yapar; Android manifest'teki ana sayfayı kullanır). Açılıştan sonraki geçişlere dokunulmaz. */
 (function () {

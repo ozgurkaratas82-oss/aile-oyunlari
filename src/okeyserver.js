@@ -367,6 +367,7 @@ function leave(t, pid, resign, auto) { if (t.izin) delete t.izin[pid];
 }
 function events(req, res, url) {
   const pid = url.searchParams.get('pid') || ''; const id = url.searchParams.get('table') || '';
+  if (id && !tables[id]) { try { require('./hatalog.js').add({ oyun: 'okey', tur: 'masa_yok', mesaj: 'Oyuncu masasına dönemedi: masa yok (silinmiş ya da sunucu yeniden başlamış)', ad: pid.slice(0, 8), not: 'masa ' + id }, 'sunucu'); } catch (e) {} }
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.write('retry: 2000\n\n');
   { const t0 = tables[id]; if (t0 && pid && t0.phase !== 'lobby' && seatOf(t0, pid) < 0) { const k = t0.seats.findIndex((x) => x && x.bot && x.back === pid); if (k >= 0) { t0.seats[k] = { pid, name: t0.seats[k].backName || 'Oyuncu' }; log(t0, { t: 'sit', s: k, name: t0.seats[k].name, was: 'Robot' }); } } } /* geri dönen oyuncu robottan yerini alır */
@@ -385,7 +386,7 @@ setInterval(() => {
     const anyone = [...okClients].some((c) => c.table === t.id);
     if (anyone) { if (t.emptySince) { t.emptySince = 0; gone = true; } continue; }
     if (!t.emptySince) { t.emptySince = now; gone = true; continue; }
-    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
+    if (now - t.emptySince > (t.phase === 'lobby' ? 2 : 15) * 60e3) { /* başlamamış masa 2 dk, oyun 15 dk */ try { require('./hatalog.js').add({ oyun: 'okey', tur: 'masa_silindi', mesaj: 'Masa kapatıldı: ' + Math.round((now - t.emptySince) / 60e3) + ' dakikadır bağlı oyuncu yok (durum: ' + t.phase + ')', not: 'masa ' + t.id + ' · robotlu: ' + t.seats.filter((x) => x && x.bot).length }, 'sunucu'); } catch (e) {} clearTimeout(t.botTimer); clearTimeout(t.nextTimer); clearTimeout(t.diceTO); clearTimeout(t.goTimer); delete tables[t.id]; gone = true; }
   }
   if (gone) pushLobby();
 }, 20000);

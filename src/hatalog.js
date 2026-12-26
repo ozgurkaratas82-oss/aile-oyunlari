@@ -1,0 +1,42 @@
+// Hata kaydı: oyunlarda çıkan hatalar, masadan atılmalar ve sunucunun yeniden başlamaları.
+// Telefonlardan /api/hata ile gelir; son 500 kayıt bellekte ve (varsa) Upstash'te 7 gün kalır.
+// GitHub'daki "Hatalar" işi /api/hatalar'dan (yönetici şifresiyle) alıp depoya yazar.
+const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
+const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
+const KEY = 'aile-hatalar';
+const L = []; // en yeni sonda
+let AL = null; try { AL = require('./adminlog.js'); } catch (e) {}
+const ONEMLI = { masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', basladi: '🔄 Sunucu yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı' };
+let bildT = 0, bekleyen = 0;
+const can = UP && UPT && typeof fetch === 'function';
+function up(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
+const kisa = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').slice(0, n);
+let son = {}; // aynı hata 1 dakikada bir kez yazılır, tekrarlar sayılır
+function add(e, kaynak) {
+  const x = {
+    t: Date.now(), k: kaynak || 'tel',
+    oyun: kisa(e.oyun, 20), tur: kisa(e.tur, 20), mesaj: kisa(e.mesaj, 300), yer: kisa(e.yer, 160),
+    ad: kisa(e.ad, 24), cihaz: kisa(e.cihaz, 60), ekran: kisa(e.ekran, 20), surum: kisa(e.surum, 20), not: kisa(e.not, 200),
+  };
+  if (!x.mesaj) return;
+  const anahtar = x.oyun + '|' + x.tur + '|' + x.mesaj + '|' + x.ad;
+  const o = son[anahtar];
+  if (o && x.t - o.t < 60e3) { o.say = (o.say || 1) + 1; return; }
+  son[anahtar] = x; if (Object.keys(son).length > 300) son = {};
+  L.push(x); if (L.length > 500) L.shift();
+  if (AL && ONEMLI[x.tur] && x.tur !== 'basladi') { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
+  if (can) up(['LPUSH', KEY, JSON.stringify(x)]).then(() => up(['LTRIM', KEY, '0', '499'])).then(() => up(['EXPIRE', KEY, String(7 * 864e2)])).catch(() => {});
+}
+async function list() {
+  if (can) { try { const r = await up(['LRANGE', KEY, '0', '499']); if (r && Array.isArray(r.result)) return r.result.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(Boolean).reverse(); } catch (e) {} }
+  return L.slice();
+}
+// sunucu olayları
+const mb = () => Math.round(process.memoryUsage().rss / 1048576);
+add({ oyun: 'sunucu', tur: 'basladi', mesaj: 'Sunucu başladı (bellek ' + mb() + ' MB). Bu satır yayın dışında görünürse sunucu kendiliğinden yeniden başlamış demektir.' }, 'sunucu');
+let uyarildi = 0;
+setInterval(() => { const m = mb(); if (m > 420 && Date.now() - uyarildi > 30 * 60e3) { uyarildi = Date.now(); add({ oyun: 'sunucu', tur: 'bellek', mesaj: 'Bellek yüksek: ' + m + ' MB' }, 'sunucu'); } }, 60e3).unref();
+process.on('uncaughtException', (err) => { try { add({ oyun: 'sunucu', tur: 'cokme', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} console.error(err); });
+process.on('unhandledRejection', (err) => { try { add({ oyun: 'sunucu', tur: 'soz', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} });
+function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && x.tur !== 'masa_silindi').map((x) => x.t); }
+module.exports = { add, list, zamanlar };

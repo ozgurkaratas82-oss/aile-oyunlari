@@ -50,6 +50,8 @@ const RK = require('./ranks.js');
 const STAT = require('./stats.js');
 const NM = require('./names.js');
 const AL = require('./adminlog.js');
+const HL = require('./hatalog.js'); /* hata kaydı: telefonlardan gelen hatalar + sunucu yeniden başlamaları */
+const HL_IP = new Map(); setInterval(() => HL_IP.clear(), 10 * 60e3).unref();
 const ADM = require('./admin.js');
 const YONETIM_PAGE = require('./yonetim.html');
 const CALL = require('./callserver.js');
@@ -623,6 +625,14 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, 200, { ok: true, alindi: al });
     }
+    if (p === '/api/hata') { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(); const n = (HL_IP.get(ip) || 0) + 1; HL_IP.set(ip, n); if (n <= 40) HL.add(b, 'tel'); return json(res, 200, { ok: true }); }
+    if (p === '/api/hatalar') {
+      const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
+      const h = (x) => crypto.createHash('sha256').update(String(x || '')).digest();
+      if (!want || !crypto.timingSafeEqual(h(b.sifre), h(want))) { await new Promise((r) => setTimeout(r, 1200)); return json(res, 403, { error: 'Şifre yanlış.' }); }
+      const mem = process.memoryUsage();
+      return json(res, 200, { ok: true, simdi: Date.now(), calisma_dk: Math.round(process.uptime() / 60), bellek_mb: Math.round(mem.rss / 1048576), masalar: [].concat(Object.keys(S.tavla || {}), Object.keys(OK.tables), Object.keys(BK.tables), Object.keys(PS.tables), Object.keys(YD.tables)).length, hatalar: await HL.list() });
+    }
     if (p === '/api/yonetim' || p === '/api/yonetim/islem' || p === '/api/yonetim/olay') {
       const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
       if (!want) return json(res, 503, { error: 'Yönetici şifresi ayarlı değil. Render → Environment içine ADMIN_SIFRE ekle.' });
@@ -677,7 +687,7 @@ const server = http.createServer(async (req, res) => {
         oyuncular: ['w', 'b'].map((c) => (t.players[c] ? { ad: t.players[c].name, bot: !!t.players[c].bot, cevrimici: null } : null)) }));
       const onl = new Set([...clients].filter((x) => x.pid).map((x) => x.pid));
       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || '' };
-      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), duyuru: ADM.duyuru(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
+      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
     }
     if (p.startsWith('/api/okey/')) return OK.api(p.slice(10), b, res, json);
     if (p.startsWith('/api/batak/')) return BK.api(p.slice(11), b, res, json);

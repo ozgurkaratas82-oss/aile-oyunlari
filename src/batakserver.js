@@ -247,6 +247,7 @@ function leave(t, pid, auto) { if (t.izin) delete t.izin[pid];
 function kill(t) { setTimeout(persist, 0); clearTimeout(t.botTimer); clearTimeout(t.nextTO); clearTimeout(t.collectTO); delete tables[t.id]; for (const c of bkClients) if (c.table === t.id) { c.table = null; send(c, 'gone', {}); } pushLobby(); }
 function events(req, res, url) {
   const pid = url.searchParams.get('pid') || ''; const id = url.searchParams.get('table') || '';
+  if (id && !tables[id]) { try { require('./hatalog.js').add({ oyun: 'batak', tur: 'masa_yok', mesaj: 'Oyuncu masasına dönemedi: masa yok (silinmiş ya da sunucu yeniden başlamış)', ad: pid.slice(0, 8), not: 'masa ' + id }, 'sunucu'); } catch (e) {} }
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.write('retry: 2000\n\n');
   const t0 = tables[id];
