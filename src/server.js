@@ -54,7 +54,7 @@ const AL = require('./adminlog.js');
 const HL = require('./hatalog.js'); /* hata kaydı: telefonlardan gelen hatalar + sunucu yeniden başlamaları */
 const HL_IP = new Map(); setInterval(() => HL_IP.clear(), 10 * 60e3).unref();
 const ADM = require('./admin.js');
-NM.aktifBagla((ad, ids) => ADM.baskasiAktif(ad, ids)); NM.sonIdsBagla((ad) => ADM.sonIds(ad)); NM.puanBagla((ad) => RK.toplam(ad)); RK.onWinBagla((ad) => NM.puanKazandi(ad));
+NM.aktifBagla((ad, ids) => ADM.baskasiAktif(ad, ids)); HL.oyunVarBagla(() => ADM.cevrimici().some((x) => x.yer !== 'Ana menü')); NM.sonIdsBagla((ad) => ADM.sonIds(ad)); NM.puanBagla((ad) => RK.toplam(ad)); RK.onWinBagla((ad) => NM.puanKazandi(ad));
 const YONETIM_PAGE = require('./yonetim.html');
 const CALL = require('./callserver.js');
 const CALLJS = require('./call.js.txt');
@@ -77,6 +77,7 @@ const zlib = require('zlib');
 /* hızlı açılış: büyük dosyalar sıkıştırılıp (gzip) gönderilir; değişmeyen dosya telefonda saklanır, yeniden indirilmez (ETag) */
 const ZC = new Map();
 const YAC = new Map();
+HL.temizlikEkle(() => { ZC.clear(); YAC.clear(); HL_IP.clear(); }); /* sıkıştırılmış sayfa önbelleği: gerekince kendiliğinden yeniden üretilir */
 function sendC(req, res, type, body) {
   if (YENI_ADRES && typeof body === 'string' && /html|xml/.test(type)) { let y = YAC.get(body); if (!y) { y = body.split(ESKI_SITE).join(SITE); YAC.set(body, y); } body = y; }
   let z = ZC.get(body); if (!z) { const b = Buffer.from(body); z = { gz: zlib.gzipSync(b, { level: 9 }), raw: b, tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"' }; ZC.set(body, z); }

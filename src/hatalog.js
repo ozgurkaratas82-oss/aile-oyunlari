@@ -39,9 +39,15 @@ const mb = () => Math.round(process.memoryUsage().rss / 1048576);
 const BASLA = Date.now();
 (function () { let surum = ''; try { surum = require('crypto').createHash('sha1').update(require('fs').readFileSync(process.argv[1] || __filename)).digest('hex').slice(0, 12); surum += require('crypto').createHash('sha1').update(['GOOGLE_CLIENT_ID', 'ADMIN_SIFRE', 'UPSTASH_REDIS_REST_URL'].map((k) => k + '=' + (process.env[k] || '')).join('|')).digest('hex').slice(0, 6); /* ayar değişince (Render'da değişken kaydedilince) yeniden başlama hata sayılmasın */ } catch (e) { return; }
   if (!can) return; up(['GETSET', KEY + '-surum', surum]).then((r) => { const once = r && r.result; if (once && once === surum) add({ oyun: 'sunucu', tur: 'yeniden', mesaj: 'Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek ' + mb() + ' MB.' }, 'sunucu'); }).catch(() => {}); })();
-let uyarildi = 0;
-setInterval(() => { const m = mb(); if (m > 420 && Date.now() - uyarildi > 30 * 60e3) { uyarildi = Date.now(); add({ oyun: 'sunucu', tur: 'bellek', mesaj: 'Bellek yüksek: ' + m + ' MB' }, 'sunucu'); } }, 60e3).unref();
+/* bellek 400 MB'ı geçerse önce kendiliğinden temizlik: yalnız yeniden üretilebilen önbellekler ve kimsenin oturmadığı eski masalar silinir; süren oyunlara dokunulmaz */
+const TEMIZ = []; function temizlikEkle(f) { TEMIZ.push(f); }
+let uyarildi = 0, temizT = 0;
+let oyunVar = () => false; function oyunVarBagla(f) { oyunVar = f; } /* sunucu bağlar: şu an oyunda biri var mı */
+setInterval(() => { const m = mb(); if (m <= 400) return;
+  if (oyunVar() && m < 480) return; /* temizlik kimse oyunda değilken yapılır; bellek tehlikeli yükselirse (480 MB) beklemeden */
+  if (Date.now() - temizT > 10 * 60e3) { temizT = Date.now(); TEMIZ.forEach((f) => { try { f(); } catch (e) {} }); try { if (global.gc) global.gc(); } catch (e) {}
+    setTimeout(() => { const m2 = mb(); if (m2 > 420 && Date.now() - uyarildi > 30 * 60e3) { uyarildi = Date.now(); add({ oyun: 'sunucu', tur: 'bellek', mesaj: 'Bellek yüksek: ' + m + ' MB, temizlikten sonra ' + m2 + ' MB' }, 'sunucu'); } }, 20000).unref(); } }, 60e3).unref();
 process.on('uncaughtException', (err) => { try { add({ oyun: 'sunucu', tur: 'cokme', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} console.error(err); });
 process.on('unhandledRejection', (err) => { try { add({ oyun: 'sunucu', tur: 'soz', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} });
 function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && gercek(x)).map((x) => x.t); }
-module.exports = { add, list, zamanlar };
+module.exports = { add, list, zamanlar, temizlikEkle, oyunVarBagla };

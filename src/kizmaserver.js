@@ -112,5 +112,6 @@ function api(act, b, res, json) {
 }
 // boş masalar 2 saat sonra kapanır
 setInterval(() => { const now = Date.now(); for (const id of Object.keys(tables)) { const t = tables[id]; if (now - t.touched > 2 * 3600e3 && ![...clients].some((c) => c.id === id)) delete tables[id]; } }, 10 * 60e3).unref();
+try { require('./hatalog.js').temizlikEkle(() => { const now = Date.now(); for (const id of Object.keys(tables)) { const t = tables[id]; if (now - t.touched > 20 * 60e3 && ![...clients].some((c) => c.id === id)) delete tables[id]; } }); } catch (e) {} /* bellek sıkışınca: 20 dakikadır dokunulmamış ve kimsenin bağlı olmadığı masalar */
 function adminList() { return Object.values(tables).map((t) => ({ id: t.id, oyun: 'Kızma Birader', oyuncular: t.seats.filter(Boolean).map((s) => ({ ad: s.name })) })); }
 module.exports = { events, api, adminList };
