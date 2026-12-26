@@ -17450,9 +17450,10 @@ var require_fs = __commonJS({
   window.addEventListener('webglcontextlost', function () { gonder('grafik', '3D ekran kayboldu (telefonun belle\u011Fi yetmedi olabilir)', '', ''); }, true);
   /* oyun sayfas\u0131 kendili\u011Finden kapan\u0131p yeniden a\xE7\u0131ld\u0131 m\u0131? (sekme kapan\u0131rken bu i\u015Faret silinir; silinmeden yeniden a\xE7\u0131ld\u0131ysa telefon ya da taray\u0131c\u0131 kapatm\u0131\u015F demektir) */
   try { var ck = sessionStorage.getItem('ao_canli'); if (ck) { var o = JSON.parse(ck); var sn = Math.round((Date.now() - o.t) / 1000); if (sn < 1800) gonder('kapandi', 'Oyun sayfas\u0131 kendili\u011Finden kapan\u0131p yeniden a\xE7\u0131ld\u0131 (telefon belle\u011Fi ya da arka planda kapatma)', '', '\xF6nceki sayfa: ' + o.o + ' \xB7 ' + sn + ' sn \xF6nce \xB7 g\xF6r\xFCn\xFCr kalma: ' + (o.v ? 'a\xE7\u0131kt\u0131' : 'arka plandayd\u0131')); } } catch (e) {}
-  function canli() { try { sessionStorage.setItem('ao_canli', JSON.stringify({ o: oyun, t: Date.now(), v: document.visibilityState === 'visible' ? 1 : 0 })); } catch (e) {} }
+  var gitti = false; /* sayfadan \xE7\u0131k\u0131l\u0131rken (pagehide sonras\u0131 gelen g\xF6r\xFCn\xFCrl\xFCk olay\u0131) i\u015Faret yeniden yaz\u0131lmas\u0131n */
+  function canli() { if (gitti) return; try { sessionStorage.setItem('ao_canli', JSON.stringify({ o: oyun, t: Date.now(), v: document.visibilityState === 'visible' ? 1 : 0 })); } catch (e) {} }
   canli(); setInterval(canli, 20000); document.addEventListener('visibilitychange', canli);
-  window.addEventListener('pageshow', canli); window.addEventListener('pagehide', function () { try { sessionStorage.removeItem('ao_canli'); } catch (e) {} });
+  window.addEventListener('pageshow', function () { gitti = false; canli(); }); window.addEventListener('pagehide', function () { gitti = true; try { sessionStorage.removeItem('ao_canli'); } catch (e) {} });
   window.addEventListener('error', function (e) {
     if (!e || !e.message) return; if (/Script error/i.test(e.message)) return;
     gonder('kod', e.message, (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ':' + (e.colno || ''), e.error && e.error.stack ? String(e.error.stack).split('\\n').slice(1, 3).join(' | ') : '');
