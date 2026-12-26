@@ -36,6 +36,7 @@ const DAMA_PAGE = require('./dama.html');
 const MANGALA_PAGE = require('./mangala.html');
 const KIZMA_PAGE = require('./kizma.html');
 const SOL_PAGE = require('./solitaire.html');
+const GIZLILIK_PAGE = require('./gizlilik.html'); /* gizlilik politikası ve kullanım koşulları (Google girişi için gerekli) */
 const KUR_PAGE = require('./kur.html'); /* davet: Aile Oyunları'nı telefona kurma sayfası */
 const AKIDE_PAGE = require('./seker1.txt') + require('./seker2.txt') + require('./seker3.txt'); /* Candy Burst sayfası (kaynak/seker.html'den parçalanır) */
 const MODELLER = require('./modeller.js'); // Kızma Birader figürleri
@@ -429,6 +430,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /yonetim\n\nSitemap: ' + SITE + '/sitemap.xml\n'); }
     if (req.method === 'GET' && p === '/sitemap.xml') { res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }); return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + SITE + '/</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>' + SITE + '/okey</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tavla</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/iskambil</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/pisti</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/yedili</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/solitaire</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/akide</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/kizma</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/tombala</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/bilardo</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/blok</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/dama</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/mangala</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url><url><loc>' + SITE + '/kur</loc><lastmod>' + SITEMAP_TARIH + '</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url></urlset>\n'); }
     if (req.method === 'GET' && p === '/kur') return sendC(req, res, 'text/html; charset=utf-8', KUR_PAGE);
+    if (req.method === 'GET' && (p === '/gizlilik' || p === '/privacy' || p === '/kosullar')) return sendC(req, res, 'text/html; charset=utf-8', GIZLILIK_PAGE);
     if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/akide' || p === '/yonetici' || p === '/yonetim')) {
       return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : p === '/okey' ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/akide' ? AKIDE_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
     }
@@ -553,8 +555,9 @@ const server = http.createServer(async (req, res) => {
       if (v && v !== SURUM() && (/^\/api\/(okey|batak|pisti|yedili|tavla|bilardo|dama|mangala)\/(create|join)$/.test(p) || p === '/api/join')) return json(res, 409, { error: 'Yeni sürüm var. Online oynamadan önce güncelle.', guncelle: true }); }
 
     if (p === '/api/join') {
-      const name = cleanName(b.name);
+      let name = cleanName(b.name);
       if (!name) return json(res, 400, { error: 'Lütfen bir isim yaz.' });
+      if (/^misafir/i.test(name) && !(b.pid && S.players[b.pid])) name = NM.misafirAd(name, Object.values(S.players)); /* tombala: misafirler sırayla numaralanır */
       let pid = b.pid && S.players[b.pid] ? b.pid : null;
       const watch = !!b.watch && isLocal(req);
       const taken = Object.entries(S.players).find(([id, x]) => x.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr') && id !== pid);
@@ -568,7 +571,7 @@ const server = http.createServer(async (req, res) => {
         if (!S.adminPid || !S.players[S.adminPid]) S.adminPid = pid;
         announce(watch ? `${name} oyunu yönetiyor` : `${name} oyuna katıldı`, 'info');
       } else {
-        S.players[pid].name = name;
+        if (!(/^misafir/i.test(name) && /^misafir/i.test(S.players[pid].name))) S.players[pid].name = name; /* misafir numarası korunur */
         if (!watch && !S.players[pid].card) { S.players[pid].card = makeCard(); announce(`${name} oyuna katıldı`, 'info'); }
       }
       ensureAdmin();
@@ -610,6 +613,12 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/isim/al') return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg));
     if (p === '/api/isim/bagla') return json(res, 200, await NM.bagla(b.ad, b.kod, b.ids));
     if (p === '/api/isim/kod') return json(res, 200, await NM.kod(b.ad, b.ids));
+    if (p === '/api/google/ayar') return json(res, 200, { id: String(process.env.GOOGLE_CLIENT_ID || '').trim(), bagli: NM.googleMu(b.ad, b.ids) });
+    if (p === '/api/isim/google') { // Google ile giriş: kimlik belgesini Google'a doğrulatır, yalnız hesap kimliğini (sub) kullanır
+      const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim(); if (!cid) return json(res, 200, { error: 'Google ile giriş henüz açılmadı.' });
+      let tk = null; try { const r = await fetch((process.env.GOOGLE_TOKENINFO_URL || 'https://oauth2.googleapis.com/tokeninfo') + '?id_token=' + encodeURIComponent(String(b.credential || '').slice(0, 4000))); tk = await r.json(); } catch (e) { return json(res, 200, { error: 'Google\'a ulaşılamadı, tekrar dene.' }); }
+      if (!tk || tk.aud !== cid || !/^(https:\/\/)?accounts\.google\.com$/.test(tk.iss || '') || !tk.sub || +tk.exp * 1000 < Date.now()) return json(res, 200, { error: 'Google girişi doğrulanamadı.' });
+      return json(res, 200, await NM.google(tk.sub, b.ad, b.ids)); }
     if (p === '/api/blok/rekor') return json(res, 200, { ok: RK.blokKaydet(b.ad, b.p), rekor: RK.blokRekor() });
     if (p === '/api/stat') { if (['okey', 'tavla', 'batak', 'pisti', 'yedili', 'bilardo', 'blok', 'dama', 'mangala', 'kizma', 'solitaire', 'akide'].includes(b.g)) STAT.hit(b.g, 'bot'); return json(res, 200, { ok: true }); }
     if (p === '/api/rank/yerel') { // internetsiz (telefonda) kazanılan puanlar internet gelince buraya gelir
@@ -892,7 +901,7 @@ function tavlaApi(act, b, res) {
     const id = newId();
     const target = 5;
     STAT.hit('tavla', b.bot ? 'bot' : 'online'); AL.add('tavla', (b.bot ? '🤖 ' : '🌐 ') + name + ' Tavla masası açtı' + (b.bot ? ' (bilgisayara karşı)' : ''));
-    const t = S.tavla[id] = { created: Date.now(), id, name: 'Masa ' + k, target, score: { w: 0, b: 0 }, players: { w: { uid, name }, b: b.bot ? { uid: 'bot', name: '🤖 Bilgisayar' + ({ kolay: ' (Kolay)', zor: ' (Zor)' }[b.level] || ''), bot: true } : null }, level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta',
+    const t = S.tavla[id] = { created: Date.now(), id, name: 'Masa ' + k, target, score: { w: 0, b: 0 }, players: { w: { uid, name: NM.misafirAd(name) }, b: b.bot ? { uid: 'bot', name: '🤖 Bilgisayar' + ({ kolay: ' (Kolay)', zor: ' (Zor)' }[b.level] || ''), bot: true } : null }, level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta',
       pos: T.initialPos(), turn: null, phase: 'waiting', dice: [], rolled: [], rollId: 0, opening: null, msg: 'Rakip bekleniyor…', last: [], created: Date.now() };
     if (tReady(t)) tStartGame(t); else broadcastTavla();
     return json(res, 200, { id });
@@ -904,7 +913,7 @@ function tavlaApi(act, b, res) {
     if (seat) return json(res, 200, { ok: true });
     const free = !t.players.w ? 'w' : !t.players.b ? 'b' : null;
     if (!free) return json(res, 400, { error: 'Masa dolu, izleyebilirsin.' }); AL.add('tavla', '👤 ' + name + ' Tavla masasına katıldı');
-    t.players[free] = { uid, name };
+    t.players[free] = { uid, name: NM.misafirAd(name, [t.players.w, t.players.b]) };
     if (t.phase === 'waiting') tStartGame(t); else broadcastTavla();
     return json(res, 200, { ok: true });
   }

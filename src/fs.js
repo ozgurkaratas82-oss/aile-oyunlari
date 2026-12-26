@@ -287,6 +287,7 @@ window.AO_ISIM = (function () {
       '<div style="background:#f6ecd6;border-radius:12px;padding:10px;margin-bottom:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Diğer cihazında ana menüde unvanına dokun, orada 4 haneli kod yazar.</div>' +
       '<div style="display:flex;gap:6px"><input id="aoIsimK" inputmode="numeric" maxlength="4" placeholder="Kod" style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:18px;padding:8px;border-radius:10px;border:2px solid #d9b56a;text-align:center;letter-spacing:4px"><button id="aoIsimB" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#1f9d55;color:#fff">Bağla</button></div></div>' +
       '<div style="background:#eef6ff;border-radius:12px;padding:10px"><b>Ya da farklı bir isim seç</b><div style="display:flex;gap:6px;margin-top:6px"><input id="aoIsimN" maxlength="20" placeholder="Örn. ' + esc(name) + ' K." style="flex:1;min-width:0;width:0;box-sizing:border-box;font-size:16px;padding:8px;border-radius:10px;border:2px solid #9cc3ea"><button id="aoIsimS" style="flex:none;border:0;border-radius:10px;padding:8px 14px;font-weight:900;background:#2b6cb0;color:#fff">Kaydet</button></div></div>' +
+      '<div id="aoIsimG" style="background:#fff;border:1px solid #e2d3b0;border-radius:12px;padding:10px;margin-top:8px"><b>Bu isim senin mi?</b><div style="font-size:12.5px;margin:3px 0 6px">Google hesabınla bağladıysan buradan giriş yap, ismin ve puanın gelsin.</div><div id="aoIsimGB"></div></div>' +
       '<div id="aoIsimKod" style="display:none;background:#eef8ef;border-radius:12px;padding:10px;margin-top:8px;font-size:13.5px;line-height:1.4"></div>' +
       '<div id="aoIsimE" style="color:#c8102e;font-weight:800;font-size:13.5px;text-align:center;margin-top:8px;min-height:18px"></div></div>';
     document.body.appendChild(m);
@@ -299,6 +300,7 @@ window.AO_ISIM = (function () {
           try { fetch('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: yol, oto: true }) }).then(git, git); } catch (x) { git(); }
           setTimeout(function () { if (!document.hidden) { b.textContent = 'Telefon izin vermedi: ana ekrandaki Aile Oyunları simgesine dokun'; b.style.fontSize = '13px'; b.style.background = '#e9dfcc'; b.style.color = '#3a2a18'; b.style.boxShadow = 'none'; } }, 1800); };
         e.appendChild(b); } });
+    googleButon(document.getElementById('aoIsimGB')); (function () { var g = document.getElementById('aoIsimGB'); setTimeout(function () { if (g && g.style.display === 'none') document.getElementById('aoIsimG').style.display = 'none'; }, 2500); })();
     var err = function (t) { document.getElementById('aoIsimE').textContent = t; };
     document.getElementById('aoIsimB').onclick = function () { var k = document.getElementById('aoIsimK').value.trim(); if (!/^\d{4}$/.test(k)) return err('4 haneli kodu yaz.');
       api('bagla', { ad: name, kod: k }).then(function (r) { if (r && r.ok) { lastChecked = name; rm(); location.reload(); } else err((r && r.error) || 'Bağlantı hatası.'); }); };
@@ -310,7 +312,21 @@ window.AO_ISIM = (function () {
   try { Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && k === 'tb_name') { clearTimeout(t); t = setTimeout(function () { check(v); }, 900); } }; } catch (e) {}
   function start() { ids(); check(LS.g('tb_name')); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  return { bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
+  /* Google ile giriş: düğme yalnız kişi isterse görünür (kendiliğinden açılan pencere yok) */
+  function googleButon(el, bitti) { if (!el) return; fetch('/api/google/ayar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ad: LS.g('tb_name') || '', ids: ids() }) }).then(function (r) { return r.json(); }).then(function (a) {
+      if (!a || !a.id) { el.style.display = 'none'; return; }
+      if (a.bagli) { el.innerHTML = '<div style="font-weight:800;color:#2f8f4e">✅ Google hesabınla bağlı. Hangi telefondan girersen gir ismin ve puanın seninle gelir.</div>'; return; }
+      var yukle = function (cb) { if (window.google && google.accounts && google.accounts.id) return cb(); var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = cb; s.onerror = function () { el.innerHTML = '<small>Google\'a şu an ulaşılamıyor.</small>'; }; document.head.appendChild(s); };
+      yukle(function () { try {
+        google.accounts.id.initialize({ client_id: a.id, auto_select: false, cancel_on_tap_outside: true, callback: function (c) {
+          var msg = el.querySelector('.gMsg'); if (msg) { msg.style.color = '#5a6b7d'; msg.textContent = '⏳ Giriş yapılıyor…'; }
+          api('google', { credential: c && c.credential, ad: LS.g('tb_name') || '' }).then(function (r) {
+            if (r && r.ok) { setRaw('tb_name', r.ad); setRaw('ao_named', '1'); lastChecked = r.ad; rm(); if (msg) { msg.style.color = '#2f8f4e'; msg.textContent = r.geri ? '✅ Hoş geldin ' + r.ad + '! İsmin ve puanın geldi.' : '✅ Google hesabınla bağlandı.'; } setTimeout(function () { if (bitti) bitti(r); else location.reload(); }, 900); }
+            else if (msg) { msg.style.color = '#c8102e'; msg.textContent = (r && r.error) || 'Giriş yapılamadı.'; } }); } });
+        var kutu = document.createElement('div'); el.innerHTML = ''; el.appendChild(kutu); var m = document.createElement('div'); m.className = 'gMsg'; m.style.cssText = 'font-weight:800;font-size:13px;margin-top:6px;min-height:16px'; el.appendChild(m);
+        google.accounts.id.renderButton(kutu, { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', locale: 'tr', width: Math.min(300, (el.clientWidth || 300)) });
+      } catch (e) { el.style.display = 'none'; } }); }).catch(function () { el.style.display = 'none'; }); }
+  return { googleButon: googleButon, bagla: function (kd) { var n = LS.g('tb_name'); return api('bagla', { ad: n, kod: kd }).then(function (r) { if (r && r.ok) lastChecked = n; return r; }); }, check: check, kod: function () { var n = LS.g('tb_name'); if (!n) return Promise.resolve(null); return api('kod', { ad: n }).then(function (r) { try { window.AO_ISIM.korumali = !!(r && r.korumali); } catch (e) {} return r && r.ok ? r.kod : null; }); }, ids: ids };
 })();
 // Yönetici bu cihazda giriş yaptıysa: oyundayken sol kenarda 🛠️ düğmesi (panel oyunun üstünde açılır, oyun sürer) + yeni olay bildirimleri.
 (function () {

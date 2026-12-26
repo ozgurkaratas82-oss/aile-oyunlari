@@ -192,7 +192,7 @@ function api(act, b, res, json) {
     for (const t of Object.values(tables)) { const s = seatOf(t, pid); if (s >= 0 && t.mode === mode0) leave(t, pid); } // diğer türdeki yarım oyuna dokunma: her türün Devam Et'i ayrı
     const id = crypto.randomBytes(3).toString('hex');
     const rounds = [5, 7, 9, 11].includes(+b.rounds) ? +b.rounds : 11;
-    const t = { id, host: pid, mode: b.mode === 'ihale' ? 'ihale' : 'koz', level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta', rounds, round: 0, seats: [{ pid, name }, null, null, null], phase: 'wait', totals: [0, 0, 0, 0], history: [], trick: [], seq: 0, created: Date.now() };
+    const t = { id, host: pid, mode: b.mode === 'ihale' ? 'ihale' : 'koz', level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta', rounds, round: 0, seats: [{ pid, name: NM.misafirAd(name) }, null, null, null], phase: 'wait', totals: [0, 0, 0, 0], history: [], trick: [], seq: 0, created: Date.now() };
     tables[id] = t; t.created = Date.now(); t.touched = Date.now(); if (b.bots) t.botGame = true; STAT.hit('batak', b.bots ? 'bot' : 'online'); AL.add('batak', (b.bots ? '🤖 ' : '🌐 ') + name + ' ' + (t.mode === 'ihale' ? 'İhaleli' : 'Koz Maça') + ' masası açtı' + (b.bots ? ' (bilgisayara karşı)' : ''));
     if (b.bots) { fillBots(t); startGame(t); }
     pushLobby(); return json(res, 200, { ok: true, id });
@@ -206,7 +206,7 @@ function api(act, b, res, json) {
       if (t.phase === 'wait') s = t.seats.findIndex((x) => !x);
       else { s = t.seats.findIndex((x) => x && x.bot && x.back === pid); if (s < 0) s = t.seats.findIndex((x) => x && x.bot); }
       if (s < 0) return json(res, 400, { error: 'Masa dolu.' });
-      t.seats[s] = { pid, name }; AL.add('batak', '👤 ' + name + ' Batak masasına katıldı');
+      t.seats[s] = { pid, name: NM.misafirAd(name, t.seats) }; AL.add('batak', '👤 ' + name + ' Batak masasına katıldı');
     } else t.seats[s].name = name;
     push(t); pushLobby(); schedule(t); return json(res, 200, { ok: true, seat: s });
   }

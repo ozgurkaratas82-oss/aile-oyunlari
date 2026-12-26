@@ -156,7 +156,7 @@ function api(act, b, res, json) {
     for (const t of Object.values(tables)) { const s = seatOf(t, pid); if (s >= 0 && t.mode === mode) leave(t, pid); } // diğer türdeki yarım oyuna dokunma
     const id = crypto.randomBytes(3).toString('hex'); const n = mode === 'p4' ? 4 : 2;
     const target = [51, 101, 151].includes(+b.target) ? +b.target : 101;
-    const seats = Array(n).fill(null); seats[0] = { pid, name };
+    const seats = Array(n).fill(null); seats[0] = { pid, name: NM.misafirAd(name) };
     const t = { id, host: pid, mode, n, target, level: ['kolay', 'orta', 'zor'].includes(b.level) ? b.level : 'orta', round: 0, seats, phase: 'wait', totals: [0, 0], history: [], pile: [], seq: 0, created: Date.now() };
     tables[id] = t; t.touched = Date.now(); if (b.bots) t.botGame = true; STAT.hit('pisti', b.bots ? 'bot' : 'online'); AL.add('pisti', (b.bots ? '🤖 ' : '🌐 ') + name + ' Pişti (' + modeName(mode) + ') masası açtı' + (b.bots ? ' (bilgisayara karşı)' : ''));
     if (b.bots) { fillBots(t); startGame(t); }
@@ -171,7 +171,7 @@ function api(act, b, res, json) {
       if (t.phase === 'wait') s = t.seats.findIndex((x) => !x);
       else { s = t.seats.findIndex((x) => x && x.bot && x.back === pid); if (s < 0) s = t.seats.findIndex((x) => x && x.bot); }
       if (s < 0) return json(res, 400, { error: 'Masa dolu.' });
-      t.seats[s] = { pid, name }; AL.add('pisti', '👤 ' + name + ' Pişti masasına katıldı');
+      t.seats[s] = { pid, name: NM.misafirAd(name, t.seats) }; AL.add('pisti', '👤 ' + name + ' Pişti masasına katıldı');
     } else t.seats[s].name = name;
     push(t); pushLobby(); schedule(t); return json(res, 200, { ok: true, seat: s });
   }

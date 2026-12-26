@@ -1,3 +1,4 @@
+const NM_ = require('./names.js');
 // Aile Oyunları — iki kişilik masa oyunları (Dama, Mangala) için online masalar.
 // Sunucu kuralları bilmez: hamleleri sırayla saklar ve aktarır; iki telefon aynı kurallarla aynı oyunu oynatır.
 // Bağlantısı kopan oyuncu geri gelince saklanan hamlelerden oyunu kaldığı yerden kurar.
@@ -37,14 +38,14 @@ function api(oyun, act, b, res, json) {
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
   if (act === 'create') {
     const id = yeniId(oyun);
-    const z = zarAt2(); tables[id] = { id, oyun, no: 0, ilk: z.ilk, zar: z.turlar, seats: [{ pid, name }, null], hamleler: [], bitti: null, touched: Date.now() };
+    const z = zarAt2(); tables[id] = { id, oyun, no: 0, ilk: z.ilk, zar: z.turlar, seats: [{ pid, name: NM_.misafirAd(name) }, null], hamleler: [], bitti: null, touched: Date.now() };
     return json(res, 200, { ok: true, id });
   }
   const t = tables[String(b.id || '')];
   if (!t || t.oyun !== oyun) return json(res, 404, { error: 'Bu masa kapanmış. Yeni masa aç.' });
   let s = seatOf(t, pid);
   if (act === 'join') {
-    if (s < 0) { const bos = t.seats.findIndex((x) => !x); if (bos < 0) return json(res, 409, { error: 'Masa dolu.' }); t.seats[bos] = { pid, name }; s = bos; }
+    if (s < 0) { const bos = t.seats.findIndex((x) => !x); if (bos < 0) return json(res, 409, { error: 'Masa dolu.' }); t.seats[bos] = { pid, name: NM_.misafirAd(name, t.seats) }; s = bos; }
     else t.seats[s].name = name;
     push(t); return json(res, 200, { ok: true, seat: s });
   }

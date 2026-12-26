@@ -296,7 +296,7 @@ function api(act, b, res, json) {
   if (act === 'create') {
     for (const t of Object.values(tables)) if (t.phase === 'lobby' && seatOf(t, pid) >= 0) leave(t, pid);
     const id = crypto.randomBytes(3).toString('hex');
-    const t = { id, host: pid, mode: ['renkli', '101', '101k'].includes(b.mode) ? b.mode : 'klasik', seats: [{ pid, name }, null, null, null], phase: 'lobby', scores: ['101', '101k'].includes(b.mode) ? [0, 0, 0, 0] : [20, 20, 20, 20], hand: 0, starter: null, seq: 0, log: [] };
+    const t = { id, host: pid, mode: ['renkli', '101', '101k'].includes(b.mode) ? b.mode : 'klasik', seats: [{ pid, name: NM.misafirAd(name) }, null, null, null], phase: 'lobby', scores: ['101', '101k'].includes(b.mode) ? [0, 0, 0, 0] : [20, 20, 20, 20], hand: 0, starter: null, seq: 0, log: [] };
     tables[id] = t; t.created = Date.now(); STAT.hit('okey', 'online'); AL.add('okey', '🌐 ' + name + ' Okey masası açtı'); pushLobby(); return json(res, 200, { ok: true, id });
   }
   const t = tables[b.id]; if (!t) return json(res, 404, { error: 'Masa bulunamadı.' }); t.touched = Date.now();
@@ -310,7 +310,7 @@ function api(act, b, res, json) {
       } else { s = b.watch ? -1 : Number.isInteger(b.seat) && !t.seats[b.seat] ? b.seat : t.seats.findIndex((x) => !x); }
       if (s < 0) { t.watchers = t.watchers || {}; t.watchers[pid] = Object.assign(t.watchers[pid] || {}, { name }); push(t); pushLobby(); return json(res, 200, { ok: true, watch: true }); }
       const was = t.seats[s]; if (t.watchers) delete t.watchers[pid];
-      t.seats[s] = { pid, name }; AL.add('okey', '👤 ' + name + ' Okey masasına katıldı');
+      t.seats[s] = { pid, name: NM.misafirAd(name, t.seats) }; AL.add('okey', '👤 ' + name + ' Okey masasına katıldı');
       if (t.phase !== 'lobby') log(t, { t: 'sit', s, name, was: was ? was.name : '' });
     } else t.seats[s].name = name;
     push(t); pushLobby(); return json(res, 200, { ok: true, seat: s });

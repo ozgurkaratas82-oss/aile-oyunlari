@@ -1,3 +1,4 @@
+const NM_ = require('./names.js');
 // Aile Oyunları — Kızma Birader online masaları (2–6 kişi).
 // Sunucu kuralları bilmez: zarı kendisi atar (kimse hile yapamasın), olayları (zar, taş oynatma, ayrılma) sırayla saklar ve herkese aktarır.
 // Her telefon aynı kurallarla aynı olayları oynatır; bağlantısı kopan geri gelince saklanan olaylardan oyunu kaldığı yerden kurar.
@@ -47,7 +48,7 @@ function api(act, b, res, json) {
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
   if (act === 'create') {
     const id = yeniId();
-    tables[id] = { id, no: 0, faz: 'lobi', sahip: pid, seats: [{ pid, name, renk: null, fig: null }, null, null, null, null, null], sira: [], ilk: 0, zar: null, olay: [], sonuc: null, sonKaz: null, touched: Date.now() };
+    tables[id] = { id, no: 0, faz: 'lobi', sahip: pid, seats: [{ pid, name: NM_.misafirAd(name), renk: null, fig: null }, null, null, null, null, null], sira: [], ilk: 0, zar: null, olay: [], sonuc: null, sonKaz: null, touched: Date.now() };
     return json(res, 200, { ok: true, id });
   }
   const t = tables[String(b.id || '')];
@@ -57,7 +58,7 @@ function api(act, b, res, json) {
     if (s < 0) {
       if (t.faz === 'oyun') return json(res, 409, { error: 'Bu masada oyun başladı. Bitince yeni oyuna katılabilirsin.' });
       const bos = t.seats.findIndex((x) => !x); if (bos < 0) return json(res, 409, { error: 'Masa dolu (6 kişi).' });
-      t.seats[bos] = { pid, name, renk: null, fig: null }; s = bos;
+      t.seats[bos] = { pid, name: NM_.misafirAd(name, t.seats), renk: null, fig: null }; s = bos;
     } else { t.seats[s].name = name; if (t.seats[s].gitti && t.faz !== 'oyun') t.seats[s].gitti = false; }
     push(t); return json(res, 200, { ok: true, seat: s });
   }

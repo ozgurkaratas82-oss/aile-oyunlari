@@ -15,8 +15,8 @@ const ready = useUp() ? up(['GET', KEY]).then((r) => { try { const d = JSON.pars
 let aktif = () => false; // sunucu bağlar: bu isimle şu anda başka bir cihaz oyunda mı (nabız)
 let puan = () => 0, sonIds = () => []; // sunucu bağlar: ismin toplam puanı; bu isimle en son görülen cihaz
 const SINIR = 40, BOS_GUN = 60 * 864e5;
-const korumali = (r) => !!r && (r.kodlu || r.uyg || puan(r.ad) >= SINIR); /* kodla bağlı, uygulamadan giren ya da 40+ puanlı */
-function eskidiMi(k) { const r = R[k]; if (r && !r.uyg && !r.kodlu && Date.now() - (r.son || r.t || 0) > BOS_GUN) { /* uygulamadan girenin ve kodla bağlananın ismi hiç silinmez; yalnız Safari'den girenin ismi 60 gün oynamazsa serbest kalır */ delete R[k]; save(); return true; } return false; }
+const korumali = (r) => !!r && (r.kodlu || r.uyg || r.g || puan(r.ad) >= SINIR); /* kodla bağlı, uygulamadan giren ya da 40+ puanlı */
+function eskidiMi(k) { const r = R[k]; if (r && !r.uyg && !r.kodlu && !r.g && Date.now() - (r.son || r.t || 0) > BOS_GUN) { /* uygulamadan girenin ve kodla bağlananın ismi hiç silinmez; yalnız Safari'den girenin ismi 60 gün oynamazsa serbest kalır */ delete R[k]; save(); return true; } return false; }
 function gordum(r) { if (Date.now() - (r.son || 0) > 864e5) { r.son = Date.now(); save(); } }
 // ilk açılışta: kodla bağlanmamış (tek cihazlı) eski kayıtlar serbest bırakılır; eski liste bir kez yedeklenir
 const gecis = ready.then(() => { let ch = false; const yedek = JSON.stringify(R);
@@ -29,8 +29,10 @@ const kod4 = () => String(crypto.randomInt(1000, 10000));
 const fails = {}; // yanlış kod denemesi sınırı
 function clean_ids(ids) { return [...new Set((Array.isArray(ids) ? ids : [ids]).map((x) => String(x || '').slice(0, 64)).filter((x) => x.length >= 6))]; }
 // ismi al (ilk kez) ya da sahibi olduğunu doğrula
+const misafir = (ad) => /^misafir/.test(key(ad)); // misafir isimleri hiç kaydedilmez, kimseye ayrılmaz
 async function al(ad, ids, uyg) {
   await gecis; ad = String(ad || '').trim().slice(0, 20); ids = clean_ids(ids); const k = key(ad);
+  if (misafir(ad)) return { ok: true, misafir: true };
   if (!ad || !ids.length) return { error: 'İsim ya da cihaz kimliği yok.' };
   const r = R[k];
   if (r && !eskidiMi(k) && korumali(r)) { if (has(r, ids)) { if (uyg && !r.uyg) { r.uyg = true; save(); } gordum(r); return { ok: true, korumali: true }; } return { error: 'alinmis', ad: r.ad }; }
@@ -55,20 +57,44 @@ async function bagla(ad, kod, ids) {
   if (!b) { f.n++; f.t = Date.now(); return { error: (BEK[k] || []).length ? 'Kod yanlış.' : 'Bu isim için kod yok. Diğer cihazında ana menüde unvanına dokunup kodu göster.' }; }
   f.n = 0; R[k] = { ad: String(ad || '').trim().slice(0, 20), ids: [...new Set(b.ids.concat(ids))], kod: b.kod, t: Date.now(), son: Date.now(), kodlu: true }; delete BEK[k]; save(); return { ok: true, ad: R[k].ad };
 }
-async function kod(ad, ids) { await gecis; ad = String(ad || '').trim().slice(0, 20); ids = clean_ids(ids); const k = key(ad); if (!ad || !ids.length) return { error: 'İsim yok.' }; const r = R[k];
+async function kod(ad, ids) { await gecis; ad = String(ad || '').trim().slice(0, 20); ids = clean_ids(ids); const k = key(ad); if (!ad || !ids.length) return { error: 'İsim yok.' }; if (misafir(ad)) return { error: 'Misafir ismi kendine ayrılamaz. Önce kendi ismini yaz.' }; const r = R[k];
   if (r && korumali(r)) { if (!has(r, ids)) return { error: 'Bu isim bu cihaza ait değil.' }; return { ok: true, kod: r.kod, korumali: true }; }
   // serbest isim: bu cihaz için bekleyen bir kod; diğer cihazda girilince isim bu kişiye ayrılır
   const L = BEK[k] || (BEK[k] = []); let b = L.find((x) => has(x, ids));
   if (!b) { b = { ids, kod: kod4(), t: Date.now() }; L.push(b); if (L.length > 6) L.shift(); }
   return { ok: true, kod: b.kod, korumali: false }; }
 // oyun sunucuları için: bu kimlik bu ismi kullanabilir mi? (kayıtsız isim serbest)
-function ok(ad, id) { const r = R[key(ad)]; if (korumali(r)) return r.ids.includes(String(id || '')); return !aktif(ad, [id]); }
+function ok(ad, id) { if (misafir(ad)) return true; const r = R[key(ad)]; if (korumali(r)) return r.ids.includes(String(id || '')); return !aktif(ad, [id]); }
 // bir isim puan kazanınca: 40'ı geçtiyse ve kaydı yoksa, o anda bu isimle oynayan cihaza bağla
-function puanKazandi(ad) { const k = key(ad); if (!k || puan(ad) < SINIR) return; const r = R[k]; const s = clean_ids(sonIds(ad)); if (!s.length) return;
+function puanKazandi(ad) { const k = key(ad); if (!k || misafir(ad) || puan(ad) < SINIR) return; const r = R[k]; const s = clean_ids(sonIds(ad)); if (!s.length) return;
   if (!r) { R[k] = { ad: String(ad).trim().slice(0, 20), ids: s, kod: kod4(), t: Date.now(), son: Date.now() }; save(); } else if (has(r, s)) gordum(r); }
 const MSG = 'Bu isim başka bir oyuncuya ait ya da şu anda başkasında. Ana menüde farklı bir isim seç.';
 // yönetici: isim listesi ve serbest bırakma
 function liste() { return Object.values(R).filter(korumali).map((r) => ({ ad: r.ad, cihaz: Math.max(1, Math.ceil(r.ids.length / 2)), t: r.t })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 async function birak(ad) { await ready; const k = key(ad); if (!R[k]) return { error: 'İsim bulunamadı.' }; delete R[k]; save(); return { ok: true }; }
 function idsOf(ad) { const r = R[key(ad)]; return r ? r.ids.slice() : []; }
-module.exports = { puanKazandi, puanBagla: (f) => { puan = f; }, sonIdsBagla: (f) => { sonIds = f; }, aktifBagla: (f) => { aktif = f; }, idsOf, al, bagla, kod, ok, MSG, liste, birak, ready };
+// masada birden çok misafir varsa sırayla numaralandır: Misafir 1, Misafir 2, Misafir 3…
+function misafirAd(ad, seats) { if (!/^misafir/.test(key(ad))) return ad; const used = new Set((seats || []).filter(Boolean).map((x) => key(x.name)));
+  for (let n = 1; n < 100; n++) if (!used.has('misafir ' + n)) return 'Misafir ' + n; return 'Misafir'; }
+// Google ile giriş: hesap kimliği (sub) -> isim. E-posta saklanmaz. Hangi cihazdan girerse girsin aynı isim ve puan gelir.
+const GKEY = 'aile-google'; let G = {};
+const gHazir = useUp() ? up(['GET', GKEY]).then((r) => { try { G = Object.assign(JSON.parse(r.result || '{}'), G); } catch (e) {} }).catch(() => {}) : Promise.resolve();
+let gT = null; function gSave() { clearTimeout(gT); gT = setTimeout(() => { if (useUp()) up(['SET', GKEY, JSON.stringify(G)]).catch(() => {}); }, 1000); }
+async function google(sub, ad, ids) {
+  await gecis; await gHazir; ids = clean_ids(ids); sub = String(sub || ''); if (!sub || !ids.length) return { error: 'Giriş bilgisi eksik.' };
+  const kayit = G[sub];
+  if (kayit && kayit.ad) { // bu Google hesabı daha önce bir isme bağlandı: o isim bu cihaza da gelir
+    const k = key(kayit.ad); let r = R[k];
+    if (!r) r = R[k] = { ad: kayit.ad, ids: [], kod: kod4(), t: Date.now() };
+    r.g = sub; r.son = Date.now(); ids.forEach((x) => { if (!r.ids.includes(x)) r.ids.push(x); }); save(); return { ok: true, ad: kayit.ad, geri: true };
+  }
+  ad = String(ad || '').trim().slice(0, 20); if (!ad) return { error: 'Önce oyunlarda görünecek adını yaz.' };
+  if (misafir(ad)) return { error: 'Misafir ismiyle giriş yapılamaz. Önce kendi adını yaz.' };
+  const k = key(ad); let r = R[k];
+  if (r && korumali(r) && !has(r, ids) && r.g !== sub) return { error: '“' + r.ad + '” ismi başka bir oyuncuya ait. Önce farklı bir ad yaz, sonra Google ile giriş yap.' };
+  if (!r) r = R[k] = { ad, ids: [], kod: kod4(), t: Date.now() };
+  r.g = sub; r.son = Date.now(); ids.forEach((x) => { if (!r.ids.includes(x)) r.ids.push(x); }); save();
+  G[sub] = { ad: r.ad, t: Date.now() }; gSave(); return { ok: true, ad: r.ad };
+}
+function googleMu(ad, ids) { const r = R[key(ad)]; return !!(r && r.g && has(r, clean_ids(ids))); }
+module.exports = { google, googleMu, misafirAd, puanKazandi, puanBagla: (f) => { puan = f; }, sonIdsBagla: (f) => { sonIds = f; }, aktifBagla: (f) => { aktif = f; }, idsOf, al, bagla, kod, ok, MSG, liste, birak, ready };

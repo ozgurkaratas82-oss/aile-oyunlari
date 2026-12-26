@@ -1,3 +1,4 @@
+const NM_ = require('./names.js');
 // Aile Oyunları — Bilardo online masaları (2 kişi). Sunucu yalnızca aktarır:
 // vuran oyuncu vuruşu (açı, güç, falso) gönderir, rakibin telefonu aynı vuruşu oynatır;
 // toplar durunca vuran oyuncunun telefonu son durumu (topların yeri, sıra, puan) gönderir, herkes ona eşitlenir.
@@ -34,7 +35,7 @@ function api(act, b, res, json) {
   if (!pid) return json(res, 400, { error: 'Kimlik yok.' });
   if (act === 'create') {
     const id = yeniId(), oyun = b.oyun === '3' ? '3' : '8', varyant = b.varyant === 'bant' ? 'bant' : 'serbest';
-    const pz = Math.random() < .5 ? 0 : 1; tables[id] = { id, oyun, varyant, no: 0, ilk: pz, para: pz, seats: [{ pid, name }, null], durum: null, touched: Date.now() };
+    const pz = Math.random() < .5 ? 0 : 1; tables[id] = { id, oyun, varyant, no: 0, ilk: pz, para: pz, seats: [{ pid, name: NM_.misafirAd(name) }, null], durum: null, touched: Date.now() };
     return json(res, 200, { ok: true, id });
   }
   const t = tables[String(b.id || '')];
@@ -42,7 +43,7 @@ function api(act, b, res, json) {
   if (act === 'bilgi') return json(res, 200, { ok: true, oyun: t.oyun, varyant: t.varyant });
   let s = seatOf(t, pid);
   if (act === 'join') {
-    if (s < 0) { const bos = t.seats.findIndex((x) => !x); if (bos < 0) return json(res, 409, { error: 'Masa dolu.' }); t.seats[bos] = { pid, name }; s = bos; }
+    if (s < 0) { const bos = t.seats.findIndex((x) => !x); if (bos < 0) return json(res, 409, { error: 'Masa dolu.' }); t.seats[bos] = { pid, name: NM_.misafirAd(name, t.seats) }; s = bos; }
     else t.seats[s].name = name;
     push(t); return json(res, 200, { ok: true, seat: s });
   }
