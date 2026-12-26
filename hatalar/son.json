@@ -1,0 +1,41 @@
+[
+  {
+    "t": 1798295908491,
+    "k": "tel",
+    "oyun": "kur",
+    "tur": "sunucu",
+    "mesaj": "Bu isim başka bir cihaza ait. Ana menüde farklı bir isim seç ya da diğer cihazındaki kodla bağla.",
+    "yer": "/api/davetim",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (Safari)",
+    "ekran": "402x714",
+    "surum": "254f95ccd3fa",
+    "not": "durum 403"
+  },
+  {
+    "t": 1798295288161,
+    "k": "sunucu",
+    "oyun": "sunucu",
+    "tur": "basladi",
+    "mesaj": "Sunucu başladı (bellek 167 MB). Bu satır yayın dışında görünürse sunucu kendiliğinden yeniden başlamış demektir.",
+    "yer": "",
+    "ad": "",
+    "cihaz": "",
+    "ekran": "",
+    "surum": "",
+    "not": ""
+  },
+  {
+    "t": 1798294196094,
+    "k": "sunucu",
+    "oyun": "sunucu",
+    "tur": "basladi",
+    "mesaj": "Sunucu başladı (bellek 168 MB). Bu satır yayın dışında görünürse sunucu kendiliğinden yeniden başlamış demektir.",
+    "yer": "",
+    "ad": "",
+    "cihaz": "",
+    "ekran": "",
+    "surum": "",
+    "not": ""
+  }
+]
