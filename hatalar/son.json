@@ -1,44 +1,5 @@
 [
   {
-    "t": 1798364329220,
-    "k": "tel",
-    "oyun": "pisti",
-    "tur": "sunucu",
-    "mesaj": "Masa bulunamadı.",
-    "yer": "/api/pisti/status",
-    "ad": "Gürkan",
-    "cihaz": "iPhone iOS 18.7 (Safari)",
-    "ekran": "393x695",
-    "surum": "d60fc5ffacab",
-    "not": "durum 404"
-  },
-  {
-    "t": 1798324046296,
-    "k": "sunucu",
-    "oyun": "okey",
-    "tur": "masa_yok",
-    "mesaj": "Oyuncu masasına dönemedi: masa yok (silinmiş ya da sunucu yeniden başlamış)",
-    "yer": "",
-    "ad": "i3fhl2ax",
-    "cihaz": "",
-    "ekran": "",
-    "surum": "",
-    "not": "masa 66cea8"
-  },
-  {
-    "t": 1798315449696,
-    "k": "sunucu",
-    "oyun": "sunucu",
-    "tur": "yeniden",
-    "mesaj": "Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek 188 MB.",
-    "yer": "",
-    "ad": "",
-    "cihaz": "",
-    "ekran": "",
-    "surum": "",
-    "not": ""
-  },
-  {
     "t": 1798314928341,
     "k": "tel",
     "oyun": "akide",
@@ -141,57 +102,5 @@
     "ekran": "393x793",
     "surum": "a7b79fab6dd4",
     "not": "boyut@https://aile-oyunlari-vwp1.onrender.com/akide:698:21 | haritaAc@https://aile-oyunlari-vwp1.onrender.com/akide:1599:42"
-  },
-  {
-    "t": 1798312590669,
-    "k": "tel",
-    "oyun": "ana",
-    "tur": "kapandi",
-    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
-    "yer": "",
-    "ad": "Barış",
-    "cihaz": "iPhone iOS 18.7 (uygulama)",
-    "ekran": "393x793",
-    "surum": "",
-    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
-  },
-  {
-    "t": 1798312415531,
-    "k": "tel",
-    "oyun": "ana",
-    "tur": "kapandi",
-    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
-    "yer": "",
-    "ad": "Hatice",
-    "cihaz": "iPhone iOS 18.7 (uygulama)",
-    "ekran": "393x793",
-    "surum": "",
-    "not": "önceki sayfa: ana · 0 sn önce · görünür kalma: arka plandaydı"
-  },
-  {
-    "t": 1798309631377,
-    "k": "tel",
-    "oyun": "okey",
-    "tur": "kapandi",
-    "mesaj": "Oyun sayfası kendiliğinden kapanıp yeniden açıldı (telefon belleği ya da arka planda kapatma)",
-    "yer": "",
-    "ad": "Gürkan",
-    "cihaz": "iPhone iOS 18.7 (Safari)",
-    "ekran": "695x393",
-    "surum": "",
-    "not": "önceki sayfa: ana · 12 sn önce · görünür kalma: açıktı"
-  },
-  {
-    "t": 1798308877386,
-    "k": "sunucu",
-    "oyun": "sunucu",
-    "tur": "yeniden",
-    "mesaj": "Sunucu kendiliğinden yeniden başladı (yayın yapılmadan). Açık online masalar kapanmış olabilir. Bellek 187 MB.",
-    "yer": "",
-    "ad": "",
-    "cihaz": "",
-    "ekran": "",
-    "surum": "",
-    "not": ""
   }
 ]
