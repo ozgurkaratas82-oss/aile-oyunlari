@@ -133,6 +133,8 @@ function render(r){
   M.slice(0,60).forEach(function(m){ var d=document.createElement('div'); d.className='msg'+(m.durum==='yeni'?' yeni':'');
     var h='<div><b>'+TUR[m.tur]+'</b> · <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' → <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">· '+(m.oyun?esc(m.oyun)+' · ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">'+(m.ot?'YENİ CEVAP':'YENİ')+'</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':(m.durum==='gonderildi'||(m.tur==='yonetici'&&m.durum==='cevap'))?'<span class="pill">gönderildi</span>':'<span class="pill yes">cevaplandı</span>')+'</div>';
     if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>';
+    if(m.od) h+='<div class="meta" style="margin-top:4px">🎮 '+esc(m.od)+'</div>';
+    if(m.resim) h+='<div class="row"><button class="btn blu" data-a="resim">📷 Oyun ekranını gör</button></div><div class="rsm">'+(window.RSM&&RSM[m.id]?'<img src="'+RSM[m.id]+'" style="width:100%;max-width:520px;border-radius:10px;margin-top:6px;border:1px solid #d9b56a">':'')+'</div>';
     if(m.kon&&m.kon.length){ m.kon.forEach(function(x){ h+=x.k==='y'?'<div class="cv">💬 Sen: '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>':'<div class="tx oc">🗨️ <b>'+esc(m.ad)+':</b> '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>'; }); }
     else if(m.cevap) h+='<div class="cv">💬 '+esc(m.cevap)+'</div>';
     if(m.tur==='yonetici'){ h+='<div class="row"><button class="btn blu" data-a="yaz">✍️ Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">👀 Okundu</button>':'')+'</div>'; }
@@ -142,6 +144,7 @@ function render(r){
     [].slice.call(d.querySelectorAll('[data-q]')).forEach(function(b){ b.onclick=function(){ islem({islem:'cevap',mid:m.id,metin:b.dataset.q}).then(done); }; });
     [].slice.call(d.querySelectorAll('[data-a]')).forEach(function(b){ b.onclick=function(){ var a=b.dataset.a;
       if(a==='ok') islem({islem:'okundu',mid:m.id}).then(done);
+      if(a==='resim'){ var kt=d.querySelector('.rsm'); if(kt.innerHTML){ kt.innerHTML=''; return; } kt.innerHTML='<div class="meta">Yükleniyor…</div>'; islem({islem:'resim',mid:m.id}).then(function(r){ if(r&&r.resim){ window.RSM=window.RSM||{}; RSM[m.id]=r.resim; } kt.innerHTML=r&&r.resim?'<img src="'+r.resim+'" style="width:100%;max-width:520px;border-radius:10px;margin-top:6px;border:1px solid #d9b56a">':'<div class="meta">Görüntü bulunamadı (30 günden eski olabilir).</div>'; }); }
       if(a==='yaz'){ var t=prompt('Cevabın ('+m.ad+'):'); if(t) islem({islem:'cevap',mid:m.id,metin:t}).then(done); }
       if(a==='engel') banDialog(m.hakkinda, 'Şikâyet: '+(m.metin||'').slice(0,60));
       if(a==='at'||a==='izle'){ var s=findSeat(m.hakkinda); if(!s) return toast('Şu an masada değil.'); if(a==='izle') watch(s.t); else act(s.t,'at',s.k); } }; });

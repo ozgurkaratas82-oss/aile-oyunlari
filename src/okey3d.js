@@ -848,8 +848,8 @@ function layout101() {
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
   const order = [0, 1, 2, 3].filter((v) => O.opened[v] || O.melds.some((m) => m.owner === v)).sort((a, b) => (O.openTurn[a] - O.openTurn[b]) || (a - b));
   const nm = (v) => (v === 0 ? 'Sen' : NAMES[v]) + (O.opened[v] ? ' · ' + (O.pair[v] ? O.openVal[v] + ' çift' : O.openVal[v]) : '');
-  const place = (type, areas) => { // areas: [{x0,x1,z0,z1}] sırayla doldurulur
-    const bands = order.map((v) => ({ v, gs: O.melds.filter((m) => m.owner === v && (m.type === 'pair') === (type === 'pair')) })).filter((b) => b.gs.length);
+  const place = (type, areas, kimler) => { // areas: [{x0,x1,z0,z1}] sırayla doldurulur; kimler: bu alana yerleşecek oyuncular
+    const bands = order.filter((v) => !kimler || kimler.includes(v)).map((v) => ({ v, gs: O.melds.filter((m) => m.owner === v && (type === 'hepsi' || (m.type === 'pair') === (type === 'pair'))) })).filter((b) => b.gs.length);
     if (!bands.length) return;
     for (let S = 0.8; S > 0.3; S *= 0.9) {
       const F = () => (areas[ai] && areas[ai].k) || 1; /* uzak alanda (karşı taraf) perler büyük: perspektifte küçülmesin, okunsun ve üstüne taş bırakmak kolay olsun */
@@ -870,8 +870,11 @@ function layout101() {
       return;
     }
   };
-  place('meld', [{ x0: -0.37, x1: 0.37, z0: 0.25, z1: 0.5 }, { x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.25, k: 1.35 }]); /* köşeler atılan taşlara kalsın */ // önce bize yakın (büyük görünen) alan
-  place('pair', [{ x0: -0.5, x1: -0.35, z0: -0.25, z1: 0.25 }, { x0: 0.35, x1: 0.5, z0: -0.25, z1: 0.25 }]);
+  /* seriler ve çiftler aynı geniş alanlarda, açanın adıyla aynı satırda: önce bize yakın alan, sonra karşı taraf (büyütülmüş).
+     Eskiden çiftler ortadaki göstergenin yanındaki dar şeride sıkışıp küçülüyor, desteyle üst üste biniyordu. */
+  /* herkesin açtığı kendi tarafına yakın dursun, kimin açtığı belli olsun: sen ve sağındaki önde, karşındaki ve solundaki karşı tarafta (büyütülmüş) */
+  place('hepsi', [{ x0: -0.37, x1: 0.37, z0: 0.22, z1: 0.5 }], [0, 1]); /* köşeler atılan taşlara kalsın */
+  place('hepsi', [{ x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.22, k: 1.35 }], [2, 3]);
 }
 function canIsle(mesh, cx, cy) { /* perin üstüne bırakılan taş ancak açmışsan ve o pere gidiyorsa işlenir; yoksa normal atılır */
   if (!O.opened[0]) return -1; const mi = meldAt(cx, cy, 70); if (mi < 0) return -1; const c = mesh.userData.code;
@@ -895,7 +898,7 @@ function open101Me() {
   if (G.turn !== 0 || G.phase !== 'discard' || G.busy) return;
   if (O.opened[0]) { // sonradan yeni per aç
     if (NET.on) { netPost('open', {}); return; }
-    const x = extraMelds(0, myCodes()); if (!x) { toast('Açılacak yeni per yok'); return; }
+    const x = extraMelds(0, myCodes()); if (!x) { toast(O.pair[0] ? 'Çiftten açtın: sonradan yalnız çift açabilirsin\n(aynı renk, aynı sayı). Seri ya da üçlü açamazsın,\nmasadaki perlere taş işleyebilirsin.' : 'Açılacak yeni per yok'); return; }
     O._extra = true; layMelds(0, x.groups, x.type, myMeshFor); O._extra = false; toast('🃏 ' + x.groups.length + ' yeni ' + (x.type === 'pair' ? 'çift' : 'per') + ' açtın'); turnUI(); return;
   }
   if (NET.on) { netPost('open', {}); return; }
@@ -978,6 +981,7 @@ function bot101() {
     if (!hand.length) { end101(s, code === G.okey, code); return; }
     G.turn = (s + 1) % 4; G.phase = 'draw'; turnUI();
     if (G.turn !== 0) setTimeout(botTurn, 1000 + Math.random() * 500);
+    else if (!G.deck.length && !isHalk()) { setMsg('Ortada taş kalmadı — el bitiyor'); setTimeout(() => { if (G.turn === 0 && G.phase === 'draw' && !G.deck.length) end101(-1); }, 1500); } /* sıra bana geldi ama yerde taş yok: beklemeden el biter */
   }, 900 + Math.random() * 400);
 }
 function handOf(s) { return s === 0 ? myCodes() : G.bot[s]; }
@@ -1310,7 +1314,7 @@ function botDiscard(s, hand) {
     G.disc[s].push(t); t.userData.ts = DISC_SCALE;
     animate(t, discPos(s, G.disc[s].length), faceUpQ(s), 450, 0, 0.12, clack); okeyDropped(s, code);
     G.turn = (s + 1) % 4; G.phase = 'draw'; turnUI();
-    if (G.turn !== 0) setTimeout(botTurn, 1000 + Math.random() * 500); else saveGame();
+    if (G.turn !== 0) setTimeout(botTurn, 1000 + Math.random() * 500); else { saveGame(); if (!G.deck.length) setTimeout(() => { if (G.turn === 0 && G.phase === 'draw' && !G.deck.length) drawGame(); }, 1500); } /* yerde taş kalmadı: el berabere biter, beklemez */
   }, 900 + Math.random() * 400);
 }
 function snapBack(m) { if (m && m.userData.slot !== undefined) placeMine(m.userData.slot, m, 220, 0, 0.02); }
@@ -2934,6 +2938,29 @@ window.AO_MASA = () => { const me = (LSg('tb_name') || '').toLocaleLowerCase('tr
   if (!$('startMenu').classList.contains('hidden') && !$('smNet').classList.contains('hidden')) return { oyun: 'Okey', masa: '', lobi: true, kisiler: [], bot: false, link: dvBase() + '/okey?online=1' }; /* online giriş ekranı: sağdaki çevrimiçi penceresi burada da */
   if (!NET.on && $('startMenu').classList.contains('hidden')) return { oyun: 'Okey', masa: 'y-okey', kisiler: [], bot: true, link: '' }; /* bilgisayara karşı oyun: çevrimiçi listesinde "🤖 bilgisayara karşı" görünsün */
   return { oyun: 'Okey', masa: NET.id ? NET.id : '', kisiler: L.filter((n) => n.toLocaleLowerCase('tr') !== me), bot: false, link: NET.id ? dvBase() + '/okey?masa=' + NET.id : '' }; };
+/* ===== takılma algılama + yöneticiye bildirde oyun durumu =====
+   Oyun sürerken sıra birinde uzun süre hiçbir şey değişmezse (bilgisayar oynamıyor, sıra bende ama yerde taş yok vb.)
+   hata paneline "⏳ Oyun takıldı" kaydı gider. Telefon ekranı kapalıyken sayılmaz. Pil: 5 sn'de bir küçük bir karşılaştırma. */
+window.AO_DURUM = function () { try {
+  const kim = (v) => (v === 0 ? 'ben' : NAMES[v] || ('koltuk ' + v));
+  let t = 'Okey ' + (MODE_NAME[G.mode] || G.mode) + (NET.on ? ' (online)' : ' (bilgisayara karşı)') + ' · ' + (G.hand + 1) + '. el · sıra: ' + kim(G.turn) + ' · aşama: ' + G.phase + (G.busy ? ' (meşgul)' : '') + ' · yerde ' + G.deck.length + ' taş · elimde ' + myTiles.filter(Boolean).length + ' taş';
+  if (is101()) t += ' · açanlar: ' + [0, 1, 2, 3].filter((v) => O.opened[v]).map((v) => kim(v) + ' ' + (O.pair[v] ? O.openVal[v] + ' çift' : O.openVal[v])).join(', ') + ' · masada ' + (O.melds || []).length + ' per';
+  return t; } catch (e) { return ''; } };
+(() => { let sig = '', since = Date.now(), giz = false, bildi = {};
+  document.addEventListener('visibilitychange', () => { if (document.hidden) giz = true; else { giz = false; since = Date.now(); } });
+  setInterval(() => { try {
+    if (giz || document.hidden) return;
+    const oyunda = G.phase === 'draw' || G.phase === 'discard';
+    const s = oyunda ? [G.mode, G.hand, G.turn, G.phase, G.deck.length, G.disc.map((d) => d.length).join('.'), (O.melds || []).length, G.busy ? 1 : 0].join('|') : '';
+    if (s !== sig) { sig = s; since = Date.now(); return; }
+    if (!oyunda || bildi[s]) return;
+    const sn = (Date.now() - since) / 1000; let neden = '';
+    if (G.turn === 0) { if (!G.deck.length && G.phase === 'draw' && sn > 20) neden = 'Sıra bende ama yerde taş yok, el bitmedi'; }
+    else if (sn > (NET.on ? 80 : 25)) neden = 'Sıra ' + (NAMES[G.turn] || G.turn) + (NET.on ? '' : ' (bilgisayar)') + ' oyuncusunda, ' + Math.round(sn) + ' sn\'dir hiçbir şey olmuyor';
+    if (!neden) return; bildi[s] = 1;
+    if (window.AO_HATA) window.AO_HATA('takildi', neden, location.pathname, window.AO_DURUM());
+  } catch (e) {} }, 5000);
+})();
 window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) => endHand(w, t, o, c), THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
 /* Oyundan Çık: masadan kalk, görüşmeyi kapat, bağlantıları kes, uygulamayı kapatmayı dene */

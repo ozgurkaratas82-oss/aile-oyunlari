@@ -63,6 +63,8 @@ const ENGEL_MSG = (b) => 'Yönetici seni ' + (b.until ? new Date(b.until + 3 * 3
 
 // ---- oyuncu bildirimleri: İstek / Şikâyet / Sorun ----
 const sinir = {}; // kişi başı: dakikada 1, günde 10
+const RESIM = {};
+function resim(id) { id = parseInt(id, 10); if (RESIM[id]) return Promise.resolve(RESIM[id]); if (!useUp()) return Promise.resolve(''); return up(['GET', 'aile-bresim-' + id]).then((r) => (r && r.result) || '').catch(() => ''); }
 function bildir(b) {
   const ad = txt(b.ad, 20), tur = ['istek', 'sikayet', 'sorun'].includes(b.tur) ? b.tur : 'istek', metin = txt(b.metin, 500);
   if (!ad) return { error: 'Önce bir isim seç.' };
@@ -73,6 +75,9 @@ function bildir(b) {
   if (s.length >= 10) return { error: 'Bugün en fazla 10 bildirim gönderebilirsin.' };
   s.push(now);
   const m = { id: ++D.seq, t: now, tur, ad, ids: (b.ids || []).slice(0, 3).map(String), hakkinda: txt(b.hakkinda, 20), oyun: txt(b.oyun, 30), masa: txt(b.masa, 20), metin, durum: 'yeni', cevap: '', ct: 0 };
+  if (txt(b.durum, 600)) m.od = txt(b.durum, 600); /* oyunun o anki durumu (sıra, aşama, yerde kaç taş…) */
+  if (typeof b.resim === 'string' && b.resim.length < 120000 && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(b.resim)) { m.resim = 1; RESIM[m.id] = b.resim; const ks = Object.keys(RESIM); if (ks.length > 40) delete RESIM[ks[0]];
+    if (useUp()) up(['SET', 'aile-bresim-' + m.id, b.resim, 'EX', String(30 * 864e2)]).catch(() => {}); } /* ekran görüntüsü ayrı anahtarda, 30 gün; yönetim verisini şişirmez */
   D.msgs.push(m); if (D.msgs.length > 300) D.msgs.splice(0, D.msgs.length - 300); save();
   return { ok: true, id: m.id, m }; }
 function mesajlarim(ad, ids) { const k = key(ad); return D.msgs.filter((m) => key(m.ad) === k && (!m.ids.length || (ids || []).some((x) => m.ids.includes(String(x))))).slice(-20).reverse()
@@ -155,4 +160,4 @@ function nabizCevap(b, yer) {
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
 function sonIds(ad) { const x = ON[key(ad)]; return x && Date.now() - x.t < 10 * 60e3 ? x.ids.slice() : []; }
-module.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };
+module.exports = { resim, sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };

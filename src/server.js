@@ -371,7 +371,7 @@ function lanUrls() {
 function body(req) {
   return new Promise(res => {
     let b = '';
-    req.on('data', d => { b += d; if (b.length > 1e5) req.destroy(); });
+    req.on('data', d => { b += d; if (b.length > 2.5e5) req.destroy(); });
     req.on('end', () => { try { res(JSON.parse(b || '{}')); } catch (e) { res({}); } });
   });
 }
@@ -697,6 +697,7 @@ const server = http.createServer(async (req, res) => {
         const nmOf = (o, id, k) => { try { const L = (o === 'batak' ? BK : o === 'pisti' ? PS : o === 'yedili' ? YD : OK).adminList().find((x) => x.id === id); return L && L.oyuncular[k] ? L.oyuncular[k].ad : '?'; } catch (e) { return '?'; } };
         if (b.islem === 'isim-birak') return ok(await NM.birak(b.ad), '🏷️ "' + b.ad + '" ismi serbest bırakıldı');
         if (b.islem === 'okundu') return json(res, 200, ADM.okundu(b.mid));
+        if (b.islem === 'resim') return json(res, 200, { ok: true, resim: await ADM.resim(b.mid) });
         if (b.islem === 'tema') return json(res, 200, ADM.temaAyarla(String(b.tema || '')));
         if (b.islem === 'cevap') return json(res, 200, ADM.cevapla(b.mid, b.metin));
         if (b.islem === 'ozel') return json(res, 200, ADM.ozelMesaj(b.ad, b.metin));

@@ -14,7 +14,7 @@
       var k = tur + '|' + mesaj; if (gor[k] || say >= 8) return; gor[k] = 1; say++;
       var ad = ''; try { ad = localStorage.getItem('tb_name') || ''; } catch (e) {}
       var sv = ''; try { sv = window.AO_SURUM && AO_SURUM.surum ? String(AO_SURUM.surum()) : ''; } catch (e) {}
-      var veri = JSON.stringify({ oyun: oyun, tur: tur, mesaj: mesaj, yer: String(yer || '').slice(0, 160), not: String(not || '').slice(0, 200), ad: ad, cihaz: cihaz(), ekran: innerWidth + 'x' + innerHeight, surum: sv });
+      var veri = JSON.stringify({ oyun: oyun, tur: tur, mesaj: mesaj, yer: String(yer || '').slice(0, 160), not: String(not || '').slice(0, 400), ad: ad, cihaz: cihaz(), ekran: innerWidth + 'x' + innerHeight, surum: sv });
       if (navigator.sendBeacon) navigator.sendBeacon('/api/hata', veri);
       else { var x = new XMLHttpRequest(); x.open('POST', '/api/hata'); x.send(veri); }
     } catch (e) {}
@@ -547,7 +547,21 @@ window.AO_ISIM = (function () {
       '#aoEngel{position:fixed;inset:0;z-index:99999;background:#1b1410;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:700 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5}';
     document.head.appendChild(s); }
   var TUR = { istek: '🙋 İstek', sikayet: '🚩 Şikâyet', sorun: '🐞 Sorun bildir' }, DUR = { yeni: '⏳ Gönderildi', okundu: '👀 Okundu', cevap: '✅ Cevaplandı' };
+  /* ekran görüntüsü: sayfadaki en büyük çizim alanından (3D masa, Candy tahtası) küçük bir JPEG; 3D ekranda çizim karesi içinde alınır */
+  function ekranAl() { return new Promise(function (bitir) {
+    var cv = null, en = 0; [].slice.call(document.querySelectorAll('canvas')).forEach(function (c) { var r = c.getBoundingClientRect(), a = r.width * r.height; if (a > en && r.width > 80 && c.width > 0) { en = a; cv = c; } });
+    if (!cv) return bitir(''); var dene = 0;
+    function al() { try {
+      var W = 520, H = Math.round(W * cv.height / cv.width); if (H > 520) { H = 520; W = Math.round(H * cv.width / cv.height); }
+      var k = document.createElement('canvas'); k.width = W; k.height = H; var x = k.getContext('2d'); x.fillStyle = '#222'; x.fillRect(0, 0, W, H); x.drawImage(cv, 0, 0, W, H);
+      var d = x.getImageData(0, 0, W, H).data, dolu = 0; for (var i = 0; i < d.length; i += 4 * 97) if (d[i] + d[i + 1] + d[i + 2] > 120 && !(d[i] === 34 && d[i + 1] === 34)) dolu++;
+      if (dolu < 20 && ++dene < 6) return requestAnimationFrame(al); /* 3D ekran boş geldiyse bir sonraki karede yeniden dene */
+      var u = k.toDataURL('image/jpeg', 0.6); bitir(u.length < 95000 ? u : k.toDataURL('image/jpeg', 0.4));
+    } catch (e) { bitir(''); } }
+    requestAnimationFrame(al); setTimeout(function () { bitir(''); }, 3000); }); }
   function form(tur0, kisi0) { if (document.getElementById('aoBdM')) return; unread = 0; setBadge();
+    var resimP = ekranAl(), resim = '', ekle = true; resimP.then(function (u) { resim = u || ''; var im = document.getElementById('aoBdR'); if (im) { if (resim) { im.src = resim; im.parentNode.style.display = 'flex'; } } });
+    var durum = ''; try { durum = window.AO_DURUM ? String(window.AO_DURUM() || '') : ''; } catch (e) {}
     var masa = {}; try { masa = (window.AO_MASA && window.AO_MASA()) || {}; } catch (e) {} var kisiler = masa.kisiler || [];
     var m = document.createElement('div'); m.id = 'aoBdM'; var tur = tur0 || 'istek', kim = kisi0 || '';
     function render() {
@@ -556,13 +570,15 @@ window.AO_ISIM = (function () {
           '<input id="aoBdK" placeholder="' + (kisiler.length ? 'Listede yoksa adını yaz' : 'Kişinin adını yaz') + '" value="' + (kisiler.indexOf(kim) < 0 ? esc(kim) : '') + '" style="width:100%;box-sizing:border-box;font-size:15px;padding:8px;border-radius:10px;border:2px solid #d9b56a;margin-bottom:6px">'; }
       h += '<textarea id="aoBdT" maxlength="500" placeholder="' + (tur === 'sikayet' ? 'Ne oldu? (rahatsız etme, hakaret, sarkıntılık…)' : tur === 'sorun' ? 'Oyunda ne ters gitti?' : 'İsteğini yaz') + '"></textarea>' + ejBar('#aoBdT') +
         '<div style="font-size:12px;color:#7d6655;margin-top:4px">' + esc(masa.oyun || 'Ana menü') + ' · saat ' + new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' bilgisi kendiliğinden eklenir. Sadece yönetici görür.</div>' +
+        '<label style="display:' + (resim ? 'flex' : 'none') + ';align-items:center;gap:8px;margin-top:6px;font-size:13px;font-weight:700;color:#5a4636"><input type="checkbox" id="aoBdC"' + (ekle ? ' checked' : '') + ' style="width:18px;height:18px"><img id="aoBdR" src="' + resim + '" style="height:44px;border-radius:6px;border:1px solid #d9b56a">📷 Oyun ekranı eklensin</label>' +
         '<div id="aoBdE"></div><button class="go">Gönder</button><button class="cl">Kapat</button><div class="ms" id="aoBdL">Mesajların yükleniyor…</div></div>';
-      var keep = (m.querySelector('#aoBdT') || {}).value || ''; m.innerHTML = h; m.querySelector('#aoBdT').value = keep;
+      var keep = (m.querySelector('#aoBdT') || {}).value || ''; var ck0 = m.querySelector('#aoBdC'); if (ck0) ekle = ck0.checked; m.innerHTML = h; m.querySelector('#aoBdT').value = keep;
+      var ck = m.querySelector('#aoBdC'); if (ck) ck.onchange = function () { ekle = ck.checked; };
       [].slice.call(m.querySelectorAll('[data-t]')).forEach(function (x) { x.onclick = function () { tur = x.dataset.t; render(); }; });
       [].slice.call(m.querySelectorAll('[data-k]')).forEach(function (x) { x.onclick = function () { kim = x.dataset.k; render(); }; });
       m.querySelector('.cl').onclick = function () { m.remove(); };
       m.querySelector('.go').onclick = function () { var g = this; var kk = tur === 'sikayet' ? ((document.getElementById('aoBdK') || {}).value || '').trim() || kim : '';
-        g.disabled = true; post('/api/bildir', { tur: tur, hakkinda: kk, metin: document.getElementById('aoBdT').value, oyun: masa.oyun || 'Ana menü', masa: masa.masa || '' }).then(function (r) { g.disabled = false;
+        g.disabled = true; post('/api/bildir', { tur: tur, hakkinda: kk, metin: document.getElementById('aoBdT').value, oyun: masa.oyun || 'Ana menü', masa: masa.masa || '', resim: ekle && resim ? resim : '', durum: durum }).then(function (r) { g.disabled = false;
           if (r && r.ok) { document.getElementById('aoBdT').value = ''; var e = document.getElementById('aoBdE'); e.style.color = '#13733d'; e.textContent = '✅ Gönderildi. Yönetici görünce cevap burada ve ekranında çıkar.'; liste(); }
           else { var e2 = document.getElementById('aoBdE'); e2.style.color = '#c8102e'; e2.textContent = (r && r.error) || 'Gönderilemedi.'; } }); };
       ejBagla(m); liste(); }

@@ -158,7 +158,7 @@ function open101(t, s, force) {
     let ms = null;
     if (o.pair[s]) { if (pr.pairs.length && pr.rest.length >= 1) ms = pr.pairs.map((g) => ({ owner: s, type: 'pair', tiles: g.slice() })); }
     else if (b.melds.length && b.rest.length >= 1) ms = b.melds.map((g) => { const m = { owner: s, type: 'meld', tiles: g.slice() }; orderRun(m, t.okey); return m; });
-    if (!ms) return 'Açılacak yeni per yok.';
+    if (!ms) return o.pair[s] ? 'Çiftten açtın: sonradan yalnız çift açabilirsin (aynı renk, aynı sayı). Seri ya da üçlü açamazsın, masadaki perlere taş işleyebilirsin.' : 'Açılacak yeni per yok.';
     ms.forEach((m) => { take(m.tiles); o.melds.push(m); }); log(t, { t: 'more', s, melds: ms }); return null;
   }
   if (b.value >= thr101(t) && b.rest.length >= 1) {
@@ -253,10 +253,14 @@ function doDiscard(t, s, code) {
     if (isl) t.scores[s] += 101;
     log(t, { t: 'disc', s, code, islek: !!isl, scores: t.scores.slice() });
     if (!t.hands[s].length) { end101(t, s, code === t.okey); return null; }
-    t.turn = (s + 1) % 4; t.tphase = 'draw'; t.turnAt = Date.now(); return null;
+    t.turn = (s + 1) % 4; t.tphase = 'draw'; t.turnAt = Date.now();
+    if (!t.deck.length) doDraw(t, t.turn, 'deck'); /* yerde taş kalmadı: sıradaki beklemeden el biter */
+    return null;
   }
   t.turn = (s + 1) % 4; t.tphase = 'draw'; t.turnAt = Date.now();
-  log(t, { t: 'disc', s, code }); return null;
+  log(t, { t: 'disc', s, code });
+  if (!t.deck.length) doDraw(t, t.turn, 'deck'); /* yerde taş kalmadı: el berabere biter, kimse beklemez */
+  return null;
 }
 function doFinish(t, s, code) {
   const h = t.hands[s]; const i = h.indexOf(code); if (i < 0) return 'Bu taş elinde yok.';
