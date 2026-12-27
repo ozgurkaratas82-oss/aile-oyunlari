@@ -1160,11 +1160,12 @@ window.AO_DAVET = (function () {
     if (D.getElementById('aoLdB')) L.push(['ld', '🏆', 'Sıralama', '']);
     if (D.getElementById('aoAdmB') && window.AO_YON) L.push(['adm', '🛠️', 'Yönetici Paneli', say(D.querySelector('#aoAdmB i'))]);
     else if (window.AO_BILDIR) L.push(['bd', '📩', 'Yöneticiye Bildir', say(D.querySelector('#aoBdB i'))]);
+    if (window.AO_OKMASA) L.push(['masa', '🪑', 'Masa: ' + (window.AO_OKMASA.ad() === 'kahve' ? 'Kahvehane' : 'Klasik'), '']); /* dokununca masa değişir */
     try { if (window.AO_DUR && !window.AO_DUR.durdu() && window.AO_DUR.olur()) L.push(['dur', '⏸', 'Oyunu Durdur', '']); } catch (e) {}
     m.innerHTML = '<div class="b"><div class="h">⚙️ Ayarlar<button>✕</button></div><div class="rk" id="aoAyRk" style="display:none"></div>' + L.map(function (x) { return '<button class="s" data-k="' + x[0] + '"><b>' + x[1] + '</b>' + x[2] + (x[3] ? '<em>' + x[3] + '</em>' : '') + '</button>'; }).join('') + '</div>';
     ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { m.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     m.onclick = function (e) { if (e.target === m) return m.remove(); var b = e.target.closest('button'); if (!b) return; m.remove(); var k = b.dataset.k;
-      if (k === 'ld') D.getElementById('aoLdB').click(); else if (k === 'adm') window.AO_YON.ac(); else if (k === 'bd') window.AO_BILDIR.ac(); else if (k === 'dur') setTimeout(function () { window.AO_DUR.durdur(); }, 80); };
+      if (k === 'ld') D.getElementById('aoLdB').click(); else if (k === 'adm') window.AO_YON.ac(); else if (k === 'bd') window.AO_BILDIR.ac(); else if (k === 'masa') { window.AO_OKMASA.sec(window.AO_OKMASA.ad() === 'kahve' ? 'klasik' : 'kahve'); } else if (k === 'dur') setTimeout(function () { window.AO_DUR.durdur(); }, 80); };
     D.body.appendChild(m);
     try { var oy = { iskambil:'batak', tombala:'tombala' }[location.pathname.replace(/\W/g, '')] || location.pathname.replace(/\W/g, ''); if (window.AO_RANK) window.AO_RANK.chip(oy, D.getElementById('aoAyRk')); } catch (e) {} }
   function nokta() { if (bt) bt.classList.toggle('yeni', rozetler().some(function (b) { return !!say(b); })); }

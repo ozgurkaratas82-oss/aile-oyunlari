@@ -91,9 +91,11 @@ const fill = new THREE.DirectionalLight(0xbcd2ff, 0.35); fill.position.set(-3, 2
 const front = new THREE.DirectionalLight(0xffe7c8, 0.9); front.position.set(0, 1.4, 3); front.target.position.set(0, 0, 0.6); scene.add(front, front.target);
 
 // ---------- Masa ----------
-function tableShape() {
+function tableShape(kind) {
   // Kıvrımlı kenarlı kare (render ile aynı geometri): yuvarlak köşeli kare eksi 4 büyük daire
-  const inside = (x, y) => {
+  // 'kahve': kahvehane masası — düz kenarlı kare, köşeleri içe oyuk (çeyrek daire girinti)
+  const inside = kind === 'kahve' ? (x, y) => { const ax = Math.abs(x), ay = Math.abs(y); if (ax > 0.98 || ay > 0.98) return false;
+      const dx = ax - 0.98, dy = ay - 0.98; return dx * dx + dy * dy > 0.3 * 0.3; } : (x, y) => {
     const r = 0.4, ax = Math.abs(x), ay = Math.abs(y);
     if (ax > 1 || ay > 1) return false;
     if (ax > 1 - r && ay > 1 - r) { const dx = ax - (1 - r), dy = ay - (1 - r); if (dx * dx + dy * dy > r * r) return false; }
@@ -112,19 +114,48 @@ function tableShape() {
   return sh;
 }
 const TABLE_H = 0.07;
-{
-  const geo = new THREE.ExtrudeGeometry(tableShape(), { depth: TABLE_H, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 4, curveSegments: 64 });
+/* masa seçimi (⚙️ Ayarlar > Masa): 'klasik' kıvrımlı ahşap + yeşil çuha, 'kahve' koyu ceviz + pirinç kenar + koyu yeşil çuha.
+   Yalnız bu cihazda görünüş değişir; oyun, taşlar, ıstakalar aynı kalır. */
+let MASA = 'klasik'; try { MASA = localStorage.getItem('okey_masa') === 'kahve' ? 'kahve' : 'klasik'; } catch (e) {}
+let masaMesh = null;
+function kahveDoku(sh) { /* açık meşe yüzey: mevcut ahşap resminden açık tonlu, ortada koyu kahve çuha, pirinç çizgiler — dosya gerekmez */
+  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'), t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const P = (px, pz) => [(px + 1) / 2 * N, (1 - (pz + 1) / 2) * N]; /* geometri UV'siyle aynı */
+  const ciz = (img) => {
+    x.fillStyle = '#4a2e1e'; x.fillRect(0, 0, N, N);
+    if (img) { x.save(); try { x.filter = 'sepia(.5) saturate(.9) brightness(.52) contrast(1.15)'; /* koyu ceviz */ } catch (e) {} x.drawImage(img, 0, 0, N, N); x.restore(); }
+    const a = 0.19 * N, b = 0.807 * N, r = 26; const rr = (p, q, w, h, k) => { x.beginPath(); x.moveTo(p + k, q); x.arcTo(p + w, q, p + w, q + h, k); x.arcTo(p + w, q + h, p, q + h, k); x.arcTo(p, q + h, p, q, k); x.arcTo(p, q, p + w, q, k); x.closePath(); };
+    rr(a, a, b - a, b - a, r); x.fillStyle = '#1f5a3c'; x.fill(); /* koyu yeşil çuha */
+    x.save(); x.clip(); for (let i = 0; i < 2600; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(255,240,220,.035)' : 'rgba(0,0,0,.05)'; const q = 4 + Math.random() * 18; x.fillRect(a + Math.random() * (b - a), a + Math.random() * (b - a), q, q); } x.restore();
+    x.lineWidth = 9; x.strokeStyle = '#c9a04e'; rr(a - 6, a - 6, b - a + 12, b - a + 12, r + 6); x.stroke();
+    x.lineWidth = 2; x.strokeStyle = 'rgba(70,50,20,.8)'; rr(a - 1, a - 1, b - a + 2, b - a + 2, r + 1); x.stroke();
+    const pts = sh.getPoints(); x.beginPath(); pts.forEach((p, i) => { const q = P(p.x, -p.y); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.closePath();
+    x.lineWidth = 22; x.strokeStyle = '#c29a4c'; x.stroke(); x.lineWidth = 3; x.strokeStyle = 'rgba(90,64,26,.7)'; x.stroke();
+    t.needsUpdate = true; };
+  ciz(null); const im = new Image(); im.onload = () => ciz(im); im.src = '/img/woodtable.webp';
+  return t;
+}
+function masaKur(kind) {
+  if (masaMesh) { scene.remove(masaMesh); masaMesh.geometry.dispose(); masaMesh.material.forEach((m) => { if (m.map && m.map.isCanvasTexture) m.map.dispose(); m.dispose(); }); masaMesh = null; }
+  const sh = tableShape(kind);
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: TABLE_H, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 4, curveSegments: 64 });
   geo.rotateX(-Math.PI / 2); // şekil XZ düzlemine
   // üst yüz UV'leri: x,z -> 0..1
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + 1) / 2, (1 - (pos.getZ(i) + 1) / 2));
   uv.needsUpdate = true;
-  const top = tex('/img/woodtable.webp');
-  const topMat = new THREE.MeshStandardMaterial({ map: top, roughness: 0.55, metalness: 0.0 });
-  const sideMat = new THREE.MeshStandardMaterial({ map: tex('/img/tablewood.jpg', [6, 1]), roughness: 0.5, color: 0xb98a5e });
+  const kahve = kind === 'kahve';
+  const topMat = new THREE.MeshStandardMaterial({ map: kahve ? kahveDoku(sh) : tex('/img/woodtable.webp'), roughness: kahve ? 0.62 : 0.55, metalness: 0.0 });
+  const sideMat = kahve ? new THREE.MeshStandardMaterial({ color: 0xc49b52, roughness: 0.35, metalness: 0.55 }) /* pirinç kenar */
+    : new THREE.MeshStandardMaterial({ map: tex('/img/tablewood.jpg', [6, 1]), roughness: 0.5, color: 0xb98a5e });
   const mesh = new THREE.Mesh(geo, [topMat, sideMat]);
   mesh.position.y = -TABLE_H - 0.02; mesh.receiveShadow = true; mesh.castShadow = true;
-  scene.add(mesh);
+  scene.add(mesh); masaMesh = mesh; try { renderer.shadowMap.needsUpdate = true; } catch (e) {}
+}
+window.AO_OKMASA = { ad: () => MASA, sec: (k) => { MASA = k === 'kahve' ? 'kahve' : 'klasik'; try { localStorage.setItem('okey_masa', MASA); } catch (e) {} masaKur(MASA); try { walnutMat.color.setHex(MASA === 'kahve' ? 0x7a5a48 : 0xd8c4b4); } catch (e) {} } };
+{
+  masaKur(MASA);
   // bacaklar ve alt kasa
   const legMat = new THREE.MeshStandardMaterial({ map: tex('/img/tablewood.jpg', [1, 3]), color: 0xa77850, roughness: .6 });
   for (const [x, z] of [[.62, .62], [-.62, .62], [.62, -.62], [-.62, -.62]]) {
@@ -221,6 +252,7 @@ function rackGeo(tall) {
 }
 const RACK_GEO = rackGeo(), RACK_GEO_TALL = rackGeo(true);
 const walnutMat = new THREE.MeshStandardMaterial({ map: tex('/img/walnut_photo.jpg', [3, 1]), roughness: 0.36, metalness: 0, color: 0xd8c4b4 });
+if (MASA === 'kahve') walnutMat.color.setHex(0x7a5a48); /* kahvehane masasında ıstakalar koyu ceviz */
 const panelImg = loadImg('/img/rback_photo.jpg');
 const lidMat = (() => { const t = tex('/img/walnut_photo.jpg'); t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 1); return new THREE.MeshStandardMaterial({ map: t, roughness: 0.34, metalness: 0, color: 0xd8c4b4 }); })();
 let turnGlowTex = null, zoomGlowTex = null;
