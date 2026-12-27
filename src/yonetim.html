@@ -185,12 +185,14 @@ function render(r){
   N.forEach(function(n){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm">'+(n.g?'<svg width="15" height="15" viewBox="0 0 48 48" style="vertical-align:-2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>':'🏷️')+' '+esc(n.ad)+' <small class="meta">· '+n.cihaz+' cihaz'+(n.g?' · Google':'')+(n.uyg?' · uygulama':'')+(n.kod?' · kodlu':'')+'</small></span><button class="btn">Serbest bırak</button>';
     d.querySelector('button').onclick=function(){ if(confirm('“'+n.ad+'” ismi serbest bırakılsın mı? İlk giren cihaz yeniden sahiplenir. Puanları silinmez.')) islem({islem:'isim-birak',ad:n.ad}).then(done); }; $('names2').appendChild(d); });
   // --- geçmiş
+  try {
   /* işlem geçmişi: başlığa dokununca açılır/kapanır, seçilen günün işlemleri görünür */
-  var G=r.gecmis||[], gOf=function(t){ return new Date(t+3*3600e3).toISOString().slice(0,10); }, bugunG=gOf(Date.now()), dunG=gOf(Date.now()-864e5);
+  var G=(r.gecmis||[]).filter(function(x){ return x && isFinite(+x.t) && +x.t>0; }), gOf=function(t){ t=+t; if(!isFinite(t)||t<=0) return ''; try{ return new Date(t+3*3600e3).toISOString().slice(0,10); }catch(e){ return ''; } }, bugunG=gOf(Date.now()), dunG=gOf(Date.now()-864e5);
   var gAd=function(g){ return g===bugunG?'Bugün':g===dunG?'Dün':g.split('-').reverse().join('.'); };
   var lg=$('logG'), lsec=lg.value||bugunG, gunL=[]; G.forEach(function(x){ var g=gOf(x.t); if(gunL.indexOf(g)<0) gunL.push(g); }); if(gunL.indexOf(bugunG)<0) gunL.unshift(bugunG);
   lg.innerHTML=gunL.map(function(g){ var n=G.filter(function(x){ return gOf(x.t)===g; }).length; return '<option value="'+g+'"'+(g===lsec?' selected':'')+'>'+gAd(g)+' ('+n+' işlem)</option>'; }).join('');
-  var logCiz=function(){ var g=lg.value, L=G.filter(function(x){ return gOf(x.t)===g; }); $('log').innerHTML=L.length?L.map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:600">'+esc(x.metin)+'</span><span class="meta">'+new Date(x.t+3*3600e3).toISOString().slice(11,16)+'</span></div>'; }).join(''):'<div class="empty">Bu gün işlem yok.</div>'; };
+  var saatL=function(t){ try{ return new Date(+t+3*3600e3).toISOString().slice(11,16); }catch(e){ return ''; } };
+  var logCiz=function(){ var g=lg.value, L=G.filter(function(x){ return gOf(x.t)===g; }); $('log').innerHTML=L.length?L.map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:600">'+esc(x.metin)+'</span><span class="meta">'+saatL(x.t)+'</span></div>'; }).join(''):'<div class="empty">Bu gün işlem yok.</div>'; };
   lg.onchange=logCiz; logCiz();
   var logAc=function(ac){ $('logIc').style.display=ac?'':'none'; $('logOk').textContent=ac?'▾ Kapat':'▸ Aç'; try{ sessionStorage.setItem('yon_log',ac?'1':''); }catch(e){} };
   logAc((function(){ try{ return sessionStorage.getItem('yon_log')==='1'; }catch(e){ return false; } })()); $('logH').onclick=function(){ logAc($('logIc').style.display==='none'); };
@@ -198,7 +200,7 @@ function render(r){
   var GN=r.gunluk||{gunler:[],veri:{}}, gg=$('gnG'), gsec=gg.value||bugunG, gL=GN.gunler.slice(); if(gL.indexOf(bugunG)<0) gL.unshift(bugunG);
   gg.innerHTML=gL.map(function(g){ var V0=GN.veri[g]||{}, n=Object.keys(V0).length; if (g===bugunG) (r.isimler||[]).forEach(function(x){ if (x.son && gOf(x.son)===bugunG && !Object.keys(V0).some(function(k){ return V0[k].ad.toLocaleLowerCase('tr')===x.ad.toLocaleLowerCase('tr'); })) n++; }); return '<option value="'+g+'"'+(g===gsec?' selected':'')+'>'+gAd(g)+' ('+n+' kişi)</option>'; }).join('');
   var sure=function(sn){ sn=sn||0; var h=Math.floor(sn/3600), m=Math.round(sn%3600/60); return h?h+' sa '+m+' dk':(m?m+' dk':(sn?'<1 dk':'—')); };
-  var saat=function(t){ return new Date(t+3*3600e3).toISOString().slice(11,16); };
+  var saat=function(t){ t=+t; if(!isFinite(t)||t<=0) return '—'; try{ return new Date(t+3*3600e3).toISOString().slice(11,16); }catch(e){ return '—'; } };
   var gnCiz=function(){ var V=GN.veri[gg.value]||{}, L=Object.keys(V).map(function(k){ return V[k]; }), so=$('gnS').value;
     L.sort(function(a,b){ return so==='ad'?a.ad.localeCompare(b.ad,'tr'):so==='son'?b.son-a.son:b.sn-a.sn; });
     /* bugün: sayım başlamadan önce giren kayıtlı isimler de görünsün (süre bilinmiyor) */
@@ -213,6 +215,7 @@ function render(r){
   var sgCiz=function(){ var n=+$('sgF').value, sinir=n?gOf(Date.now()-(n-1)*864e5):'', L=(r.isimler||[]).filter(function(x){ return x.son && (!n || gOf(x.son)>=sinir); }).sort(function(a,b){ return b.son-a.son; });
     $('sgL').innerHTML=L.length?L.map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:700">'+esc(x.ad)+'</span><span class="meta">'+gAd(gOf(x.son))+'</span></div>'; }).join(''):'<div class="empty">Bu aralıkta görülen kayıtlı isim yok.</div>'; };
   $('sgF').onchange=sgCiz; sgCiz();
+  } catch (e) { try { $('gnTum').textContent='⚠️ Günlük gösterilemedi: '+(e&&e.message||e); } catch(_){} }
   // --- sayılar
   var S=r.istatistik, games=['tombala','tavla','okey','batak','pisti','yedili'];
   var row=function(lbl,o){ return '<tr><td>'+lbl+'</td>'+games.map(function(g){ var on=o[g+':online']||0, bt=o[g+':bot']||0; return '<td>'+(on+bt)+(g==='tombala'?'':' <small style="color:#7d6655">('+on+'🌐 '+bt+'🤖)</small>')+'</td>'; }).join('')+'</tr>'; };
