@@ -116,8 +116,12 @@ function tableShape(kind) {
 const TABLE_H = 0.07;
 /* masa seçimi (⚙️ Ayarlar > Masa): 'klasik' kıvrımlı ahşap + yeşil çuha, 'kahve' koyu ceviz + pirinç kenar + koyu yeşil çuha.
    Yalnız bu cihazda görünüş değişir; oyun, taşlar, ıstakalar aynı kalır. */
-/* Kahvehane Okey (/kahvehane) kendi masa seçimini ayrı saklar ve kahvehane masasıyla açılır; klasik /okey etkilenmez */
-const MASA_KEY = /^\/kahvehane(\/|$)/.test(location.pathname) ? 'okw_masa' : 'okey_masa';
+/* Kahvehane teması: Okey menüsündeki "☕ Kahvehane teması" düğmesiyle seçilir (yalnız bu cihazda; online masadaki diğerleri kendi temasını görür).
+   /kahvehane adresi de temayı açar. Tema açıkken masa seçimi ayrı saklanır ve meşe masayla açılır. */
+const OKW_TEMA = false; /* Kahvehane görünümü kaldırıldı (beğenilmedi); eski /kahvehane linki klasik Okey'e gider */
+try { localStorage.removeItem('okey_tema'); if (/^\/kahvehane(\/|$)/.test(location.pathname)) location.replace('/okey'); } catch (e) {}
+window.AO_OKTEMA = { kahve: OKW_TEMA, sec(t) { try { localStorage.setItem('okey_tema', t); } catch (e) {} } };
+const MASA_KEY = OKW_TEMA ? 'okw_masa' : 'okey_masa';
 const MASALAR = MASA_KEY === 'okw_masa' ? ['mese', 'kahve', 'klasik'] : ['klasik', 'kahve'], MASA_AD = { klasik: 'Klasik', kahve: 'Kahvehane', mese: 'Meşe' };
 let MASA = MASALAR[0]; try { const v = localStorage.getItem(MASA_KEY); if (MASALAR.includes(v)) MASA = v; } catch (e) {}
 let masaMesh = null;
@@ -1348,22 +1352,20 @@ function okeyDropped(s, code) { /* yere okey atıldı: kahkaha + kısa uyarı */
    Yalnız /kahvehane sayfasında çalışır; klasik /okey sayfasında hiçbir şey değişmez (WOWON=false iken her şey erken döner).
    Oyun kuralları, taş dağıtımı, otomatik dizim ve masa sistemi aynıdır; sadece his, ses, ışık, kutlama ve bağlılık eklenir.
    Pil: sürekli efekt yok; parlamalar yalnız önemli anlarda, ortam sesi tek ses kaynağıyla çalışır. */
-const WOWON = /^\/kahvehane(\/|$)/.test(location.pathname);
+const WOWON = OKW_TEMA;
 const WOW = (() => {
   const yok = { tick() {}, kutla() {}, el() {}, menu() {}, ac() {} };
   /* Bu paket artık klasik Okey'de de çalışır (çay bardağı, sarkan lambalar, tema ve masa hariç).
      Kahvehane Okey (/kahvehane) şimdilik yalnız yöneticiye açık: başkası girerse klasik Okey'e yönlenir. */
-  let YON = false; try { YON = !!localStorage.getItem('ao_admin'); } catch (e) {}
-  if (WOWON && !YON) { try { location.replace('/okey'); } catch (e) {} return yok; }
   /* Kahvehane ve Başarımlar menüde tek satırda küçük düğme: ekrana sığsın (yatayda oyun türleri aşağı kaymasın) */
   window.__okwSira = function () { let r = document.getElementById('okwSira'); if (r) return r; const sm = $('smMain'); if (!sm) return null;
     if (!document.getElementById('okwSiraCss')) { const st = document.createElement('style'); st.id = 'okwSiraCss'; st.textContent = '#okwSira{display:flex;gap:8px;margin-top:8px}#okwSira .mbtn{flex:1;min-width:0;margin-top:0;padding:7px 10px;gap:8px;border-radius:12px}#okwSira .mbtn .ic{font-size:20px;width:26px}#okwSira .mbtn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#okwSira .mbtn small{display:none}'; document.head.appendChild(st); }
     r = document.createElement('div'); r.id = 'okwSira'; sm.appendChild(r); return r; };
-  if (!WOWON && YON) { try { const sm = window.__okwSira(); if (sm) { const b = document.createElement('a'); b.className = 'mbtn'; b.href = '/kahvehane'; b.style.textDecoration = 'none'; b.innerHTML = '<span class="ic">☕</span><span><b>Kahvehane <span style="color:#b07a1c;font-size:11px">DENEME</span></b></span>'; sm.appendChild(b); } } catch (e) {} }
+
   const LG = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
   const LP = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const bugun = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-  if (WOWON) try { document.title = 'Kahvehane Okey — Aile Oyunları'; } catch (e) {}
+  
 
   /* ---------- sesler (dosya yok, hepsi sentez) ---------- */
   function ton(f, t0, dur, vol, tip) {
@@ -1548,8 +1550,8 @@ const WOW = (() => {
     m.classList.remove('hidden');
   }
   /* başlangıç menüsüne düğme + başlık */
-  try { const sm = window.__okwSira ? window.__okwSira() : $('smMain'); if (sm) { const b = document.createElement('button'); b.className = 'mbtn'; b.innerHTML = '<span class="ic">🏅</span><span><b>Başarımlar</b></span>'; b.onclick = menu; if (sm.id === 'okwSira' && WOWON) sm.insertBefore(b, sm.firstChild); else sm.appendChild(b); }
-    const h = document.querySelector('#startMenu h2'); if (h && WOWON) h.textContent = '☕ Kahvehane Okey'; } catch (e) {}
+  try { const sm = window.__okwSira ? window.__okwSira() : $('smMain'); if (sm) { const b = document.createElement('button'); b.className = 'mbtn'; b.innerHTML = '<span class="ic">🏅</span><span><b>Başarımlar</b></span>'; b.onclick = menu; sm.appendChild(b); }
+    const h = document.querySelector('#startMenu h2'); if (h && WOWON) h.textContent = '☕ Okey'; } catch (e) {}
   return { tick, kutla, el, menu, ac: ortamBasla };
 })();
 

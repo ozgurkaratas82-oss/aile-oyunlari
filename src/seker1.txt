@@ -67,6 +67,16 @@
   @keyframes kutu{from{transform:translateY(40px) scale(.8);opacity:0}}
   .kapat{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:#f1e8ff;color:#7a4fb0;font-size:16px;font-weight:900}
   .bas{margin:-4px 0 4px;font-size:26px;font-weight:900;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* jeton yetmiyor penceresi */
+  .jy .jyIc{font-size:54px;line-height:1;margin:-2px 0 6px;display:inline-block;animation:jySal .6s ease-in-out 2}
+  @keyframes jySal{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+  .jyBar{position:relative;height:26px;border-radius:999px;background:#f1e8ff;overflow:hidden;margin:12px 4px 8px;box-shadow:inset 0 2px 4px rgba(90,60,160,.15)}
+  .jyBar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#ffd54f,#ffb300);transition:width .6s ease}
+  .jyBar span{position:relative;line-height:26px;font-weight:900;font-size:14px;color:#5a3a12}
+  .jy p{margin:4px 0 10px;color:#6b4fa0;font-weight:700}.jy p b{color:#e0407a}
+  .jyYol{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
+  .jyYol span{background:#fff6e0;border:1.5px solid #ffd27a;color:#7a5410;border-radius:12px;padding:6px 9px;font-size:12.5px;font-weight:800}
+  .bt.kilit{background:linear-gradient(180deg,#d9d2e6,#bfb5d1)!important;color:#5d5270!important;box-shadow:none!important}
   .bas.ozel{background-image:linear-gradient(90deg,#ffb300,#ff6f00)}
   .kutu p{margin:6px 0;font-size:14.5px;font-weight:700;color:#7a64a0}
   .hedefler{display:flex;justify-content:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
@@ -261,6 +271,7 @@
   <p style="font-size:11px;margin-top:10px;opacity:.75;line-height:1.4">Müzik: Tanner Helland (tannerhelland.com) · CC BY 4.0 · ses seviyesi ayarlandı<br>github.com/tannerhelland/free-music</p><div class="bb" style="margin-top:8px"><button class="bt ys" id="nasilB" style="flex:1 1 100%">📖 Nasıl oynanır</button></div><div class="bb" style="margin-top:8px"><button class="bt ik" id="ldB2">🏆 Sıralama</button><button class="bt ik" id="bdB2">📩 Bildir<span class="nok" style="position:static;display:none;margin-left:4px" id="bdN"></span></button></div><div class="bb" id="ayarCik"><button class="bt ik" id="cikB">🗺️ Bölümden çık</button></div></div></div>
 <div class="ekran" id="oyE"><div class="kutu"><button class="kapat" data-k="oyE">✕</button><div class="av" id="oyAv" style="width:64px;height:64px;font-size:28px;margin:0 auto 6px"></div><div class="bas" id="oyAd"></div><p id="oyBilgi"></p><div class="bb" style="flex-direction:column"><button class="bt ik" id="oyAile"></button><button class="bt" id="oyCan">❤️ Can gönder</button></div></div></div>
 <div class="ekran" id="tanE"><div class="kutu"><div class="bas" id="tanT">Yeni!</div><img id="tanR" style="width:110px;height:110px"><p id="tanA" style="font-size:15.5px;color:var(--mor)"></p><div class="bb"><button class="bt" id="tanB">Anladım</button></div></div></div>
+<div class="ekran" id="jyE"><div class="kutu jy"><div class="jyIc">🪙</div><div class="bas">Jetonun yetmiyor</div><div class="jyBar"><i id="jyDol"></i><span id="jyS"></span></div><p id="jyA"></p><div style="color:#8a5ac8;font-weight:800;font-size:13px;margin-bottom:6px">Jeton kazanmanın yolları:</div><div class="jyYol"><span>🏆 Bölüm bitir</span><span>🎡 Günlük çark</span><span>🎯 Görevler</span></div><button class="bt" id="jyT" style="width:100%">Tamam</button></div></div>
 <div class="ekran" id="onayE"><div class="kutu"><div class="bas" id="onT"></div><p id="onA"></p><div class="bb"><button class="bt ik" id="onH">Vazgeç</button><button class="bt" id="onE">Tamam</button></div></div></div>
 <script src="/fs.js"></script>
 <script>
@@ -560,14 +571,3 @@ function bolumBilgi(gi){
   else if (tip==='buz'){ B.hamle = 20; B.buz = 9 + w*2; B.buz2 = w >= 1 ? 3 + w*2 : 0; B.hedef.push({ k:'buz' }); renkSec(1).forEach(function(t){ B.hedef.push({ k:'renk', t:t, n:18 + w*3 }); }); }
   else if (tip==='malzeme'){ B.hamle = 22; B.malz = 2 + Math.min(2, Math.floor(w/2)); if (j===7) B.buz = 6 + w; B.hedef.push({ k:'malz', n:B.malz }); }
   else if (tip==='cikolata'){ B.hamle = 22; B.cik = 4 + w; B.hedef.push({ k:'cik' }); renkSec(1).forEach(function(t){ B.hedef.push({ k:'renk', t:t, n:20 + w*3 }); }); }
-  else if (tip==='ozel'){ B.hamle = 25; B.recel = 1; B.buz = 6 + w*2; B.buz2 = w ? 4 : 0; B.kafes = 3 + w; if (j===9 && w) { B.malz = 2; B.hedef.push({ k:'malz', n:2 }); } B.hedef.unshift({ k:'recel' }); if (j===4) B.hedef.push({ k:'buz' }); }
-  if (L){ /* Level 2+: engel karışımları */ var ek = R();
-    if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }
-    else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
-    else if (tip==='buz' && ek < .6) B.kafes = 3 + w0;
-    else if (tip==='malzeme' && ek < .6) B.kafes = 3 + w0;
-    else if (tip==='cikolata' && ek < .6) B.buz = 5 + w0;
-    if (tip==='recel' && L >= 2 && ek > .5) B.recel2 = true;
-    B.hamle += 2 + B.cik*.4; }
-  /* bazı bölümlerde yukarıdan balık ve bomba yağar */
-  B.yagmur = (L && (i*5 + L) % 6 === 0) || (!L && i >= 20 && i % 7 === 3) ? ['f','w','k'][(i + L) % 3] : null;

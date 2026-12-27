@@ -1081,7 +1081,7 @@ window.AO_DAVET = (function () {
    Ekrana dokununca kaldığı yerden devam eder. Uygulamadan çıkınca (arka plana alınca) da kendiliğinden durur. ---------- */
 (function () {
   if (window.__aoDur) return; window.__aoDur = 1; var D = document, YOL = location.pathname;
-  if (!/^\/(okey|tavla|iskambil|pisti|yedili|bilardo|blok|dama|mangala|kizma)\/?$/.test(YOL)) return;
+  if (!/^\/(okey|kahvehane|tavla|iskambil|pisti|yedili|bilardo|blok|dama|mangala|kizma)\/?$/.test(YOL)) return;
   /* Blok Patlat'taki gibi: üstteki oyuncu/puan kutusuna bir dokunuş oyunu durdurur (kâğıt oyunlarında kenardaki ⏸ düğmesi) */
   var HEDEF = { '/blok': '#puan' }[YOL.replace(/\/$/, '')] || null; /* Blok'ta puan kutusu da durdurur */
   var dur = false, bekleyen = [], ACler = [], oST = window.setTimeout, oSI = window.setInterval, oRAF = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : null;
@@ -1158,7 +1158,7 @@ window.AO_DAVET = (function () {
 /* ===== Oyunlarda tek ⚙️ Ayarlar sekmesi: 🏆 Sıralama, 📩 Yöneticiye Bildir (yöneticide 🛠️ Yönetici Paneli), ⏸ Durdur. Yüzen düğmeler oyun alanını kapatmasın diye gizlenir; yeni cevap/uyarı gelince ⚙️ üstünde kırmızı nokta ===== */
 (function () {
   if (window !== window.top) return;
-  if (!/^\/(okey|tavla|iskambil|batak|pisti|yedili|bilardo|blok|dama|mangala|kizma|solitaire|tombala)\/?$/.test(location.pathname)) return;
+  if (!/^\/(okey|kahvehane|tavla|iskambil|batak|pisti|yedili|bilardo|blok|dama|mangala|kizma|solitaire|tombala)\/?$/.test(location.pathname)) return;
   var D = document, st = D.createElement('style');
   st.textContent = '#aoBdB,#aoLdB,#aoAdmB{display:none!important}' +
     '#aoAyB{position:fixed;z-index:99960;right:0;top:24%;width:30px;height:40px;border:0;border-radius:12px 0 0 12px;background:rgba(40,30,20,.55);color:#fff;font-size:17px;padding:0 0 0 3px;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}' +
@@ -1176,7 +1176,7 @@ window.AO_DAVET = (function () {
     if (D.getElementById('aoAdmB') && window.AO_YON) L.push(['adm', '🛠️', 'Yönetici Paneli', say(D.querySelector('#aoAdmB i'))]);
     else if (window.AO_BILDIR) L.push(['bd', '📩', 'Yöneticiye Bildir', say(D.querySelector('#aoBdB i'))]);
     if (window.AO_OKORTAM) L.push(['ortam', '☕', 'Ortam sesi: ' + (window.AO_OKORTAM.acik() ? 'Açık' : 'Kapalı'), '']);
-    if (window.AO_OKMASA) L.push(['masa', '🪑', 'Masa: ' + (window.AO_OKMASA.adi ? window.AO_OKMASA.adi() : (window.AO_OKMASA.ad() === 'kahve' ? 'Kahvehane' : 'Klasik')), '']); /* dokununca masa değişir */
+    if (window.AO_OKMASA) L.push(['masa', '🎨', 'Tema: ' + (window.AO_OKMASA.adi ? window.AO_OKMASA.adi() : (window.AO_OKMASA.ad() === 'kahve' ? 'Kahvehane' : 'Klasik')), '']); /* dokununca masa değişir */
     try { if (window.AO_DUR && !window.AO_DUR.durdu() && window.AO_DUR.olur()) L.push(['dur', '⏸', 'Oyunu Durdur', '']); } catch (e) {}
     m.innerHTML = '<div class="b"><div class="h">⚙️ Ayarlar<button>✕</button></div><div class="rk" id="aoAyRk" style="display:none"></div>' + L.map(function (x) { return '<button class="s" data-k="' + x[0] + '"><b>' + x[1] + '</b>' + x[2] + (x[3] ? '<em>' + x[3] + '</em>' : '') + '</button>'; }).join('') + '</div>';
     ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { m.addEventListener(ev, function (e) { e.stopPropagation(); }); });

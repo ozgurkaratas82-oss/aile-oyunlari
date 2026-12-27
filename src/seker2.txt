@@ -1,3 +1,14 @@
+  else if (tip==='ozel'){ B.hamle = 25; B.recel = 1; B.buz = 6 + w*2; B.buz2 = w ? 4 : 0; B.kafes = 3 + w; if (j===9 && w) { B.malz = 2; B.hedef.push({ k:'malz', n:2 }); } B.hedef.unshift({ k:'recel' }); if (j===4) B.hedef.push({ k:'buz' }); }
+  if (L){ /* Level 2+: engel karışımları */ var ek = R();
+    if (tip==='topla' && ek < .6) { B.buz = 6 + w0*2; B.hedef.push({ k:'buz' }); }
+    else if (tip==='recel' && ek < .5) B.cik = 2 + Math.floor(w0/2);
+    else if (tip==='buz' && ek < .6) B.kafes = 3 + w0;
+    else if (tip==='malzeme' && ek < .6) B.kafes = 3 + w0;
+    else if (tip==='cikolata' && ek < .6) B.buz = 5 + w0;
+    if (tip==='recel' && L >= 2 && ek > .5) B.recel2 = true;
+    B.hamle += 2 + B.cik*.4; }
+  /* bazı bölümlerde yukarıdan balık ve bomba yağar */
+  B.yagmur = (L && (i*5 + L) % 6 === 0) || (!L && i >= 20 && i % 7 === 3) ? ['f','w','k'][(i + L) % 3] : null;
   /* kafes her bölümde değil, aralarda (özel bölümler hariç) */
   if (!B.ozel && gi % 3 !== 1) B.kafes = 0;
   B.cikHp = 1; B.cesme = 0;
@@ -550,14 +561,3 @@ async function cikYay(){ if (CIK_KIRILDI || bitti) return; var ad = [];
   HD.forEach(function(h){ if (h.k==='cik'){ h.n++; h.kalan++; } }); hudYaz(); }
 async function karistir(){ yazi('Karıştır!'); await bekle(450);
   var hepsi = []; B.forEach(function(row){ row.forEach(function(k){ if (k && !k.kafes && k.t !== 7) hepsi.push(k); }); });
-  for (var tur=0; tur<80; tur++){ var ts = hepsi.map(function(k){ return [k.t, k.sp]; }); for (var i=ts.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)), t = ts[i]; ts[i] = ts[j]; ts[j] = t; }
-    hepsi.forEach(function(k, i){ k.t = ts[i][0]; k.sp = ts[i][1]; }); if (!esles().length && hamleVar()) break; }
-  await tween(400, function(q){ hepsi.forEach(function(k){ k.s = 1 - Math.sin(q*Math.PI)*.5; }); }); }
-
-/* =================== HEDEF, PUAN, BİTİŞ =================== */
-function hedefDus(k, t, n){ HD.forEach(function(h, i){ if (h.k===k && (k!=='renk' || h.t===t) && h.kalan > 0){ h.kalan = Math.max(0, h.kalan - n); var e = document.querySelector('#hedef .h[data-i="' + i + '"]'); if (e){ e.classList.remove('vur'); void e.offsetWidth; e.classList.add('vur'); } } }); }
-function hedefTamam(){ return HD.every(function(h){ return h.kalan <= 0; }); }
-function yildizSay(){ return Bb.y.filter(function(y){ return PUAN >= y; }).length; }
-function hedefResim(h){ return h.k==='renk' ? RES[h.t] : RES[h.k]; }
-function hudYaz(tam){ if (!Bb) return; $('hamle').textContent = KALAN; $('hamleK').classList.toggle('az', KALAN <= 5 && KALAN > 0 && !bitti); $('puan').textContent = PUAN.toLocaleString('tr-TR');
-  $('bolum').innerHTML = (Bb.L ? 'L' + (Bb.L+1) + ' · ' : '') + (Bb.ozel ? '★ ÖZEL ' : 'BÖLÜM ') + (ici(LI)+1) + ' <span class="bcan">❤️ ' + canSay() + '</span>'; $('bolum').classList.toggle('ozel', Bb.ozel);
