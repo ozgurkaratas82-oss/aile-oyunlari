@@ -1,0 +1,11 @@
+diff --git a/src/okey3d.js b/src/okey3d.js
+index a5c5481..12781d3 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -639,4 +639,4 @@ function uzakDuzen() {
+       let a = 0, y = TD * sc / 2 + Math.min(i, 4) * tk, z = base.z;
+-      if (i === n - 1 && n > 1) { const h = TD * sc / 2 + Math.min(n - 2, 4) * tk + TD * sc / 2; a = Math.min(0.5, Math.asin(Math.min(0.9, h / (L * 0.75))));
+-        y = sc * (TH / 2 * Math.sin(a) + TD / 2 * Math.cos(a)); z = base.z + L * 0.75 * Math.cos(a) - L / 2 * Math.cos(a) + 0.002; }
++      if (i === n - 1 && n > 1) { /* en son atılan: yığının üstünde, ön kenarı yığına basarak hafif öne eğik durur (içine gömülmez, yığın büyüse de sayı tam görünür) */
++        a = 0.32; const ust = TD * sc / 2 + Math.min(n - 2, 4) * tk + TD * sc / 2; y = ust + sc * (TD / 2 * Math.cos(a) + TH / 2 * Math.sin(a)) + 0.002; z = base.z + 0.01; }
+       _up.set(base.x, y, z); m.position.lerp(_up, 0.25);
