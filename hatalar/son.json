@@ -1,5 +1,18 @@
 [
   {
+    "t": 1798364329220,
+    "k": "tel",
+    "oyun": "pisti",
+    "tur": "sunucu",
+    "mesaj": "Masa bulunamadı.",
+    "yer": "/api/pisti/status",
+    "ad": "Gürkan",
+    "cihaz": "iPhone iOS 18.7 (Safari)",
+    "ekran": "393x695",
+    "surum": "d60fc5ffacab",
+    "not": "durum 404"
+  },
+  {
     "t": 1798324046296,
     "k": "sunucu",
     "oyun": "okey",
