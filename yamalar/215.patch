@@ -1,0 +1,17 @@
+diff --git a/src/seker3.txt b/src/seker3.txt
+index 2ad0ba9..75594b7 100644
+--- a/src/seker3.txt
++++ b/src/seker3.txt
+@@ -288,2 +288,7 @@ document.addEventListener('visibilitychange', function(){ if (document.hidden) {
+   if (AC && AC_GIZ && Date.now() - AC_GIZ > 3000){ try { AC.close(); } catch(e){} AC = null; } AC_GIZ = 0; });
++/* iPhone: ekran değişip geri dönünce ses ancak bir "dokunuşla" açılabilir. Taş kaydırmak (sürükleme) çoğu zaman dokunuş sayılmaz,
++   bu yüzden sürüklemenin bittiği an (touchend/pointerup) ve her dokunuşta sesi uyandır; sessiz kısa bir ses çalmak kilidi kesin açar. */
++function acUyan(){ if (AC && AC.state === 'running') return; var A = acx(); if (!A) return; try { var b = A.createBuffer(1, 1, 22050), sn = A.createBufferSource(); sn.buffer = b; sn.connect(A.destination); sn.start(0); } catch(e){} }
++['touchend','pointerup','click','keydown'].forEach(function(ev){ document.addEventListener(ev, acUyan, { capture:true, passive:true }); });
++addEventListener('pageshow', function(){ if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { var p = AC.resume(); if (p && p.catch) p.catch(function(){}); } catch(e){} } });
+ function ses(t, k){ if (!AYAR.ses) return; try { var A = acx(); if (!A) return; var n = A.currentTime;
+@@ -577,3 +582,3 @@ var tostT = 0; function tost(ic, t){ var e = $('tost'); e.innerHTML = '<b>' + ic
+ window.AO_SIRA_BENDE = function(){ return true; };
+-window.AO_OYUNDA = function(){ return !!(oyunda && !bitti); }; /* el sürerken yeni sürüm beklesin (can gitmesin); el bitince ya da haritada güncellenir */
++window.AO_OYUNDA = function(){ var ek = document.getElementById('ekE'); return !!(oyunda && (!bitti || (ek && ek.classList.contains('on')))); }; /* "Hamlen kalmadı / +5 hamle" penceresi açıkken de el sürüyor sayılır: güncelleme bölümü yarıda kesmesin */ /* el sürerken yeni sürüm beklesin (can gitmesin); el bitince ya da haritada güncellenir */
+ window.__akide = { ekHamle:function(){ ekHamle(); }, kayb:function(L){ if(!Bb) Bb={}; Bb.L=L; kaybet(); }, fx:function(){ return FX.map(function(f){ return f.tip; }); }, bant:function(){ return [BANT.length, Bb && Bb.bant, Bb && Bb.i]; }, muz:function(){ return { ad:MUZ.ad, stil:MUZ.stil ? MUZ.stil.ses : null, durdu:MUZ.el ? MUZ.el.paused : null, ac:AC ? AC.state : null }; }, B:function(){ return B; }, E:function(){ return E; }, J:function(){ return J; }, M:function(){ return M; }, hamle:hamle, esles:esles, ipucuBul:ipucuBul, ozel:function(r,c,sp){ B[r][c].sp = sp; if (sp==='b') B[r][c].t = 6; }, durum:function(){ return { PUAN:PUAN, KALAN:KALAN, HD:HD, mesgul:mesgul, bitti:bitti, NR:NR, NC:NC, LI:LI }; }, bol:function(i){ LI = i; basla(); }, oyna:function(){ $('basB').onclick(); }, harita:haritaAc, kazan:kazan, bilgi:bolumBilgi, gun:gunAc, sir:sirAc, tost:tost };
