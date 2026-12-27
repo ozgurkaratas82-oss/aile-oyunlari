@@ -17103,6 +17103,11 @@ var AC_GIZ = 0;
 function acx(){ try { if (AC && AC.state === 'closed') AC = null; AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if (AC.state !== 'running') { var p = AC.resume(); if (p && p.catch) p.catch(function(){}); } } catch(e){} return AC; }
 document.addEventListener('visibilitychange', function(){ if (document.hidden) { AC_GIZ = Date.now(); return; }
   if (AC && AC_GIZ && Date.now() - AC_GIZ > 3000){ try { AC.close(); } catch(e){} AC = null; } AC_GIZ = 0; });
+/* iPhone: ekran de\u011Fi\u015Fip geri d\xF6n\xFCnce ses ancak bir "dokunu\u015Fla" a\xE7\u0131labilir. Ta\u015F kayd\u0131rmak (s\xFCr\xFCkleme) \xE7o\u011Fu zaman dokunu\u015F say\u0131lmaz,
+   bu y\xFCzden s\xFCr\xFCklemenin bitti\u011Fi an (touchend/pointerup) ve her dokunu\u015Fta sesi uyand\u0131r; sessiz k\u0131sa bir ses \xE7almak kilidi kesin a\xE7ar. */
+function acUyan(){ if (AC && AC.state === 'running') return; var A = acx(); if (!A) return; try { var b = A.createBuffer(1, 1, 22050), sn = A.createBufferSource(); sn.buffer = b; sn.connect(A.destination); sn.start(0); } catch(e){} }
+['touchend','pointerup','click','keydown'].forEach(function(ev){ document.addEventListener(ev, acUyan, { capture:true, passive:true }); });
+addEventListener('pageshow', function(){ if (AC && AC.state !== 'running' && AC.state !== 'closed') { try { var p = AC.resume(); if (p && p.catch) p.catch(function(){}); } catch(e){} } });
 function ses(t, k){ if (!AYAR.ses) return; try { var A = acx(); if (!A) return; var n = A.currentTime;
   var cal = function(f, d, tip, v, gec, f2){ var o = A.createOscillator(), gn = A.createGain(), s0 = n + (gec||0); o.type = tip||'sine'; o.frequency.setValueAtTime(f, s0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s0 + d); gn.gain.setValueAtTime(.0001, s0); gn.gain.exponentialRampToValueAtTime(v||.12, s0+.008); gn.gain.exponentialRampToValueAtTime(.0001, s0+d); o.connect(gn); gn.connect(A.destination); o.start(s0); o.stop(s0+d+.05); };
   if (t==='pat'){ var f = 600 * Math.pow(1.1225, Math.min(10, (k||1)-1)); cal(f, .14, 'triangle', .13, 0, f*1.5); cal(f*2, .08, 'sine', .05, .02); }
@@ -17392,7 +17397,7 @@ function onay(t, a, f){ $('onT').textContent = t; $('onA').textContent = a; $('o
 var tostT = 0; function tost(ic, t){ var e = $('tost'); e.innerHTML = '<b>' + ic + '</b>' + t; e.classList.add('on'); clearTimeout(tostT); tostT = setTimeout(function(){ e.classList.remove('on'); }, 2600); }
 
 window.AO_SIRA_BENDE = function(){ return true; };
-window.AO_OYUNDA = function(){ return !!(oyunda && !bitti); }; /* el s\xFCrerken yeni s\xFCr\xFCm beklesin (can gitmesin); el bitince ya da haritada g\xFCncellenir */
+window.AO_OYUNDA = function(){ var ek = document.getElementById('ekE'); return !!(oyunda && (!bitti || (ek && ek.classList.contains('on')))); }; /* "Hamlen kalmad\u0131 / +5 hamle" penceresi a\xE7\u0131kken de el s\xFCr\xFCyor say\u0131l\u0131r: g\xFCncelleme b\xF6l\xFCm\xFC yar\u0131da kesmesin */ /* el s\xFCrerken yeni s\xFCr\xFCm beklesin (can gitmesin); el bitince ya da haritada g\xFCncellenir */
 window.__akide = { ekHamle:function(){ ekHamle(); }, kayb:function(L){ if(!Bb) Bb={}; Bb.L=L; kaybet(); }, fx:function(){ return FX.map(function(f){ return f.tip; }); }, bant:function(){ return [BANT.length, Bb && Bb.bant, Bb && Bb.i]; }, muz:function(){ return { ad:MUZ.ad, stil:MUZ.stil ? MUZ.stil.ses : null, durdu:MUZ.el ? MUZ.el.paused : null, ac:AC ? AC.state : null }; }, B:function(){ return B; }, E:function(){ return E; }, J:function(){ return J; }, M:function(){ return M; }, hamle:hamle, esles:esles, ipucuBul:ipucuBul, ozel:function(r,c,sp){ B[r][c].sp = sp; if (sp==='b') B[r][c].t = 6; }, durum:function(){ return { PUAN:PUAN, KALAN:KALAN, HD:HD, mesgul:mesgul, bitti:bitti, NR:NR, NC:NC, LI:LI }; }, bol:function(i){ LI = i; basla(); }, oyna:function(){ $('basB').onclick(); }, harita:haritaAc, kazan:kazan, bilgi:bolumBilgi, gun:gunAc, sir:sirAc, tost:tost };
 
 resimler();
