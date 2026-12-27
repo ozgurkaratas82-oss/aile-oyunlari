@@ -16,19 +16,23 @@ const txt = (s, n) => String(s || '').replace(/[\u0000-\u0008\u000b-\u001f<>]/g,
 // ---- işlem geçmişi ----
 function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if (D.log.length > 500) D.log.splice(0, D.log.length - 500); save(); }
 
-// ---- günlük girişler: kim, hangi gün, ne kadar süre, hangi oyunlarda (son 30 gün; Upstash: aile-gunluk) ----
-const GK = 'aile-gunluk'; let GN = {}, gnKirli = false;
+// ---- günlük girişler: kim, hangi gün, ne kadar süre, hangi oyunlarda (son 7 gün; Upstash: aile-gunluk) + bugüne kadar giren herkes (aile-tumgiren) ----
+const GK = 'aile-gunluk', TK = 'aile-tumgiren'; let GN = {}, gnKirli = false, TUM = {};
 const gunOf = (t) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10); /* Türkiye günü */
-const gnHazir = useUp() ? up(['GET', GK]).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && typeof d === 'object') { for (const g of Object.keys(d)) GN[g] = Object.assign(d[g], GN[g] || {}); } } catch (e) {} }).catch(() => {}) : Promise.resolve();
-setInterval(() => { if (!gnKirli) return; gnKirli = false; const gs = Object.keys(GN).sort(); while (gs.length > 30) delete GN[gs.shift()]; if (useUp()) up(['SET', GK, JSON.stringify(GN)]).catch(() => {}); }, 120e3).unref();
+const gnHazir = useUp() ? up(['GET', TK]).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && typeof d === 'object') TUM = Object.assign(d, TUM); } catch (e) {} }).catch(() => {}).then(() => up(['GET', GK])).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && typeof d === 'object') { for (const g of Object.keys(d)) GN[g] = Object.assign(d[g], GN[g] || {}); } } catch (e) {} }).catch(() => {}) : Promise.resolve();
+function gnKaydet() { if (!gnKirli) return Promise.resolve(); gnKirli = false; const gs = Object.keys(GN).sort(); while (gs.length > 7) delete GN[gs.shift()]; return useUp() ? Promise.all([up(['SET', GK, JSON.stringify(GN)]), up(['SET', TK, JSON.stringify(TUM)])]).catch(() => {}) : Promise.resolve(); }
+setInterval(gnKaydet, 60e3).unref();
+/* yayın/yeniden başlatmada son dakikanın sayımı kaybolmasın: kapanmadan önce kaydet (Render önce SIGTERM gönderir) */
+let gnKapan = false; process.on('SIGTERM', () => { if (gnKapan) return; gnKapan = true; const bitir = () => process.exit(0); Promise.race([gnKaydet(), new Promise((r) => setTimeout(r, 2500))]).then(bitir, bitir); });
 function gunlukSay(k, ad, yer, now, onceki) {
   const g = gunOf(now), G = GN[g] || (GN[g] = {}), x = G[k] || (G[k] = { ad, ilk: now, son: now, sn: 0, giris: 1, oyun: {} });
-  x.ad = ad; const ara = onceki ? now - onceki.t : Infinity;
+  x.ad = ad; if (!/^(misafir|robot)/i.test(ad) && !TUM[k]) TUM[k] = ad; const ara = onceki ? now - onceki.t : Infinity;
   if (ara <= 90e3) { const d = Math.round(ara / 1000); x.sn += d; const y = onceki.yer || '—'; x.oyun[y] = (x.oyun[y] || 0) + d; }
   else if (now - x.son > 5 * 60e3) x.giris++; /* 5 dk'dan uzun aradan sonra yeni giriş sayılır */
   x.son = now; gnKirli = true;
 }
 function gunluk() { return { gunler: Object.keys(GN).sort().reverse(), veri: GN }; }
+const tumAdlar = () => Object.values(TUM);
 
 // ---- çevrimiçi oyuncular (nabız) ----
 const ON = {}; // anahtar -> { ad, yer, t, ids }
@@ -150,4 +154,4 @@ function nabizCevap(b, yer) {
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
 function sonIds(ad) { const x = ON[key(ad)]; return x && Date.now() - x.t < 10 * 60e3 ? x.ids.slice() : []; }
-module.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir };
+module.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };

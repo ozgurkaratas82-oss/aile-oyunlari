@@ -17,7 +17,8 @@ let puan = () => 0, sonIds = () => []; // sunucu bağlar: ismin toplam puanı; b
 const SINIR = 40, BOS_GUN = 60 * 864e5;
 const korumali = (r) => !!r && (r.kodlu || r.uyg || r.g || puan(r.ad) >= SINIR); /* kodla bağlı, uygulamadan giren ya da 40+ puanlı */
 function eskidiMi(k) { const r = R[k]; if (r && !r.uyg && !r.kodlu && !r.g && Date.now() - (r.son || r.t || 0) > BOS_GUN) { /* uygulamadan girenin ve kodla bağlananın ismi hiç silinmez; yalnız Safari'den girenin ismi 60 gün oynamazsa serbest kalır */ delete R[k]; save(); return true; } return false; }
-function gordum(r) { if (Date.now() - (r.son || 0) > 864e5) { r.son = Date.now(); save(); } }
+const gunTR = (t) => new Date((t || 0) + 3 * 3600e3).toISOString().slice(0, 10);
+function gordum(r) { if (gunTR(r.son) !== gunTR(Date.now())) { r.son = Date.now(); save(); } } /* son görülme: her yeni günün ilk girişinde güncellenir */
 // ilk açılışta: kodla bağlanmamış (tek cihazlı) eski kayıtlar serbest bırakılır; eski liste bir kez yedeklenir
 const gecis = ready.then(() => { let ch = false; const yedek = JSON.stringify(R);
   for (const k of Object.keys(R)) { const r = R[k]; if (!r.son) { r.son = Date.now(); ch = true; } if (!r.kodlu && (r.ids || []).length > 2) { r.kodlu = true; ch = true; } } /* tek cihazlık kayıtlar silinmez: puanı 40'ı geçenler korunur, geçmeyenler serbest sayılır */
@@ -70,7 +71,7 @@ function puanKazandi(ad) { const k = key(ad); if (!k || misafir(ad) || puan(ad) 
   if (!r) { R[k] = { ad: String(ad).trim().slice(0, 20), ids: s, kod: kod4(), t: Date.now(), son: Date.now() }; save(); } else if (has(r, s)) gordum(r); }
 const MSG = 'Bu isim başka bir oyuncuya ait ya da şu anda başkasında. Ana menüde farklı bir isim seç.';
 // yönetici: isim listesi ve serbest bırakma
-function liste() { return Object.values(R).filter(korumali).map((r) => ({ ad: r.ad, cihaz: Math.max(1, Math.ceil(r.ids.length / 2)), t: r.t, g: !!r.g, uyg: !!r.uyg, kod: !!r.kodlu })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
+function liste() { return Object.values(R).filter(korumali).map((r) => ({ ad: r.ad, cihaz: Math.max(1, Math.ceil(r.ids.length / 2)), t: r.t, g: !!r.g, uyg: !!r.uyg, kod: !!r.kodlu, son: r.son || r.t || 0 })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 async function birak(ad) { await ready; const k = key(ad); if (!R[k]) return { error: 'İsim bulunamadı.' }; delete R[k]; save(); return { ok: true }; }
 function idsOf(ad) { const r = R[key(ad)]; return r ? r.ids.slice() : []; }
 // masada birden çok misafir varsa sırayla numaralandır: Misafir 1, Misafir 2, Misafir 3…

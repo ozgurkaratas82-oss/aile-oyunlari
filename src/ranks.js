@@ -67,4 +67,4 @@ function blokListe(ad, p) { ad = String(ad || '').trim().slice(0, 30); p = Math.
 function blokRekor() { return BR; }
 function blokKaydet(ad, p) { p = Math.floor(+p || 0); ad = String(ad || '').trim().slice(0, 30); if (!ad || p <= 0 || p > 1e7) return false; const listede = blokListe(ad, p), rek = p > BR.p; if (rek) { BR.p = p; BR.ad = ad; }
   if (!listede && !rek) return false; try { fs.writeFileSync(BFILE, JSON.stringify(BR)); } catch (e) {} if (UP && UPT && typeof fetch === 'function') up(['SET', 'blok-rekor', JSON.stringify(BR)]).catch(() => {}); return rek; }
-module.exports = { toplam, onWinBagla: (f) => { onWin = f; }, blokRekor, blokKaydet, adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
+module.exports = { adlar: () => Object.values(P).map((r) => r && r.name).filter(Boolean), toplam, onWinBagla: (f) => { onWin = f; }, blokRekor, blokKaydet, adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };

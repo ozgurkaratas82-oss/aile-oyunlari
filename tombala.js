@@ -5754,7 +5754,7 @@ var require_ranks = __commonJS({
       });
       return rek;
     }
-    module2.exports = { toplam, onWinBagla: (f) => {
+    module2.exports = { adlar: () => Object.values(P).map((r) => r && r.name).filter(Boolean), toplam, onWinBagla: (f) => {
       onWin = f;
     }, blokRekor, blokKaydet, adjust, DEPO, win, lose, penalty, raw, restore, info, badge, top, overall, LEVELS, GAMES };
   }
@@ -6097,8 +6097,9 @@ var require_names = __commonJS({
       }
       return false;
     }
+    var gunTR = (t) => new Date((t || 0) + 3 * 36e5).toISOString().slice(0, 10);
     function gordum(r) {
-      if (Date.now() - (r.son || 0) > 864e5) {
+      if (gunTR(r.son) !== gunTR(Date.now())) {
         r.son = Date.now();
         save2();
       }
@@ -6259,7 +6260,7 @@ var require_names = __commonJS({
     }
     var MSG = "Bu isim ba\u015Fka bir oyuncuya ait ya da \u015Fu anda ba\u015Fkas\u0131nda. Ana men\xFCde farkl\u0131 bir isim se\xE7.";
     function liste() {
-      return Object.values(R).filter(korumali).map((r) => ({ ad: r.ad, cihaz: Math.max(1, Math.ceil(r.ids.length / 2)), t: r.t, g: !!r.g, uyg: !!r.uyg, kod: !!r.kodlu })).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+      return Object.values(R).filter(korumali).map((r) => ({ ad: r.ad, cihaz: Math.max(1, Math.ceil(r.ids.length / 2)), t: r.t, g: !!r.g, uyg: !!r.uyg, kod: !!r.kodlu, son: r.son || r.t || 0 })).sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
     }
     async function birak(ad) {
       await ready;
@@ -6413,10 +6414,19 @@ var require_admin = __commonJS({
       save2();
     }
     var GK = "aile-gunluk";
+    var TK = "aile-tumgiren";
     var GN = {};
     var gnKirli = false;
+    var TUM = {};
     var gunOf = (t) => new Date(t + 3 * 36e5).toISOString().slice(0, 10);
-    var gnHazir = useUp() ? up(["GET", GK]).then((r) => {
+    var gnHazir = useUp() ? up(["GET", TK]).then((r) => {
+      try {
+        const d = JSON.parse(r.result || "{}");
+        if (d && typeof d === "object") TUM = Object.assign(d, TUM);
+      } catch (e) {
+      }
+    }).catch(() => {
+    }).then(() => up(["GET", GK])).then((r) => {
       try {
         const d = JSON.parse(r.result || "{}");
         if (d && typeof d === "object") {
@@ -6426,17 +6436,26 @@ var require_admin = __commonJS({
       }
     }).catch(() => {
     }) : Promise.resolve();
-    setInterval(() => {
-      if (!gnKirli) return;
+    function gnKaydet() {
+      if (!gnKirli) return Promise.resolve();
       gnKirli = false;
       const gs = Object.keys(GN).sort();
-      while (gs.length > 30) delete GN[gs.shift()];
-      if (useUp()) up(["SET", GK, JSON.stringify(GN)]).catch(() => {
-      });
-    }, 12e4).unref();
+      while (gs.length > 7) delete GN[gs.shift()];
+      return useUp() ? Promise.all([up(["SET", GK, JSON.stringify(GN)]), up(["SET", TK, JSON.stringify(TUM)])]).catch(() => {
+      }) : Promise.resolve();
+    }
+    setInterval(gnKaydet, 6e4).unref();
+    var gnKapan = false;
+    process.on("SIGTERM", () => {
+      if (gnKapan) return;
+      gnKapan = true;
+      const bitir = () => process.exit(0);
+      Promise.race([gnKaydet(), new Promise((r) => setTimeout(r, 2500))]).then(bitir, bitir);
+    });
     function gunlukSay(k, ad, yer, now, onceki) {
       const g = gunOf(now), G = GN[g] || (GN[g] = {}), x = G[k] || (G[k] = { ad, ilk: now, son: now, sn: 0, giris: 1, oyun: {} });
       x.ad = ad;
+      if (!/^(misafir|robot)/i.test(ad) && !TUM[k]) TUM[k] = ad;
       const ara = onceki ? now - onceki.t : Infinity;
       if (ara <= 9e4) {
         const d = Math.round(ara / 1e3);
@@ -6450,6 +6469,7 @@ var require_admin = __commonJS({
     function gunluk() {
       return { gunler: Object.keys(GN).sort().reverse(), veri: GN };
     }
+    var tumAdlar = () => Object.values(TUM);
     var ON = {};
     var YER = { "/": "Ana men\xFC", "/tombala": "Tombala", "/tavla": "Tavla", "/okey": "Okey", "/kahvehane": "Kahvehane Okey", "/iskambil": "\u0130skambil / Batak", "/batak": "Batak", "/pisti": "Pi\u015Fti", "/yedili": "Pis Yedili", "/blok": "Blok Patlat", "/dama": "Dama", "/mangala": "Mangala", "/kizma": "K\u0131zma Birader", "/solitaire": "Solitaire", "/akide": "Candy Burst", "/bilardo": "Bilardo" };
     function baskasiAktif(ad, ids) {
@@ -6741,7 +6761,7 @@ var require_admin = __commonJS({
       const x = ON[key(ad)];
       return x && Date.now() - x.t < 10 * 6e4 ? x.ids.slice() : [];
     }
-    module2.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir };
+    module2.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };
   }
 });
 
@@ -17473,7 +17493,7 @@ textarea{width:100%;min-height:60px}
     <div class="card" id="s-tombala"><h2>\u{1F3B1} Tombala</h2><div id="tomb"></div></div>
     <div class="card" id="s-isim"><h2>\u{1F3F7}\uFE0F Kay\u0131tl\u0131 isimler</h2><div class="meta"><svg width="15" height="15" viewBox="0 0 48 48" style="vertical-align:-2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Google ile giri\u015F yapanlar \xB7 \u{1F3F7}\uFE0F di\u011Fer korunan isimler. Gerekirse ismi serbest b\u0131rakabilirsin; puanlar\u0131 silinmez.</div><div id="names2"></div></div>
     <div class="card" id="s-gecmis"><h2 id="logH" style="cursor:pointer;user-select:none">\u{1F4DC} \u0130\u015Flem ge\xE7mi\u015Fi <span id="logOk" style="float:right;font-size:14px">\u25B8 A\xE7</span></h2><div id="logIc" style="display:none"><div class="row"><select id="logG" style="flex:1"></select></div><div id="log"></div></div></div>
-    <div class="card" id="s-gunluk"><h2>\u{1F4C5} G\xFCnl\xFCk giri\u015Fler</h2><div class="meta">Kim hangi g\xFCn ne kadar oyunda kald\u0131 (son 30 g\xFCn). S\xFCre, oyuncu sayfa a\xE7\u0131kken say\u0131l\u0131r.</div><div class="row"><select id="gnG" style="flex:1"></select><select id="gnS"><option value="sure">S\xFCreye g\xF6re</option><option value="ad">\u0130sme g\xF6re</option><option value="son">Son giri\u015Fe g\xF6re</option></select></div><div id="gnOz" class="meta" style="margin:6px 0"></div><div id="gnL"></div></div>
+    <div class="card" id="s-gunluk"><h2>\u{1F4C5} G\xFCnl\xFCk giri\u015Fler</h2><div class="meta">Kim hangi g\xFCn ne kadar oyunda kald\u0131 (son 7 g\xFCn). S\xFCre, oyuncu sayfa a\xE7\u0131kken say\u0131l\u0131r.</div><div id="gnTum" style="margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;font-weight:800"></div><div class="row"><select id="gnG" style="flex:1"></select><select id="gnS"><option value="sure">S\xFCreye g\xF6re</option><option value="ad">\u0130sme g\xF6re</option><option value="son">Son giri\u015Fe g\xF6re</option></select></div><div id="gnOz" class="meta" style="margin:6px 0"></div><div id="gnL"></div><h2 style="margin-top:16px">\u{1F4C7} \xD6nceki g\xFCnler \xB7 son g\xF6r\xFClme</h2><div class="meta">G\xFCnl\xFCk say\u0131m 27.12.2026'da ba\u015Flad\u0131. Ondan \xF6nceki g\xFCnler i\xE7in yaln\u0131z kay\u0131tl\u0131 isimlerin en son hangi g\xFCn girdi\u011Fi bilinir (s\xFCre yok).</div><div class="row"><select id="sgF" style="flex:1"><option value="1">Bug\xFCn</option><option value="2">D\xFCn ve bug\xFCn</option><option value="7" selected>Son 7 g\xFCn</option><option value="0">Hepsi</option></select></div><div id="sgL"></div></div>
     <div class="card" id="s-hata"><h2>\u{1F41E} Hata kayd\u0131</h2><div class="meta">Oyunlarda \xE7\u0131kan hatalar, oyundan at\u0131lmalar ve sunucunun yeniden ba\u015Flamalar\u0131 burada toplan\u0131r (son 7 g\xFCn, en yeni \xFCstte). Oyuncu hi\xE7bir \u015Fey g\xF6rmez.</div>
       <div class="row"><select id="hF"><option value="">Hepsi</option><option value="onemli">Sadece \xF6nemli</option><option value="masa_yok">\u{1F6AA} Oyundan at\u0131lmalar</option><option value="kod">\u{1F4A5} Oyun hatalar\u0131</option><option value="kapandi">\u{1F4F4} Kapanan sayfalar</option><option value="sunucu">\u{1F5A5}\uFE0F Sunucu</option></select><button class="btn" id="hYen">\u{1F504} Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="hDurum"></span></div>
       <div id="hatalar"><div class="empty">Y\xFCkleniyor\u2026</div></div></div>
@@ -17592,15 +17612,23 @@ function render(r){
   logAc((function(){ try{ return sessionStorage.getItem('yon_log')==='1'; }catch(e){ return false; } })()); $('logH').onclick=function(){ logAc($('logIc').style.display==='none'); };
   /* g\xFCnl\xFCk giri\u015Fler */
   var GN=r.gunluk||{gunler:[],veri:{}}, gg=$('gnG'), gsec=gg.value||bugunG, gL=GN.gunler.slice(); if(gL.indexOf(bugunG)<0) gL.unshift(bugunG);
-  gg.innerHTML=gL.map(function(g){ var n=Object.keys(GN.veri[g]||{}).length; return '<option value="'+g+'"'+(g===gsec?' selected':'')+'>'+gAd(g)+' ('+n+' ki\u015Fi)</option>'; }).join('');
+  gg.innerHTML=gL.map(function(g){ var V0=GN.veri[g]||{}, n=Object.keys(V0).length; if (g===bugunG) (r.isimler||[]).forEach(function(x){ if (x.son && gOf(x.son)===bugunG && !Object.keys(V0).some(function(k){ return V0[k].ad.toLocaleLowerCase('tr')===x.ad.toLocaleLowerCase('tr'); })) n++; }); return '<option value="'+g+'"'+(g===gsec?' selected':'')+'>'+gAd(g)+' ('+n+' ki\u015Fi)</option>'; }).join('');
   var sure=function(sn){ sn=sn||0; var h=Math.floor(sn/3600), m=Math.round(sn%3600/60); return h?h+' sa '+m+' dk':(m?m+' dk':(sn?'<1 dk':'\u2014')); };
   var saat=function(t){ return new Date(t+3*3600e3).toISOString().slice(11,16); };
   var gnCiz=function(){ var V=GN.veri[gg.value]||{}, L=Object.keys(V).map(function(k){ return V[k]; }), so=$('gnS').value;
     L.sort(function(a,b){ return so==='ad'?a.ad.localeCompare(b.ad,'tr'):so==='son'?b.son-a.son:b.sn-a.sn; });
+    /* bug\xFCn: say\u0131m ba\u015Flamadan \xF6nce giren kay\u0131tl\u0131 isimler de g\xF6r\xFCns\xFCn (s\xFCre bilinmiyor) */
+    if (gg.value===bugunG) (r.isimler||[]).forEach(function(n){ if (n.son && gOf(n.son)===bugunG && !L.some(function(x){ return x.ad.toLocaleLowerCase('tr')===n.ad.toLocaleLowerCase('tr'); })) L.push({ ad:n.ad, sn:0, ilk:n.son, son:n.son, giris:1, oyun:{}, eski:1 }); });
     var top=L.reduce(function(a,x){ return a+(x.sn||0); },0); $('gnOz').innerHTML='<b>'+L.length+'</b> ki\u015Fi \xB7 toplam <b>'+sure(top)+'</b>';
     $('gnL').innerHTML=L.length?L.map(function(x){ var oy=Object.keys(x.oyun||{}).map(function(o){ return [o,x.oyun[o]]; }).filter(function(o){ return o[1]>=30; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,4).map(function(o){ return esc(o[0])+' '+sure(o[1]); }).join(' \xB7 ');
+      if (x.eski) return '<div class="seat" style="flex-wrap:wrap"><span class="nm" style="font-weight:700">'+esc(x.ad)+'</span><span class="meta">s\xFCre bilinmiyor</span><span class="meta" style="flex-basis:100%">\u{1F550} ilk giri\u015F '+saat(x.ilk)+' \xB7 say\u0131m ba\u015Flamadan \xF6nce girdi</span></div>';
       return '<div class="seat" style="flex-wrap:wrap"><span class="nm" style="font-weight:700">'+esc(x.ad)+'</span><span style="font-weight:800;color:#c98d22">'+sure(x.sn)+'</span><span class="meta" style="flex-basis:100%">\u{1F550} '+saat(x.ilk)+' \u2013 '+saat(x.son)+' \xB7 '+(x.giris||1)+' giri\u015F'+(oy?' \xB7 '+oy:'')+'</span></div>'; }).join(''):'<div class="empty">Bu g\xFCn giren yok.</div>'; };
+  $('gnTum').innerHTML='\u{1F465} Bug\xFCne kadar giren: <b>'+(r.tumGiren||0)+'</b> ki\u015Fi';
   gg.onchange=gnCiz; $('gnS').onchange=gnCiz; gnCiz();
+  /* kay\u0131tl\u0131 isimlerin son g\xF6r\xFClme g\xFCn\xFC (\xF6nceki g\xFCnler i\xE7in) */
+  var sgCiz=function(){ var n=+$('sgF').value, sinir=n?gOf(Date.now()-(n-1)*864e5):'', L=(r.isimler||[]).filter(function(x){ return x.son && (!n || gOf(x.son)>=sinir); }).sort(function(a,b){ return b.son-a.son; });
+    $('sgL').innerHTML=L.length?L.map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:700">'+esc(x.ad)+'</span><span class="meta">'+gAd(gOf(x.son))+'</span></div>'; }).join(''):'<div class="empty">Bu aral\u0131kta g\xF6r\xFClen kay\u0131tl\u0131 isim yok.</div>'; };
+  $('sgF').onchange=sgCiz; sgCiz();
   // --- say\u0131lar
   var S=r.istatistik, games=['tombala','tavla','okey','batak','pisti','yedili'];
   var row=function(lbl,o){ return '<tr><td>'+lbl+'</td>'+games.map(function(g){ var on=o[g+':online']||0, bt=o[g+':bot']||0; return '<td>'+(on+bt)+(g==='tombala'?'':' <small style="color:#7d6655">('+on+'\u{1F310} '+bt+'\u{1F916})</small>')+'</td>'; }).join('')+'</tr>'; };
@@ -20365,7 +20393,20 @@ var server = http.createServer(async (req, res) => {
       }));
       const onl = new Set([...clients].filter((x) => x.pid).map((x) => x.pid));
       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || "" };
-      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, "okey").map((x) => x.name) });
+      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: (() => {
+        const k = /* @__PURE__ */ new Set();
+        const ekle = (a) => {
+          const x = String(a || "").trim().toLocaleLowerCase("tr").replace(/\s+/g, " ");
+          if (x && !/^(misafir|robot)/.test(x)) k.add(x);
+        };
+        try {
+          ADM.tumAdlar().forEach(ekle);
+          NM.liste().forEach((n) => ekle(n.ad));
+          RK.adlar().forEach(ekle);
+        } catch (e) {
+        }
+        return k.size;
+      })(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, "okey").map((x) => x.name) });
     }
     if (p.startsWith("/api/okey/")) return OK.api(p.slice(10), b, res, json);
     if (p.startsWith("/api/batak/")) return BK.api(p.slice(11), b, res, json);
