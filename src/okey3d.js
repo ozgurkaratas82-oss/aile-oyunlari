@@ -848,27 +848,29 @@ function layout101() {
     const bands = order.map((v) => ({ v, gs: O.melds.filter((m) => m.owner === v && (m.type === 'pair') === (type === 'pair')) })).filter((b) => b.gs.length);
     if (!bands.length) return;
     for (let S = 0.8; S > 0.3; S *= 0.9) {
-      const step = TW * S + 0.002, rowH = TH * S + 0.012, chipW = 0.3 * S, out = []; let ai = 0, z = null, x = 0, ok = true;
-      const nextRow = () => { for (;;) { const a = areas[ai]; if (!a) return false; if (z === null) z = a.z0 + rowH / 2; else z += rowH; if (z + rowH / 2 <= a.z1 + 1e-6) { x = a.x0; return true; } ai++; z = null; } };
+      const F = () => (areas[ai] && areas[ai].k) || 1; /* uzak alanda (karşı taraf) perler büyük: perspektifte küçülmesin, okunsun ve üstüne taş bırakmak kolay olsun */
+      let step = TW * S + 0.002, rowH = TH * S + 0.012, chipW = 0.3 * S; const out = []; let ai = 0, z = null, x = 0, ok = true;
+      const olc = () => { const f = F(); step = (TW * S + 0.002) * f; rowH = (TH * S + 0.012) * f; chipW = 0.3 * S * f; };
+      const nextRow = () => { for (;;) { const a = areas[ai]; if (!a) return false; olc(); if (z === null) z = a.z0 + rowH / 2; else z += rowH; if (z + rowH / 2 <= a.z1 + 1e-6) { x = a.x0; return true; } ai++; z = null; } };
       for (const b of bands) {
         if (!nextRow()) { ok = false; break; }
         out.push({ chip: b.v, x: x + chipW / 2, z, w: chipW - 0.012, h: rowH * 0.8 }); x += chipW;
-        for (const m of b.gs) { const gw = m.tiles.length * step; if (x + gw > areas[ai].x1) { if (!nextRow()) { ok = false; break; } x = areas[ai].x0 + chipW; } out.push({ m, x, z }); x += gw + 0.018; }
+        for (const m of b.gs) { let gw = m.tiles.length * step; if (x + gw > areas[ai].x1) { if (!nextRow()) { ok = false; break; } x = areas[ai].x0 + chipW; gw = m.tiles.length * step; } out.push({ m, x, z, st: step, sc: S * F() }); x += gw + 0.018; }
         if (!ok) break;
       }
       if (!ok && S * 0.9 > 0.3) continue;
       for (const it of out) {
-        if (it.m) { it.m.meshes.forEach((t, k) => { const p = new THREE.Vector3(it.x + k * step + step / 2, 0.004 + TD * S / 2, it.z); t.userData.ts = S; animate(t, p, q, 380, 0, 0.08); }); it.m.center = new THREE.Vector3(it.x + it.m.tiles.length * step / 2, 0.01, it.z); }
+        if (it.m) { it.m.meshes.forEach((t, k) => { const p = new THREE.Vector3(it.x + k * it.st + it.st / 2, 0.004 + TD * it.sc / 2, it.z); t.userData.ts = it.sc; animate(t, p, q, 380, 0, 0.08); }); it.m.center = new THREE.Vector3(it.x + it.m.tiles.length * it.st / 2, 0.01, it.z); }
         else { const c = chipMesh(nm(it.chip), it.chip === 0); c.scale.set(it.w, Math.min(it.w, it.h / 0.24), 1); c.position.set(it.x, 0.006, it.z); scene.add(c); O.chips.push(c); }
       }
       return;
     }
   };
-  place('meld', [{ x0: -0.37, x1: 0.37, z0: 0.25, z1: 0.5 }, { x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.25 }]); /* köşeler atılan taşlara kalsın */ // önce bize yakın (büyük görünen) alan
+  place('meld', [{ x0: -0.37, x1: 0.37, z0: 0.25, z1: 0.5 }, { x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.25, k: 1.35 }]); /* köşeler atılan taşlara kalsın */ // önce bize yakın (büyük görünen) alan
   place('pair', [{ x0: -0.5, x1: -0.35, z0: -0.25, z1: 0.25 }, { x0: 0.35, x1: 0.5, z0: -0.25, z1: 0.25 }]);
 }
 function canIsle(mesh, cx, cy) { /* perin üstüne bırakılan taş ancak açmışsan ve o pere gidiyorsa işlenir; yoksa normal atılır */
-  if (!O.opened[0]) return -1; const mi = meldAt(cx, cy); if (mi < 0) return -1; const c = mesh.userData.code;
+  if (!O.opened[0]) return -1; const mi = meldAt(cx, cy, 70); if (mi < 0) return -1; const c = mesh.userData.code;
   return R101.swapIndex(O.melds[mi], c, G.okey) >= 0 || R101.canAdd(O.melds[mi], c, G.okey) ? mi : -1; }
 function meldAt(cx, cy, lim) { // ekranda bırakılan noktaya en yakın masa grubu
   const r = canvas.getBoundingClientRect(); let best = -1, bd = 1e9;
@@ -1231,7 +1233,7 @@ function meDraw(fromDiscard) {
   if (NET.on) { if (fromDiscard && !G.disc[3].length) return; netPost('draw', { from: fromDiscard ? 'left' : 'deck' }); return; }
   if (is101() && fromDiscard && !O.opened[0]) {
     const ld = G.disc[3], top = ld.length ? ld[ld.length - 1].userData.code : null;
-    if (!(isHalk() && top && canOpenWith(myCodes().concat([top])))) { toast(isHalk() ? 'Bu taşla elini açamıyorsun — soldan almak için o taşla hemen açman gerekir' : 'Soldakinin taşını almak için önce elini açmış olmalısın'); return; }
+    if (!(top && canOpenWith(myCodes().concat([top])))) { toast('Bu taşla elini açamıyorsun — soldan almak için o taşla hemen açman gerekir'); return; } /* bütün 101 türlerinde: açacaksan soldan alabilirsin */
     O.mustOpen = true; setTimeout(() => toast('Soldan aldın: bu el elini açmalısın (El Aç)'), 400); }
   if (is101() && !fromDiscard && !G.deck.length) { if (isHalk() && reshuffleDiscards(() => meDraw(false))) return; end101(-1); return; }
   const f = landSlot(); if (f < 0) return;
@@ -1920,8 +1922,9 @@ html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
 @media (orientation:landscape){ /* yuvarlak sağ tuşlar her zaman (dağıtımda da): eski görünüme dönmesin */ html .actions{bottom:calc(8px + var(--sa_bottom,env(safe-area-inset-bottom,0px)))!important;right:max(calc(6px + var(--sa_right,env(safe-area-inset-right,0px))),calc((var(--rsp,80px) + var(--sa_right,env(safe-area-inset-right,0px)) - 62px) / 2))!important;gap:8px!important;align-items:center}
   html .actions .abtn{width:62px;height:62px;border-radius:31px;padding:0 6px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10.5px!important;line-height:1.1;border:3px solid rgba(255,255,255,.85);white-space:nowrap!important}
   html .actions .abtn .ic{font-size:22px;line-height:24px}
-  html .actions .abtn:has(.cnt){width:auto;min-width:62px;flex-direction:row;gap:3px;font-size:10px!important}
-  html .actions .abtn:has(.cnt) .ic{font-size:16px} }
+  html .actions .abtn:has(.cnt){width:62px;flex-direction:column;gap:0;font-size:9.5px!important;line-height:1.05} /* 101 El Aç: yuvarlak kalır, sayılar alt alta (ıstakadaki taşların üstüne taşmaz) */
+  html .actions .abtn:has(.cnt) .ic{font-size:15px;line-height:16px}
+  html .actions .abtn:has(.cnt) .cnt{margin:1px 0 0;padding:0 4px;min-width:0;font-size:9px;line-height:11px} }
 html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
 html.r2 #turnTimer,html.zoom #turnTimer{bottom:auto!important;top:calc(64px + var(--sa_top,env(safe-area-inset-top,0px)));font-size:14px;padding:6px 14px;pointer-events:none} /* uyarı taşların üstünü kapatmasın, dokunuşu engellemesin */
 html.r2 .rot{display:none!important}
@@ -2062,7 +2065,7 @@ function nearHub(clientX, clientY) { // bitirmek için: taşı ortadaki siyah da
 function drop101(m, x, y) {
   const last = myTiles.filter(Boolean).length <= 1;
   if (last) { r2Discard(m, x, y); return; }
-  const mi = meldAt(x, y, 70);
+  const mi = meldAt(x, y, 95);
   if (mi >= 0) {
     const c = m.userData.code;
     if (!O.opened[0]) { toast('Taş işlemek için önce elini açmalısın (El Aç)'); return; }
@@ -2130,7 +2133,7 @@ R2.el.addEventListener('pointermove', (e) => {
     const canAct = G.turn === 0 && G.phase === 'discard' && !G.busy;
     R2.indHot = is101() ? 0 : (nearHub(e.clientX, e.clientY) ? 2 : 1);
     if (is101()) { if (myTiles.filter(Boolean).length <= 1) { showHint('🏁 Bırak: son taşı at, ELİ BİTİR', e.clientY); return; }
-      const mi = meldAt(e.clientX, e.clientY, 70); if (mi >= 0) { const c = g.m.userData.code; showHint(!O.opened[0] ? '✋ Önce elini aç — bırakırsan taş geri döner' : R101.swapIndex(O.melds[mi], c, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], c, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu pere işlenmez — geri döner', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
+      const mi = meldAt(e.clientX, e.clientY, 95); if (mi >= 0) { const c = g.m.userData.code; showHint(!O.opened[0] ? '✋ Önce elini aç — bırakırsan taş geri döner' : R101.swapIndex(O.melds[mi], c, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], c, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu pere işlenmez — geri döner', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
     showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? null : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
   } else {
     showHint(null); R2.indHot = 1; const s = slotAt(e.clientX, e.clientY), p = slotXY(s);

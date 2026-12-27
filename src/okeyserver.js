@@ -216,6 +216,7 @@ function bot101(t, s) {
     let added = true; while (added && hand.length > 1) { added = false; for (const c of hand.slice()) { if (hand.length <= 1) break; const mi = o.melds.findIndex((m) => R101.canAdd(m, c, t.okey)); if (mi >= 0 && !isle101(t, s, c, mi)) added = true; } }
     open101(t, s, true); // açtıktan sonra yeni perler
   }
+  if (o.mustOpen === s) { if (!o.opened[s]) open101(t, s); o.mustOpen = null; } /* süre dolan oyuncu soldan aldıysa: açabiliyorsa aç, takılı kalmasın */
   R.K.okey = t.okey;
   let di = -1, bu = 1e9; hand.forEach((c, i) => { if (c === t.okey && hand.length > 1) return; const isl = o.melds.some((m) => R101.canAdd(m, c, t.okey)) ? 50 : 0; const u = R.usefulness(c, hand.filter((_, j) => j !== i)) + isl + Math.random() * .3; if (u < bu) { bu = u; di = i; } });
   if (di < 0) di = 0;
@@ -229,7 +230,11 @@ function nextHand(t) { if (!tables[t.id] || t.phase !== 'over') return; clearTim
   deal(t); }
 function doDraw(t, s, from) {
   let code;
-  if (from === 'left' && is101(t) && !t.o.opened[s]) return 'Soldakinin taşını almak için önce elini açmalısın.';
+  if (from === 'left' && is101(t) && !t.o.opened[s]) { /* açmamış oyuncu soldaki taşı ancak onunla elini hemen açabiliyorsa alır */
+    const ld = t.disc[left(s)], top = ld[ld.length - 1]; if (!top) return 'Solundaki oyuncu henüz taş atmadı.';
+    const h = t.hands[s].concat([top]), b = R101.bestMeldsLeave1(h, t.okey), p0 = R101.bestPairs(h, t.okey), pc = (p0.rest.length || !p0.pairs.length) ? p0 : { count: p0.count - 1, rest: [1] };
+    if (!((b.value >= thr101(t) && b.rest.length >= 1) || (pc.count >= pthr101(t) && pc.rest.length >= 1))) return 'Bu taşla elini açamıyorsun — soldan almak için o taşla hemen açman gerekir.';
+    t.o.mustOpen = s; }
   if (from !== 'left' && is101(t) && !t.deck.length) { end101(t, -1, false); return null; }
   if (from === 'left') { code = t.disc[left(s)].pop(); if (!code) return 'Solundaki oyuncu henüz taş atmadı.'; }
   else { if (!t.deck.length) { t.phase = 'over'; t.lastEnd = { w: -1, type: 'berabere', delta: [0, 0, 0, 0], scores: t.scores.slice(), reveal: [] }; if (macBitti(t)) t.lastEnd.mac = 1; log(t, Object.assign({ t: 'end' }, t.lastEnd)); push(t); if (!t.lastEnd.mac) t.nextTimer = setTimeout(() => nextHand(t), 15000); return null; } code = t.deck.pop(); from = 'deck'; }
@@ -238,6 +243,8 @@ function doDraw(t, s, from) {
 }
 function doDiscard(t, s, code) {
   const i = t.hands[s].indexOf(code); if (i < 0) return 'Bu taş elinde yok.';
+  if (is101(t) && t.o.mustOpen === s && !t.o.opened[s]) return 'Soldan aldığın taşla önce elini açmalısın (El Aç).';
+  if (is101(t) && t.o.mustOpen === s) t.o.mustOpen = null;
   t.hands[s].splice(i, 1); t.disc[s].push(code);
   if (is101(t)) {
     t.o.turnNo++;
