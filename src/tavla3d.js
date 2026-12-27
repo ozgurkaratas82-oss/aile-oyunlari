@@ -238,6 +238,7 @@ function pulDoku(c) { // pulun üst yüzü: beyaz = sedef + kakma halka; siyah =
     { // dış kenar: yakma (yanık) görünüm, içten dışa kahverengiden kömür siyahına, düzensiz
       const g2 = x.createRadialGradient(C, C, R0 * 0.8, C, C, N * 0.5); g2.addColorStop(0, 'rgba(230,214,180,0)'); g2.addColorStop(0.15, '#efe4cc'); g2.addColorStop(0.6, '#e2d2b0'); g2.addColorStop(1, '#c9b48a');
       x.fillStyle = g2; x.beginPath(); x.arc(C, C, N * 0.5, 0, Math.PI * 2); x.arc(C, C, R0 * 0.8, 0, Math.PI * 2, true); x.fill('evenodd');
+      ring(R0 * 0.93, N * 0.5, '#6e4b2a'); ring(R0 * 0.9, R0 * 0.93, '#a88456'); /* belirgin olsun: dışta ince koyu ceviz çerçeve (beyaz hanede kaybolmaz) */
       
     }
   } else {
@@ -247,7 +248,7 @@ function pulDoku(c) { // pulun üst yüzü: beyaz = sedef + kakma halka; siyah =
   }
   const star = (rr, ri, col) => { x.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, q = k % 2 ? ri : rr; x.lineTo(C + Math.cos(a) * q, C + Math.sin(a) * q); } x.closePath(); x.fillStyle = col; x.fill(); };
   const dish = () => { const g = x.createRadialGradient(C + R0 * 0.12, C + R0 * 0.14, R0 * 0.1, C, C, R0 * 0.71); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(0.65, 'rgba(0,0,0,0)'); g.addColorStop(0.9, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0.5)'); x.fillStyle = g; x.beginPath(); x.arc(C, C, R0 * 0.71, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = c === 'w' ? 'rgba(255,255,255,0.8)' : 'rgba(255,240,220,0.35)'; x.lineWidth = R0 * 0.025; x.beginPath(); x.arc(C, C, R0 * 0.715, Math.PI * 0.15, Math.PI * 0.85); x.stroke(); }; // çanak: kenarı gölgeli, alt kenarı ışıklı
+    x.strokeStyle = c === 'w' ? 'rgba(255,255,255,0.3)' : 'rgba(255,240,220,0.12)'; x.lineWidth = R0 * 0.025; x.beginPath(); x.arc(C, C, R0 * 0.715, Math.PI * 0.15, Math.PI * 0.85); x.stroke(); }; // çanak: kenarı gölgeli, alt kenarı ışıklı
   if (c === 'w') { star(R0 * 0.44, R0 * 0.23, '#e0141d'); star(R0 * 0.24, R0 * 0.12, '#16903c'); }
   else { star(R0 * 0.3, R0 * 0.16, '#9c7a3c'); star(R0 * 0.16, R0 * 0.08, '#b3121a'); }
   dish();
@@ -255,11 +256,11 @@ function pulDoku(c) { // pulun üst yüzü: beyaz = sedef + kakma halka; siyah =
 }
 function pieceMat(c) {
   if (mats[c]) return mats[c];
-  if (AH && TV.tema === 'turk') { mats[c] = c === 'w' ? new THREE.MeshPhysicalMaterial({ map: pulDoku(c), color: 0xffffff, roughness: 0.82, clearcoat: 0, envMapIntensity: 0.25, vertexColors: true }) /* beyaz pul mat */ : new THREE.MeshPhysicalMaterial({ map: pulDoku(c), color: 0xffffff, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.14, iridescence: 0.1, iridescenceIOR: 1.4, envMapIntensity: 0.4, vertexColors: true }); return mats[c]; } // sedef kakma pullar: canlı, cilalı
-  if (AH) { mats[c] = new THREE.MeshPhysicalMaterial({ color: c === 'w' ? 0xf4efe4 : 0x1c1816, roughness: c === 'w' ? 0.34 : 0.4, clearcoat: c === 'w' ? 0.6 : 0.35, clearcoatRoughness: 0.3, envMapIntensity: c === 'w' ? 0.6 : 0.15, vertexColors: true }); return mats[c]; }
+  if (AH && TV.tema === 'turk') { mats[c] = c === 'w' ? new THREE.MeshPhysicalMaterial({ map: pulDoku(c), color: 0xe4d9c6 /* biraz koyu (şikâyet: çok açık) */, roughness: 1, clearcoat: 0, specularIntensity: 0.15, envMapIntensity: 0.05, /* tam mat: parlamaz */ vertexColors: true }) /* beyaz pul mat */ : new THREE.MeshPhysicalMaterial({ map: pulDoku(c), color: 0x9a9a9a /* siyah pul daha koyu */, roughness: 1, clearcoat: 0, specularIntensity: 0.15, envMapIntensity: 0.05, /* siyah da mat: parlamaz */ vertexColors: true }); return mats[c]; } // sedef kakma pullar: canlı, cilalı
+  if (AH) { mats[c] = new THREE.MeshPhysicalMaterial({ color: c === 'w' ? 0xe2d8c6 : 0x110e0c, roughness: 1, clearcoat: 0, clearcoatRoughness: 0.3, specularIntensity: 0.15, envMapIntensity: 0.05, /* iki renk de mat */ vertexColors: true }); return mats[c]; }
   const t = tex(c === 'w' ? '/img/tv_pw.jpg' : '/img/tv_pd.jpg');
   const bm = tex(c === 'w' ? '/img/tv_pbump.png' : '/img/tv_pbump2.png', false);
-  mats[c] = new THREE.MeshPhysicalMaterial({ map: t, color: c === 'w' ? 0xd2b292 : 0xf0e0d0, bumpMap: bm, bumpScale: 2.2, roughness: 0.62, envMapIntensity: 0.5, clearcoat: 0.18, clearcoatRoughness: 0.4, vertexColors: true });
+  mats[c] = new THREE.MeshPhysicalMaterial({ map: t, color: c === 'w' ? 0xbc9b7c : 0xc4b4a4, bumpMap: bm, bumpScale: 2.2, roughness: 1, envMapIntensity: 0.08, clearcoat: 0, clearcoatRoughness: 0.4, specularIntensity: 0.2, vertexColors: true }); /* iki renk de mat */
   return mats[c];
 }
 const pearlM = new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, roughness: 0.15, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [200, 600] });
@@ -268,7 +269,7 @@ let sideGeoW = null, sideMatW = null;
 function makePiece(c) {
   const m = new THREE.Mesh(pieceGeo, pieceMat(c)); m.scale.setScalar(PS); m.castShadow = true; m.receiveShadow = true; m.userData.c = c;
   if (c === 'w' && TV.tema === 'turk') { /* beyaz pul: yan kenar fildişi */
-    if (!sideGeoW) { sideGeoW = new THREE.CylinderGeometry(R + 0.00006, R + 0.00006, PH - 0.0012, LOW ? 40 : 72, 1, true); sideMatW = new THREE.MeshPhysicalMaterial({ color: 0xf1ebde, roughness: 0.85, clearcoat: 0, envMapIntensity: 0.25 }); }
+    if (!sideGeoW) { sideGeoW = new THREE.CylinderGeometry(R + 0.00006, R + 0.00006, PH - 0.0012, LOW ? 40 : 72, 1, true); sideMatW = new THREE.MeshPhysicalMaterial({ color: 0x8a6a48 /* yan kenar koyu: pul hanenin üstünde seçilir */, roughness: 1, clearcoat: 0, specularIntensity: 0.15, envMapIntensity: 0.05 }); }
     const sd = new THREE.Mesh(sideGeoW, sideMatW); sd.receiveShadow = true; m.add(sd);
   }
   root.add(m); return m;
