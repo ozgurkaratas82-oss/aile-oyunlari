@@ -19,4 +19,7 @@ function summary() {
   const d7 = [...Array(7)].map((_, i) => today(i)), d30 = [...Array(30)].map((_, i) => today(i));
   return { bugun: sum([today()]), dun: sum([today(1)]), hafta: sum(d7), ay: sum(d30), gunler: d7.map((d) => ({ gun: d, say: sum([d]) })) };
 }
-module.exports = { hit, summary };
+/* herkese açık: son 7 günde en çok oynanan oyunlar (masa/oyun açılış sayısı, online + bilgisayara karşı) */
+function populer(gun) { const g = {}; [...Array(gun || 7)].map((_, i) => today(i)).forEach((d) => { const o = D[d] || {}; for (const k in o) { const oy = k.split(':')[0]; g[oy] = (g[oy] || 0) + o[k]; } });
+  return Object.keys(g).map((k) => ({ oyun: k, say: g[k] })).sort((a, b) => b.say - a.say); }
+module.exports = { hit, summary, populer };

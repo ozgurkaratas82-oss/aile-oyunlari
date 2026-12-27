@@ -80,7 +80,7 @@
   var yol = location.pathname + location.search + location.hash;
   if (!ios || uyg || !(/[?#&](masa|m)=/.test(yol) || location.pathname === '/tombala')) return;
   try { if (sessionStorage.getItem('ao_iosB') === yol) return; sessionStorage.setItem('ao_iosB', yol); } catch (e) {}
-  var OY = { tavla:'Tavla', okey:'Okey', kahvehane:'Kahvehane Okey', iskambil:'Batak', batak:'Batak', pisti:'Pişti', yedili:'Pis Yedili', tombala:'Tombala', bilardo:'Bilardo', dama:'Dama', mangala:'Mangala', kizma:'Kızma Birader' };
+  var OY = { tavla:'Tavla', okey:'Okey', kahvehane:'Kahvehane Okey', kizak:'Pars Kızakta', iskambil:'Batak', batak:'Batak', pisti:'Pişti', yedili:'Pis Yedili', tombala:'Tombala', bilardo:'Bilardo', dama:'Dama', mangala:'Mangala', kizma:'Kızma Birader' };
   function kur() { var b = document.createElement('div');
     b.style.cssText = 'position:fixed;inset:0;z-index:99975;background:rgba(5,10,25,.72);display:flex;align-items:center;justify-content:center;padding:18px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif';
     b.innerHTML = '<div style="background:#fffaf0;color:#2a1e12;border-radius:22px;padding:20px 18px 16px;max-width:330px;width:100%;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.45)">' +
@@ -859,7 +859,7 @@ window.AO_DAVET = (function () {
   var uyg = !!(navigator.standalone || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches)));
   var buYol = location.pathname + location.search + location.hash;
   if (!uyg && (/[?#&](masa|m)=/.test(buYol) || location.pathname === '/tombala')) (window.__aoFetch || fetch)('/api/davet/iz', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ yol: buYol }) }).catch(function () {});
-  var OYUN = { tavla: 'Tavla', okey: 'Okey', kahvehane: 'Kahvehane Okey', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat', dama: 'Dama', mangala: 'Mangala', kizma: 'Kızma Birader', solitaire: 'Solitaire', akide: 'Candy Burst' };
+  var OYUN = { tavla: 'Tavla', okey: 'Okey', kahvehane: 'Kahvehane Okey', kizak: 'Pars Kızakta', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', bilardo: 'Bilardo', blok: 'Blok Patlat', dama: 'Dama', mangala: 'Mangala', kizma: 'Kızma Birader', solitaire: 'Solitaire', akide: 'Candy Burst' };
   function izBak() { if (!uyg || D.hidden || D.getElementById('aoDvG')) return;
     (window.__aoFetch || fetch)('/api/davet/izim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.yol || D.getElementById('aoDvG')) return; var yol = r.yol, simdi = location.pathname + location.search + location.hash; if (simdi === yol) { izSil(); return; }
@@ -1174,7 +1174,7 @@ window.AO_DAVET = (function () {
 /* ===== Oyunlarda tek ⚙️ Ayarlar sekmesi: 🏆 Sıralama, 📩 Yöneticiye Bildir (yöneticide 🛠️ Yönetici Paneli), ⏸ Durdur. Yüzen düğmeler oyun alanını kapatmasın diye gizlenir; yeni cevap/uyarı gelince ⚙️ üstünde kırmızı nokta ===== */
 (function () {
   if (window !== window.top) return;
-  if (!/^\/(okey|kahvehane|tavla|iskambil|batak|pisti|yedili|bilardo|blok|dama|mangala|kizma|solitaire|tombala)\/?$/.test(location.pathname)) return;
+  if (!/^\/(okey|kahvehane|tavla|iskambil|batak|pisti|yedili|bilardo|blok|dama|mangala|kizma|solitaire|tombala|kizak)\/?$/.test(location.pathname)) return;
   var D = document, st = D.createElement('style');
   st.textContent = '#aoBdB,#aoLdB,#aoAdmB{display:none!important}' +
     '#aoAyB{position:fixed;z-index:99960;right:0;top:24%;width:30px;height:40px;border:0;border-radius:12px 0 0 12px;background:rgba(40,30,20,.55);color:#fff;font-size:17px;padding:0 0 0 3px;cursor:pointer;box-shadow:-2px 2px 8px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent}' +

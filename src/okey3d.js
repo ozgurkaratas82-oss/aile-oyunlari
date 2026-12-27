@@ -60,6 +60,11 @@ $('muteBtn').onclick = () => { MUTED = !MUTED; LSs('ao_mute', MUTED ? '1' : '0')
 // ---------- Sahne ----------
 const canvas = $('c3d');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+/* 3D ekran kaybolursa (iPhone belleği yetmeyince): beyaz/siyah ekranda kalmasın. Önce kendiliğinden geri gelmesi beklenir;
+   2,5 sn'de gelmezse oyun kaydedilip sayfa yeniden açılır (bilgisayara karşı oyun kaldığı yerden, online masa yeniden bağlanır). */
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); let k = document.getElementById('glKayip'); if (!k) { k = document.createElement('div'); k.id = 'glKayip'; k.style.cssText = 'position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(20,14,10,.7);color:#fff;font:800 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif'; k.textContent = '⏳ Ekran yenileniyor…'; document.body.appendChild(k); }
+  clearTimeout(window.__glT); window.__glT = setTimeout(() => { try { if (typeof saveGame === 'function' && !NET.on && ['draw', 'discard', 'dice', 'deal'].includes(G.phase)) saveGame(); } catch (x) {} location.reload(); }, 2500); }, false);
+canvas.addEventListener('webglcontextrestored', () => { clearTimeout(window.__glT); const k = document.getElementById('glKayip'); if (k) k.remove(); }, false);
 const PHONE = /iPhone|iPod|Android/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 500; /* telefonda ısınmayı azalt */
 const LOW = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 3 || Math.min(screen.width, screen.height) < 380;
 const SERIN = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })(); /* Serin mod: düşük çözünürlük, gölge yok, en çok 30 kare — telefon az ısınır */
@@ -2949,7 +2954,8 @@ window.AO_DURUM = function () { try {
 (() => { let sig = '', since = Date.now(), giz = false, bildi = {};
   document.addEventListener('visibilitychange', () => { if (document.hidden) giz = true; else { giz = false; since = Date.now(); } });
   setInterval(() => { try {
-    if (giz || document.hidden) return;
+    let durdu = false; try { durdu = !!(window.AO_DUR && window.AO_DUR.durdu()); } catch (e) {}
+    if (giz || document.hidden || durdu) { since = Date.now(); return; } /* oyuncu ⏸ Durdur'a bastıysa ya da ekran kapalıysa sayma */
     const oyunda = G.phase === 'draw' || G.phase === 'discard';
     const s = oyunda ? [G.mode, G.hand, G.turn, G.phase, G.deck.length, G.disc.map((d) => d.length).join('.'), (O.melds || []).length, G.busy ? 1 : 0].join('|') : '';
     if (s !== sig) { sig = s; since = Date.now(); return; }
@@ -2960,6 +2966,21 @@ window.AO_DURUM = function () { try {
     if (!neden) return; bildi[s] = 1;
     if (window.AO_HATA) window.AO_HATA('takildi', neden, location.pathname, window.AO_DURUM());
   } catch (e) {} }, 5000);
+})();
+/* oyun sırasında (yatay) üst düğmeler karşı köşelerdeki atılan taşları kapatmasın: sağdaki Pes et / Yeni oyun / Puan tablosu tek "☰ Menü" düğmesinde toplanır,
+   soldakiler yalnız simge olur, unvan rozeti gizlenir. Menüdeyken (oyun başlamadan) her şey eskisi gibi görünür. */
+(() => { const mode = document.querySelector('.hud.mode'); if (!mode) return;
+  const more = document.createElement('button'); more.className = 'chipbtn'; more.id = 'moreBtn'; more.textContent = '☰ Menü'; mode.appendChild(more);
+  const st = document.createElement('style'); st.textContent = '#moreBtn{display:none}@media (orientation:landscape){html.okOyun #moreBtn{display:inline-block}html.okOyun .hud.mode>.chipbtn:not(#moreBtn){display:none}'
+    + 'html.okOyun .hud.mode.acik{flex-direction:column;align-items:stretch;background:rgba(10,6,3,.82);padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 24px rgba(0,0,0,.5)}'
+    + 'html.okOyun .hud.mode.acik>.chipbtn:not(#moreBtn):not(.hidden){display:block;text-align:left;font-size:14px;padding:9px 12px}html.okOyun .topbar .nm{display:none}html.okOyun #myRank{display:none}}';
+  document.head.appendChild(st);
+  more.onclick = (e) => { e.stopPropagation(); mode.classList.toggle('acik'); more.textContent = mode.classList.contains('acik') ? '✕ Kapat' : '☰ Menü'; };
+  const kapa = () => { mode.classList.remove('acik'); more.textContent = '☰ Menü'; };
+  document.addEventListener('pointerdown', (e) => { if (!mode.contains(e.target)) kapa(); }, true);
+  mode.addEventListener('click', (e) => { const b = e.target.closest('.chipbtn'); if (b && b !== more) kapa(); });
+  const bak = () => { const sm = $('startMenu'); document.documentElement.classList.toggle('okOyun', !!(sm && sm.classList.contains('hidden'))); };
+  bak(); setInterval(bak, 600);
 })();
 window.__okey = { end101: (w, f, c) => end101(w, f, c), endHand: (w, t, o, c) => endHand(w, t, o, c), THREE, seats, slotWorld, slotQuat, celebrate, showScores, CAMT, sortSeri, camSpot, turnUI: () => turnUI(), O, open101Me, throwDie, clearDice, NET, newGame, restore, lsGet, camera, scene, G, myTiles, meDraw, meDiscard, meFinish, isWinning, findFinish, showWinHand, indScreen: () => { const r = canvas.getBoundingClientRect(), c = screenOf(IND_POS); return [r.left + c.x, r.top + c.y]; } };
 
