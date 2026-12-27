@@ -1,0 +1,402 @@
+diff --git a/src/admin.js b/src/admin.js
+index f152c4d..82072bb 100644
+--- a/src/admin.js
++++ b/src/admin.js
+@@ -25,3 +25,4 @@ setInterval(gnKaydet, 60e3).unref();
+ /* yayın/yeniden başlatmada son dakikanın sayımı kaybolmasın: kapanmadan önce kaydet (Render önce SIGTERM gönderir) */
+-let gnKapan = false; process.on('SIGTERM', () => { if (gnKapan) return; gnKapan = true; const bitir = () => process.exit(0); Promise.race([gnKaydet(), new Promise((r) => setTimeout(r, 2500))]).then(bitir, bitir); });
++let gnKapan = false; process.on('SIGTERM', () => { if (gnKapan) return; gnKapan = true; const bitir = () => process.exit(0); const hepsi = [gnKaydet()].concat((global.AO_KAPANIS || []).map((f) => { try { return Promise.resolve(f()); } catch (e) { return Promise.resolve(); } })); /* açık masalar da yedeklensin */
++  Promise.race([Promise.all(hepsi), new Promise((r) => setTimeout(r, 6000))]).then(bitir, bitir); });
+ function gunlukSay(k, ad, yer, now, onceki) {
+@@ -41,3 +42,3 @@ const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey
+ function baskasiAktif(ad, ids) { const x = ON[key(ad)]; if (!x || Date.now() - x.t > 75e3) return false; const my = (ids || []).map(String); return !my.some((i) => i && x.ids.includes(i)); }
+-function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; if (baskasiAktif(ad, ids)) return; /* aynı isimle oyunda olan kişinin kaydı ezilmesin */ const onceki = ON[k]; try { gunlukSay(k, txt(ad, 20), YER[yer] || txt(yer, 30) || '—', Date.now(), onceki); } catch (e) {} ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
++function nabiz(ad, ids, yer, durum, masa, link) { const k = key(ad); if (!k) return; if (baskasiAktif(ad, ids)) return; /* aynı isimle oyunda olan kişinin kaydı ezilmesin */ const onceki = ON[k]; try { gunlukSay(k, txt(ad, 20), YER[yer] || txt(yer, 30) || '—', Date.now(), onceki); } catch (e) {} ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20), link: /^\/[\w\-\/?=&.%#]{0,140}$/.test(String(link || '')) ? String(link) : '' }; }
+ function masadaVar(id) { const now = Date.now(); return !!id && Object.values(ON).some((x) => x.masa === id && now - x.t < 30e3); } // masada çevrimiçi oyuncu var mı (son 30 sn) // durum: online masada / bilgisayara karşı / boşta
+@@ -110,3 +111,3 @@ const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
+ const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok|dama|mangala|kizma|solitaire|akide)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
+-function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== 'online').map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum })); } // online masada oynayanlar davet listesinde görünmez
++function oyuncular(ad) { const k = key(ad), now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3 && key(x.ad) !== k && !engelli(x.ad)).map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum || '', link: x.durum === 'online' ? (x.link || '') : '' })).sort((a, b) => (a.durum === 'online') - (b.durum === 'online') || a.ad.localeCompare(b.ad, 'tr')); } // online masada oynayanlar da görünür: davet yerine 'Masasına git'
+ /* ikram (Çaycı Hüseyin): masa başına son ikramlar, 30 sn tutulur; ayrı bağlantı yok, 5 sn'lik nabız cevabıyla gider */
+diff --git a/src/batakserver.js b/src/batakserver.js
+index d3e6349..2023f80 100644
+--- a/src/batakserver.js
++++ b/src/batakserver.js
+@@ -302,13 +302,26 @@ function upc(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authori
+ let pT = null, loaded = !useUp();
+-function persist() { if (!loaded) return; clearTimeout(pT); pT = setTimeout(() => {
++function kaydetSimdi() { if (global.AO_DEVIR && global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim) return Promise.resolve(); /* devredilen eski sunucu yeni sunucunun kaydını ezmesin */
+   const keep = {}; for (const [id, t] of Object.entries(tables)) if (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back)) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) ? undefined : v)));
+-  if (useUp()) upc(['SET', 'aile-batak', JSON.stringify(keep)]).catch(() => {});
+-}, 5000); }
+-if (useUp()) upc(['GET', 'aile-batak']).then((r) => {
++  return useUp() ? upc(['SET', 'aile-batak', JSON.stringify(keep)]).catch(() => {}) : Promise.resolve();
++}
++function persist() { if (!loaded) return; clearTimeout(pT); pT = setTimeout(kaydetSimdi, 5000); }
++(global.AO_KAPANIS = global.AO_KAPANIS || []).push(() => (loaded ? kaydetSimdi() : Promise.resolve()));
++(global.AO_DEVREDENLER = global.AO_DEVREDENLER || []).push(() => { clearTimeout(pT); Object.values(tables).forEach((t) => { clearTimeout(t.botTimer); clearTimeout(t.nextTO); clearTimeout(t.collectTO); }); return (loaded ? kaydetSimdi() : Promise.resolve()).then(() => { for (const c of bkClients) { try { c.res.end(); } catch (e) {} } bkClients.clear(); }); }); /* eski sunucu: dur, yaz, bağlantıları kapat */ /* yayın/yeniden başlatmada son durum hemen yazılsın */
++function revive(t) { t.izin = {};
++  if (t.trick && t.trick.length === 4) { const w = B.winning(t.trick, t.trump).s; t.last = { cards: t.trick, w }; t.trick = []; t.turn = w; t.turnAt = Date.now(); if (!t.hands[0].length) { endRound(t); return; } }
++  if (t.phase === 'end') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
++  if (t.turnAt) t.turnAt = Date.now(); schedule(t); }
++const hazir = !useUp() ? Promise.resolve() : upc(['GET', 'aile-batak']).then((r) => {
+   try { const d = JSON.parse(r.result || '{}'); for (const [id, t] of Object.entries(d)) { if (tables[id] || Date.now() - (t.touched || 0) > 48 * 3600e3) continue;
+-    t.izin = {}; tables[id] = t;
+-    if (t.trick && t.trick.length === 4) { const w = B.winning(t.trick, t.trump).s; t.last = { cards: t.trick, w }; t.trick = []; t.turn = w; t.turnAt = Date.now(); if (!t.hands[0].length) { endRound(t); continue; } }
+-    if (t.phase === 'end') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
+-    if (t.turnAt) t.turnAt = Date.now(); schedule(t); } } catch (e) {}
++    tables[id] = t; revive(t); } } catch (e) {}
+ }).catch(() => {}).then(() => { loaded = true; });
+-module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule } };
++if (!useUp()) loaded = true;
++
++/* Render yeni sürümü eskisi kapanmadan açabilir: ilk 5 dakika kayıt tekrar okunur; eski sunucunun son hâli daha ilerideyse devralınır */
++const BOOT = Date.now();
++function geriAl() { if (global.AO_DEVIR && global.AO_DEVIR.oldu) return Promise.resolve(); /* devreden eski sunucu geri almaz */ if (!useUp()) return Promise.resolve(); return upc(['GET', 'aile-batak']).then((r) => { try { const d = JSON.parse(r.result || '{}');
++  for (const [id, t] of Object.entries(d)) { const yer = tables[id]; if (Date.now() - (t.touched || 0) > 48 * 3600e3) continue; if (yer && (yer.seq || 0) >= (t.seq || 0)) continue;
++    if (yer) { clearTimeout(yer.botTimer); clearTimeout(yer.nextTO); clearTimeout(yer.collectTO); } tables[id] = t; try { revive(t); push(t); } catch (e) {} } } catch (e) {} }).catch(() => {}); }
++const gTik = setInterval(() => { if (Date.now() - BOOT > 300e3) { clearInterval(gTik); return; } geriAl(); }, 3000); gTik.unref && gTik.unref();
++async function bekle(id) { if (!id || tables[id] || Date.now() - BOOT > 300e3) return; for (let i = 0; i < 8 && !tables[id]; i++) { await geriAl(); if (!tables[id]) await new Promise((r) => setTimeout(r, 1000)); } }
++module.exports = { bekle, hazir, adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule } };
+diff --git a/src/fs.js b/src/fs.js
+index a2d7782..af8a51d 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -826,3 +826,3 @@ window.AO_DAVET = (function () {
+   function dinle() { clearTimeout(tm); tm = setTimeout(dinle, 5000); if (D.hidden || !LS('tb_name') || navigator.onLine === false) return;
+-    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', masa: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa || ''; } catch (e) { return ''; } })(), ikSon: window.__aoIkSon || 0 }).then(function (r) { if (!r || !r.ok) return; if (r.ikramlar && window.AO_IKRAM) AO_IKRAM.geldi(r.ikramlar); (r.davetler || []).slice(-1).forEach(geldi);
++    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', masa: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa || ''; } catch (e) { return ''; } })(), link: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa && !m.bot && m.link ? yolOf(m.link) : ''; } catch (e) { return ''; } })(), ikSon: window.__aoIkSon || 0 }).then(function (r) { if (!r || !r.ok) return; if (r.ikramlar && window.AO_IKRAM) AO_IKRAM.geldi(r.ikramlar); (r.davetler || []).slice(-1).forEach(geldi);
+       (r.yanitlar || []).forEach(function (y) { tost(y.kabul ? '✅ ' + y.ad + ' geliyor!' : '🙁 ' + y.ad + ' şimdi gelemiyor.'); }); }); }
+@@ -859,13 +859,21 @@ window.AO_DAVET = (function () {
+   function pKur() { css(); if (P) return; P = D.createElement('div'); P.id = 'aoOnP';
+-    if (!D.getElementById('aoOnCss')) { var st = D.createElement('style'); st.id = 'aoOnCss'; st.textContent = '#aoOnP{position:fixed;z-index:99940;right:0;top:50%;transform:translateY(-50%);}#aoOnP.acik{z-index:99962}html.frot #aoOnP{top:48px;transform:none;max-height:calc(100% - 56px)}html.frot #aoOnP .pn{max-height:calc(100vw - 70px)}html.frot #aoOnP .tab .uz{display:none}#aoOnP{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;align-items:center;max-height:70%}' +
+-      '#aoOnP .tab{writing-mode:vertical-rl;transform:rotate(180deg);background:rgba(20,40,24,.88);color:#c9f7d0;border:1px solid rgba(98,217,110,.6);border-right:0;border-radius:10px 0 0 10px;padding:10px 5px;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap}' +
+-      '#aoOnP .pn{display:none;width:min(230px,58vw);max-height:70vh;overflow:auto;background:#fffaf0;color:#3a2410;border:2px solid #62d96e;border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 24px rgba(0,0,0,.35);padding:8px 8px 6px;box-sizing:border-box}' +
+-      '#aoOnP.acik .pn{display:block}#aoOnP.acik .tab{display:none}#aoOnP .hd{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:14px;margin-bottom:4px}#aoOnP .hd button{border:0;background:#e9e2d4;border-radius:8px;font-weight:900;padding:3px 10px;cursor:pointer}' +
+-      '#aoOnP .r{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #dfe9df}#aoOnP .r:last-child{border-bottom:0}#aoOnP .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;flex:none}' +
+-      '#aoOnP .n{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}#aoOnP .n small{display:block;font-weight:600;font-size:11px;color:#6b7d6c}' +
+-      '#aoOnP .r button{flex:none;border:0;border-radius:9px;padding:6px 8px;font-weight:900;font-size:12.5px;background:#1f9d55;color:#fff;cursor:pointer}#aoOnP .r button.ok{background:#e4efe5;color:#1f7a43}#aoOnP .bos{font-size:12.5px;color:#6b7d6c;padding:4px 0}';
++    if (!D.getElementById('aoOnCss')) { var st = D.createElement('style'); st.id = 'aoOnCss'; st.textContent =
++      /* Çevrimiçi: altta ortada küçük hap (baş harfler + sayı); dokununca üstünde kart açılır */
++      '#aoOnP{position:fixed;z-index:99940;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;flex-direction:column;align-items:center}#aoOnP.acik{z-index:99962}' +
++      '#aoOnP .tab{display:flex;align-items:center;gap:8px;background:rgba(18,30,20,.92);border:1.5px solid #4ade80;border-radius:30px;padding:5px 14px 5px 6px;color:#dcfce7;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);white-space:nowrap}' +
++      '#aoOnP .stk{display:flex}#aoOnP .stk .av{width:26px;height:26px;font-size:11px;margin-left:-7px;border:2px solid #142016}#aoOnP .stk .av:first-child{margin-left:0}#aoOnP .stk .av i{display:none}' +
++      '#aoOnP .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:15px;position:relative;flex:none;box-shadow:0 2px 5px rgba(0,0,0,.3)}#aoOnP .av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}#aoOnP .av i.mv{background:#3b82f6}' +
++      '#aoOnP .pn{display:none;order:-1;margin-bottom:8px;width:min(400px,92vw);max-height:min(60vh,360px);overflow:auto;background:linear-gradient(180deg,#fffdf6,#f5ecd9);color:#3a2410;border:2px solid #c99a3e;border-radius:20px;box-shadow:0 16px 36px rgba(0,0,0,.45);padding:10px 14px 8px;box-sizing:border-box}' +
++      '#aoOnP.acik .pn{display:block}#aoOnP .hd{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:15px;margin-bottom:2px}#aoOnP .hd button{border:0;background:#eadfc6;border-radius:10px;font-weight:900;padding:4px 11px;cursor:pointer;color:#3a2410}' +
++      '#aoOnP .r{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid #eadfc6}#aoOnP .l .r:first-child{border-top:0}' +
++      '#aoOnP .n{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2d1d0d}#aoOnP .n small{display:block;font-weight:700;font-size:11.5px;color:#7a6a50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
++      '#aoOnP .r button{flex:none;border:0;border-radius:11px;padding:8px 11px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(180deg,#34c46e,#1f9d55);box-shadow:0 3px 0 #146c3b;cursor:pointer}#aoOnP .r button.git{background:linear-gradient(180deg,#5b8def,#2f5fd0);box-shadow:0 3px 0 #1e3f91}#aoOnP .r button.ok{background:#e6f4ea;color:#1f7a43;box-shadow:none}' +
++      '#aoOnP .bos{font-size:12.5px;color:#7a6a50;padding:6px 0}html.frot #aoOnP .pn{max-height:calc(100vw - 120px)}' +
++      /* masadayken (oyun sürerken) alttaki ıstakayı/taşları kapatmasın: sol kenarda ortada durur, kart sağına açılır */
++      '#aoOnP.masa{left:calc(6px + env(safe-area-inset-left,0px));bottom:auto;top:50%;transform:translateY(-50%);flex-direction:row;align-items:center}#aoOnP.masa .tab{flex-direction:column;padding:6px 5px;border-radius:18px;gap:4px;font-size:11px}#aoOnP.masa .stk{flex-direction:column}#aoOnP.masa .stk .av{margin:-6px 0 0}#aoOnP.masa .stk .av:first-child{margin:0}#aoOnP.masa .tab .ok{display:none}#aoOnP.masa .pn{order:2;margin:0 0 0 8px;width:min(360px,70vw)}';
+       (D.head || D.documentElement).appendChild(st); }
+-    P.innerHTML = '<div class="tab">🟢<span class="uz"> Çevrimiçi</span></div><div class="pn"><div class="hd"><span>🟢 Çevrimiçi</span><button>›</button></div><div class="l"><div class="bos">Yükleniyor…</div></div></div>';
+-    P.querySelector('.tab').onclick = function () { pAc(true); }; P.querySelector('.hd button').onclick = function () { pAc(false); };
+-    P.addEventListener('click', function (ev) { var a = ev.target.closest('button[data-ad]'); if (!a) { var sr = ev.target.closest('.r'); if (sr) a = sr.querySelector('button[data-ad]'); } if (!a || a.disabled) return; var m = window.AO_MASA && AO_MASA(); if (!m || !m.link) return;
++    P.innerHTML = '<div class="tab"><span class="stk"></span><span class="sy">Çevrimiçi</span><span class="ok"> ▴</span></div><div class="pn"><div class="hd"><span>🟢 Çevrimiçi</span><button>Kapat ▾</button></div><div class="l"><div class="bos">Yükleniyor…</div></div></div>';
++    P.querySelector('.tab').onclick = function () { pAc(!pAcik); }; P.querySelector('.hd button').onclick = function () { pAc(false); };
++    P.addEventListener('click', function (ev) { var g = ev.target.closest('button[data-git]'); if (g) { var mm = null; try { mm = window.AO_MASA && AO_MASA(); } catch (e) {} if (mm && mm.masa && !mm.bot && !confirm('Şu anki masandan kalkıp ' + g.dataset.kim + '\u2019ın masasına gidilsin mi?')) return; location.href = g.dataset.git; return; }
++      var a = ev.target.closest('button[data-ad]'); if (!a) { var sr = ev.target.closest('.r'); if (sr) a = sr.querySelector('button[data-ad]'); } if (!a || a.disabled) return; var m = window.AO_MASA && AO_MASA(); if (!m || !m.link) return;
+       a.disabled = true; a.textContent = '⏳'; post('/api/davet', { kime: a.dataset.ad, yol: yolOf(m.link), oyun: m.oyun || '' }).then(function (r) { if (r && r.ok) { a.textContent = '✅ Çağrıldı'; a.className = 'ok'; } else { a.disabled = false; a.textContent = '📨 Davet'; tost((r && r.error) || 'Gönderilemedi.'); } }); });
+@@ -874,5 +882,12 @@ window.AO_DAVET = (function () {
+   function pYukle() { if (!P) return; post('/api/cevrimici', {}).then(function (r) { if (!P) return; var L = (r && r.liste) || [], l = P.querySelector('.l');
+-      P.querySelector('.tab').innerHTML = '🟢<span class="uz"> Çevrimiçi</span> ' + L.length; if (pIlk) { pIlk = false; if (L.length && !pAcik) { pAcik = true; P.classList.add('acik'); } }
++      var RNK = ['#db2777', '#2563eb', '#d97706', '#059669', '#7c3aed', '#dc2626', '#0891b2', '#65a30d'], renk = function (ad) { var h = 0; for (var q = 0; q < ad.length; q++) h = (h * 31 + ad.charCodeAt(q)) >>> 0; return RNK[h % RNK.length]; };
++      var avt = function (x) { var hf = (x.ad || '?').trim().charAt(0).toLocaleUpperCase('tr'); return '<span class="av" style="background:' + renk(x.ad || '') + '">' + esc(hf) + '<i' + (x.durum === 'online' ? ' class="mv"' : '') + '></i></span>'; };
++      var bos = L.filter(function (x) { return x.durum !== 'online'; });
++      P.querySelector('.stk').innerHTML = L.slice(0, 4).map(avt).join(''); P.querySelector('.sy').textContent = L.length ? L.length + ' çevrimiçi' : 'Çevrimiçi';
++      if (pIlk) { pIlk = false; if (bos.length && !pAcik) { pAcik = true; P.classList.add('acik'); } }
+       var eski = {}; [].slice.call(l.querySelectorAll('button.ok')).forEach(function (b) { eski[b.dataset.ad] = 1; });
+-      l.innerHTML = L.length ? L.map(function (x) { return '<div class="r"><span class="dot"></span><span class="n">' + esc(x.ad) + '<small>' + (x.durum === 'bot' ? '🤖 bilgisayara karşı' : esc(x.yer)) + '</small></span>' + (eski[x.ad] ? '<button class="ok" data-ad="' + esc(x.ad) + '" disabled>✅ Çağrıldı</button>' : '<button data-ad="' + esc(x.ad) + '">📨 Davet</button>') + '</div>'; }).join('')
++      l.innerHTML = L.length ? L.map(function (x) { var on = x.durum === 'online';
++          var alt = on ? '🎮 Online masada · ' + esc(x.yer) : (x.durum === 'bot' ? '🤖 Bilgisayara karşı · ' + esc(x.yer) : esc(x.yer));
++          var btn = on ? (x.link ? '<button class="git" data-git="' + esc(x.link) + '" data-kim="' + esc(x.ad) + '">🎮 Masasına git</button>' : '') : (eski[x.ad] ? '<button class="ok" data-ad="' + esc(x.ad) + '" disabled>✅ Çağrıldı</button>' : '<button data-ad="' + esc(x.ad) + '">📨 Davet</button>');
++          return '<div class="r">' + avt(x) + '<span class="n">' + esc(x.ad) + '<small>' + alt + '</small></span>' + btn + '</div>'; }).join('')
+         : '<div class="bos">Şu an davet edilebilecek kimse yok. Davet et düğmesiyle WhatsApp\'tan gönderebilirsin.</div>'; }); }
+@@ -881,3 +896,3 @@ window.AO_DAVET = (function () {
+     if (!on) { if (P) { P.remove(); P = null; } pMasa = ''; return; }
+-    pKur(); var anah = m.masa || ('lobi:' + m.oyun); if (pMasa !== anah) { pMasa = anah; pSira = false; pIlk = !m.kapali; pAc(false); pT = Date.now(); pYukle(); } /* yeni online masa: çağrılabilecek biri varsa pencere kendiliğinden açılır, yoksa küçük sekme kalır */
++    pKur(); P.classList.toggle('masa', !!(m.masa && !m.lobi)); var anah = m.masa || ('lobi:' + m.oyun); if (pMasa !== anah) { pMasa = anah; pSira = false; pIlk = !m.kapali; pAc(false); pT = Date.now(); pYukle(); } /* yeni online masa: çağrılabilecek biri varsa pencere kendiliğinden açılır, yoksa küçük sekme kalır */
+     var sira = false; try { sira = !!(window.AO_SIRA && AO_SIRA()); } catch (e) {} if (sira && !pSira && pAcik) pAc(false); pSira = pSira || sira; /* oyun başlayıp sıra gelince kendini toplar */
+@@ -1081,3 +1096,3 @@ window.AO_DAVET = (function () {
+   var durT = 0; function durdur() { if (dur || !olur()) return; dur = true; durT = Date.now(); D.documentElement.classList.add('aoDur'); ACler.forEach(function (c) { try { if (c.state === 'running') c.suspend(); } catch (e) {} }); ek.style.display = 'flex'; }
+-  function devam() { if (!dur) return; dur = false; D.documentElement.classList.remove('aoDur'); ek.style.display = 'none'; ACler.forEach(function (c) { try { c.resume(); } catch (e) {} }); var L = bekleyen; bekleyen = []; L.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
++  function devam() { if (!dur) return; dur = false; D.documentElement.classList.remove('aoDur'); ek.style.display = 'none'; ACler.forEach(function (c) { try { if (c.state !== 'closed') { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {} }); /* kapanmış ses motoru: 'Context is closed' hatası vermesin */ var L = bekleyen; bekleyen = []; L.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
+   function kur() {
+diff --git a/src/fs.txt b/src/fs.txt
+index a2d7782..af8a51d 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -826,3 +826,3 @@ window.AO_DAVET = (function () {
+   function dinle() { clearTimeout(tm); tm = setTimeout(dinle, 5000); if (D.hidden || !LS('tb_name') || navigator.onLine === false) return;
+-    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', masa: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa || ''; } catch (e) { return ''; } })(), ikSon: window.__aoIkSon || 0 }).then(function (r) { if (!r || !r.ok) return; if (r.ikramlar && window.AO_IKRAM) AO_IKRAM.geldi(r.ikramlar); (r.davetler || []).slice(-1).forEach(geldi);
++    post('/api/davetim', { yer: location.pathname, durum: window.AO_DURUM ? AO_DURUM() : '', masa: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa || ''; } catch (e) { return ''; } })(), link: (function () { try { var m = window.AO_MASA && AO_MASA(); return m && m.masa && !m.bot && m.link ? yolOf(m.link) : ''; } catch (e) { return ''; } })(), ikSon: window.__aoIkSon || 0 }).then(function (r) { if (!r || !r.ok) return; if (r.ikramlar && window.AO_IKRAM) AO_IKRAM.geldi(r.ikramlar); (r.davetler || []).slice(-1).forEach(geldi);
+       (r.yanitlar || []).forEach(function (y) { tost(y.kabul ? '✅ ' + y.ad + ' geliyor!' : '🙁 ' + y.ad + ' şimdi gelemiyor.'); }); }); }
+@@ -859,13 +859,21 @@ window.AO_DAVET = (function () {
+   function pKur() { css(); if (P) return; P = D.createElement('div'); P.id = 'aoOnP';
+-    if (!D.getElementById('aoOnCss')) { var st = D.createElement('style'); st.id = 'aoOnCss'; st.textContent = '#aoOnP{position:fixed;z-index:99940;right:0;top:50%;transform:translateY(-50%);}#aoOnP.acik{z-index:99962}html.frot #aoOnP{top:48px;transform:none;max-height:calc(100% - 56px)}html.frot #aoOnP .pn{max-height:calc(100vw - 70px)}html.frot #aoOnP .tab .uz{display:none}#aoOnP{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;align-items:center;max-height:70%}' +
+-      '#aoOnP .tab{writing-mode:vertical-rl;transform:rotate(180deg);background:rgba(20,40,24,.88);color:#c9f7d0;border:1px solid rgba(98,217,110,.6);border-right:0;border-radius:10px 0 0 10px;padding:10px 5px;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap}' +
+-      '#aoOnP .pn{display:none;width:min(230px,58vw);max-height:70vh;overflow:auto;background:#fffaf0;color:#3a2410;border:2px solid #62d96e;border-right:0;border-radius:14px 0 0 14px;box-shadow:-6px 8px 24px rgba(0,0,0,.35);padding:8px 8px 6px;box-sizing:border-box}' +
+-      '#aoOnP.acik .pn{display:block}#aoOnP.acik .tab{display:none}#aoOnP .hd{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:14px;margin-bottom:4px}#aoOnP .hd button{border:0;background:#e9e2d4;border-radius:8px;font-weight:900;padding:3px 10px;cursor:pointer}' +
+-      '#aoOnP .r{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #dfe9df}#aoOnP .r:last-child{border-bottom:0}#aoOnP .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;flex:none}' +
+-      '#aoOnP .n{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}#aoOnP .n small{display:block;font-weight:600;font-size:11px;color:#6b7d6c}' +
+-      '#aoOnP .r button{flex:none;border:0;border-radius:9px;padding:6px 8px;font-weight:900;font-size:12.5px;background:#1f9d55;color:#fff;cursor:pointer}#aoOnP .r button.ok{background:#e4efe5;color:#1f7a43}#aoOnP .bos{font-size:12.5px;color:#6b7d6c;padding:4px 0}';
++    if (!D.getElementById('aoOnCss')) { var st = D.createElement('style'); st.id = 'aoOnCss'; st.textContent =
++      /* Çevrimiçi: altta ortada küçük hap (baş harfler + sayı); dokununca üstünde kart açılır */
++      '#aoOnP{position:fixed;z-index:99940;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;flex-direction:column;align-items:center}#aoOnP.acik{z-index:99962}' +
++      '#aoOnP .tab{display:flex;align-items:center;gap:8px;background:rgba(18,30,20,.92);border:1.5px solid #4ade80;border-radius:30px;padding:5px 14px 5px 6px;color:#dcfce7;font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.45);white-space:nowrap}' +
++      '#aoOnP .stk{display:flex}#aoOnP .stk .av{width:26px;height:26px;font-size:11px;margin-left:-7px;border:2px solid #142016}#aoOnP .stk .av:first-child{margin-left:0}#aoOnP .stk .av i{display:none}' +
++      '#aoOnP .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:15px;position:relative;flex:none;box-shadow:0 2px 5px rgba(0,0,0,.3)}#aoOnP .av i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}#aoOnP .av i.mv{background:#3b82f6}' +
++      '#aoOnP .pn{display:none;order:-1;margin-bottom:8px;width:min(400px,92vw);max-height:min(60vh,360px);overflow:auto;background:linear-gradient(180deg,#fffdf6,#f5ecd9);color:#3a2410;border:2px solid #c99a3e;border-radius:20px;box-shadow:0 16px 36px rgba(0,0,0,.45);padding:10px 14px 8px;box-sizing:border-box}' +
++      '#aoOnP.acik .pn{display:block}#aoOnP .hd{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:15px;margin-bottom:2px}#aoOnP .hd button{border:0;background:#eadfc6;border-radius:10px;font-weight:900;padding:4px 11px;cursor:pointer;color:#3a2410}' +
++      '#aoOnP .r{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid #eadfc6}#aoOnP .l .r:first-child{border-top:0}' +
++      '#aoOnP .n{flex:1;min-width:0;font-weight:800;font-size:15px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2d1d0d}#aoOnP .n small{display:block;font-weight:700;font-size:11.5px;color:#7a6a50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
++      '#aoOnP .r button{flex:none;border:0;border-radius:11px;padding:8px 11px;font-weight:900;font-size:13px;color:#fff;background:linear-gradient(180deg,#34c46e,#1f9d55);box-shadow:0 3px 0 #146c3b;cursor:pointer}#aoOnP .r button.git{background:linear-gradient(180deg,#5b8def,#2f5fd0);box-shadow:0 3px 0 #1e3f91}#aoOnP .r button.ok{background:#e6f4ea;color:#1f7a43;box-shadow:none}' +
++      '#aoOnP .bos{font-size:12.5px;color:#7a6a50;padding:6px 0}html.frot #aoOnP .pn{max-height:calc(100vw - 120px)}' +
++      /* masadayken (oyun sürerken) alttaki ıstakayı/taşları kapatmasın: sol kenarda ortada durur, kart sağına açılır */
++      '#aoOnP.masa{left:calc(6px + env(safe-area-inset-left,0px));bottom:auto;top:50%;transform:translateY(-50%);flex-direction:row;align-items:center}#aoOnP.masa .tab{flex-direction:column;padding:6px 5px;border-radius:18px;gap:4px;font-size:11px}#aoOnP.masa .stk{flex-direction:column}#aoOnP.masa .stk .av{margin:-6px 0 0}#aoOnP.masa .stk .av:first-child{margin:0}#aoOnP.masa .tab .ok{display:none}#aoOnP.masa .pn{order:2;margin:0 0 0 8px;width:min(360px,70vw)}';
+       (D.head || D.documentElement).appendChild(st); }
+-    P.innerHTML = '<div class="tab">🟢<span class="uz"> Çevrimiçi</span></div><div class="pn"><div class="hd"><span>🟢 Çevrimiçi</span><button>›</button></div><div class="l"><div class="bos">Yükleniyor…</div></div></div>';
+-    P.querySelector('.tab').onclick = function () { pAc(true); }; P.querySelector('.hd button').onclick = function () { pAc(false); };
+-    P.addEventListener('click', function (ev) { var a = ev.target.closest('button[data-ad]'); if (!a) { var sr = ev.target.closest('.r'); if (sr) a = sr.querySelector('button[data-ad]'); } if (!a || a.disabled) return; var m = window.AO_MASA && AO_MASA(); if (!m || !m.link) return;
++    P.innerHTML = '<div class="tab"><span class="stk"></span><span class="sy">Çevrimiçi</span><span class="ok"> ▴</span></div><div class="pn"><div class="hd"><span>🟢 Çevrimiçi</span><button>Kapat ▾</button></div><div class="l"><div class="bos">Yükleniyor…</div></div></div>';
++    P.querySelector('.tab').onclick = function () { pAc(!pAcik); }; P.querySelector('.hd button').onclick = function () { pAc(false); };
++    P.addEventListener('click', function (ev) { var g = ev.target.closest('button[data-git]'); if (g) { var mm = null; try { mm = window.AO_MASA && AO_MASA(); } catch (e) {} if (mm && mm.masa && !mm.bot && !confirm('Şu anki masandan kalkıp ' + g.dataset.kim + '\u2019ın masasına gidilsin mi?')) return; location.href = g.dataset.git; return; }
++      var a = ev.target.closest('button[data-ad]'); if (!a) { var sr = ev.target.closest('.r'); if (sr) a = sr.querySelector('button[data-ad]'); } if (!a || a.disabled) return; var m = window.AO_MASA && AO_MASA(); if (!m || !m.link) return;
+       a.disabled = true; a.textContent = '⏳'; post('/api/davet', { kime: a.dataset.ad, yol: yolOf(m.link), oyun: m.oyun || '' }).then(function (r) { if (r && r.ok) { a.textContent = '✅ Çağrıldı'; a.className = 'ok'; } else { a.disabled = false; a.textContent = '📨 Davet'; tost((r && r.error) || 'Gönderilemedi.'); } }); });
+@@ -874,5 +882,12 @@ window.AO_DAVET = (function () {
+   function pYukle() { if (!P) return; post('/api/cevrimici', {}).then(function (r) { if (!P) return; var L = (r && r.liste) || [], l = P.querySelector('.l');
+-      P.querySelector('.tab').innerHTML = '🟢<span class="uz"> Çevrimiçi</span> ' + L.length; if (pIlk) { pIlk = false; if (L.length && !pAcik) { pAcik = true; P.classList.add('acik'); } }
++      var RNK = ['#db2777', '#2563eb', '#d97706', '#059669', '#7c3aed', '#dc2626', '#0891b2', '#65a30d'], renk = function (ad) { var h = 0; for (var q = 0; q < ad.length; q++) h = (h * 31 + ad.charCodeAt(q)) >>> 0; return RNK[h % RNK.length]; };
++      var avt = function (x) { var hf = (x.ad || '?').trim().charAt(0).toLocaleUpperCase('tr'); return '<span class="av" style="background:' + renk(x.ad || '') + '">' + esc(hf) + '<i' + (x.durum === 'online' ? ' class="mv"' : '') + '></i></span>'; };
++      var bos = L.filter(function (x) { return x.durum !== 'online'; });
++      P.querySelector('.stk').innerHTML = L.slice(0, 4).map(avt).join(''); P.querySelector('.sy').textContent = L.length ? L.length + ' çevrimiçi' : 'Çevrimiçi';
++      if (pIlk) { pIlk = false; if (bos.length && !pAcik) { pAcik = true; P.classList.add('acik'); } }
+       var eski = {}; [].slice.call(l.querySelectorAll('button.ok')).forEach(function (b) { eski[b.dataset.ad] = 1; });
+-      l.innerHTML = L.length ? L.map(function (x) { return '<div class="r"><span class="dot"></span><span class="n">' + esc(x.ad) + '<small>' + (x.durum === 'bot' ? '🤖 bilgisayara karşı' : esc(x.yer)) + '</small></span>' + (eski[x.ad] ? '<button class="ok" data-ad="' + esc(x.ad) + '" disabled>✅ Çağrıldı</button>' : '<button data-ad="' + esc(x.ad) + '">📨 Davet</button>') + '</div>'; }).join('')
++      l.innerHTML = L.length ? L.map(function (x) { var on = x.durum === 'online';
++          var alt = on ? '🎮 Online masada · ' + esc(x.yer) : (x.durum === 'bot' ? '🤖 Bilgisayara karşı · ' + esc(x.yer) : esc(x.yer));
++          var btn = on ? (x.link ? '<button class="git" data-git="' + esc(x.link) + '" data-kim="' + esc(x.ad) + '">🎮 Masasına git</button>' : '') : (eski[x.ad] ? '<button class="ok" data-ad="' + esc(x.ad) + '" disabled>✅ Çağrıldı</button>' : '<button data-ad="' + esc(x.ad) + '">📨 Davet</button>');
++          return '<div class="r">' + avt(x) + '<span class="n">' + esc(x.ad) + '<small>' + alt + '</small></span>' + btn + '</div>'; }).join('')
+         : '<div class="bos">Şu an davet edilebilecek kimse yok. Davet et düğmesiyle WhatsApp\'tan gönderebilirsin.</div>'; }); }
+@@ -881,3 +896,3 @@ window.AO_DAVET = (function () {
+     if (!on) { if (P) { P.remove(); P = null; } pMasa = ''; return; }
+-    pKur(); var anah = m.masa || ('lobi:' + m.oyun); if (pMasa !== anah) { pMasa = anah; pSira = false; pIlk = !m.kapali; pAc(false); pT = Date.now(); pYukle(); } /* yeni online masa: çağrılabilecek biri varsa pencere kendiliğinden açılır, yoksa küçük sekme kalır */
++    pKur(); P.classList.toggle('masa', !!(m.masa && !m.lobi)); var anah = m.masa || ('lobi:' + m.oyun); if (pMasa !== anah) { pMasa = anah; pSira = false; pIlk = !m.kapali; pAc(false); pT = Date.now(); pYukle(); } /* yeni online masa: çağrılabilecek biri varsa pencere kendiliğinden açılır, yoksa küçük sekme kalır */
+     var sira = false; try { sira = !!(window.AO_SIRA && AO_SIRA()); } catch (e) {} if (sira && !pSira && pAcik) pAc(false); pSira = pSira || sira; /* oyun başlayıp sıra gelince kendini toplar */
+@@ -1081,3 +1096,3 @@ window.AO_DAVET = (function () {
+   var durT = 0; function durdur() { if (dur || !olur()) return; dur = true; durT = Date.now(); D.documentElement.classList.add('aoDur'); ACler.forEach(function (c) { try { if (c.state === 'running') c.suspend(); } catch (e) {} }); ek.style.display = 'flex'; }
+-  function devam() { if (!dur) return; dur = false; D.documentElement.classList.remove('aoDur'); ek.style.display = 'none'; ACler.forEach(function (c) { try { c.resume(); } catch (e) {} }); var L = bekleyen; bekleyen = []; L.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
++  function devam() { if (!dur) return; dur = false; D.documentElement.classList.remove('aoDur'); ek.style.display = 'none'; ACler.forEach(function (c) { try { if (c.state !== 'closed') { var pr = c.resume(); if (pr && pr.catch) pr.catch(function () {}); } } catch (e) {} }); /* kapanmış ses motoru: 'Context is closed' hatası vermesin */ var L = bekleyen; bekleyen = []; L.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
+   function kur() {
+diff --git a/src/okey3d.js b/src/okey3d.js
+index 4dd7c55..551d3df 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -1381,3 +1381,3 @@ const WOW = (() => {
+   /* ---------- kahvehane ortam sesi: uğultu + çay kaşığı şıngırtısı + uzaktan zar ---------- */
+-  let ORTAM = LG('okw_ortam', true), amb = null, ambT = null;
++  let ORTAM = false, amb = null, ambT = null; /* ortam sesi kaldırıldı (kullanıcı istemedi); kod kapalı duruyor */
+   function ortamBasla() {
+@@ -1400,4 +1400,2 @@ const WOW = (() => {
+   document.addEventListener('visibilitychange', () => { if (document.hidden) ortamDur(); });
+-  document.addEventListener('pointerdown', () => setTimeout(ortamBasla, 60), true);
+-  window.AO_OKORTAM = { acik: () => ORTAM, sec: (v) => { ORTAM = !!v; LP('okw_ortam', ORTAM); if (ORTAM) ortamBasla(); else ortamDur(); } };
+ 
+diff --git a/src/okeyserver.js b/src/okeyserver.js
+index f5a79b9..240574d 100644
+--- a/src/okeyserver.js
++++ b/src/okeyserver.js
+@@ -56,2 +56,3 @@ function evFor(e, seat) { // desteden çekilen taşı yalnızca çeken görür
+ function push(t) {
++  yedekSonra();
+   for (const c of okClients) {
+@@ -435,2 +436,35 @@ function adminList() { return Object.values(tables).map((t) => ({ oyun: 'okey',
+   oyuncular: t.seats.map((x) => (x ? { ad: x.name, bot: !!x.bot, cevrimici: x.bot ? false : online(x.pid), izin: x.bot ? null : ((t.izin || {})[x.pid] || null) } : null)) })); }
+-module.exports = { adminView, adminAct, adminList, api, events, tables };
++/* ---- masa yedeği ve sunucu devri ----
++   Render yeni sürümü açınca trafik yeni sunucuya geçer, eski sunucu 60 sn daha çalışır. Bu yüzden:
++   - açık masalar her değişiklikten 2 sn sonra Upstash'e yazılır (aile-okey-yedek)
++   - eski sunucu devredildiğini anlayınca (server.js lider anahtarı) botlarını durdurur, son hâli yazar, bağlantıları kapatır
++   - yeni sunucu ilk 5 dakika kaydı tekrar tekrar okur; eski sunucudaki daha ileri hâli devralır */
++const UPu = process.env.UPSTASH_REDIS_REST_URL, UPt = process.env.UPSTASH_REDIS_REST_TOKEN, cl = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
++const upOK = () => UPu && UPt && typeof fetch === 'function';
++const upc = (cmd) => fetch(cl(UPu), { method: 'POST', headers: { Authorization: 'Bearer ' + cl(UPt), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json());
++const YK = 'aile-okey-yedek';
++const temizle = (t) => JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) || k === 'dt' || k === 'gone' || (v && typeof v === 'object' && v.constructor && v.constructor.name === 'Timeout') ? undefined : v)));
++function yedekle() { if (!upOK() || (global.AO_DEVIR && global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim)) return Promise.resolve();
++  const keep = {}; for (const [id, t] of Object.entries(tables)) if (t.phase !== 'lobby' && t.seats.some((x) => x && !x.bot)) { try { keep[id] = temizle(t); } catch (e) {} }
++  return upc(['SET', YK, JSON.stringify({ t: Date.now(), tables: keep }), 'EX', '7200']).catch(() => {}); }
++let yT = null; function yedekSonra() { clearTimeout(yT); yT = setTimeout(yedekle, 2000); }
++(global.AO_KAPANIS = global.AO_KAPANIS || []).push(yedekle);
++function durdur(t) { ['botTimer', 'nextTimer', 'diceTO', 'goTimer'].forEach((k) => clearTimeout(t[k])); Object.values(t.dt || {}).forEach((x) => clearTimeout(x)); t.dt = {}; }
++(global.AO_DEVREDENLER = global.AO_DEVREDENLER || []).push(() => { /* eski sunucu: dur, son hâli yaz, bağlantıları kapat (telefonlar yeni sunucuya bağlanır) */
++  clearTimeout(yT); Object.values(tables).forEach(durdur); return yedekle().then(() => { for (const c of okClients) { try { c.res.end(); } catch (e) {} } okClients.clear(); }); });
++function canlandir(t) {
++  t.izin = {}; t.gone = {}; t.emptySince = 0; t.busyUntil = 0;
++  if (t.phase === 'dice') { t.rolls = [null, null, null, null]; scheduleDice(t); }
++  else if (t.phase === 'ready') { t.goTimer = setTimeout(() => { if (t.phase === 'ready') deal(t); }, 10000); }
++  else if (t.phase === 'play') { t.turnAt = Date.now(); schedule(t); }
++  else if (t.phase === 'over' && !(t.lastEnd && t.lastEnd.mac)) { t.nextTimer = setTimeout(() => nextHand(t), 25000); }
++}
++const BOOT = Date.now();
++function geriAl() { if (global.AO_DEVIR && global.AO_DEVIR.oldu) return Promise.resolve(); /* devreden eski sunucu geri almaz */ if (!upOK()) return Promise.resolve(); return upc(['GET', YK]).then((r) => { try { const d = JSON.parse(r.result || 'null'); if (!d || Date.now() - d.t > 60 * 60e3) return;
++  for (const [id, t] of Object.entries(d.tables || {})) { const yer = tables[id]; if (yer && (yer.seq || 0) >= (t.seq || 0)) continue; /* buradaki daha ileride ya da aynı */
++    if (yer) durdur(yer); tables[id] = t; try { canlandir(t); } catch (e) {} push(t); } } catch (e) {} }).catch(() => {}); }
++const hazir = geriAl();
++const gTik = setInterval(() => { if (Date.now() - BOOT > 300e3) { clearInterval(gTik); return; } geriAl(); }, 3000); gTik.unref && gTik.unref();
++/* ilk dakikalarda bilinmeyen masa sorulursa hemen "yok" deme: eski sunucunun son yazımını birkaç saniye bekle */
++async function bekle(id) { if (!id || tables[id] || Date.now() - BOOT > 300e3) return; for (let i = 0; i < 8 && !tables[id]; i++) { await geriAl(); if (!tables[id]) await new Promise((r) => setTimeout(r, 1000)); } }
++module.exports = { adminView, adminAct, adminList, api, events, tables, hazir, bekle };
+diff --git a/src/pistiserver.js b/src/pistiserver.js
+index 2fab7c2..2231768 100644
+--- a/src/pistiserver.js
++++ b/src/pistiserver.js
+@@ -263,6 +263,9 @@ function upc(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authori
+ let pT = null, loaded = !useUp();
+-function persist() { if (!loaded || YEREL) return; clearTimeout(pT); pT = setTimeout(() => {
++function kaydetSimdi() { if (global.AO_DEVIR && global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim) return Promise.resolve(); /* devredilen eski sunucu yeni sunucunun kaydını ezmesin */
+   const keep = {}; for (const [id, t] of Object.entries(tables)) if (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back)) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) ? undefined : v)));
+-  if (useUp()) upc(['SET', 'aile-pisti', JSON.stringify(keep)]).catch(() => {});
+-}, 5000); }
++  return useUp() ? upc(['SET', 'aile-pisti', JSON.stringify(keep)]).catch(() => {}) : Promise.resolve();
++}
++function persist() { if (!loaded || YEREL) return; clearTimeout(pT); pT = setTimeout(kaydetSimdi, 5000); }
++(global.AO_KAPANIS = global.AO_KAPANIS || []).push(() => (loaded ? kaydetSimdi() : Promise.resolve()));
++(global.AO_DEVREDENLER = global.AO_DEVREDENLER || []).push(() => { clearTimeout(pT); Object.values(tables).forEach((t) => { clearTimeout(t.botTimer); clearTimeout(t.nextTO); clearTimeout(t.takeTO); }); return (loaded ? kaydetSimdi() : Promise.resolve()).then(() => { for (const c of psClients) { try { c.res.end(); } catch (e) {} } psClients.clear(); }); }); /* eski sunucu: dur, yaz, bağlantıları kapat */ /* yayın/yeniden başlatmada son durum hemen yazılsın */
+ function revive(t) { // yeniden açılışta: yarım kalan alma işi tamamlanır, sıra kaldığı yerden
+@@ -273,5 +276,14 @@ function revive(t) { // yeniden açılışta: yarım kalan alma işi tamamlanır
+ }
+-if (useUp()) upc(['GET', 'aile-pisti']).then((r) => {
++const hazir = !useUp() ? Promise.resolve() : upc(['GET', 'aile-pisti']).then((r) => {
+   try { const d = JSON.parse(r.result || '{}'); for (const [id, t] of Object.entries(d)) { if (tables[id] || Date.now() - (t.touched || 0) > 48 * 3600e3) continue; tables[id] = t; revive(t); } } catch (e) {}
+ }).catch(() => {}).then(() => { loaded = true; });
+-module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule, finishTake, revive } };
++if (!useUp()) loaded = true;
++
++/* Render yeni sürümü eskisi kapanmadan açabilir: ilk 5 dakika kayıt tekrar okunur; eski sunucunun son hâli daha ilerideyse devralınır */
++const BOOT = Date.now();
++function geriAl() { if (global.AO_DEVIR && global.AO_DEVIR.oldu) return Promise.resolve(); /* devreden eski sunucu geri almaz */ if (!useUp()) return Promise.resolve(); return upc(['GET', 'aile-pisti']).then((r) => { try { const d = JSON.parse(r.result || '{}');
++  for (const [id, t] of Object.entries(d)) { const yer = tables[id]; if (Date.now() - (t.touched || 0) > 48 * 3600e3) continue; if (yer && (yer.seq || 0) >= (t.seq || 0)) continue;
++    if (yer) { clearTimeout(yer.botTimer); clearTimeout(yer.nextTO); clearTimeout(yer.takeTO); } tables[id] = t; try { revive(t); push(t); } catch (e) {} } } catch (e) {} }).catch(() => {}); }
++const gTik = setInterval(() => { if (Date.now() - BOOT > 300e3) { clearInterval(gTik); return; } geriAl(); }, 3000); gTik.unref && gTik.unref();
++async function bekle(id) { if (!id || tables[id] || Date.now() - BOOT > 300e3) return; for (let i = 0; i < 8 && !tables[id]; i++) { await geriAl(); if (!tables[id]) await new Promise((r) => setTimeout(r, 1000)); } }
++module.exports = { bekle, hazir, adminView, adminAct, adminList, api, events, tables, _t: { doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule, finishTake, revive } };
+diff --git a/src/server.js b/src/server.js
+index 4236274..d10ab40 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -139,2 +139,37 @@ try {
+ if (S.adminPid === undefined) S.adminPid = null;
++/* ---- tavla ve tombala yedeği + sunucu devri ----
++   Render yeni sürümü açınca trafik yeniye geçer, eski sunucu 60 sn daha çalışır (Render'da dosya yeni sürümde silinir).
++   Tavla/tombala durumu her değişiklikten 3 sn sonra Upstash'e yazılır; yeni sunucu 'lider' olur, eski sunucu bunu görünce
++   bütün oyunlarda botları durdurur, son hâli yazar, bağlantıları kapatır; yeni sunucu ilk 5 dk kaydı tekrar okuyup devralır. */
++const SYK = 'aile-durum-yedek', LK = 'aile-lider', sUP = process.env.UPSTASH_REDIS_REST_URL, sUT = process.env.UPSTASH_REDIS_REST_TOKEN, sCl = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
++const sUpc = (cmd) => fetch(sCl(sUP), { method: 'POST', headers: { Authorization: 'Bearer ' + sCl(sUT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json());
++const sOk = () => sUP && sUT && typeof fetch === 'function';
++global.AO_DEVIR = global.AO_DEVIR || { oldu: false, sonYazim: false };
++function sYaz() { if (!sOk() || (global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim)) return Promise.resolve(); let j; try { j = JSON.stringify({ t: Date.now(), S }); } catch (e) { return Promise.resolve(); } return sUpc(['SET', SYK, j, 'EX', '7200']).catch(() => {}); }
++let sYT = null; function sYazSonra() { clearTimeout(sYT); sYT = setTimeout(sYaz, 3000); }
++(global.AO_KAPANIS = global.AO_KAPANIS || []).push(sYaz);
++function tvImza(t) { try { return JSON.stringify([t.pos, t.turn, t.phase, t.dice, t.rolled, t.score, t.opening, t.winner]); } catch (e) { return ''; } }
++function tvSay() { for (const t of Object.values(S.tavla || {})) { const im = tvImza(t); if (im !== t._im) { t._im = im; t.v = (t.v || 0) + 1; } } } /* masa sürümü: devirde daha ileri olanı seçmek için */
++function tvCanlandir(t) { try { t.touched = Date.now(); t.bosSince = 0; if (t.readyAt) t.readyAt = Date.now() + 1500;
++  if (t.phase === 'opening') tOpenBot(t); else if (t.phase === 'roll' || t.phase === 'move') tBot(t); else if (t.phase === 'done') tLater(t, 1500, () => tNext(t)); } catch (e) {} }
++const S_BOOT = Date.now(); let sIlk = true;
++function sGeriAl() { if (!sOk() || global.AO_DEVIR.oldu) return Promise.resolve(); return sUpc(['GET', SYK]).then((r) => { try { const d = JSON.parse(r.result || 'null'); if (!d || !d.S || Date.now() - d.t > 60 * 60e3) return;
++    S.tavla = S.tavla || {}; let deg = false;
++    for (const [id, t] of Object.entries(d.S.tavla || {})) { const yer = S.tavla[id]; if (yer && (yer.v || 0) >= (t.v || 0)) continue; if (yer) clearTimeout(tTimers[id]); S.tavla[id] = t; tvCanlandir(t); deg = true; }
++    if (sIlk && !Object.keys(S.players || {}).length && d.S.players && d.S.drawn) { ['gameId', 'drawn', 'winners', 'players', 'adminPid'].forEach((k) => { if (d.S[k] !== undefined) S[k] = d.S[k]; }); deg = true; }
++    sIlk = false; if (deg) setTimeout(() => { try { broadcastTavla(); broadcast(); } catch (e) {} }, 0); } catch (e) {} }).catch(() => {}); }
++const sHazir = new Promise((r) => setTimeout(r, 0)).then(sGeriAl); /* tTimers vb. tanımlansın diye bir tur sonra */
++const sTik = setInterval(() => { if (Date.now() - S_BOOT > 300e3) { clearInterval(sTik); return; } sGeriAl(); }, 3000); sTik.unref && sTik.unref();
++async function tvBekle(id) { if (!id || (S.tavla || {})[id] || Date.now() - S_BOOT > 300e3) return; for (let i = 0; i < 8 && !(S.tavla || {})[id]; i++) { await sGeriAl(); if (!(S.tavla || {})[id]) await new Promise((r) => setTimeout(r, 1000)); } }
++/* lider: en son açılan sunucu. Eski sunucu yeni lideri görünce devreder. */
++const BENIM = crypto.randomBytes(6).toString('hex');
++function devret() { if (global.AO_DEVIR.oldu) return; global.AO_DEVIR.oldu = true; global.AO_DEVIR.sonYazim = true; console.log('[devir] yeni sunucu açıldı: masalar devrediliyor');
++  clearTimeout(sYT); try { Object.keys(tTimers).forEach((k) => clearTimeout(tTimers[k])); } catch (e) {}
++  const isler = [sYaz()].concat((global.AO_DEVREDENLER || []).map((f) => { try { return Promise.resolve(f()); } catch (e) { return Promise.resolve(); } }));
++  Promise.race([Promise.all(isler), new Promise((r) => setTimeout(r, 8000))]).then(() => { global.AO_DEVIR.sonYazim = false; for (const c of clients) { try { c.res.end(); } catch (e) {} } clients.clear(); }); }
++if (sOk()) { const ben = JSON.stringify({ id: BENIM, t: S_BOOT });
++  sUpc(['SET', LK, ben]).catch(() => {});
++  const lT = setInterval(() => { if (global.AO_DEVIR.oldu) { clearInterval(lT); return; } sUpc(['GET', LK]).then((r) => { let d = null; try { d = JSON.parse(r.result || 'null'); } catch (e) {} if (!d || d.id === BENIM) return;
++    if ((d.t || 0) < S_BOOT) { sUpc(['SET', LK, ben]).catch(() => {}); return; } /* daha eski biri yazmış: lider benim */
++    devret(); }).catch(() => {}); }, 3000); lT.unref && lT.unref(); }
+ // İnternet tüneli (Cloudflare) üzerinden gelen istek: bilgisayardan gelmiş gibi görünür ama yerel DEĞİLDİR
+@@ -299,3 +334,3 @@ function tavlaState() {
+ }
+-function broadcastTavla() { save(); const st = tavlaState(); for (const c of clients) send(c, 'tavla', st); }
++function broadcastTavla() { save(); tvSay(); sYazSonra(); const st = tavlaState(); for (const c of clients) send(c, 'tavla', st); }
+ const recent = [];
+@@ -492,2 +527,3 @@ const server = http.createServer(async (req, res) => {
+     }
++    if (req.method === 'GET' && /^\/(okey|batak|pisti|yedili)\/events$/.test(p)) { await Promise.all([OK.hazir, BK.hazir, PS.hazir, YD.hazir]); const tid = url.searchParams.get('table'); if (tid) await ({ okey: OK, batak: BK, pisti: PS, yedili: YD })[p.split('/')[1]].bekle(tid); } /* yeniden açılışta masalar geri kurulmadan 'masa yok' denmesin */
+     if (req.method === 'GET' && p === '/okey/events') return OK.events(req, res, url);
+@@ -526,2 +562,3 @@ const server = http.createServer(async (req, res) => {
+     if (req.method === 'GET' && p === '/call.js') return sendC(req, res, JS, CALLJS);
++    if (req.method === 'GET' && p === '/events') await sHazir; /* tavla/tombala yedeği geri kurulmadan bağlanan eski durumu görmesin */
+     if (req.method === 'GET' && p === '/events') {
+@@ -592,3 +629,3 @@ const server = http.createServer(async (req, res) => {
+     // ---- Tavla ----
+-    if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
++    if (p.startsWith('/api/tavla/')) { await sHazir; await tvBekle(b.id); return tavlaApi(p.slice(11), b, res); }
+     if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg)); }
+@@ -602,3 +639,3 @@ const server = http.createServer(async (req, res) => {
+       if (p === '/api/ikram') return json(res, 200, ADM.ikramEt(b.ad, b.masa, b.kime, b.tur));
+-      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad), b.masa ? { ikramlar: ADM.ikramlar(b.masa, b.ikSon) } : {})); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
++      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa, b.link); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad), b.masa ? { ikramlar: ADM.ikramlar(b.masa, b.ikSon) } : {})); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
+       return json(res, 200, ADM.davetYanit(b.ad, b.id, b.kabul)); }
+@@ -705,2 +742,4 @@ const server = http.createServer(async (req, res) => {
+     }
++    if (/^\/api\/(okey|batak|pisti|yedili)\//.test(p)) await Promise.all([OK.hazir, BK.hazir, PS.hazir, YD.hazir]);
++    if (b && b.id) { if (p.startsWith('/api/okey/')) await OK.bekle(b.id); else if (p.startsWith('/api/batak/')) await BK.bekle(b.id); else if (p.startsWith('/api/pisti/')) await PS.bekle(b.id); else if (p.startsWith('/api/yedili/')) await YD.bekle(b.id); } /* yeni sunucu: eski sunucunun son yazımını bekle */
+     if (p.startsWith('/api/okey/')) return OK.api(p.slice(10), b, res, json);
+diff --git a/src/yediliserver.js b/src/yediliserver.js
+index f7ee478..b83b633 100644
+--- a/src/yediliserver.js
++++ b/src/yediliserver.js
+@@ -271,10 +271,22 @@ function upc(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authori
+ let pT = null, loaded = !useUp();
+-function persist() { if (!loaded || YEREL) return; clearTimeout(pT); pT = setTimeout(() => {
++function kaydetSimdi() { if (global.AO_DEVIR && global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim) return Promise.resolve(); /* devredilen eski sunucu yeni sunucunun kaydını ezmesin */
+   const keep = {}; for (const [id, t] of Object.entries(tables)) if (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back)) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) ? undefined : v)));
+-  if (useUp()) upc(['SET', 'aile-yedili', JSON.stringify(keep)]).catch(() => {});
+-}, 5000); }
++  return useUp() ? upc(['SET', 'aile-yedili', JSON.stringify(keep)]).catch(() => {}) : Promise.resolve();
++}
++function persist() { if (!loaded || YEREL) return; clearTimeout(pT); pT = setTimeout(kaydetSimdi, 5000); }
++(global.AO_KAPANIS = global.AO_KAPANIS || []).push(() => (loaded ? kaydetSimdi() : Promise.resolve()));
++(global.AO_DEVREDENLER = global.AO_DEVREDENLER || []).push(() => { clearTimeout(pT); Object.values(tables).forEach((t) => { clearTimeout(t.botTimer); clearTimeout(t.nextTO); }); return (loaded ? kaydetSimdi() : Promise.resolve()).then(() => { for (const c of ydClients) { try { c.res.end(); } catch (e) {} } ydClients.clear(); }); }); /* eski sunucu: dur, yaz, bağlantıları kapat */ /* yayın/yeniden başlatmada son durum hemen yazılsın */
+ function revive(t) { t.izin = {}; if (t.phase === 'end') t.nextTO = setTimeout(() => nextRound(t), 25000); if (t.turnAt) t.turnAt = Date.now(); schedule(t); }
+-if (useUp()) upc(['GET', 'aile-yedili']).then((r) => {
++const hazir = !useUp() ? Promise.resolve() : upc(['GET', 'aile-yedili']).then((r) => {
+   try { const d = JSON.parse(r.result || '{}'); for (const [id, t] of Object.entries(d)) { if (tables[id] || Date.now() - (t.touched || 0) > 48 * 3600e3) continue; tables[id] = t; revive(t); } } catch (e) {}
+ }).catch(() => {}).then(() => { loaded = true; });
+-module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doPlay, doDraw, doPass, botStep, startGame, fillBots, nextRound, endRound, schedule, revive } };
++if (!useUp()) loaded = true;
++
++/* Render yeni sürümü eskisi kapanmadan açabilir: ilk 5 dakika kayıt tekrar okunur; eski sunucunun son hâli daha ilerideyse devralınır */
++const BOOT = Date.now();
++function geriAl() { if (global.AO_DEVIR && global.AO_DEVIR.oldu) return Promise.resolve(); /* devreden eski sunucu geri almaz */ if (!useUp()) return Promise.resolve(); return upc(['GET', 'aile-yedili']).then((r) => { try { const d = JSON.parse(r.result || '{}');
++  for (const [id, t] of Object.entries(d)) { const yer = tables[id]; if (Date.now() - (t.touched || 0) > 48 * 3600e3) continue; if (yer && (yer.seq || 0) >= (t.seq || 0)) continue;
++    if (yer) { clearTimeout(yer.botTimer); clearTimeout(yer.nextTO); } tables[id] = t; try { revive(t); push(t); } catch (e) {} } } catch (e) {} }).catch(() => {}); }
++const gTik = setInterval(() => { if (Date.now() - BOOT > 300e3) { clearInterval(gTik); return; } geriAl(); }, 3000); gTik.unref && gTik.unref();
++async function bekle(id) { if (!id || tables[id] || Date.now() - BOOT > 300e3) return; for (let i = 0; i < 8 && !tables[id]; i++) { await geriAl(); if (!tables[id]) await new Promise((r) => setTimeout(r, 1000)); } }
++module.exports = { bekle, hazir, adminView, adminAct, adminList, api, events, tables, _t: { doPlay, doDraw, doPass, botStep, startGame, fillBots, nextRound, endRound, schedule, revive } };
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 38f9a68..a019f68 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -199,7 +199,7 @@ function render(r){
+   /* günlük girişler */
+-  var GN=r.gunluk||{gunler:[],veri:{}}, gg=$('gnG'), gsec=gg.value||bugunG, gL=GN.gunler.slice(); if(gL.indexOf(bugunG)<0) gL.unshift(bugunG);
+-  gg.innerHTML=gL.map(function(g){ var V0=GN.veri[g]||{}, n=Object.keys(V0).length; if (g===bugunG) (r.isimler||[]).forEach(function(x){ if (x.son && gOf(x.son)===bugunG && !Object.keys(V0).some(function(k){ return V0[k].ad.toLocaleLowerCase('tr')===x.ad.toLocaleLowerCase('tr'); })) n++; }); return '<option value="'+g+'"'+(g===gsec?' selected':'')+'>'+gAd(g)+' ('+n+' kişi)</option>'; }).join('');
++  var GNL=r.gunluk||{gunler:[],veri:{}}, gg=$('gnG'), gsec=gg.value||bugunG, gL=GNL.gunler.slice(); if(gL.indexOf(bugunG)<0) gL.unshift(bugunG);
++  gg.innerHTML=gL.map(function(g){ var V0=GNL.veri[g]||{}, n=Object.keys(V0).length; if (g===bugunG) (r.isimler||[]).forEach(function(x){ if (x.son && gOf(x.son)===bugunG && !Object.keys(V0).some(function(k){ return V0[k].ad.toLocaleLowerCase('tr')===x.ad.toLocaleLowerCase('tr'); })) n++; }); return '<option value="'+g+'"'+(g===gsec?' selected':'')+'>'+gAd(g)+' ('+n+' kişi)</option>'; }).join('');
+   var sure=function(sn){ sn=sn||0; var h=Math.floor(sn/3600), m=Math.round(sn%3600/60); return h?h+' sa '+m+' dk':(m?m+' dk':(sn?'<1 dk':'—')); };
+   var saat=function(t){ t=+t; if(!isFinite(t)||t<=0) return '—'; try{ return new Date(t+3*3600e3).toISOString().slice(11,16); }catch(e){ return '—'; } };
+-  var gnCiz=function(){ var V=GN.veri[gg.value]||{}, L=Object.keys(V).map(function(k){ return V[k]; }), so=$('gnS').value;
++  var gnCiz=function(){ var V=GNL.veri[gg.value]||{}, L=Object.keys(V).map(function(k){ return V[k]; }), so=$('gnS').value;
+     L.sort(function(a,b){ return so==='ad'?a.ad.localeCompare(b.ad,'tr'):so==='son'?b.son-a.son:b.sn-a.sn; });
