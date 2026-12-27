@@ -25,10 +25,12 @@ function add(e, kaynak) {
   if (o && x.t - o.t < 60e3) { o.say = (o.say || 1) + 1; return; }
   son[anahtar] = x; if (Object.keys(son).length > 300) son = {};
   L.push(x); if (L.length > 500) L.shift();
-  if (AL && ONEMLI[x.tur]) { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
+  if (AL && ONEMLI[x.tur] && gercek(x)) { bekleyen++; if (x.t - bildT > 120e3) { bildT = x.t; AL.add('hata', '🐞 ' + ONEMLI[x.tur] + ' · ' + (OAD[x.oyun] || x.oyun || '') + (x.ad ? ' · ' + x.ad : '') + (bekleyen > 1 ? ' (+' + (bekleyen - 1) + ' hata daha)' : '') + ' — Panel › Hatalar'); bekleyen = 0; } }
   if (can) up(['LPUSH', KEY, JSON.stringify(x)]).then(() => up(['LTRIM', KEY, '0', '499'])).then(() => up(['EXPIRE', KEY, String(7 * 864e2)])).catch(() => {});
 }
-const gercek = (x) => x && x.tur !== 'basladi' && x.tur !== 'masa_silindi' && !(x.tur === 'kapandi' && x.t < 1798305600000) && !(x.tur === 'sunucu' && /durum 403/.test(x.not || '') ) && !(x.tur === 'sunucu' && /başka bir (cihaza|oyuncuya) ait|şu anda başka/.test(x.mesaj));
+/* yalnız gerçek hatalar: oyun/sunucu kodu hatası, çökme, yüksek bellek, görünürken kapanan sayfa, grafik kaybı.
+   Gizlenenler: yayın/Render yeniden başlatmaları, ondan kapanan masalara dönememe, iPhone'un arka plandaki sayfayı kapatması, beklenen 403/404 cevapları */
+const gercek = (x) => x && x.tur !== 'basladi' && x.tur !== 'masa_silindi' && x.tur !== 'yeniden' && x.tur !== 'masa_yok' && !(x.tur === 'kapandi' && /arka planda/.test(JSON.stringify(x))) && !(x.tur === 'kapandi' && x.t < 1798305600000) && !(x.tur === 'sunucu' && /durum 403/.test(x.not || '') ) && !(x.tur === 'sunucu' && /durum 404/.test(x.not || '') && /\/api\/\w+\/status/.test(JSON.stringify(x))) /* 'yarım oyun var mı' kontrolünde masa yoksa hata değil */ && !(x.tur === 'sunucu' && /başka bir (cihaza|oyuncuya) ait|şu anda başka/.test(x.mesaj));
 async function list() {
   if (can) { try { const r = await up(['LRANGE', KEY, '0', '499']); if (r && Array.isArray(r.result)) return r.result.map((s) => { try { return JSON.parse(s); } catch (e) { return null; } }).filter(gercek).reverse(); } catch (e) {} }
   return L.filter(gercek);
