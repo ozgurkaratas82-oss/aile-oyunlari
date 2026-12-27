@@ -637,8 +637,8 @@ function uzakDuzen() {
       const m = d[i]; if (!m || busy.has(m) || !m.userData.ts || m.userData.ts < DISC_SCALE - 0.01) continue;
       m.userData.ts = sc; if (m.userData.dj == null) m.userData.dj = (Math.random() - .5) * .25;
       let a = 0, y = TD * sc / 2 + Math.min(i, 4) * tk, z = base.z;
-      if (i === n - 1 && n > 1) { const h = TD * sc / 2 + Math.min(n - 2, 4) * tk + TD * sc / 2; a = Math.min(0.5, Math.asin(Math.min(0.9, h / (L * 0.75))));
-        y = sc * (TH / 2 * Math.sin(a) + TD / 2 * Math.cos(a)); z = base.z + L * 0.75 * Math.cos(a) - L / 2 * Math.cos(a) + 0.002; }
+      if (i === n - 1 && n > 1) { /* en son atılan: yığının üstünde, ön kenarı yığına basarak hafif öne eğik durur (içine gömülmez, yığın büyüse de sayı tam görünür) */
+        a = 0.32; const ust = TD * sc / 2 + Math.min(n - 2, 4) * tk + TD * sc / 2; y = ust + sc * (TD / 2 * Math.cos(a) + TH / 2 * Math.sin(a)) + 0.002; z = base.z + 0.01; }
       _up.set(base.x, y, z); m.position.lerp(_up, 0.25);
       _uq.setFromEuler(_ue.set(-Math.PI / 2 + a, 0, m.userData.dj, 'YXZ')); m.quaternion.slerp(_uq, 0.25);
     }
