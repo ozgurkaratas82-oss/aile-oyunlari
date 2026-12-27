@@ -76,7 +76,8 @@ textarea{width:100%;min-height:60px}
       <div class="meta">Düzeltme, oyuncunun telefonundaki eski yedekle geri alınamaz.</div></div>
     <div class="card" id="s-tombala"><h2>🎱 Tombala</h2><div id="tomb"></div></div>
     <div class="card" id="s-isim"><h2>🏷️ Kayıtlı isimler</h2><div class="meta"><svg width="15" height="15" viewBox="0 0 48 48" style="vertical-align:-2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Google ile giriş yapanlar · 🏷️ diğer korunan isimler. Gerekirse ismi serbest bırakabilirsin; puanları silinmez.</div><div id="names2"></div></div>
-    <div class="card" id="s-gecmis"><h2>📜 İşlem geçmişi</h2><div id="log"></div></div>
+    <div class="card" id="s-gecmis"><h2 id="logH" style="cursor:pointer;user-select:none">📜 İşlem geçmişi <span id="logOk" style="float:right;font-size:14px">▸ Aç</span></h2><div id="logIc" style="display:none"><div class="row"><select id="logG" style="flex:1"></select></div><div id="log"></div></div></div>
+    <div class="card" id="s-gunluk"><h2>📅 Günlük girişler</h2><div class="meta">Kim hangi gün ne kadar oyunda kaldı (son 30 gün). Süre, oyuncu sayfa açıkken sayılır.</div><div class="row"><select id="gnG" style="flex:1"></select><select id="gnS"><option value="sure">Süreye göre</option><option value="ad">İsme göre</option><option value="son">Son girişe göre</option></select></div><div id="gnOz" class="meta" style="margin:6px 0"></div><div id="gnL"></div></div>
     <div class="card" id="s-hata"><h2>🐞 Hata kaydı</h2><div class="meta">Oyunlarda çıkan hatalar, oyundan atılmalar ve sunucunun yeniden başlamaları burada toplanır (son 7 gün, en yeni üstte). Oyuncu hiçbir şey görmez.</div>
       <div class="row"><select id="hF"><option value="">Hepsi</option><option value="onemli">Sadece önemli</option><option value="masa_yok">🚪 Oyundan atılmalar</option><option value="kod">💥 Oyun hataları</option><option value="kapandi">📴 Kapanan sayfalar</option><option value="sunucu">🖥️ Sunucu</option></select><button class="btn" id="hYen">🔄 Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="hDurum"></span></div>
       <div id="hatalar"><div class="empty">Yükleniyor…</div></div></div>
@@ -119,7 +120,7 @@ function load(first){ api('/api/yonetim').then(function(r){ $('go').disabled=fal
 function render(r){
   var M=r.mesajlar||[], yeni=M.filter(function(m){ return m.durum==='yeni'; }).length, ON=r.cevrimici||[], T=r.masalar||[];
   /* sekmeler: ilk açılışta en çok lazım olan — kim çevrimiçi, hangi masada */
-  var SEK=[['ana','👥 Oyuncular ve Masalar <b class="say">'+ON.length+' · '+T.length+'</b>',['s-cevrim','s-masa']],['bil','📩 Bildirimler'+(yeni?' <b>'+yeni+'</b>':''),['s-mesaj']],['duy','📢 Duyuru',['s-duyuru']],['hata','🐞 Hatalar'+(hataYeni(r)?' <b>'+hataYeni(r)+'</b>':''),['s-hata']],['dig','⚙️ Diğer',['s-engel','s-puan','s-tombala','s-isim','s-gecmis','s-stat']]];
+  var SEK=[['ana','👥 Oyuncular ve Masalar <b class="say">'+ON.length+' · '+T.length+'</b>',['s-cevrim','s-masa']],['bil','📩 Bildirimler'+(yeni?' <b>'+yeni+'</b>':''),['s-mesaj']],['duy','📢 Duyuru',['s-duyuru']],['hata','🐞 Hatalar'+(hataYeni(r)?' <b>'+hataYeni(r)+'</b>':''),['s-hata']],['gun','📅 Günlük',['s-gunluk']],['dig','⚙️ Diğer',['s-engel','s-puan','s-tombala','s-isim','s-gecmis','s-stat']]];
   var akt=(function(){ try{ return sessionStorage.getItem('yon_sek')||'ana'; }catch(e){ return 'ana'; } })();
   $('nav').innerHTML=SEK.map(function(x){ return '<a href="#" data-s="'+x[0]+'" class="'+(x[0]===akt?'on':'')+'">'+x[1]+'</a>'; }).join('');
   SEK.forEach(function(x){ x[2].forEach(function(id){ var c=$(id); if(c) c.style.display=x[0]===akt?'':'none'; }); });
@@ -184,7 +185,26 @@ function render(r){
   N.forEach(function(n){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm">'+(n.g?'<svg width="15" height="15" viewBox="0 0 48 48" style="vertical-align:-2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>':'🏷️')+' '+esc(n.ad)+' <small class="meta">· '+n.cihaz+' cihaz'+(n.g?' · Google':'')+(n.uyg?' · uygulama':'')+(n.kod?' · kodlu':'')+'</small></span><button class="btn">Serbest bırak</button>';
     d.querySelector('button').onclick=function(){ if(confirm('“'+n.ad+'” ismi serbest bırakılsın mı? İlk giren cihaz yeniden sahiplenir. Puanları silinmez.')) islem({islem:'isim-birak',ad:n.ad}).then(done); }; $('names2').appendChild(d); });
   // --- geçmiş
-  var G=r.gecmis||[]; $('log').innerHTML=G.length?G.slice(0,60).map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:600">'+esc(x.metin)+'</span><span class="meta">'+dt(x.t)+'</span></div>'; }).join(''):'<div class="empty">Henüz işlem yok.</div>';
+  /* işlem geçmişi: başlığa dokununca açılır/kapanır, seçilen günün işlemleri görünür */
+  var G=r.gecmis||[], gOf=function(t){ return new Date(t+3*3600e3).toISOString().slice(0,10); }, bugunG=gOf(Date.now()), dunG=gOf(Date.now()-864e5);
+  var gAd=function(g){ return g===bugunG?'Bugün':g===dunG?'Dün':g.split('-').reverse().join('.'); };
+  var lg=$('logG'), lsec=lg.value||bugunG, gunL=[]; G.forEach(function(x){ var g=gOf(x.t); if(gunL.indexOf(g)<0) gunL.push(g); }); if(gunL.indexOf(bugunG)<0) gunL.unshift(bugunG);
+  lg.innerHTML=gunL.map(function(g){ var n=G.filter(function(x){ return gOf(x.t)===g; }).length; return '<option value="'+g+'"'+(g===lsec?' selected':'')+'>'+gAd(g)+' ('+n+' işlem)</option>'; }).join('');
+  var logCiz=function(){ var g=lg.value, L=G.filter(function(x){ return gOf(x.t)===g; }); $('log').innerHTML=L.length?L.map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:600">'+esc(x.metin)+'</span><span class="meta">'+new Date(x.t+3*3600e3).toISOString().slice(11,16)+'</span></div>'; }).join(''):'<div class="empty">Bu gün işlem yok.</div>'; };
+  lg.onchange=logCiz; logCiz();
+  var logAc=function(ac){ $('logIc').style.display=ac?'':'none'; $('logOk').textContent=ac?'▾ Kapat':'▸ Aç'; try{ sessionStorage.setItem('yon_log',ac?'1':''); }catch(e){} };
+  logAc((function(){ try{ return sessionStorage.getItem('yon_log')==='1'; }catch(e){ return false; } })()); $('logH').onclick=function(){ logAc($('logIc').style.display==='none'); };
+  /* günlük girişler */
+  var GN=r.gunluk||{gunler:[],veri:{}}, gg=$('gnG'), gsec=gg.value||bugunG, gL=GN.gunler.slice(); if(gL.indexOf(bugunG)<0) gL.unshift(bugunG);
+  gg.innerHTML=gL.map(function(g){ var n=Object.keys(GN.veri[g]||{}).length; return '<option value="'+g+'"'+(g===gsec?' selected':'')+'>'+gAd(g)+' ('+n+' kişi)</option>'; }).join('');
+  var sure=function(sn){ sn=sn||0; var h=Math.floor(sn/3600), m=Math.round(sn%3600/60); return h?h+' sa '+m+' dk':(m?m+' dk':(sn?'<1 dk':'—')); };
+  var saat=function(t){ return new Date(t+3*3600e3).toISOString().slice(11,16); };
+  var gnCiz=function(){ var V=GN.veri[gg.value]||{}, L=Object.keys(V).map(function(k){ return V[k]; }), so=$('gnS').value;
+    L.sort(function(a,b){ return so==='ad'?a.ad.localeCompare(b.ad,'tr'):so==='son'?b.son-a.son:b.sn-a.sn; });
+    var top=L.reduce(function(a,x){ return a+(x.sn||0); },0); $('gnOz').innerHTML='<b>'+L.length+'</b> kişi · toplam <b>'+sure(top)+'</b>';
+    $('gnL').innerHTML=L.length?L.map(function(x){ var oy=Object.keys(x.oyun||{}).map(function(o){ return [o,x.oyun[o]]; }).filter(function(o){ return o[1]>=30; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,4).map(function(o){ return esc(o[0])+' '+sure(o[1]); }).join(' · ');
+      return '<div class="seat" style="flex-wrap:wrap"><span class="nm" style="font-weight:700">'+esc(x.ad)+'</span><span style="font-weight:800;color:#c98d22">'+sure(x.sn)+'</span><span class="meta" style="flex-basis:100%">🕐 '+saat(x.ilk)+' – '+saat(x.son)+' · '+(x.giris||1)+' giriş'+(oy?' · '+oy:'')+'</span></div>'; }).join(''):'<div class="empty">Bu gün giren yok.</div>'; };
+  gg.onchange=gnCiz; $('gnS').onchange=gnCiz; gnCiz();
   // --- sayılar
   var S=r.istatistik, games=['tombala','tavla','okey','batak','pisti','yedili'];
   var row=function(lbl,o){ return '<tr><td>'+lbl+'</td>'+games.map(function(g){ var on=o[g+':online']||0, bt=o[g+':bot']||0; return '<td>'+(on+bt)+(g==='tombala'?'':' <small style="color:#7d6655">('+on+'🌐 '+bt+'🤖)</small>')+'</td>'; }).join('')+'</tr>'; };

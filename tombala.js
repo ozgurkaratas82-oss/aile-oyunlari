@@ -6411,8 +6411,46 @@ var require_admin = __commonJS({
       if (D.log.length > 500) D.log.splice(0, D.log.length - 500);
       save2();
     }
+    var GK = "aile-gunluk";
+    var GN = {};
+    var gnKirli = false;
+    var gunOf = (t) => new Date(t + 3 * 36e5).toISOString().slice(0, 10);
+    var gnHazir = useUp() ? up(["GET", GK]).then((r) => {
+      try {
+        const d = JSON.parse(r.result || "{}");
+        if (d && typeof d === "object") {
+          for (const g of Object.keys(d)) GN[g] = Object.assign(d[g], GN[g] || {});
+        }
+      } catch (e) {
+      }
+    }).catch(() => {
+    }) : Promise.resolve();
+    setInterval(() => {
+      if (!gnKirli) return;
+      gnKirli = false;
+      const gs = Object.keys(GN).sort();
+      while (gs.length > 30) delete GN[gs.shift()];
+      if (useUp()) up(["SET", GK, JSON.stringify(GN)]).catch(() => {
+      });
+    }, 12e4).unref();
+    function gunlukSay(k, ad, yer, now, onceki) {
+      const g = gunOf(now), G = GN[g] || (GN[g] = {}), x = G[k] || (G[k] = { ad, ilk: now, son: now, sn: 0, giris: 1, oyun: {} });
+      x.ad = ad;
+      const ara = onceki ? now - onceki.t : Infinity;
+      if (ara <= 9e4) {
+        const d = Math.round(ara / 1e3);
+        x.sn += d;
+        const y = onceki.yer || "\u2014";
+        x.oyun[y] = (x.oyun[y] || 0) + d;
+      } else if (now - x.son > 5 * 6e4) x.giris++;
+      x.son = now;
+      gnKirli = true;
+    }
+    function gunluk() {
+      return { gunler: Object.keys(GN).sort().reverse(), veri: GN };
+    }
     var ON = {};
-    var YER = { "/": "Ana men\xFC", "/tombala": "Tombala", "/tavla": "Tavla", "/okey": "Okey", "/iskambil": "\u0130skambil / Batak", "/batak": "Batak", "/pisti": "Pi\u015Fti", "/yedili": "Pis Yedili", "/blok": "Blok Patlat", "/dama": "Dama", "/mangala": "Mangala", "/kizma": "K\u0131zma Birader", "/solitaire": "Solitaire", "/akide": "Candy Burst", "/bilardo": "Bilardo" };
+    var YER = { "/": "Ana men\xFC", "/tombala": "Tombala", "/tavla": "Tavla", "/okey": "Okey", "/kahvehane": "Kahvehane Okey", "/iskambil": "\u0130skambil / Batak", "/batak": "Batak", "/pisti": "Pi\u015Fti", "/yedili": "Pis Yedili", "/blok": "Blok Patlat", "/dama": "Dama", "/mangala": "Mangala", "/kizma": "K\u0131zma Birader", "/solitaire": "Solitaire", "/akide": "Candy Burst", "/bilardo": "Bilardo" };
     function baskasiAktif(ad, ids) {
       const x = ON[key(ad)];
       if (!x || Date.now() - x.t > 75e3) return false;
@@ -6423,6 +6461,11 @@ var require_admin = __commonJS({
       const k = key(ad);
       if (!k) return;
       if (baskasiAktif(ad, ids)) return;
+      const onceki = ON[k];
+      try {
+        gunlukSay(k, txt(ad, 20), YER[yer] || txt(yer, 30) || "\u2014", Date.now(), onceki);
+      } catch (e) {
+      }
       ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || "\u2014", t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ["online", "bot"].includes(durum) ? durum : "", masa: txt(masa, 20) };
     }
     function masadaVar(id) {
@@ -6697,7 +6740,7 @@ var require_admin = __commonJS({
       const x = ON[key(ad)];
       return x && Date.now() - x.t < 10 * 6e4 ? x.ids.slice() : [];
     }
-    module2.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice(-200).reverse() };
+    module2.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir };
   }
 });
 
@@ -17416,7 +17459,8 @@ textarea{width:100%;min-height:60px}
       <div class="meta">D\xFCzeltme, oyuncunun telefonundaki eski yedekle geri al\u0131namaz.</div></div>
     <div class="card" id="s-tombala"><h2>\u{1F3B1} Tombala</h2><div id="tomb"></div></div>
     <div class="card" id="s-isim"><h2>\u{1F3F7}\uFE0F Kay\u0131tl\u0131 isimler</h2><div class="meta"><svg width="15" height="15" viewBox="0 0 48 48" style="vertical-align:-2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Google ile giri\u015F yapanlar \xB7 \u{1F3F7}\uFE0F di\u011Fer korunan isimler. Gerekirse ismi serbest b\u0131rakabilirsin; puanlar\u0131 silinmez.</div><div id="names2"></div></div>
-    <div class="card" id="s-gecmis"><h2>\u{1F4DC} \u0130\u015Flem ge\xE7mi\u015Fi</h2><div id="log"></div></div>
+    <div class="card" id="s-gecmis"><h2 id="logH" style="cursor:pointer;user-select:none">\u{1F4DC} \u0130\u015Flem ge\xE7mi\u015Fi <span id="logOk" style="float:right;font-size:14px">\u25B8 A\xE7</span></h2><div id="logIc" style="display:none"><div class="row"><select id="logG" style="flex:1"></select></div><div id="log"></div></div></div>
+    <div class="card" id="s-gunluk"><h2>\u{1F4C5} G\xFCnl\xFCk giri\u015Fler</h2><div class="meta">Kim hangi g\xFCn ne kadar oyunda kald\u0131 (son 30 g\xFCn). S\xFCre, oyuncu sayfa a\xE7\u0131kken say\u0131l\u0131r.</div><div class="row"><select id="gnG" style="flex:1"></select><select id="gnS"><option value="sure">S\xFCreye g\xF6re</option><option value="ad">\u0130sme g\xF6re</option><option value="son">Son giri\u015Fe g\xF6re</option></select></div><div id="gnOz" class="meta" style="margin:6px 0"></div><div id="gnL"></div></div>
     <div class="card" id="s-hata"><h2>\u{1F41E} Hata kayd\u0131</h2><div class="meta">Oyunlarda \xE7\u0131kan hatalar, oyundan at\u0131lmalar ve sunucunun yeniden ba\u015Flamalar\u0131 burada toplan\u0131r (son 7 g\xFCn, en yeni \xFCstte). Oyuncu hi\xE7bir \u015Fey g\xF6rmez.</div>
       <div class="row"><select id="hF"><option value="">Hepsi</option><option value="onemli">Sadece \xF6nemli</option><option value="masa_yok">\u{1F6AA} Oyundan at\u0131lmalar</option><option value="kod">\u{1F4A5} Oyun hatalar\u0131</option><option value="kapandi">\u{1F4F4} Kapanan sayfalar</option><option value="sunucu">\u{1F5A5}\uFE0F Sunucu</option></select><button class="btn" id="hYen">\u{1F504} Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="hDurum"></span></div>
       <div id="hatalar"><div class="empty">Y\xFCkleniyor\u2026</div></div></div>
@@ -17459,7 +17503,7 @@ function load(first){ api('/api/yonetim').then(function(r){ $('go').disabled=fal
 function render(r){
   var M=r.mesajlar||[], yeni=M.filter(function(m){ return m.durum==='yeni'; }).length, ON=r.cevrimici||[], T=r.masalar||[];
   /* sekmeler: ilk a\xE7\u0131l\u0131\u015Fta en \xE7ok laz\u0131m olan \u2014 kim \xE7evrimi\xE7i, hangi masada */
-  var SEK=[['ana','\u{1F465} Oyuncular ve Masalar <b class="say">'+ON.length+' \xB7 '+T.length+'</b>',['s-cevrim','s-masa']],['bil','\u{1F4E9} Bildirimler'+(yeni?' <b>'+yeni+'</b>':''),['s-mesaj']],['duy','\u{1F4E2} Duyuru',['s-duyuru']],['hata','\u{1F41E} Hatalar'+(hataYeni(r)?' <b>'+hataYeni(r)+'</b>':''),['s-hata']],['dig','\u2699\uFE0F Di\u011Fer',['s-engel','s-puan','s-tombala','s-isim','s-gecmis','s-stat']]];
+  var SEK=[['ana','\u{1F465} Oyuncular ve Masalar <b class="say">'+ON.length+' \xB7 '+T.length+'</b>',['s-cevrim','s-masa']],['bil','\u{1F4E9} Bildirimler'+(yeni?' <b>'+yeni+'</b>':''),['s-mesaj']],['duy','\u{1F4E2} Duyuru',['s-duyuru']],['hata','\u{1F41E} Hatalar'+(hataYeni(r)?' <b>'+hataYeni(r)+'</b>':''),['s-hata']],['gun','\u{1F4C5} G\xFCnl\xFCk',['s-gunluk']],['dig','\u2699\uFE0F Di\u011Fer',['s-engel','s-puan','s-tombala','s-isim','s-gecmis','s-stat']]];
   var akt=(function(){ try{ return sessionStorage.getItem('yon_sek')||'ana'; }catch(e){ return 'ana'; } })();
   $('nav').innerHTML=SEK.map(function(x){ return '<a href="#" data-s="'+x[0]+'" class="'+(x[0]===akt?'on':'')+'">'+x[1]+'</a>'; }).join('');
   SEK.forEach(function(x){ x[2].forEach(function(id){ var c=$(id); if(c) c.style.display=x[0]===akt?'':'none'; }); });
@@ -17524,7 +17568,26 @@ function render(r){
   N.forEach(function(n){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm">'+(n.g?'<svg width="15" height="15" viewBox="0 0 48 48" style="vertical-align:-2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>':'\u{1F3F7}\uFE0F')+' '+esc(n.ad)+' <small class="meta">\xB7 '+n.cihaz+' cihaz'+(n.g?' \xB7 Google':'')+(n.uyg?' \xB7 uygulama':'')+(n.kod?' \xB7 kodlu':'')+'</small></span><button class="btn">Serbest b\u0131rak</button>';
     d.querySelector('button').onclick=function(){ if(confirm('\u201C'+n.ad+'\u201D ismi serbest b\u0131rak\u0131ls\u0131n m\u0131? \u0130lk giren cihaz yeniden sahiplenir. Puanlar\u0131 silinmez.')) islem({islem:'isim-birak',ad:n.ad}).then(done); }; $('names2').appendChild(d); });
   // --- ge\xE7mi\u015F
-  var G=r.gecmis||[]; $('log').innerHTML=G.length?G.slice(0,60).map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:600">'+esc(x.metin)+'</span><span class="meta">'+dt(x.t)+'</span></div>'; }).join(''):'<div class="empty">Hen\xFCz i\u015Flem yok.</div>';
+  /* i\u015Flem ge\xE7mi\u015Fi: ba\u015Fl\u0131\u011Fa dokununca a\xE7\u0131l\u0131r/kapan\u0131r, se\xE7ilen g\xFCn\xFCn i\u015Flemleri g\xF6r\xFCn\xFCr */
+  var G=r.gecmis||[], gOf=function(t){ return new Date(t+3*3600e3).toISOString().slice(0,10); }, bugunG=gOf(Date.now()), dunG=gOf(Date.now()-864e5);
+  var gAd=function(g){ return g===bugunG?'Bug\xFCn':g===dunG?'D\xFCn':g.split('-').reverse().join('.'); };
+  var lg=$('logG'), lsec=lg.value||bugunG, gunL=[]; G.forEach(function(x){ var g=gOf(x.t); if(gunL.indexOf(g)<0) gunL.push(g); }); if(gunL.indexOf(bugunG)<0) gunL.unshift(bugunG);
+  lg.innerHTML=gunL.map(function(g){ var n=G.filter(function(x){ return gOf(x.t)===g; }).length; return '<option value="'+g+'"'+(g===lsec?' selected':'')+'>'+gAd(g)+' ('+n+' i\u015Flem)</option>'; }).join('');
+  var logCiz=function(){ var g=lg.value, L=G.filter(function(x){ return gOf(x.t)===g; }); $('log').innerHTML=L.length?L.map(function(x){ return '<div class="seat"><span class="nm" style="font-weight:600">'+esc(x.metin)+'</span><span class="meta">'+new Date(x.t+3*3600e3).toISOString().slice(11,16)+'</span></div>'; }).join(''):'<div class="empty">Bu g\xFCn i\u015Flem yok.</div>'; };
+  lg.onchange=logCiz; logCiz();
+  var logAc=function(ac){ $('logIc').style.display=ac?'':'none'; $('logOk').textContent=ac?'\u25BE Kapat':'\u25B8 A\xE7'; try{ sessionStorage.setItem('yon_log',ac?'1':''); }catch(e){} };
+  logAc((function(){ try{ return sessionStorage.getItem('yon_log')==='1'; }catch(e){ return false; } })()); $('logH').onclick=function(){ logAc($('logIc').style.display==='none'); };
+  /* g\xFCnl\xFCk giri\u015Fler */
+  var GN=r.gunluk||{gunler:[],veri:{}}, gg=$('gnG'), gsec=gg.value||bugunG, gL=GN.gunler.slice(); if(gL.indexOf(bugunG)<0) gL.unshift(bugunG);
+  gg.innerHTML=gL.map(function(g){ var n=Object.keys(GN.veri[g]||{}).length; return '<option value="'+g+'"'+(g===gsec?' selected':'')+'>'+gAd(g)+' ('+n+' ki\u015Fi)</option>'; }).join('');
+  var sure=function(sn){ sn=sn||0; var h=Math.floor(sn/3600), m=Math.round(sn%3600/60); return h?h+' sa '+m+' dk':(m?m+' dk':(sn?'<1 dk':'\u2014')); };
+  var saat=function(t){ return new Date(t+3*3600e3).toISOString().slice(11,16); };
+  var gnCiz=function(){ var V=GN.veri[gg.value]||{}, L=Object.keys(V).map(function(k){ return V[k]; }), so=$('gnS').value;
+    L.sort(function(a,b){ return so==='ad'?a.ad.localeCompare(b.ad,'tr'):so==='son'?b.son-a.son:b.sn-a.sn; });
+    var top=L.reduce(function(a,x){ return a+(x.sn||0); },0); $('gnOz').innerHTML='<b>'+L.length+'</b> ki\u015Fi \xB7 toplam <b>'+sure(top)+'</b>';
+    $('gnL').innerHTML=L.length?L.map(function(x){ var oy=Object.keys(x.oyun||{}).map(function(o){ return [o,x.oyun[o]]; }).filter(function(o){ return o[1]>=30; }).sort(function(a,b){ return b[1]-a[1]; }).slice(0,4).map(function(o){ return esc(o[0])+' '+sure(o[1]); }).join(' \xB7 ');
+      return '<div class="seat" style="flex-wrap:wrap"><span class="nm" style="font-weight:700">'+esc(x.ad)+'</span><span style="font-weight:800;color:#c98d22">'+sure(x.sn)+'</span><span class="meta" style="flex-basis:100%">\u{1F550} '+saat(x.ilk)+' \u2013 '+saat(x.son)+' \xB7 '+(x.giris||1)+' giri\u015F'+(oy?' \xB7 '+oy:'')+'</span></div>'; }).join(''):'<div class="empty">Bu g\xFCn giren yok.</div>'; };
+  gg.onchange=gnCiz; $('gnS').onchange=gnCiz; gnCiz();
   // --- say\u0131lar
   var S=r.istatistik, games=['tombala','tavla','okey','batak','pisti','yedili'];
   var row=function(lbl,o){ return '<tr><td>'+lbl+'</td>'+games.map(function(g){ var on=o[g+':online']||0, bt=o[g+':bot']||0; return '<td>'+(on+bt)+(g==='tombala'?'':' <small style="color:#7d6655">('+on+'\u{1F310} '+bt+'\u{1F916})</small>')+'</td>'; }).join('')+'</tr>'; };
@@ -20289,7 +20352,7 @@ var server = http.createServer(async (req, res) => {
       }));
       const onl = new Set([...clients].filter((x) => x.pid).map((x) => x.pid));
       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || "" };
-      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, "okey").map((x) => x.name) });
+      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, "okey").map((x) => x.name) });
     }
     if (p.startsWith("/api/okey/")) return OK.api(p.slice(10), b, res, json);
     if (p.startsWith("/api/batak/")) return BK.api(p.slice(11), b, res, json);

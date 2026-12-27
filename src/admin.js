@@ -16,12 +16,26 @@ const txt = (s, n) => String(s || '').replace(/[\u0000-\u0008\u000b-\u001f<>]/g,
 // ---- işlem geçmişi ----
 function log(metin) { D.log.push({ t: Date.now(), metin: txt(metin, 200) }); if (D.log.length > 500) D.log.splice(0, D.log.length - 500); save(); }
 
+// ---- günlük girişler: kim, hangi gün, ne kadar süre, hangi oyunlarda (son 30 gün; Upstash: aile-gunluk) ----
+const GK = 'aile-gunluk'; let GN = {}, gnKirli = false;
+const gunOf = (t) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10); /* Türkiye günü */
+const gnHazir = useUp() ? up(['GET', GK]).then((r) => { try { const d = JSON.parse(r.result || '{}'); if (d && typeof d === 'object') { for (const g of Object.keys(d)) GN[g] = Object.assign(d[g], GN[g] || {}); } } catch (e) {} }).catch(() => {}) : Promise.resolve();
+setInterval(() => { if (!gnKirli) return; gnKirli = false; const gs = Object.keys(GN).sort(); while (gs.length > 30) delete GN[gs.shift()]; if (useUp()) up(['SET', GK, JSON.stringify(GN)]).catch(() => {}); }, 120e3).unref();
+function gunlukSay(k, ad, yer, now, onceki) {
+  const g = gunOf(now), G = GN[g] || (GN[g] = {}), x = G[k] || (G[k] = { ad, ilk: now, son: now, sn: 0, giris: 1, oyun: {} });
+  x.ad = ad; const ara = onceki ? now - onceki.t : Infinity;
+  if (ara <= 90e3) { const d = Math.round(ara / 1000); x.sn += d; const y = onceki.yer || '—'; x.oyun[y] = (x.oyun[y] || 0) + d; }
+  else if (now - x.son > 5 * 60e3) x.giris++; /* 5 dk'dan uzun aradan sonra yeni giriş sayılır */
+  x.son = now; gnKirli = true;
+}
+function gunluk() { return { gunler: Object.keys(GN).sort().reverse(), veri: GN }; }
+
 // ---- çevrimiçi oyuncular (nabız) ----
 const ON = {}; // anahtar -> { ad, yer, t, ids }
-const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Solitaire', '/akide': 'Candy Burst', '/bilardo': 'Bilardo' };
+const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/kahvehane': 'Kahvehane Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Solitaire', '/akide': 'Candy Burst', '/bilardo': 'Bilardo' };
 // bu isimle şu anda (son 75 sn) başka bir cihaz oyunda mı?
 function baskasiAktif(ad, ids) { const x = ON[key(ad)]; if (!x || Date.now() - x.t > 75e3) return false; const my = (ids || []).map(String); return !my.some((i) => i && x.ids.includes(i)); }
-function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; if (baskasiAktif(ad, ids)) return; /* aynı isimle oyunda olan kişinin kaydı ezilmesin */ ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
+function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; if (baskasiAktif(ad, ids)) return; /* aynı isimle oyunda olan kişinin kaydı ezilmesin */ const onceki = ON[k]; try { gunlukSay(k, txt(ad, 20), YER[yer] || txt(yer, 30) || '—', Date.now(), onceki); } catch (e) {} ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
 function masadaVar(id) { const now = Date.now(); return !!id && Object.values(ON).some((x) => x.masa === id && now - x.t < 30e3); } // masada çevrimiçi oyuncu var mı (son 30 sn) // durum: online masada / bilgisayara karşı / boşta
 function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, durum: x.durum || '', engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 function sonGorulen() { return Object.values(ON).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t })).sort((a, b) => b.t - a.t).slice(0, 60); }
@@ -136,4 +150,4 @@ function nabizCevap(b, yer) {
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
   return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
 function sonIds(ad) { const x = ON[key(ad)]; return x && Date.now() - x.t < 10 * 60e3 ? x.ids.slice() : []; }
-module.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice(-200).reverse() };
+module.exports = { sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir };
