@@ -1,0 +1,78 @@
+diff --git a/src/okey3d.js b/src/okey3d.js
+index a6651c2..4dd7c55 100644
+--- a/src/okey3d.js
++++ b/src/okey3d.js
+@@ -850,4 +850,6 @@ function layout101() {
+     for (let S = 0.8; S > 0.3; S *= 0.9) {
+-      const step = TW * S + 0.002, rowH = TH * S + 0.012, chipW = 0.3 * S, out = []; let ai = 0, z = null, x = 0, ok = true;
+-      const nextRow = () => { for (;;) { const a = areas[ai]; if (!a) return false; if (z === null) z = a.z0 + rowH / 2; else z += rowH; if (z + rowH / 2 <= a.z1 + 1e-6) { x = a.x0; return true; } ai++; z = null; } };
++      const F = () => (areas[ai] && areas[ai].k) || 1; /* uzak alanda (karşı taraf) perler büyük: perspektifte küçülmesin, okunsun ve üstüne taş bırakmak kolay olsun */
++      let step = TW * S + 0.002, rowH = TH * S + 0.012, chipW = 0.3 * S; const out = []; let ai = 0, z = null, x = 0, ok = true;
++      const olc = () => { const f = F(); step = (TW * S + 0.002) * f; rowH = (TH * S + 0.012) * f; chipW = 0.3 * S * f; };
++      const nextRow = () => { for (;;) { const a = areas[ai]; if (!a) return false; olc(); if (z === null) z = a.z0 + rowH / 2; else z += rowH; if (z + rowH / 2 <= a.z1 + 1e-6) { x = a.x0; return true; } ai++; z = null; } };
+       for (const b of bands) {
+@@ -855,3 +857,3 @@ function layout101() {
+         out.push({ chip: b.v, x: x + chipW / 2, z, w: chipW - 0.012, h: rowH * 0.8 }); x += chipW;
+-        for (const m of b.gs) { const gw = m.tiles.length * step; if (x + gw > areas[ai].x1) { if (!nextRow()) { ok = false; break; } x = areas[ai].x0 + chipW; } out.push({ m, x, z }); x += gw + 0.018; }
++        for (const m of b.gs) { let gw = m.tiles.length * step; if (x + gw > areas[ai].x1) { if (!nextRow()) { ok = false; break; } x = areas[ai].x0 + chipW; gw = m.tiles.length * step; } out.push({ m, x, z, st: step, sc: S * F() }); x += gw + 0.018; }
+         if (!ok) break;
+@@ -860,3 +862,3 @@ function layout101() {
+       for (const it of out) {
+-        if (it.m) { it.m.meshes.forEach((t, k) => { const p = new THREE.Vector3(it.x + k * step + step / 2, 0.004 + TD * S / 2, it.z); t.userData.ts = S; animate(t, p, q, 380, 0, 0.08); }); it.m.center = new THREE.Vector3(it.x + it.m.tiles.length * step / 2, 0.01, it.z); }
++        if (it.m) { it.m.meshes.forEach((t, k) => { const p = new THREE.Vector3(it.x + k * it.st + it.st / 2, 0.004 + TD * it.sc / 2, it.z); t.userData.ts = it.sc; animate(t, p, q, 380, 0, 0.08); }); it.m.center = new THREE.Vector3(it.x + it.m.tiles.length * it.st / 2, 0.01, it.z); }
+         else { const c = chipMesh(nm(it.chip), it.chip === 0); c.scale.set(it.w, Math.min(it.w, it.h / 0.24), 1); c.position.set(it.x, 0.006, it.z); scene.add(c); O.chips.push(c); }
+@@ -866,3 +868,3 @@ function layout101() {
+   };
+-  place('meld', [{ x0: -0.37, x1: 0.37, z0: 0.25, z1: 0.5 }, { x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.25 }]); /* köşeler atılan taşlara kalsın */ // önce bize yakın (büyük görünen) alan
++  place('meld', [{ x0: -0.37, x1: 0.37, z0: 0.25, z1: 0.5 }, { x0: -0.37, x1: 0.37, z0: -0.56, z1: -0.25, k: 1.35 }]); /* köşeler atılan taşlara kalsın */ // önce bize yakın (büyük görünen) alan
+   place('pair', [{ x0: -0.5, x1: -0.35, z0: -0.25, z1: 0.25 }, { x0: 0.35, x1: 0.5, z0: -0.25, z1: 0.25 }]);
+@@ -870,3 +872,3 @@ function layout101() {
+ function canIsle(mesh, cx, cy) { /* perin üstüne bırakılan taş ancak açmışsan ve o pere gidiyorsa işlenir; yoksa normal atılır */
+-  if (!O.opened[0]) return -1; const mi = meldAt(cx, cy); if (mi < 0) return -1; const c = mesh.userData.code;
++  if (!O.opened[0]) return -1; const mi = meldAt(cx, cy, 70); if (mi < 0) return -1; const c = mesh.userData.code;
+   return R101.swapIndex(O.melds[mi], c, G.okey) >= 0 || R101.canAdd(O.melds[mi], c, G.okey) ? mi : -1; }
+@@ -1233,3 +1235,3 @@ function meDraw(fromDiscard) {
+     const ld = G.disc[3], top = ld.length ? ld[ld.length - 1].userData.code : null;
+-    if (!(isHalk() && top && canOpenWith(myCodes().concat([top])))) { toast(isHalk() ? 'Bu taşla elini açamıyorsun — soldan almak için o taşla hemen açman gerekir' : 'Soldakinin taşını almak için önce elini açmış olmalısın'); return; }
++    if (!(top && canOpenWith(myCodes().concat([top])))) { toast('Bu taşla elini açamıyorsun — soldan almak için o taşla hemen açman gerekir'); return; } /* bütün 101 türlerinde: açacaksan soldan alabilirsin */
+     O.mustOpen = true; setTimeout(() => toast('Soldan aldın: bu el elini açmalısın (El Aç)'), 400); }
+@@ -1922,4 +1924,5 @@ html.r2 .actions{bottom:calc(var(--rk) + 8px)!important;gap:6px!important}
+   html .actions .abtn .ic{font-size:22px;line-height:24px}
+-  html .actions .abtn:has(.cnt){width:auto;min-width:62px;flex-direction:row;gap:3px;font-size:10px!important}
+-  html .actions .abtn:has(.cnt) .ic{font-size:16px} }
++  html .actions .abtn:has(.cnt){width:62px;flex-direction:column;gap:0;font-size:9.5px!important;line-height:1.05} /* 101 El Aç: yuvarlak kalır, sayılar alt alta (ıstakadaki taşların üstüne taşmaz) */
++  html .actions .abtn:has(.cnt) .ic{font-size:15px;line-height:16px}
++  html .actions .abtn:has(.cnt) .cnt{margin:1px 0 0;padding:0 4px;min-width:0;font-size:9px;line-height:11px} }
+ html.r2 .msg{top:calc((100vh - var(--rk)) / 2)!important;bottom:auto!important;left:calc(10px + var(--sa_left,env(safe-area-inset-left,0px)))!important;transform:translateY(-50%)!important;max-width:max(150px,calc(50vw - 215px))!important;font-size:11px;padding:4px 10px;line-height:1.25}
+@@ -2064,3 +2067,3 @@ function drop101(m, x, y) {
+   if (last) { r2Discard(m, x, y); return; }
+-  const mi = meldAt(x, y, 70);
++  const mi = meldAt(x, y, 95);
+   if (mi >= 0) {
+@@ -2132,3 +2135,3 @@ R2.el.addEventListener('pointermove', (e) => {
+     if (is101()) { if (myTiles.filter(Boolean).length <= 1) { showHint('🏁 Bırak: son taşı at, ELİ BİTİR', e.clientY); return; }
+-      const mi = meldAt(e.clientX, e.clientY, 70); if (mi >= 0) { const c = g.m.userData.code; showHint(!O.opened[0] ? '✋ Önce elini aç — bırakırsan taş geri döner' : R101.swapIndex(O.melds[mi], c, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], c, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu pere işlenmez — geri döner', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
++      const mi = meldAt(e.clientX, e.clientY, 95); if (mi >= 0) { const c = g.m.userData.code; showHint(!O.opened[0] ? '✋ Önce elini aç — bırakırsan taş geri döner' : R101.swapIndex(O.melds[mi], c, G.okey) >= 0 ? '🔄 Bırak: OKEYİ AL' : R101.canAdd(O.melds[mi], c, G.okey) ? '➕ Bırak: bu pere İŞLE' : '✖ Bu pere işlenmez — geri döner', e.clientY); return; } } /* işlenemiyorsa perlerin üstüne bırakmak da taşı atar */
+     showHint(R2.indHot === 2 ? '✋ Bırak: göstergenin üstüne — BİTİR' : canAct ? null : (G.turn === 0 ? 'Önce taş çek' : 'Sıra sende değil'), e.clientY);
+diff --git a/src/okeyserver.js b/src/okeyserver.js
+index 6c3814a..f5a79b9 100644
+--- a/src/okeyserver.js
++++ b/src/okeyserver.js
+@@ -218,2 +218,3 @@ function bot101(t, s) {
+   }
++  if (o.mustOpen === s) { if (!o.opened[s]) open101(t, s); o.mustOpen = null; } /* süre dolan oyuncu soldan aldıysa: açabiliyorsa aç, takılı kalmasın */
+   R.K.okey = t.okey;
+@@ -231,3 +232,7 @@ function doDraw(t, s, from) {
+   let code;
+-  if (from === 'left' && is101(t) && !t.o.opened[s]) return 'Soldakinin taşını almak için önce elini açmalısın.';
++  if (from === 'left' && is101(t) && !t.o.opened[s]) { /* açmamış oyuncu soldaki taşı ancak onunla elini hemen açabiliyorsa alır */
++    const ld = t.disc[left(s)], top = ld[ld.length - 1]; if (!top) return 'Solundaki oyuncu henüz taş atmadı.';
++    const h = t.hands[s].concat([top]), b = R101.bestMeldsLeave1(h, t.okey), p0 = R101.bestPairs(h, t.okey), pc = (p0.rest.length || !p0.pairs.length) ? p0 : { count: p0.count - 1, rest: [1] };
++    if (!((b.value >= thr101(t) && b.rest.length >= 1) || (pc.count >= pthr101(t) && pc.rest.length >= 1))) return 'Bu taşla elini açamıyorsun — soldan almak için o taşla hemen açman gerekir.';
++    t.o.mustOpen = s; }
+   if (from !== 'left' && is101(t) && !t.deck.length) { end101(t, -1, false); return null; }
+@@ -240,2 +245,4 @@ function doDiscard(t, s, code) {
+   const i = t.hands[s].indexOf(code); if (i < 0) return 'Bu taş elinde yok.';
++  if (is101(t) && t.o.mustOpen === s && !t.o.opened[s]) return 'Soldan aldığın taşla önce elini açmalısın (El Aç).';
++  if (is101(t) && t.o.mustOpen === s) t.o.mustOpen = null;
+   t.hands[s].splice(i, 1); t.disc[s].push(code);
