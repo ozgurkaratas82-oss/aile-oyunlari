@@ -1355,7 +1355,11 @@ const WOW = (() => {
      Kahvehane Okey (/kahvehane) şimdilik yalnız yöneticiye açık: başkası girerse klasik Okey'e yönlenir. */
   let YON = false; try { YON = !!localStorage.getItem('ao_admin'); } catch (e) {}
   if (WOWON && !YON) { try { location.replace('/okey'); } catch (e) {} return yok; }
-  if (!WOWON && YON) { try { const sm = $('smMain'); if (sm) { const b = document.createElement('a'); b.className = 'mbtn'; b.href = '/kahvehane'; b.style.textDecoration = 'none'; b.innerHTML = '<span class="ic">☕</span><span><b>Kahvehane Okey <small style="display:inline;color:#ffd36b">DENEME · yalnız sen</small></b><small>Yeni görünüşlü okey (yöneticiye özel)</small></span>'; sm.appendChild(b); } } catch (e) {} }
+  /* Kahvehane ve Başarımlar menüde tek satırda küçük düğme: ekrana sığsın (yatayda oyun türleri aşağı kaymasın) */
+  window.__okwSira = function () { let r = document.getElementById('okwSira'); if (r) return r; const sm = $('smMain'); if (!sm) return null;
+    if (!document.getElementById('okwSiraCss')) { const st = document.createElement('style'); st.id = 'okwSiraCss'; st.textContent = '#okwSira{display:flex;gap:8px;margin-top:8px}#okwSira .mbtn{flex:1;min-width:0;margin-top:0;padding:7px 10px;gap:8px;border-radius:12px}#okwSira .mbtn .ic{font-size:20px;width:26px}#okwSira .mbtn b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#okwSira .mbtn small{display:none}'; document.head.appendChild(st); }
+    r = document.createElement('div'); r.id = 'okwSira'; sm.appendChild(r); return r; };
+  if (!WOWON && YON) { try { const sm = window.__okwSira(); if (sm) { const b = document.createElement('a'); b.className = 'mbtn'; b.href = '/kahvehane'; b.style.textDecoration = 'none'; b.innerHTML = '<span class="ic">☕</span><span><b>Kahvehane <span style="color:#b07a1c;font-size:11px">DENEME</span></b></span>'; sm.appendChild(b); } } catch (e) {} }
   const LG = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
   const LP = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const bugun = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -1544,7 +1548,7 @@ const WOW = (() => {
     m.classList.remove('hidden');
   }
   /* başlangıç menüsüne düğme + başlık */
-  try { const sm = $('smMain'); if (sm) { const b = document.createElement('button'); b.className = 'mbtn'; b.innerHTML = '<span class="ic">🏅</span><span><b>Başarımlar</b><small>Günlük görevler, rozetler, istatistik</small></span>'; b.onclick = menu; sm.appendChild(b); }
+  try { const sm = window.__okwSira ? window.__okwSira() : $('smMain'); if (sm) { const b = document.createElement('button'); b.className = 'mbtn'; b.innerHTML = '<span class="ic">🏅</span><span><b>Başarımlar</b></span>'; b.onclick = menu; if (sm.id === 'okwSira' && WOWON) sm.insertBefore(b, sm.firstChild); else sm.appendChild(b); }
     const h = document.querySelector('#startMenu h2'); if (h && WOWON) h.textContent = '☕ Kahvehane Okey'; } catch (e) {}
   return { tick, kutla, el, menu, ac: ortamBasla };
 })();
