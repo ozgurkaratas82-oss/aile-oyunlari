@@ -300,15 +300,28 @@ const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
 const useUp = () => UP && UPT && typeof fetch === 'function';
 function upc(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
 let pT = null, loaded = !useUp();
-function persist() { if (!loaded) return; clearTimeout(pT); pT = setTimeout(() => {
+function kaydetSimdi() { if (global.AO_DEVIR && global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim) return Promise.resolve(); /* devredilen eski sunucu yeni sunucunun kaydını ezmesin */
   const keep = {}; for (const [id, t] of Object.entries(tables)) if (t.seats.some((x) => x && !x.bot) || t.seats.some((x) => x && x.back)) keep[id] = JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) ? undefined : v)));
-  if (useUp()) upc(['SET', 'aile-batak', JSON.stringify(keep)]).catch(() => {});
-}, 5000); }
-if (useUp()) upc(['GET', 'aile-batak']).then((r) => {
+  return useUp() ? upc(['SET', 'aile-batak', JSON.stringify(keep)]).catch(() => {}) : Promise.resolve();
+}
+function persist() { if (!loaded) return; clearTimeout(pT); pT = setTimeout(kaydetSimdi, 5000); }
+(global.AO_KAPANIS = global.AO_KAPANIS || []).push(() => (loaded ? kaydetSimdi() : Promise.resolve()));
+(global.AO_DEVREDENLER = global.AO_DEVREDENLER || []).push(() => { clearTimeout(pT); Object.values(tables).forEach((t) => { clearTimeout(t.botTimer); clearTimeout(t.nextTO); clearTimeout(t.collectTO); }); return (loaded ? kaydetSimdi() : Promise.resolve()).then(() => { for (const c of bkClients) { try { c.res.end(); } catch (e) {} } bkClients.clear(); }); }); /* eski sunucu: dur, yaz, bağlantıları kapat */ /* yayın/yeniden başlatmada son durum hemen yazılsın */
+function revive(t) { t.izin = {};
+  if (t.trick && t.trick.length === 4) { const w = B.winning(t.trick, t.trump).s; t.last = { cards: t.trick, w }; t.trick = []; t.turn = w; t.turnAt = Date.now(); if (!t.hands[0].length) { endRound(t); return; } }
+  if (t.phase === 'end') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
+  if (t.turnAt) t.turnAt = Date.now(); schedule(t); }
+const hazir = !useUp() ? Promise.resolve() : upc(['GET', 'aile-batak']).then((r) => {
   try { const d = JSON.parse(r.result || '{}'); for (const [id, t] of Object.entries(d)) { if (tables[id] || Date.now() - (t.touched || 0) > 48 * 3600e3) continue;
-    t.izin = {}; tables[id] = t;
-    if (t.trick && t.trick.length === 4) { const w = B.winning(t.trick, t.trump).s; t.last = { cards: t.trick, w }; t.trick = []; t.turn = w; t.turnAt = Date.now(); if (!t.hands[0].length) { endRound(t); continue; } }
-    if (t.phase === 'end') { t.nextTO = setTimeout(() => nextRound(t), 20000); }
-    if (t.turnAt) t.turnAt = Date.now(); schedule(t); } } catch (e) {}
+    tables[id] = t; revive(t); } } catch (e) {}
 }).catch(() => {}).then(() => { loaded = true; });
-module.exports = { adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule } };
+if (!useUp()) loaded = true;
+
+/* Render yeni sürümü eskisi kapanmadan açabilir: ilk 5 dakika kayıt tekrar okunur; eski sunucunun son hâli daha ilerideyse devralınır */
+const BOOT = Date.now();
+function geriAl() { if (global.AO_DEVIR && global.AO_DEVIR.oldu) return Promise.resolve(); /* devreden eski sunucu geri almaz */ if (!useUp()) return Promise.resolve(); return upc(['GET', 'aile-batak']).then((r) => { try { const d = JSON.parse(r.result || '{}');
+  for (const [id, t] of Object.entries(d)) { const yer = tables[id]; if (Date.now() - (t.touched || 0) > 48 * 3600e3) continue; if (yer && (yer.seq || 0) >= (t.seq || 0)) continue;
+    if (yer) { clearTimeout(yer.botTimer); clearTimeout(yer.nextTO); clearTimeout(yer.collectTO); } tables[id] = t; try { revive(t); push(t); } catch (e) {} } } catch (e) {} }).catch(() => {}); }
+const gTik = setInterval(() => { if (Date.now() - BOOT > 300e3) { clearInterval(gTik); return; } geriAl(); }, 3000); gTik.unref && gTik.unref();
+async function bekle(id) { if (!id || tables[id] || Date.now() - BOOT > 300e3) return; for (let i = 0; i < 8 && !tables[id]; i++) { await geriAl(); if (!tables[id]) await new Promise((r) => setTimeout(r, 1000)); } }
+module.exports = { bekle, hazir, adminView, adminAct, adminList, api, events, tables, _t: { doBid, doTrump, doPlay, botStep, startGame, fillBots, nextRound, endRound, schedule } };

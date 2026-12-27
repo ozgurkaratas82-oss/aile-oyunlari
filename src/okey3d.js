@@ -1379,7 +1379,7 @@ const WOW = (() => {
   const titre = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
 
   /* ---------- kahvehane ortam sesi: uğultu + çay kaşığı şıngırtısı + uzaktan zar ---------- */
-  let ORTAM = LG('okw_ortam', true), amb = null, ambT = null;
+  let ORTAM = false, amb = null, ambT = null; /* ortam sesi kaldırıldı (kullanıcı istemedi); kod kapalı duruyor */
   function ortamBasla() {
     if (!ORTAM || amb || !AC || MUTED || document.hidden) return;
     try {
@@ -1398,8 +1398,6 @@ const WOW = (() => {
   }
   function ortamDur() { clearTimeout(ambT); if (!amb) return; try { const a = amb; a.g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + .4); setTimeout(() => { try { a.s.stop(); a.lfo.stop(); } catch (e) {} }, 500); } catch (e) {} amb = null; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) ortamDur(); });
-  document.addEventListener('pointerdown', () => setTimeout(ortamBasla, 60), true);
-  window.AO_OKORTAM = { acik: () => ORTAM, sec: (v) => { ORTAM = !!v; LP('okw_ortam', ORTAM); if (ORTAM) ortamBasla(); else ortamDur(); } };
 
   /* ---------- ortam ışığı: sıcak lamba havası (yalnız CSS katmanı, 3D yükü yok) ---------- */
   if (WOWON) try { key.color.setHex(0xffd39a); front.color.setHex(0xffdcae); fill.intensity = 0.22; } catch (e) {}

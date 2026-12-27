@@ -54,6 +54,7 @@ function evFor(e, seat) { // desteden çekilen taşı yalnızca çeken görür
   return e;
 }
 function push(t) {
+  yedekSonra();
   for (const c of okClients) {
     if (c.table === t.id) {
       const seat = evSeat(t, c.pid);
@@ -433,4 +434,37 @@ function adminView(id) { const t = tables[id]; if (!t) return { error: 'Masa bul
     oyuncular: t.seats.map((x, i) => (x ? { ad: x.name, bot: !!x.bot, tas: t.hands ? t.hands[i].filter(Boolean).length : 0, puan: (t.scores || [])[i], yer: t.disc && t.disc[i] && t.disc[i].length ? t.disc[i][t.disc[i].length - 1] : null, sira: t.turn === i } : null)) }; }
 function adminList() { return Object.values(tables).map((t) => ({ oyun: 'okey', id: t.id, tur: { klasik: 'Klasik', renkli: 'Renkli', '101': '101', '101k': '101 Katlamalı' }[t.mode] || t.mode, durum: t.phase === 'lobby' ? 'bekliyor' : t.phase === 'over' ? 'el bitti' : 'el ' + (t.hand || 1), acilis: t.created || null, son: t.touched || null,
   oyuncular: t.seats.map((x) => (x ? { ad: x.name, bot: !!x.bot, cevrimici: x.bot ? false : online(x.pid), izin: x.bot ? null : ((t.izin || {})[x.pid] || null) } : null)) })); }
-module.exports = { adminView, adminAct, adminList, api, events, tables };
+/* ---- masa yedeği ve sunucu devri ----
+   Render yeni sürümü açınca trafik yeni sunucuya geçer, eski sunucu 60 sn daha çalışır. Bu yüzden:
+   - açık masalar her değişiklikten 2 sn sonra Upstash'e yazılır (aile-okey-yedek)
+   - eski sunucu devredildiğini anlayınca (server.js lider anahtarı) botlarını durdurur, son hâli yazar, bağlantıları kapatır
+   - yeni sunucu ilk 5 dakika kaydı tekrar tekrar okur; eski sunucudaki daha ileri hâli devralır */
+const UPu = process.env.UPSTASH_REDIS_REST_URL, UPt = process.env.UPSTASH_REDIS_REST_TOKEN, cl = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
+const upOK = () => UPu && UPt && typeof fetch === 'function';
+const upc = (cmd) => fetch(cl(UPu), { method: 'POST', headers: { Authorization: 'Bearer ' + cl(UPt), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json());
+const YK = 'aile-okey-yedek';
+const temizle = (t) => JSON.parse(JSON.stringify(t, (k, v) => (/TO$|Timer$/.test(k) || k === 'dt' || k === 'gone' || (v && typeof v === 'object' && v.constructor && v.constructor.name === 'Timeout') ? undefined : v)));
+function yedekle() { if (!upOK() || (global.AO_DEVIR && global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim)) return Promise.resolve();
+  const keep = {}; for (const [id, t] of Object.entries(tables)) if (t.phase !== 'lobby' && t.seats.some((x) => x && !x.bot)) { try { keep[id] = temizle(t); } catch (e) {} }
+  return upc(['SET', YK, JSON.stringify({ t: Date.now(), tables: keep }), 'EX', '7200']).catch(() => {}); }
+let yT = null; function yedekSonra() { clearTimeout(yT); yT = setTimeout(yedekle, 2000); }
+(global.AO_KAPANIS = global.AO_KAPANIS || []).push(yedekle);
+function durdur(t) { ['botTimer', 'nextTimer', 'diceTO', 'goTimer'].forEach((k) => clearTimeout(t[k])); Object.values(t.dt || {}).forEach((x) => clearTimeout(x)); t.dt = {}; }
+(global.AO_DEVREDENLER = global.AO_DEVREDENLER || []).push(() => { /* eski sunucu: dur, son hâli yaz, bağlantıları kapat (telefonlar yeni sunucuya bağlanır) */
+  clearTimeout(yT); Object.values(tables).forEach(durdur); return yedekle().then(() => { for (const c of okClients) { try { c.res.end(); } catch (e) {} } okClients.clear(); }); });
+function canlandir(t) {
+  t.izin = {}; t.gone = {}; t.emptySince = 0; t.busyUntil = 0;
+  if (t.phase === 'dice') { t.rolls = [null, null, null, null]; scheduleDice(t); }
+  else if (t.phase === 'ready') { t.goTimer = setTimeout(() => { if (t.phase === 'ready') deal(t); }, 10000); }
+  else if (t.phase === 'play') { t.turnAt = Date.now(); schedule(t); }
+  else if (t.phase === 'over' && !(t.lastEnd && t.lastEnd.mac)) { t.nextTimer = setTimeout(() => nextHand(t), 25000); }
+}
+const BOOT = Date.now();
+function geriAl() { if (global.AO_DEVIR && global.AO_DEVIR.oldu) return Promise.resolve(); /* devreden eski sunucu geri almaz */ if (!upOK()) return Promise.resolve(); return upc(['GET', YK]).then((r) => { try { const d = JSON.parse(r.result || 'null'); if (!d || Date.now() - d.t > 60 * 60e3) return;
+  for (const [id, t] of Object.entries(d.tables || {})) { const yer = tables[id]; if (yer && (yer.seq || 0) >= (t.seq || 0)) continue; /* buradaki daha ileride ya da aynı */
+    if (yer) durdur(yer); tables[id] = t; try { canlandir(t); } catch (e) {} push(t); } } catch (e) {} }).catch(() => {}); }
+const hazir = geriAl();
+const gTik = setInterval(() => { if (Date.now() - BOOT > 300e3) { clearInterval(gTik); return; } geriAl(); }, 3000); gTik.unref && gTik.unref();
+/* ilk dakikalarda bilinmeyen masa sorulursa hemen "yok" deme: eski sunucunun son yazımını birkaç saniye bekle */
+async function bekle(id) { if (!id || tables[id] || Date.now() - BOOT > 300e3) return; for (let i = 0; i < 8 && !tables[id]; i++) { await geriAl(); if (!tables[id]) await new Promise((r) => setTimeout(r, 1000)); } }
+module.exports = { adminView, adminAct, adminList, api, events, tables, hazir, bekle };

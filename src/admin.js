@@ -23,7 +23,8 @@ const gnHazir = useUp() ? up(['GET', TK]).then((r) => { try { const d = JSON.par
 function gnKaydet() { if (!gnKirli) return Promise.resolve(); gnKirli = false; const gs = Object.keys(GN).sort(); while (gs.length > 7) delete GN[gs.shift()]; return useUp() ? Promise.all([up(['SET', GK, JSON.stringify(GN)]), up(['SET', TK, JSON.stringify(TUM)])]).catch(() => {}) : Promise.resolve(); }
 setInterval(gnKaydet, 60e3).unref();
 /* yayın/yeniden başlatmada son dakikanın sayımı kaybolmasın: kapanmadan önce kaydet (Render önce SIGTERM gönderir) */
-let gnKapan = false; process.on('SIGTERM', () => { if (gnKapan) return; gnKapan = true; const bitir = () => process.exit(0); Promise.race([gnKaydet(), new Promise((r) => setTimeout(r, 2500))]).then(bitir, bitir); });
+let gnKapan = false; process.on('SIGTERM', () => { if (gnKapan) return; gnKapan = true; const bitir = () => process.exit(0); const hepsi = [gnKaydet()].concat((global.AO_KAPANIS || []).map((f) => { try { return Promise.resolve(f()); } catch (e) { return Promise.resolve(); } })); /* açık masalar da yedeklensin */
+  Promise.race([Promise.all(hepsi), new Promise((r) => setTimeout(r, 6000))]).then(bitir, bitir); });
 function gunlukSay(k, ad, yer, now, onceki) {
   const g = gunOf(now), G = GN[g] || (GN[g] = {}), x = G[k] || (G[k] = { ad, ilk: now, son: now, sn: 0, giris: 1, oyun: {} });
   x.ad = ad; if (!/^(misafir|robot)/i.test(ad) && !TUM[k]) TUM[k] = ad; const ara = onceki ? now - onceki.t : Infinity;
@@ -39,7 +40,7 @@ const ON = {}; // anahtar -> { ad, yer, t, ids }
 const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/kahvehane': 'Kahvehane Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Solitaire', '/akide': 'Candy Burst', '/bilardo': 'Bilardo' };
 // bu isimle şu anda (son 75 sn) başka bir cihaz oyunda mı?
 function baskasiAktif(ad, ids) { const x = ON[key(ad)]; if (!x || Date.now() - x.t > 75e3) return false; const my = (ids || []).map(String); return !my.some((i) => i && x.ids.includes(i)); }
-function nabiz(ad, ids, yer, durum, masa) { const k = key(ad); if (!k) return; if (baskasiAktif(ad, ids)) return; /* aynı isimle oyunda olan kişinin kaydı ezilmesin */ const onceki = ON[k]; try { gunlukSay(k, txt(ad, 20), YER[yer] || txt(yer, 30) || '—', Date.now(), onceki); } catch (e) {} ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20) }; }
+function nabiz(ad, ids, yer, durum, masa, link) { const k = key(ad); if (!k) return; if (baskasiAktif(ad, ids)) return; /* aynı isimle oyunda olan kişinin kaydı ezilmesin */ const onceki = ON[k]; try { gunlukSay(k, txt(ad, 20), YER[yer] || txt(yer, 30) || '—', Date.now(), onceki); } catch (e) {} ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20), link: /^\/[\w\-\/?=&.%#]{0,140}$/.test(String(link || '')) ? String(link) : '' }; }
 function masadaVar(id) { const now = Date.now(); return !!id && Object.values(ON).some((x) => x.masa === id && now - x.t < 30e3); } // masada çevrimiçi oyuncu var mı (son 30 sn) // durum: online masada / bilgisayara karşı / boşta
 function cevrimici() { const now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t, durum: x.durum || '', engel: !!engelli(x.ad) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')); }
 function sonGorulen() { return Object.values(ON).map((x) => ({ ad: x.ad, yer: x.yer, t: x.t })).sort((a, b) => b.t - a.t).slice(0, 60); }
@@ -108,7 +109,7 @@ function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = nu
 // ---- oyun içinden davet: çevrimiçi oyuncuya çağrı, cevabı ve kodla katılma ----
 const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
 const YOL = /^\/(tavla|okey|iskambil|batak|pisti|yedili|tombala|bilardo|blok|dama|mangala|kizma|solitaire|akide)(\?[\w=&%-]{0,60})?(#[\w=&%-]{0,60})?$/;
-function oyuncular(ad) { const k = key(ad); return cevrimici().filter((x) => key(x.ad) !== k && !x.engel && x.durum !== 'online').map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum })); } // online masada oynayanlar davet listesinde görünmez
+function oyuncular(ad) { const k = key(ad), now = Date.now(); return Object.values(ON).filter((x) => now - x.t < 75e3 && key(x.ad) !== k && !engelli(x.ad)).map((x) => ({ ad: x.ad, yer: x.yer, durum: x.durum || '', link: x.durum === 'online' ? (x.link || '') : '' })).sort((a, b) => (a.durum === 'online') - (b.durum === 'online') || a.ad.localeCompare(b.ad, 'tr')); } // online masada oynayanlar da görünür: davet yerine 'Masasına git'
 /* ikram (Çaycı Hüseyin): masa başına son ikramlar, 30 sn tutulur; ayrı bağlantı yok, 5 sn'lik nabız cevabıyla gider */
 const IK = {}, IKS = {}; let ikNo = Date.now();
 function ikramEt(ad, masa, kime, tur) { masa = txt(masa, 40); if (!masa || !['cay', 'oralet'].includes(tur)) return { error: 'Olmadı.' }; const now = Date.now(), k = key(ad);

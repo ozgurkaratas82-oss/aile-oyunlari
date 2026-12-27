@@ -137,6 +137,41 @@ try {
   if (raw && raw.players && raw.drawn) S = raw;
 } catch (e) {}
 if (S.adminPid === undefined) S.adminPid = null;
+/* ---- tavla ve tombala yedeği + sunucu devri ----
+   Render yeni sürümü açınca trafik yeniye geçer, eski sunucu 60 sn daha çalışır (Render'da dosya yeni sürümde silinir).
+   Tavla/tombala durumu her değişiklikten 3 sn sonra Upstash'e yazılır; yeni sunucu 'lider' olur, eski sunucu bunu görünce
+   bütün oyunlarda botları durdurur, son hâli yazar, bağlantıları kapatır; yeni sunucu ilk 5 dk kaydı tekrar okuyup devralır. */
+const SYK = 'aile-durum-yedek', LK = 'aile-lider', sUP = process.env.UPSTASH_REDIS_REST_URL, sUT = process.env.UPSTASH_REDIS_REST_TOKEN, sCl = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
+const sUpc = (cmd) => fetch(sCl(sUP), { method: 'POST', headers: { Authorization: 'Bearer ' + sCl(sUT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json());
+const sOk = () => sUP && sUT && typeof fetch === 'function';
+global.AO_DEVIR = global.AO_DEVIR || { oldu: false, sonYazim: false };
+function sYaz() { if (!sOk() || (global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim)) return Promise.resolve(); let j; try { j = JSON.stringify({ t: Date.now(), S }); } catch (e) { return Promise.resolve(); } return sUpc(['SET', SYK, j, 'EX', '7200']).catch(() => {}); }
+let sYT = null; function sYazSonra() { clearTimeout(sYT); sYT = setTimeout(sYaz, 3000); }
+(global.AO_KAPANIS = global.AO_KAPANIS || []).push(sYaz);
+function tvImza(t) { try { return JSON.stringify([t.pos, t.turn, t.phase, t.dice, t.rolled, t.score, t.opening, t.winner]); } catch (e) { return ''; } }
+function tvSay() { for (const t of Object.values(S.tavla || {})) { const im = tvImza(t); if (im !== t._im) { t._im = im; t.v = (t.v || 0) + 1; } } } /* masa sürümü: devirde daha ileri olanı seçmek için */
+function tvCanlandir(t) { try { t.touched = Date.now(); t.bosSince = 0; if (t.readyAt) t.readyAt = Date.now() + 1500;
+  if (t.phase === 'opening') tOpenBot(t); else if (t.phase === 'roll' || t.phase === 'move') tBot(t); else if (t.phase === 'done') tLater(t, 1500, () => tNext(t)); } catch (e) {} }
+const S_BOOT = Date.now(); let sIlk = true;
+function sGeriAl() { if (!sOk() || global.AO_DEVIR.oldu) return Promise.resolve(); return sUpc(['GET', SYK]).then((r) => { try { const d = JSON.parse(r.result || 'null'); if (!d || !d.S || Date.now() - d.t > 60 * 60e3) return;
+    S.tavla = S.tavla || {}; let deg = false;
+    for (const [id, t] of Object.entries(d.S.tavla || {})) { const yer = S.tavla[id]; if (yer && (yer.v || 0) >= (t.v || 0)) continue; if (yer) clearTimeout(tTimers[id]); S.tavla[id] = t; tvCanlandir(t); deg = true; }
+    if (sIlk && !Object.keys(S.players || {}).length && d.S.players && d.S.drawn) { ['gameId', 'drawn', 'winners', 'players', 'adminPid'].forEach((k) => { if (d.S[k] !== undefined) S[k] = d.S[k]; }); deg = true; }
+    sIlk = false; if (deg) setTimeout(() => { try { broadcastTavla(); broadcast(); } catch (e) {} }, 0); } catch (e) {} }).catch(() => {}); }
+const sHazir = new Promise((r) => setTimeout(r, 0)).then(sGeriAl); /* tTimers vb. tanımlansın diye bir tur sonra */
+const sTik = setInterval(() => { if (Date.now() - S_BOOT > 300e3) { clearInterval(sTik); return; } sGeriAl(); }, 3000); sTik.unref && sTik.unref();
+async function tvBekle(id) { if (!id || (S.tavla || {})[id] || Date.now() - S_BOOT > 300e3) return; for (let i = 0; i < 8 && !(S.tavla || {})[id]; i++) { await sGeriAl(); if (!(S.tavla || {})[id]) await new Promise((r) => setTimeout(r, 1000)); } }
+/* lider: en son açılan sunucu. Eski sunucu yeni lideri görünce devreder. */
+const BENIM = crypto.randomBytes(6).toString('hex');
+function devret() { if (global.AO_DEVIR.oldu) return; global.AO_DEVIR.oldu = true; global.AO_DEVIR.sonYazim = true; console.log('[devir] yeni sunucu açıldı: masalar devrediliyor');
+  clearTimeout(sYT); try { Object.keys(tTimers).forEach((k) => clearTimeout(tTimers[k])); } catch (e) {}
+  const isler = [sYaz()].concat((global.AO_DEVREDENLER || []).map((f) => { try { return Promise.resolve(f()); } catch (e) { return Promise.resolve(); } }));
+  Promise.race([Promise.all(isler), new Promise((r) => setTimeout(r, 8000))]).then(() => { global.AO_DEVIR.sonYazim = false; for (const c of clients) { try { c.res.end(); } catch (e) {} } clients.clear(); }); }
+if (sOk()) { const ben = JSON.stringify({ id: BENIM, t: S_BOOT });
+  sUpc(['SET', LK, ben]).catch(() => {});
+  const lT = setInterval(() => { if (global.AO_DEVIR.oldu) { clearInterval(lT); return; } sUpc(['GET', LK]).then((r) => { let d = null; try { d = JSON.parse(r.result || 'null'); } catch (e) {} if (!d || d.id === BENIM) return;
+    if ((d.t || 0) < S_BOOT) { sUpc(['SET', LK, ben]).catch(() => {}); return; } /* daha eski biri yazmış: lider benim */
+    devret(); }).catch(() => {}); }, 3000); lT.unref && lT.unref(); }
 // İnternet tüneli (Cloudflare) üzerinden gelen istek: bilgisayardan gelmiş gibi görünür ama yerel DEĞİLDİR
 function viaTunnel(req) { return CLOUD || !!(req.headers['cf-ray'] || req.headers['cf-connecting-ip'] || req.headers['cdn-loop']); }
 function isLocal(req) { if (CLOUD || viaTunnel(req)) return false; const a = String(req.socket.remoteAddress || ''); return a === '127.0.0.1' || a === '::1' || a === '::ffff:127.0.0.1'; }
@@ -297,7 +332,7 @@ function tavlaState() {
     winner: t.winner, created: t.created,
   })) };
 }
-function broadcastTavla() { save(); const st = tavlaState(); for (const c of clients) send(c, 'tavla', st); }
+function broadcastTavla() { save(); tvSay(); sYazSonra(); const st = tavlaState(); for (const c of clients) send(c, 'tavla', st); }
 const recent = [];
 function announce(text, kind, extra) {
   const a = Object.assign({ id: ++annId, text, kind, t: Date.now() }, extra || {});
@@ -490,6 +525,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
       return res.end(qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }));
     }
+    if (req.method === 'GET' && /^\/(okey|batak|pisti|yedili)\/events$/.test(p)) { await Promise.all([OK.hazir, BK.hazir, PS.hazir, YD.hazir]); const tid = url.searchParams.get('table'); if (tid) await ({ okey: OK, batak: BK, pisti: PS, yedili: YD })[p.split('/')[1]].bekle(tid); } /* yeniden açılışta masalar geri kurulmadan 'masa yok' denmesin */
     if (req.method === 'GET' && p === '/okey/events') return OK.events(req, res, url);
     if (req.method === 'GET' && p === '/batak/events') return BK.events(req, res, url);
     if (req.method === 'GET' && p === '/pisti/events') return PS.events(req, res, url);
@@ -524,6 +560,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/tema') { await ADM.ready; res.setHeader('Cache-Control', 'no-store'); return json(res, 200, { tema: ADM.tema() }); }
     if (req.method === 'GET' && p === '/tavla3d.js') return sendC(req, res, JS, TAVLA3D);
     if (req.method === 'GET' && p === '/call.js') return sendC(req, res, JS, CALLJS);
+    if (req.method === 'GET' && p === '/events') await sHazir; /* tavla/tombala yedeği geri kurulmadan bağlanan eski durumu görmesin */
     if (req.method === 'GET' && p === '/events') {
       const pid = url.searchParams.get('pid') || '';
       const local = isLocal(req);
@@ -590,7 +627,7 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/claim') { const r = doClaim(b.pid, b.type); return json(res, r[0], r[1]); }
 
     // ---- Tavla ----
-    if (p.startsWith('/api/tavla/')) return tavlaApi(p.slice(11), b, res);
+    if (p.startsWith('/api/tavla/')) { await sHazir; await tvBekle(b.id); return tavlaApi(p.slice(11), b, res); }
     if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg)); }
     if (p === '/api/nabiz') { await ADM.ready; return json(res, 200, ADM.nabizCevap(b, String(b.yer || '').slice(0, 20))); }
     if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }
@@ -600,7 +637,7 @@ const server = http.createServer(async (req, res) => {
       if (!b.ad || !NM.ok(b.ad, (b.ids || [])[0]) || ADM.engelli(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG });
       if (p === '/api/davet') { const r = ADM.davetEt(b); /* davetler yöneticiyi rahatsız etmesin: bildirim yok */ return json(res, 200, r); }
       if (p === '/api/ikram') return json(res, 200, ADM.ikramEt(b.ad, b.masa, b.kime, b.tur));
-      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad), b.masa ? { ikramlar: ADM.ikramlar(b.masa, b.ikSon) } : {})); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
+      if (p === '/api/davetim') { ADM.nabiz(b.ad, b.ids, String(b.yer || '').slice(0, 20), b.durum, b.masa, b.link); return json(res, 200, Object.assign({ ok: true }, ADM.davetlerim(b.ad), b.masa ? { ikramlar: ADM.ikramlar(b.masa, b.ikSon) } : {})); } /* her kontrol aynı zamanda 'buradayım' der: liste taze kalır */
       return json(res, 200, ADM.davetYanit(b.ad, b.id, b.kabul)); }
     if (p === '/api/davet/kod') return json(res, 200, ADM.kodAl(b.yol));
     if (p === '/api/davet/kodcoz') return json(res, 200, ADM.kodCoz(b.kod));
@@ -703,6 +740,8 @@ const server = http.createServer(async (req, res) => {
       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || '' };
       return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: (() => { const k = new Set(); const ekle = (a) => { const x = String(a || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '); if (x && !/^(misafir|robot)/.test(x)) k.add(x); }; try { ADM.tumAdlar().forEach(ekle); NM.liste().forEach((n) => ekle(n.ad)); RK.adlar().forEach(ekle); } catch (e) {} return k.size; })(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
     }
+    if (/^\/api\/(okey|batak|pisti|yedili)\//.test(p)) await Promise.all([OK.hazir, BK.hazir, PS.hazir, YD.hazir]);
+    if (b && b.id) { if (p.startsWith('/api/okey/')) await OK.bekle(b.id); else if (p.startsWith('/api/batak/')) await BK.bekle(b.id); else if (p.startsWith('/api/pisti/')) await PS.bekle(b.id); else if (p.startsWith('/api/yedili/')) await YD.bekle(b.id); } /* yeni sunucu: eski sunucunun son yazımını bekle */
     if (p.startsWith('/api/okey/')) return OK.api(p.slice(10), b, res, json);
     if (p.startsWith('/api/batak/')) return BK.api(p.slice(11), b, res, json);
     if (p.startsWith('/api/pisti/')) return PS.api(p.slice(11), b, res, json);
