@@ -584,6 +584,27 @@ function discPos(s, k) {
   const v = new THREE.Vector3(c ? (window.__d1x || 0.46) : (window.__dx || 0.44), TD * DISC_SCALE / 2 + k * 0.003, c ? (window.__d1z || 0.46) : (window.__dz || 0.44)).applyAxisAngle(Y, SEAT_ANGLES[s]); /* atılan taşlar köşede: yedek kulelerden uzak, tam görünür */
   v.x += (Math.random() - .5) * .012; v.z += (Math.random() - .5) * .012; return v;
 }
+/* karşı taraftaki iki rakibin (üst köşeler) attığı taşlar büyük durur; önceki taşlar düz üst üste yatar,
+   en son atılan taş onların üstüne yaslanır (masadan ayrılmaz). Sağımdaki/solumdaki köşeler eski düzende kalır. 101'de eski düzen. */
+const DISC_UZAK = 2.1, _uq = new THREE.Quaternion(), _ue = new THREE.Euler(), _up = new THREE.Vector3();
+const uzakKose = (s) => (s === 1 || s === 2) && !(typeof is101 === 'function' && is101());
+function uzakDuzen() {
+  if (!G.disc) return; let busy = null;
+  for (const s of [1, 2]) {
+    const d = G.disc[s]; if (!d || !d.length || !uzakKose(s)) continue;
+    if (!busy) busy = new Set(anims.map((a) => a.obj));
+    const base = new THREE.Vector3(0.42, 0, 0.42).applyAxisAngle(Y, SEAT_ANGLES[s]), sc = DISC_UZAK, n = d.length, L = TH * sc, tk = TD * sc * 0.6;
+    for (let i = 0; i < n; i++) {
+      const m = d[i]; if (!m || busy.has(m) || !m.userData.ts || m.userData.ts < DISC_SCALE - 0.01) continue;
+      m.userData.ts = sc; if (m.userData.dj == null) m.userData.dj = (Math.random() - .5) * .25;
+      let a = 0, y = TD * sc / 2 + Math.min(i, 4) * tk, z = base.z;
+      if (i === n - 1 && n > 1) { const h = TD * sc / 2 + Math.min(n - 2, 4) * tk + TD * sc / 2; a = Math.min(0.5, Math.asin(Math.min(0.9, h / (L * 0.75))));
+        y = sc * (TH / 2 * Math.sin(a) + TD / 2 * Math.cos(a)); z = base.z + L * 0.75 * Math.cos(a) - L / 2 * Math.cos(a) + 0.002; }
+      _up.set(base.x, y, z); m.position.lerp(_up, 0.25);
+      _uq.setFromEuler(_ue.set(-Math.PI / 2 + a, 0, m.userData.dj, 'YXZ')); m.quaternion.slerp(_uq, 0.25);
+    }
+  }
+}
 const faceUpQ = (s) => new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, SEAT_ANGLES[s] * 0, (Math.random() - .5) * .25, 'YXZ'));
 const myTiles = new Array(30).fill(null);
 function slotOf(i) {
@@ -1575,7 +1596,7 @@ function loop(now) {
       /* gölgeler kapatılmaz (kapatmak 3D çizim programlarını baştan hazırlatıp iPhone'da ekranı bir an siyah yapıyordu); gölge kalitesi düşer */
       const hs = LOW ? 512 : 1024; key.shadow.mapSize.set(hs, hs); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } resize(); renderer.shadowMap.needsUpdate = true; }
   }
-  stepAnims(now); r2dFrame(); stepLid(); stepDice(Math.min(0.033, (now - (NET._lt || now)) / 1000)); NET._lt = now;
+  stepAnims(now); uzakDuzen(); r2dFrame(); stepLid(); stepDice(Math.min(0.033, (now - (NET._lt || now)) / 1000)); NET._lt = now;
   scene.children.forEach((m) => { const ts = m.userData && m.userData.ts; if (ts && Math.abs(m.scale.x - ts) > 0.002) m.scale.setScalar(m.scale.x + (ts - m.scale.x) * 0.18); });
   const tt = (now - t0) / 1000;
   if (!R2.on) { if (CAMT.mode !== playZoom()) { resize(); document.documentElement.classList.toggle('zoom', !!CAMT.mode); } /* dağıtım bitti: kamera ıstakaya yaklaşsın */
