@@ -1,7 +1,8 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 27.12.2026 18:40 · sunucu 19 dakikadır açık · bellek 201 MB · açık masa 1
+Son alınış: 27.12.2026 23:22 · sunucu 7 dakikadır açık · bellek 198 MB · açık masa 1
 
+- 27.12 22:47 · **okey** · grafik · 3D ekran kayboldu (telefonun belleği yetmedi olabilir) · 👤 Özkan · iPhone iOS 18.7 (Safari)
 - 27.12 18:21 · **okey** · sunucu · Masa bulunamadı. · /api/okey/discard · 👤 nly · Android 10 (Chrome) · durum 404
 - 27.12 16:33 · **okey** · soz · Context is closed · 👤 Barış · iPhone iOS 18.7 (uygulama) · resume@[native code] | @https://aile-oyunlari-vwp1.onrender.com/fs.js:1082:168
 - 27.12 16:30 · **okey** · soz · Context is closed · 👤 Barış · iPhone iOS 18.7 (uygulama) · resume@[native code] | @https://aile-oyunlari-vwp1.onrender.com/fs.js:1082:168
