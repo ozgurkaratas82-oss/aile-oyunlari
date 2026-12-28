@@ -1,0 +1,59 @@
+diff --git a/src/kizak.html b/src/kizak.html
+index 9907040..0afaa0d 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -352,6 +352,6 @@ const titre = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catc
+ const cv = $('cv');
+-const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio < 2, powerPreference: 'low-power' }); /* pil: yüksek çözünürlüklü telefonda kenar yumuşatma gereksiz */
++const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio < 2, powerPreference: 'low-power' }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { sessionStorage.setItem('kz_kayip', '1'); } catch (x) {} setTimeout(() => location.reload(), 600); }, false); /* telefon grafik belleğini geri alırsa ekran donmasın: oyun kendini yeniden açar */ /* pil: yüksek çözünürlüklü telefonda kenar yumuşatma gereksiz */
+ rnd.setPixelRatio(Math.min(devicePixelRatio, 1.25)); rnd.outputColorSpace = THREE.SRGBColorSpace;
+-const scene = new THREE.Scene(); const GOK = new THREE.Color(0xa9d4f5); scene.background = GOK; scene.fog = new THREE.Fog(0xcfe6f8, 40, 135);
+-const cam = new THREE.PerspectiveCamera(62, 1, 0.1, 200);
++const scene = new THREE.Scene(); const GOK = new THREE.Color(0xa9d4f5); scene.background = GOK; scene.fog = new THREE.Fog(0xcfe6f8, 36, 118);
++const cam = new THREE.PerspectiveCamera(62, 1, 0.1, 121) /* sis 118'te bitiyor: ötesi zaten görünmez, çizilmesin */;
+ scene.add(new THREE.HemisphereLight(0xffffff, 0xb8cfe6, 1.15)); const gunes = new THREE.DirectionalLight(0xfff4e0, 1.2); gunes.position.set(-6, 14, 8); scene.add(gunes);
+@@ -615,3 +615,4 @@ const tohum = (n) => { let s = n * 9301 + 49297; return () => { s = (s * 9301 +
+ 
+-function temizle() { PARILTI.length = 0; for (const o of nesne) scene.remove(o.m); nesne.length = 0; for (const o of kenarlar) scene.remove(o); kenarlar.length = 0; if (pars) scene.remove(pars); if (S) { for (const r of S.rakip) scene.remove(r.m); if (S.sapan) scene.remove(S.sapan); if (S.bitis) scene.remove(S.bitis); } }
++function bosalt(o) { try { o && o.traverse && o.traverse(c => { if (c.geometry && !c.geometry.__kal) c.geometry.dispose(); const ms = c.material ? (Array.isArray(c.material) ? c.material : [c.material]) : []; for (const m of ms) { if (m.map && m.map.isCanvasTexture) m.map.dispose(); if (!m.__kal) m.dispose(); } }); } catch (e) {} } /* bölüm bitince ekran kartı belleğini boşalt (telefonda donmayı önler) */
++function temizle() { const at = []; for (const o of nesne) at.push(o.m); for (const o of kenarlar) at.push(o); if (pars) at.push(pars); if (S) { for (const r of S.rakip) at.push(r.m); at.push(S.sapan, S.bitis); } setTimeout(() => at.forEach(bosalt), 0); PARILTI.length = 0; for (const o of nesne) scene.remove(o.m); nesne.length = 0; for (const o of kenarlar) scene.remove(o); kenarlar.length = 0; if (pars) scene.remove(pars); if (S) { for (const r of S.rakip) scene.remove(r.m); if (S.sapan) scene.remove(S.sapan); if (S.bitis) scene.remove(S.bitis); } }
+ function sapanYap(x) { const g = new THREE.Group(); for (const s of [-1, 1]) { const d = new THREE.Mesh(G.sil, M.cubuk); d.scale.set(0.12, 1.6, 0.12); d.position.set(x + s * 1.6, 0.8, 0); g.add(d); const u = new THREE.Mesh(G.kure, M.kirmizi); u.scale.setScalar(0.16); u.position.set(x + s * 1.6, 1.62, 0); g.add(u); }
+@@ -653,4 +654,19 @@ function basla(mod, bol) {
+ }
++function birBosalt(g) { try { g.traverse(c => { if (c.geometry && c.geometry.__bir) c.geometry.dispose(); }); } catch (e) {} }
++function birlestir(g) { /* binanın parçalarını malzemeye göre tek parçada birleştir: telefonda çizim sayısı çok azalır, donma/kasma biter */
++  try { g.updateMatrixWorld(true); const ters = new THREE.Matrix4().copy(g.matrixWorld).invert(), gr = new Map(), at = new Set(), gecici = [];
++    g.traverse(c => { if (!c.isMesh || c.isInstancedMesh || c.isSkinnedMesh || c.morphTargetInfluences || Object.keys(c.userData).length || !c.geometry || !c.geometry.attributes.position) return; let p = c.parent, ok = true; while (p && p !== g) { if (Object.keys(p.userData).length) ok = false; p = p.parent; } if (!ok) return; const ad = Object.keys(c.geometry.attributes).sort().join(','); if (ad !== 'normal,position,uv' && ad !== 'normal,position') return;
++      const geo = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry; if (geo !== c.geometry) gecici.push(geo); const n = geo.attributes.position.count;
++      const parca = Array.isArray(c.material) ? (geo.groups.length ? geo.groups.map(q => [c.material[q.materialIndex], q.start, Math.min(q.count, n - q.start)]) : null) : [[c.material, 0, n]]; if (!parca) return;
++      for (const [mat, st, cn] of parca) { if (!mat) continue; const k = mat.uuid + '|' + ad + '|' + c.castShadow + c.receiveShadow + c.renderOrder; if (!gr.has(k)) gr.set(k, []); gr.get(k).push({ c, geo, st, cn, mat }); } at.add(c); });
++    const mm = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
++    for (const [k, L] of gr) { const uv = k.includes('uv'), P = [], N = [], U = [];
++      for (const { c, geo, st, cn } of L) { mm.multiplyMatrices(ters, c.matrixWorld); nm.getNormalMatrix(mm); const pa = geo.attributes.position, na = geo.attributes.normal, ua = geo.attributes.uv; const tr = mm.determinant() < 0;
++        for (let j = 0; j < cn; j++) { const i = st + (tr ? j - (j % 3) + [0, 2, 1][j % 3] : j); v.fromBufferAttribute(pa, i).applyMatrix4(mm); P.push(v.x, v.y, v.z); v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); if (uv) U.push(ua.getX(i), ua.getY(i)); } }
++      const bg = new THREE.BufferGeometry(); bg.__bir = 1; bg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); if (uv) bg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); bg.computeBoundingSphere();
++      const m = new THREE.Mesh(bg, L[0].mat); m.castShadow = L[0].c.castShadow; m.receiveShadow = L[0].c.receiveShadow; m.renderOrder = L[0].c.renderOrder; g.add(m); }
++    for (const c of at) c.parent && c.parent.remove(c); gecici.forEach(x => x.dispose());
++  } catch (e) { console.warn('birlestir', e); } return g; }
+ function kenarUret(z) { if (!S) return; const T = S.tema; if (z > S.kenarUret) return; S.kenarUret = z - T.kenarAra * (0.7 + Math.random() * 0.6);
+-  for (const s of [-1, 1]) { if (Math.random() < 0.15) continue; const m = T.kenar(); m.position.set(s * (YOL + T.kenarUzak + 1.5 + Math.random() * 3), 0, z + (Math.random() - 0.5) * 2); if (m.userData.lamba) m.position.x = s * (YOL + 1.4); if (m.userData.yaricap) m.position.x = s * (YOL + 2 + m.userData.yaricap + Math.random() * 2); /* tepeler büyüklüğüne göre hep pistin dışında (kanyon gibi yola taşmaz) */ /* yalnız sokak lambası kaldırıma; binalar hep pistin dışında */ m.rotation.y += s > 0 ? Math.PI : 0; scene.add(m); kenarlar.push(m); } }
++  for (const s of [-1, 1]) { if (Math.random() < 0.15) continue; const m = birlestir(T.kenar()); m.position.set(s * (YOL + T.kenarUzak + 1.5 + Math.random() * 3), 0, z + (Math.random() - 0.5) * 2); if (m.userData.lamba) m.position.x = s * (YOL + 1.4); if (m.userData.yaricap) m.position.x = s * (YOL + 2 + m.userData.yaricap + Math.random() * 2); /* tepeler büyüklüğüne göre hep pistin dışında (kanyon gibi yola taşmaz) */ /* yalnız sokak lambası kaldırıma; binalar hep pistin dışında */ m.rotation.y += s > 0 ? Math.PI : 0; scene.add(m); kenarlar.push(m); } }
+ function engelUret() { const T = S.tema, B = S.B; const z = S.uret;
+@@ -751,3 +767,3 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+   zemin.position.set(0, 0, kz - 60); karDoku.offset.y = -kz / (260 / 34) ; kenarL.position.z = kenarR.position.z = kz - 60;
+-  for (let i = kenarlar.length - 1; i >= 0; i--) if (kenarlar[i].position.z - kz > 16) { scene.remove(kenarlar[i]); kenarlar.splice(i, 1); }
++  for (let i = kenarlar.length - 1; i >= 0; i--) if (kenarlar[i].position.z - kz > 16) { scene.remove(kenarlar[i]); birBosalt(kenarlar[i]); kenarlar.splice(i, 1); }
+ }
+@@ -908,3 +924,6 @@ function konfeti() { const c = $('konf'); if (!$('son').classList.contains('on')
+     requestAnimationFrame(ciz); })(t0); }
+-function ekran(id) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('on', e.id === id)); document.documentElement.classList.toggle('hrAcik', id === 'harita'); }
++let UYANIK = null, UYANIK_IST = false; /* oyun sırasında ekran kararmasın / kilitlenmesin (telefon eğilerek oynanıyor, ekrana dokunulmuyor) */
++function uyanikTut(ist) { UYANIK_IST = ist; try { if (ist) { if (!UYANIK && navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(l => { if (!UYANIK_IST) { l.release(); return; } UYANIK = l; l.addEventListener('release', () => { UYANIK = null; }); }).catch(() => {}); } else if (UYANIK) { UYANIK.release().catch(() => {}); UYANIK = null; } } catch (e) {} }
++document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && UYANIK_IST) uyanikTut(true); });
++function ekran(id) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('on', e.id === id)); document.documentElement.classList.toggle('hrAcik', id === 'harita'); uyanikTut(id === '' || id === 'dur' || id === 'onl'); }
+ function menuyeDon(kal) { if (S && S.on && !kal) onCik(); muzikDur(); temizle(); setTimeout(menuMuzik, 50); S = null; pars = null; $('hud').style.display = 'none'; $('durB').style.display = 'none'; $('kalp').style.display = 'none'; $('kalkanG').style.display = 'none'; ipucu(''); GOK.setHex(TEMA.sehir.gok); scene.fog.color.setHex(TEMA.sehir.sis); anaYaz(); ekran('ana'); }
+@@ -1076,3 +1095,3 @@ window.AO_MASA = () => ON.id ? { oyun: 'Pars Kızakta', masa: ON.id, bot: false,
+ { const um = new URLSearchParams(location.search).get('m'); if (um && /^z[0-9a-f]{6}$/.test(um)) setTimeout(() => onKatil(um), 300); }
+-window.__kz = { ON, onMasa,  basla, tuval: () => parsTuval().toDataURL(), kost: (k) => { KOST = k; }, S: () => S, firlat: () => { if (S) { S.cek = 1; firlat(); } }, yon: (v) => { tus = v; }, rampaTest: (x, z, tip) => { ekle(tip === 'hiz' ? hizPedi() : tip === 'hk' ? hizKemik() : rampaYap(), x, z); }, ornek: (ad, x, z, ry) => { const m = ad.startsWith('arac_') ? aracYap(ARAC.find((a) => a.ad === ad)) : { araba, bina, mamaYap, altinKemik, kemikYap, hizKemik, kalkanYap }[ad](); m.position.x = x; m.position.z = z; if (ry != null) m.rotation.y = ry; scene.add(m); return m.children.length; } };
++window.__kz = { ON, onMasa, bel: () => [rnd.info.memory.geometries, rnd.info.memory.textures, rnd.info.render.calls], basla, tuval: () => parsTuval().toDataURL(), kost: (k) => { KOST = k; }, S: () => S, firlat: () => { if (S) { S.cek = 1; firlat(); } }, yon: (v) => { tus = v; }, rampaTest: (x, z, tip) => { ekle(tip === 'hiz' ? hizPedi() : tip === 'hk' ? hizKemik() : rampaYap(), x, z); }, ornek: (ad, x, z, ry) => { const m = ad.startsWith('arac_') ? aracYap(ARAC.find((a) => a.ad === ad)) : { araba, bina, mamaYap, altinKemik, kemikYap, hizKemik, kalkanYap }[ad](); m.position.x = x; m.position.z = z; if (ry != null) m.rotation.y = ry; scene.add(m); return m.children.length; } };
+ anaYaz();
