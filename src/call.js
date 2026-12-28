@@ -144,6 +144,7 @@
   function keepIn(n, x, y) { // kareyi ekranın içinde tut (çentik ve kenar boşluklarıyla)
     var w = n.offsetWidth, h = n.offsetHeight, m = 6, top = 6 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0);
     x = Math.max(m, Math.min(innerWidth - w - m, x)); y = Math.max(top, Math.min(innerHeight - h - m, y));
+    if (cfg && cfg.avoid) { var q = cfg.avoid(x, y, w, h); if (q) { x = q.x; y = Math.max(top, Math.min(innerHeight - h - m, q.y)); } } /* oyun isterse bazı yerlere (ör. yarış pisti) konamaz */
     n.style.left = x + 'px'; n.style.top = y + 'px';
   }
   function frame() {
@@ -153,7 +154,7 @@
       if (p.meter) { var on = p.meter() > 18; p.tile.classList.toggle('talk', on); p.talk = on; }
       var t = p.tile, aud = p.member && p.member.cam === false; t.classList.toggle('audio', !!aud); t.classList.toggle('rotv', !!(p.member && p.member.rot)); /* yan oynayanın görüntüsü düz */
       // ekran boyuna göre en büyük boy (yan çevirince küçülür, taşmaz)
-      var maxW = Math.min(innerWidth * 0.3, innerHeight * (aud ? 0.22 : 0.28) * (aud ? 1 : 4 / 3), aud ? 96 : 220);
+      var maxW = Math.min(innerWidth * 0.3, innerHeight * (aud ? 0.22 : 0.28) * (aud ? 1 : 4 / 3), aud ? 96 : 220); if (cfg.maxW) maxW = Math.min(maxW, cfg.maxW());
       if (t._free) { var tw = Math.min(t.offsetWidth || 150, maxW); t.style.width = tw + 'px'; keepIn(t, t._fx, t._fy); }
       else if (cfg.place) { var pos = cfg.place(p.member || { name: p.name }); if (pos) {
         var w = pos.c ? pos.w : Math.min(pos.w || 150, maxW); if (cfg.equal && C._eqW) w = Math.min(w, C._eqW); if (aud) w = Math.min(w, pos.c ? pos.w * 0.75 : 84); var h = aud ? w : w * 3 / 4;

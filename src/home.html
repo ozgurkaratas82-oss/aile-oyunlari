@@ -448,6 +448,7 @@ body.t-vitrin.ym .cards{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 body.nfm .cards{display:none!important}
 #seoAlt{display:none}#nf #seoAlt{display:block;margin:22px 14px 6px;padding:14px 14px 4px;border-radius:16px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82);font-size:13px;line-height:1.5;-webkit-user-select:text;user-select:text}#seoAlt h2{margin:0 0 6px;font-size:16px;color:#ffe08a}#seoAlt p{margin:0 0 8px}#seoAlt ul{margin:0 0 8px;padding-left:18px}#seoAlt li{margin:2px 0}#seoAlt a{color:#9fd4ff;font-weight:800;text-decoration:none}
 #nf{flex:1;min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:calc(14px + var(--safe-b,0px))}
+.nfb{position:relative;display:grid}.nfbT{display:grid}.nfbT>.nfo{grid-area:1/1;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .55s,transform .55s,visibility 0s .55s}.nfbT>.nfo.on{opacity:1;visibility:visible;transform:none;transition:opacity .55s,transform .55s}.nfbD{position:absolute;right:18px;top:12px;display:flex;gap:6px;z-index:2}.nfbD i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer;transition:width .3s}.nfbD i.on{width:20px;border-radius:5px;background:#fff}
 .nfo{position:relative;display:block;height:168px;margin:2px 2px 14px;border-radius:24px;overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(135deg,#ff6fae,#8a5cff);box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .nfoa{position:absolute;right:0;top:0;bottom:0;width:58%}.nfo.sig .nfoa{width:50%!important;top:0;bottom:0}.nfo.sig .nfoa img{object-fit:cover!important;object-position:50% 0%} /* yakın çekim: kulaklar üstte tam, kızağın altı kırpılır */
 .nfoa img{width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
@@ -708,7 +709,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         bilardo: { ad:'Bilardo 8 Top', alt:'Cepli masa', git:'/bilardo?o=8', r:'#13703c,#062a16', a:img('/img/bil8.jpg'), tam:1 },
         bil3:    { ad:'3 Top', alt:'Karambol · 3 Bant', git:'/bilardo?o=3', r:'#0b4596,#04204a', a:img('/img/bil3.jpg'), tam:1 },
         blok:    { ad:'Blok Patlat', alt:'Tek kişilik', git:'/blok', r:'#6b3d17,#2a1606', a:KJ.blok || '' },
-        kizak:   { ad:'Pars Kızakta', alt:'Kızak yarışı', git:'/kizak', r:'#4aa8ff,#1a5aa3', a:img('/img/pars_kizak.webp') },
+        kizak:   { ad:'Pars Kızakta', alt:'Pars ve Dostları: Kızak Yarışında', git:'/kizak', r:'#4aa8ff,#1a5aa3', a:img('/img/pars_kizak.webp') },
         dama:    { ad:'Dama', alt:'Türk daması', git:'/dama', r:'#7a4a20,#2a1606', a:KJ.dama || '' },
         mangala: { ad:'Mangala', alt:'Zekâ oyunu', git:'/mangala', r:'#8a5a2a,#3a2410', a:KJ.mangala || '' }
       };
@@ -725,10 +726,15 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       var YON = false; try { YON = !!localStorage.getItem('ao_admin'); } catch(e){}
       /* DENEME aşamasındaki oyunlar yalnız yöneticide görünür; herkese açılınca buradan çıkarılır ve YENİ tarihi verilir */
       var DENEME = { kizak: 1 }, gizli = function(k){ return DENEME[k] && !YON; };
-      var YENI = {}, yeniMi = function(k){ return YENI[k] && Date.now() < YENI[k]; };
+      var ACILIS = {}; /* herkese açılış anı (ms); kartta 1 gün YENİ yazar, banner'da 1 hafta en başta durur; daha yeni bir oyun açılınca önceki oyun oynanma sırasına girer */
+      var YENI = {}; Object.keys(ACILIS).forEach(function(k){ YENI[k] = ACILIS[k] + 864e5; }); var yeniMi = function(k){ return YENI[k] && Date.now() < YENI[k]; };
       var kart = function(k){ var o = O[k], r = o.r.split(','); return '<a class="nfk" href="' + o.git + '" data-k="' + k + '" style="--a:' + r[0] + ';--b:' + r[1] + '"><span class="nfa' + (o.tam ? ' tam' : '') + '">' + o.a + '</span>' + (DENEME[k] ? '<span class="nfyeni" style="background:linear-gradient(180deg,#8a6aff,#5a3ad6)">DENEME</span>' : yeniMi(k) ? '<span class="nfyeni">YENİ</span>' : '') + '<em class="nfp" data-p="' + k + '"></em><b>' + o.ad + '</b><small>' + o.alt + '</small><i></i></a>'; };
-      var h = yeniMi('kizak') && !gizli('kizak') ? '<a class="nfo sig" href="/kizak" data-k="kizak" style="background:linear-gradient(120deg,#4aa8ff,#1a5aa3)"><span class="nfoa">' + O.kizak.a + '</span><span class="nfot"><em>YENİ</em><b>Pars Kızakta</b><small>Sapanla fırlat, telefonu eğerek kay · rakipleri geç</small><span class="nfoy">▶ Oyna</span></span></a>'
-        : '<a class="nfo" href="/akide" data-k="akide"><span class="nfoa">' + O.akide.a + '</span><span class="nfot"><em>SEVİLEN</em><b>Candy Burst</b><small>Level başına 30 bölüm · günlük ödül</small><span class="nfoy">▶ Oyna</span></span></a>';
+      /* üst banner: yeni oyun en başta, sonra en çok oynananlar sırayla; kendiliğinden gezer, dokununca oyuna girer */
+      var BAN_YAZI = { akide:'Level başına 30 bölüm · günlük ödül', kizak:'Pars ve Dostları: Kızak Yarışında' };
+      var banSlayt = function(k, etk){ var o = O[k], r = o.r.split(','); return '<a class="nfo' + (k === 'kizak' ? ' sig' : '') + '" href="' + o.git + '" data-k="' + k + '" style="background:linear-gradient(120deg,' + r[0] + ',' + r[1] + ')"><span class="nfoa">' + o.a + '</span><span class="nfot"><em>' + etk + '</em><b>' + o.ad + '</b><small>' + (BAN_YAZI[k] || o.alt) + '</small><span class="nfoy">▶ Oyna</span></span></a>'; };
+      var banYeni = Object.keys(ACILIS).filter(function(k){ return O[k] && !gizli(k) && Date.now() < ACILIS[k] + 7 * 864e5; }).sort(function(a, b){ return ACILIS[b] - ACILIS[a]; }).slice(0, 1); /* yalnız en yeni oyun, 1 hafta en başta */
+      var banIlk = banYeni.map(function(k){ return [k, 'YENİ']; }); if (!banIlk.length) banIlk = [['akide', 'SEVİLEN']];
+      var h = '<div class="nfb" id="nfBan"><div class="nfbT">' + banIlk.map(function(x){ return banSlayt(x[0], x[1]); }).join('') + '</div><div class="nfbD"></div></div>';
       h += '<div class="nfs" id="nfPop" style="display:none"><h3>🔥 En çok oynananlar <small style="font-weight:700;opacity:.75;font-size:12px">· bu hafta</small></h3><div class="nfr" id="nfPopR"></div></div>';
       SIRA.forEach(function(S, si){ var L = (S[1] || son).filter(function(k){ return !gizli(k); }); h += '<div class="nfs"><h3>' + S[0] + '</h3><div class="nfr">' + L.map(kart).join('') + '</div></div>';});
       var nf = document.createElement('div'); nf.id = 'nf'; nf.innerHTML = h;
@@ -737,7 +743,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       (function(){ var GO = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', solitaire:'sol', bilardo:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide', kizak:'kizak' };
         fetch('/api/populer').then(function(r){ return r.json(); }).then(function(d){ var L = ((d && d.liste) || []).filter(function(x){ return GO[x.oyun] && O[GO[x.oyun]] && !gizli(GO[x.oyun]) && x.say > 0; }).slice(0, 5); if (L.length < 3) return;
           var R = document.getElementById('nfPopR'); if (!R) return; R.innerHTML = L.map(function(x, i){ return kart(GO[x.oyun]).replace('<i></i></a>', '<i></i><span class="nfsira">' + (i + 1) + '</span></a>'); }).join('');
-          document.getElementById('nfPop').style.display = ''; }).catch(function(){}); })(); var sa = document.getElementById('seoAlt'); if (sa) nf.appendChild(sa);
+          document.getElementById('nfPop').style.display = ''; banKur(L.map(function(x){ return GO[x.oyun]; })); }).catch(function(){}); })(); var sa = document.getElementById('seoAlt'); if (sa) nf.appendChild(sa);
       /* kişisel puan rozetleri: telefondaki rekorlar hemen, beceri puanları sunucudan gelince */
       var OG = { okey:'okey', tavla:'tavla', tombala:'tombala', kizma:'kizma', batak:'batak', pisti:'pisti', yedili:'yedili', sol:'solitaire', bilardo:'bilardo', bil3:'bilardo', blok:'blok', dama:'dama', mangala:'mangala', akide:'akide' };
       var LSj = function(k, d){ try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch(e){ return d; } };
@@ -751,6 +757,16 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
           e.textContent = t; e.style.display = t ? '' : 'none'; });
       };
       window.nfPuan(window.__rank);
+      function banKur(pop){ var B = nf.querySelector('#nfBan'); if (!B) return; var L = banYeni.map(function(k){ return [k, 'YENİ']; });
+        pop.forEach(function(k, i){ if (!L.some(function(x){ return x[0] === k; })) L.push([k, '🔥 ' + (i + 1) + '. en çok oynanan']); });
+        if (L.length < 2) return; var T = B.querySelector('.nfbT'), D = B.querySelector('.nfbD'); T.innerHTML = L.map(function(x){ return banSlayt(x[0], x[1]); }).join(''); D.innerHTML = L.map(function(){ return '<i></i>'; }).join('');
+        var S = T.children, n = 0, t = null, git = function(k){ n = (k + S.length) % S.length; for (var i = 0; i < S.length; i++){ S[i].classList.toggle('on', i === n); D.children[i].classList.toggle('on', i === n); } }, sur = function(){ clearInterval(t); t = setInterval(function(){ if (!document.hidden) git(n + 1); }, 4500); };
+        git(0); sur(); [].forEach.call(D.children, function(d, i){ d.onclick = function(e){ e.preventDefault(); git(i); sur(); }; });
+        var x0 = null, kay = false; T.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; kay = false; }, { passive: true });
+        T.addEventListener('touchmove', function(e){ if (x0 != null && Math.abs(e.touches[0].clientX - x0) > 12) kay = true; }, { passive: true });
+        T.addEventListener('touchend', function(e){ if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40){ git(n + (dx < 0 ? 1 : -1)); sur(); } });
+        T.addEventListener('click', function(e){ if (kay){ e.preventDefault(); e.stopPropagation(); kay = false; } }, true); }
+      { var b0 = nf.querySelector('#nfBan .nfo'); if (b0 && !nf.querySelector('#nfBan .nfo.on')) b0.classList.add('on'); }
       nf.addEventListener('click', function(e){ var a = e.target.closest('[data-k]'); if (!a) return; var k = a.dataset.k; son = [k].concat(son.filter(function(x){ return x !== k; })).slice(0, 6); try { localStorage.setItem('ao_son', JSON.stringify(son)); } catch(x){} });
     })();
     function diz(){ document.querySelectorAll('.kolaj').forEach(function(k){ var n = k.children.length, r = k.getBoundingClientRect(); if (!r.width || !r.height) return;
