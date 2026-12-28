@@ -547,6 +547,7 @@ const server = http.createServer(async (req, res) => {
       const h = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800', 'Content-Length': z - a + 1 }; if (kod === 206) h['Content-Range'] = 'bytes ' + a + '-' + z + '/' + N;
       res.writeHead(kod, h); return res.end(req.method === 'HEAD' ? undefined : buf.subarray(a, z + 1)); } }
     { const m = /^\/model\/(\w+)\.glb$/.exec(p); if (req.method === 'GET' && m && MODEL_BUF[m[1]]) { res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Cache-Control': 'public, max-age=604800', 'Content-Length': MODEL_BUF[m[1]].length }); return res.end(MODEL_BUF[m[1]]); } }
+    if (req.method === 'GET' && p === '/api/kizak/sira') { await ADM.ready; return json(res, 200, { liste: ADM.kizakSira() }); }
     if (req.method === 'GET' && p === '/api/blok/rekor') return json(res, 200, RK.blokRekor());
     if (req.method === 'GET' && p === '/api/net/url') return json(res, 200, { url: TUN.status === 'on' && TUN.url ? TUN.url : null, lan: (lanUrls()[0] || null) });
     if (req.method === 'GET' && p === '/call/events') return CALL.events(req, res, url);
@@ -637,6 +638,7 @@ const server = http.createServer(async (req, res) => {
     // ---- Tavla ----
     if (p.startsWith('/api/tavla/')) { await sHazir; await tvBekle(b.id); return tavlaApi(p.slice(11), b, res); }
     if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg)); }
+    if (p === '/api/kizak/sonuc') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); return json(res, 200, ADM.kizakSonuc(b.ad, b.maskot, b.sira, b.n)); }
     if (p === '/api/oy') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.oyVer(b.ad, b.y, b.yorum); if (r.ok) homeYenile(); return json(res, 200, r); }
     if (p === '/api/nabiz') { await ADM.ready; return json(res, 200, ADM.nabizCevap(b, String(b.yer || '').slice(0, 20))); }
     if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }

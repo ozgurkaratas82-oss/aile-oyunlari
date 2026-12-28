@@ -744,7 +744,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       window.nfPuan = function(r){ var G = (r && r.games) || {};
         nf.querySelectorAll('.nfp').forEach(function(e){ var k = e.dataset.p, t = '';
           if (k === 'akide'){ var ac = +(localStorage.getItem('akide_acik') || 0), yz = Object.values(LSj('akide_yildiz', {})).reduce(function(a, b){ return a + b; }, 0); if (ac || yz) t = '⭐' + yz + ' · Bölüm ' + (ac + 1); }
-          else if (k === 'kizak'){ var kr = +(localStorage.getItem('kz_rekor') || 0), ky = Object.values(LSj('kz_yildiz', {})).reduce(function(a, b){ return a + b; }, 0); if (ky || kr) t = '⭐' + ky + (kr ? ' · 🏆 ' + kr + ' m' : ''); }
+          else if (k === 'kizak'){ return; } /* Pars Kızakta puanı yalnız oyunun içinde görünür, ana menüde gösterilmez */
           else if (k === 'blok'){ var bk = +(localStorage.getItem('blok_rekor') || 0); if (bk) t = '🏆 ' + bk.toLocaleString('tr-TR'); }
           else if (k === 'sol'){ var I = LSj('sol_ist', {}), kz = Object.values(I).reduce(function(a, x){ return a + (x.k || 0); }, 0); if (kz) t = '🏆 ' + kz + ' kez'; }
           if (!t){ var g = G[OG[k]]; if (g && (g.pts || g.win)) t = (g.icon || '⭐') + ' ' + g.pts + ' puan'; }
