@@ -1,0 +1,103 @@
+diff --git a/src/kizak.html b/src/kizak.html
+index 14cc9a2..b458270 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -166,3 +166,3 @@
+ 
+-<div class="ekran" id="harita"><div class="kutu"><h2>🏁 Bölümler <span style="font-size:14px;color:#4b6680">· bilgisayara karşı</span> <span class="kemikS" id="hCan" style="background:#ffe8ee;border-color:#ff9ab4;color:#a01848;font-size:12px">❤️ 5</span></h2><div id="kisiS" style="display:flex;gap:6px;justify-content:center;align-items:center;margin:2px 0 4px;font-weight:800;color:#4b6680">Kaç kişi yarışsın? <button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div><div id="bolL"></div><div id="gucL"></div><div class="bb"><button class="btn gri" id="harGeri">‹ Geri</button></div></div></div>
++<div class="ekran" id="harita"><div class="kutu"><h2>🏁 Bölümler <span style="font-size:14px;color:#4b6680">· bilgisayara karşı</span> <span class="kemikS" id="hCan" style="background:#ffe8ee;border-color:#ff9ab4;color:#a01848;font-size:12px">❤️ 5</span></h2><div id="kisiS" style="display:flex;gap:6px;justify-content:center;align-items:center;margin:2px 0 4px;font-weight:800;color:#4b6680">Kaç kişi yarışsın? <button data-n="3">3</button><button data-n="4">4</button><button data-n="5">5</button></div><div id="bolL"></div><div id="gucL"></div><div class="bb"><button class="btn gri" id="harGeri">‹ Geri</button></div></div></div>
+ 
+@@ -196,3 +196,3 @@ function canDus() { if (sinirsizMi()) return; canGuncel(); if (CAN.n >= CAN_MAX)
+ function canYazi() { if (sinirsizMi()) return '❤️ ∞ · ' + Math.ceil((CAN.sz - Date.now()) / 60000) + ' dk'; canGuncel(); const kalan = CAN.n < CAN_MAX ? Math.ceil((CAN_SURE - (Date.now() - CAN.t)) / 60000) : 0; return '❤️ ' + CAN.n + (CAN.n < CAN_MAX ? ' · ' + kalan + ' dk' : ''); }
+-let KISI = LSg('kz_kisi', 4), KEMIK = LSg('kz_kemik', 0), YILDIZ = LSg('kz_yildiz', {}), ACIK = LSg('kz_acik', 0), REKOR = LSg('kz_rekor', 0);
++let KISI = Math.min(5, Math.max(3, LSg('kz_kisi', 4))), KEMIK = LSg('kz_kemik', 0), YILDIZ = LSg('kz_yildiz', {}), ACIK = LSg('kz_acik', 0), REKOR = LSg('kz_rekor', 0);
+ let KOST = LSg('kz_kost', { simit: 'pembe', sapka: 'yok', pelerin: 'kirmizi', gozluk: 'mavi' }), SAHIP = LSg('kz_sahip', { pembe: 1, yok: 1, kirmizi: 1, mavi: 1 });
+@@ -309,2 +309,8 @@ function rgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)
+ const HUE = { simit: { pembe: null, mavi: 212, yesil: 140, sari: 46, gokkusagi: 'gok' }, pelerin: { kirmizi: null, mor: 275, turuncu: 26, yesil: 135, altin: 45 }, gozluk: { mavi: null, pembe: 325, siyah: 'siyah', yesil: 135 } };
++/* Leksa: füme tüy + küçük siyah benekler (yalnız tüy piksellerine, her seferinde aynı yerlere) */
++function benekle(c, mask, buyut) { buyut = buyut || 1; const W = c.width, H = c.height, L = []; for (let i = 0; i < mask.length; i++) if (mask[i]) L.push(i); if (L.length < 50) return; const r0 = tohum(11), sp = document.createElement('canvas'); sp.width = W; sp.height = H; const x = sp.getContext('2d');
++  x.fillStyle = 'rgba(14,14,18,.92)'; const n = Math.max(6, Math.round(L.length / (W * W * 0.022))); for (let k = 0; k < n; k++) { const p = L[Math.floor(r0() * L.length)], px = p % W, py = Math.floor(p / W), u = r0(), r = W * (u < 0.55 ? 0.004 + r0() * 0.004 : u < 0.88 ? 0.009 + r0() * 0.006 : 0.016 + r0() * 0.008) * buyut;
++    const parca = r < W * 0.008 * buyut ? 1 : 2 + Math.floor(r0() * 3); for (let q = 0; q < parca; q++) { const ox = q ? (r0() - 0.5) * r * 1.4 : 0, oy = q ? (r0() - 0.5) * r * 1.1 : 0, rr = r * (q ? 0.45 + r0() * 0.4 : 0.7 + r0() * 0.3); x.beginPath(); x.ellipse(px + ox, py + oy, rr * (1 + r0() * 0.8), rr * (0.6 + r0() * 0.5), r0() * 3.14, 0, Math.PI * 2); x.fill(); } } /* düzensiz, farklı boylarda, seyrek benekler */
++  const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const mx = mc.getContext('2d'), md = mx.createImageData(W, H); for (let i = 0; i < mask.length; i++) if (mask[i]) md.data[i * 4 + 3] = 255; mx.putImageData(md, 0, 0);
++  x.globalCompositeOperation = 'destination-in'; x.drawImage(mc, 0, 0); c.getContext('2d').drawImage(sp, 0, 0); }
+ function parsTuval(k) { k = k || KOST; const kiz = ARKA && k.arac === 'kizak' && kizakVar, sr = k.sapka !== 'yok' && sapkaVar(k.sapka) ? SAPKA_RESIM[k.sapka] : null, kaynak = kiz ? KIZAKR : sr ? SRES[sr[0]] : parsResim, hb = sr ? sr[1] : null;
+@@ -315,4 +321,4 @@ function parsTuval(k) { k = k || KOST; const kiz = ARKA && k.arac === 'kizak' &&
+     const gr = tx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#000'); gr.addColorStop(0.3, '#000'); gr.addColorStop(0.38, 'rgba(0,0,0,0)'); tx.fillStyle = gr; tx.fillRect(0, 0, W, H); x.drawImage(t, 0, 0); }
+-  const d = x.getImageData(0, 0, W, H), a = d.data, hs = HUE.simit[k.simit], hp = HUE.pelerin[k.pelerin], hg = HUE.gozluk[k.gozluk];
+-  if (hs != null || hp != null || hg != null || hb != null) for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 20) continue; const px = (i / 4) % W, py = Math.floor(i / 4 / W) - UST, [h, sa, v] = hsv(a[i], a[i + 1], a[i + 2]); let nh = null, ns = sa, nv = v;
++  const d = x.getImageData(0, 0, W, H), a = d.data, hs = HUE.simit[k.simit], hp = HUE.pelerin[k.pelerin], hg = HUE.gozluk[k.gozluk], fm = k.kurk === 'fume', fmM = fm ? new Uint8Array(W * H) : null;
++  if (hs != null || hp != null || hg != null || hb != null || fm) for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 20) continue; const px = (i / 4) % W, py = Math.floor(i / 4 / W) - UST, [h, sa, v] = hsv(a[i], a[i + 1], a[i + 2]); let nh = null, ns = sa, nv = v;
+     if (hb != null && py < HB * 0.3 && sa > 0.45 && (h < 15 || h > 345)) nh = hb;
+@@ -321,4 +327,5 @@ function parsTuval(k) { k = k || KOST; const kiz = ARKA && k.arac === 'kizak' &&
+     else if (hg != null && py < HB * (ARKA ? 0.34 : 0.42) && sa > 0.28 && h > 185 && h < 232) { if (hg === 'siyah') { ns = 0.1; nv = v * 0.35; nh = h; } else nh = hg; }
++    else if (fm && h > 10 && h < 42 && sa > 0.12 && sa < 0.8 && v > 0.18) { nh = 215; ns = sa * 0.12; nv = v * 0.58; fmM[i / 4] = 1; } /* füme tüy (koyu) */
+     if (nh != null) { const [r, g, b] = rgb(nh, ns, nv); a[i] = r; a[i + 1] = g; a[i + 2] = b; } }
+-  x.putImageData(d, 0, 0);
++  x.putImageData(d, 0, 0); if (fmM) benekle(c, fmM, 1.7); /* yarışta uzaktan görünsün diye biraz iri */
+   return c; }
+@@ -479,6 +486,6 @@ function bolumBilgi(i) { return { tema: TEMA_SIRA[Math.floor(i / 2) % 3], boy: 4
+ let S = null; /* aktif koşu */
+-const RAKIP_RENK = [0xe2463a, 0x2fb36a, 0x8a4ae0];
++const RAKIP_RENK = [0xe2463a, 0x2fb36a, 0x8a4ae0, 0xf0a020];
+ /* rakipler de Pars gibi ama her yarışta farklı simit, pelerin ve gözlük renginde; senin kostümünle aynı olmaz */
+-function rakipKostum() { const karis = (L, haric) => L.filter((x) => x !== haric).sort(() => Math.random() - 0.5); const si = karis(['pembe', 'mavi', 'yesil', 'sari'], KOST.simit), pe = karis(['kirmizi', 'mor', 'turuncu', 'yesil', 'altin'], KOST.pelerin), go = karis(['mavi', 'pembe', 'siyah', 'yesil'], KOST.gozluk);
+-  return [0, 1, 2].map((i) => ({ simit: si[i % si.length], pelerin: pe[i % pe.length], gozluk: go[i % go.length], sapka: 'yok' })); }
++function rakipKostum() { const karis = (L, haric) => L.filter((x) => x !== haric).sort(() => Math.random() - 0.5); const si = karis(['pembe', 'mavi', 'yesil', 'sari', 'gokkusagi'], KOST.simit), pe = karis(['kirmizi', 'mor', 'turuncu', 'yesil', 'altin'], KOST.pelerin), go = karis(['mavi', 'pembe', 'siyah', 'yesil'], KOST.gozluk);
++  return [0, 1, 2, 3].map((i) => ({ simit: si[i % si.length], pelerin: pe[i % pe.length], gozluk: go[i % go.length], sapka: 'yok' })); }
+ let RAKIP_AD = ['Boncuk', 'Karamel', 'Fıstık']; const KOPEK_AD = ['Boncuk', 'Karamel', 'Fıstık', 'Zeytin', 'Pamuk', 'Tarçın', 'Bulut', 'Lokum', 'Cesur', 'Şeker'];
+@@ -488,3 +495,3 @@ const tohum = (n) => { let s = n * 9301 + 49297; return () => { s = (s * 9301 +
+ 
+-function temizle() { for (const o of nesne) scene.remove(o.m); nesne.length = 0; for (const o of kenarlar) scene.remove(o); kenarlar.length = 0; if (pars) scene.remove(pars); if (S) { for (const r of S.rakip) scene.remove(r.m); if (S.sapan) scene.remove(S.sapan); if (S.bitis) scene.remove(S.bitis); } }
++function temizle() { PARILTI.length = 0; for (const o of nesne) scene.remove(o.m); nesne.length = 0; for (const o of kenarlar) scene.remove(o); kenarlar.length = 0; if (pars) scene.remove(pars); if (S) { for (const r of S.rakip) scene.remove(r.m); if (S.sapan) scene.remove(S.sapan); if (S.bitis) scene.remove(S.bitis); } }
+ function sapanYap(x) { const g = new THREE.Group(); for (const s of [-1, 1]) { const d = new THREE.Mesh(G.sil, M.cubuk); d.scale.set(0.12, 1.6, 0.12); d.position.set(x + s * 1.6, 0.8, 0); g.add(d); const u = new THREE.Mesh(G.kure, M.kirmizi); u.scale.setScalar(0.16); u.position.set(x + s * 1.6, 1.62, 0); g.add(u); }
+@@ -507,3 +514,4 @@ function basla(mod, bol) {
+   pars = parsSpriteYap(); scene.add(pars); pars.position.set(0, 0, 0); pars.add(etiketYap('SEN', SIMIT_HEX[KOST.simit] || '#ff5f97', true));
+-  if (mod === 'bolum') { const xs = [-YOL + 1.8, YOL - 1.8, -YOL / 2 + 0.5], zs = [-1.5, -1.5, -2.5], ks = rakipKostum(); RAKIP_AD = KOPEK_AD.slice().sort(() => Math.random() - 0.5).slice(0, 3);
++  if (mod === 'bolum') { const xs = [-YOL + 1.8, YOL - 1.8, -YOL / 2 + 0.5, YOL / 2 - 0.5], zs = [-1.5, -1.5, -2.5, -2.5], ks = rakipKostum(); ks[0].kurk = 'tarcin'; ks[1].kurk = 'fume'; /* Tarçın: Pars renginde, ağız çevresi daha koyu; Leksa: füme ve benekli */
++    RAKIP_AD = ['Tarçın', 'Leksa'].concat(KOPEK_AD.filter((a) => a !== 'Tarçın' && a !== 'Leksa').sort(() => Math.random() - 0.5)).slice(0, 4); /* rakipler hep Tarçın ve Leksa, 4-5 kişide başka köpekler de katılır */
+     for (let i = 0; i < KISI - 1; i++) { const m = parsSpriteYap(ks[i]); m.position.set(xs[i], 0, zs[i]); m.add(etiketYap(RAKIP_AD[i], SIMIT_HEX[ks[i].simit])); scene.add(m); S.rakip.push({ m, x: xs[i], z: zs[i], v: 0, vy: 0, y: 0, hedefX: xs[i], ad: RAKIP_AD[i], kost: ks[i], renk: RAKIP_RENK[i], hex: SIMIT_HEX[ks[i].simit], guc: B.rakipHiz * (0.94 + rastgele() * 0.1), carpT: 0, bitti: 0, yon: 0 }); }
+@@ -571,3 +579,3 @@ function menuSahne(tt) { if (!pars) { pars = parsSpriteYap(); scene.add(pars); f
+ 
+-function adim(dt, tt) {
++function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.3 * Math.sin(tt * 4 + pr.userData.faz); /* isim parıltısı */
+   const T = S.tema;
+@@ -650,7 +658,14 @@ function carp(o, i) {
+ const SIMIT_HEX = { pembe: '#ff5f97', mavi: '#3a98f5', yesil: '#2fbf6a', sari: '#f0b020', gokkusagi: '#a05af0' };
+-function etiketYap(yazi, renk, ben) { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.font = '900 40px -apple-system,Segoe UI,Roboto,Arial'; const w = Math.min(240, x.measureText(yazi).width + 40);
+-  x.fillStyle = renk; x.strokeStyle = '#ffffff'; x.lineWidth = 6; const x0 = (256 - w) / 2; x.beginPath(); x.roundRect ? x.roundRect(x0, 6, w, 58, 29) : x.rect(x0, 6, w, 58); x.fill(); x.stroke();
+-  if (ben) { x.beginPath(); x.moveTo(110, 62); x.lineTo(146, 62); x.lineTo(128, 88); x.closePath(); x.fill(); x.stroke(); x.fillRect(112, 58, 32, 8); }
+-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(yazi, 128, 37); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.scale.set(ben ? 1.5 : 1.25, (ben ? 1.5 : 1.25) * 96 / 256, 1); sp.position.y = 3.05; sp.renderOrder = 10; return sp; }
++/* isim etiketleri arkadan parlar (yarışçının renginde hafif nabız gibi) */
++const PARILTI = [];
++function etiketYap(yazi, renk, ben) { const g = new THREE.Group(), etk = etiketSprite(yazi, renk, ben), pw = etk.userData.pw, ph = etk.userData.ph;
++  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.shadowColor = renk; x.shadowBlur = 26; x.fillStyle = renk; x.beginPath(); x.roundRect ? x.roundRect(40, 30, 176, 36, 18) : x.rect(40, 30, 176, 36); x.fill(); x.fill();
++  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pr = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true, blending: THREE.AdditiveBlending, opacity: 0.8 }));
++  pr.scale.set(pw * 256 / 176, ph * 96 / 36, 1); pr.position.y = etk.position.y + etk.userData.oy; pr.renderOrder = 9; pr.userData.faz = Math.random() * 6; PARILTI.push(pr); g.add(pr, etk); return g; }
++function etiketSprite(yazi, renk, ben) { const m = document.createElement('canvas').getContext('2d'); m.font = '900 44px -apple-system,Segoe UI,Roboto,Arial'; const w = Math.ceil(m.measureText(yazi).width + 44), cw = w + 16, ch = ben ? 100 : 76;
++  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d'); x.font = m.font; x.fillStyle = renk; x.strokeStyle = '#ffffff'; x.lineWidth = 6; x.beginPath(); x.roundRect ? x.roundRect(8, 8, w, 60, 30) : x.rect(8, 8, w, 60); x.fill(); x.stroke();
++  if (ben) { x.beginPath(); x.moveTo(cw / 2 - 18, 66); x.lineTo(cw / 2 + 18, 66); x.lineTo(cw / 2, 94); x.closePath(); x.fill(); x.stroke(); x.fillRect(cw / 2 - 16, 60, 32, 8); }
++  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 4; x.fillText(yazi, cw / 2, 39); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
++  const S = 0.0085, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true })); sp.scale.set(cw * S, ch * S, 1); sp.position.y = 3.2; sp.renderOrder = 10;
++  sp.userData.pw = w * S; sp.userData.ph = 60 * S; sp.userData.oy = (ch / 2 - 38) * S; return sp; }
+ /* resmi canlandır: pelerin rüzgârda dalgalanır, kulaklar titrer, simit hafif zıplar (resmin ızgarası esnetilir; ayrı kare çizimi gerekmez) */
+@@ -696,4 +711,4 @@ function bitir() {
+     let baslik = '', alt = '', yz = 0, resim = '/img/pars_kupa.webp';
+-    if (S.mod === 'bolum') { const sira = S.sira, n = S.rakip.length + 1; yz = sira === 1 ? 3 : sira === 2 && n >= 3 ? 2 : sira === 3 && n >= 4 ? 1 : 0;
+-      baslik = sira === 1 ? 'Birinci oldun! 🏆' : sira <= 3 ? sira + '. oldun' : 'Sonuncu kaldın'; alt = odulHesap(kazanilan, yz, sira); if (!yz) { canDus(); alt += '<div class="odK">❤️ 1 can gitti · ' + (n === 2 ? 'Geçmek için birinci ol' : 'Geçmek için sonuncu olma') + '</div>'; resim = '/img/pars_uzgun.webp'; }
++    if (S.mod === 'bolum') { const sira = S.sira, n = S.rakip.length + 1; yz = sira === n ? 0 : sira === 1 ? 3 : sira === 2 ? 2 : 1; /* sonuncu değilsen geçersin */
++      baslik = sira === 1 ? 'Birinci oldun! 🏆' : sira === n ? 'Sonuncu kaldın' : sira + '. oldun'; alt = odulHesap(kazanilan, yz, sira); if (!yz) { canDus(); alt += '<div class="odK">❤️ 1 can gitti · ' + 'Geçmek için sonuncu olma' + '</div>'; resim = '/img/pars_uzgun.webp'; }
+       if (yz) { if ((YILDIZ[S.bol] || 0) < yz) YILDIZ[S.bol] = yz; LSs('kz_yildiz', YILDIZ); if (S.bol + 1 > ACIK && S.bol + 1 < BOLUM_SAY) { ACIK = S.bol + 1; LSs('kz_acik', ACIK); } SES.bitis(); }
+@@ -719,3 +734,6 @@ function ipucu(t) { const e = $('ipucu'); e.textContent = t; e.style.display = t
+ const PODR = {}; ['pars_zafer', 'pars_kursu'].forEach((ad) => { const im = new Image(); im.onload = () => { PODR[ad] = im; }; im.src = '/img/' + ad + '.webp'; });
+-function kupaTuval(img, tur) { const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0); if (tur === 1) return c;
++function kupaTuval(img, tur, kurk) { const W = img.width, H = img.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
++  if (kurk === 'fume') { const d = x.getImageData(0, 0, W, H), a = d.data, M = new Uint8Array(W * H); for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 20) continue; const [h, sa, v] = hsv(a[i], a[i + 1], a[i + 2]); if (h > 10 && h < 34 && sa > 0.12 && sa < 0.68 && v > 0.18) { const [r, g, b] = rgb(215, sa * 0.12, v * 0.58); a[i] = r; a[i + 1] = g; a[i + 2] = b; M[i / 4] = 1; } } x.putImageData(d, 0, 0); benekle(c, M); } /* Leksa füme */
++  if (kurk === 'tarcin') { const d = x.getImageData(0, 0, W, H), a = d.data; for (let i = 0; i < a.length; i += 4) { if (a[i + 3] < 20) continue; const [h, sa, v] = hsv(a[i], a[i + 1], a[i + 2]); if ((h < 50 || h > 340) && v < 0.52 && sa < 0.78) { const [r, g, b] = rgb(h, Math.min(1, sa * 1.05), v * 0.4); a[i] = r; a[i + 1] = g; a[i + 2] = b; } } x.putImageData(d, 0, 0); } /* Tarçın: ağız-çene siyahlığı koyu */
++  if (tur === 1) return c;
+   /* kupa ve madalya bölgeleri (son değer 1: yalnız belirgin altın, yanak tüyüne dokunmaz) */
+@@ -735,3 +753,3 @@ function kursuKur(liste) { const K = $('kursu'), son = $('son'); K.innerHTML = '
+     const im = s === 1 ? PODR.pars_zafer : PODR.pars_kursu, p = document.createElement('div'); p.className = 'kp'; p.style.left = Y.x + '%'; p.style.bottom = 'calc(' + (Y.h + 9) + '% + 4px)'; p.style.height = (s === 1 ? Y.p * 1.2 : Y.p) + '%'; p.style.animationDelay = (Y.g + 0.45) + 's';
+-    const z = document.createElement('div'); z.className = s === 1 ? 'zip' : ''; z.style.height = '100%'; z.appendChild(kupaTuval(im, s)); p.appendChild(z);
++    const z = document.createElement('div'); z.className = s === 1 ? 'zip' : ''; z.style.height = '100%'; z.appendChild(kupaTuval(im, s, e.kost && e.kost.kurk)); p.appendChild(z);
+     K.appendChild(p); });
