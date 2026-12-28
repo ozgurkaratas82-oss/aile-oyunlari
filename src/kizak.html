@@ -210,11 +210,16 @@ button.hrB{font-size:20px;padding:0}
 
 /* uygulama telefonu dik tutarken oyunu yan çevirdiğinde çentik/ada oyunun sol kenarına düşer: Geri ve Level düğmeleri onun altında kalmasın */
 .hrU{left:calc(8px + max(env(safe-area-inset-left,0px), env(safe-area-inset-top,0px)))!important}
+
+/* telefonun alt çubuğu / kenar boşluğu oyunun dışında kalır: orası tema rengiyle (lacivert şerit) değil oyunla uyumlu görünsün */
+html{background:#16304d!important}
+html.hrAcik{background:#0b1a30 var(--hrimg) center/cover no-repeat!important}
+html.acil{background:var(--acrenk,#16304d)!important}
 </style>
 </head>
 <body>
 <div id="acil" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#2a5f93,#12304f 70%);transition:opacity .45s"><div style="font:italic 900 40px -apple-system,Segoe UI,Roboto,Arial;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #c2185b">PARS <span style="color:#9fe0ff;text-shadow:0 2px 0 #1a4f8a">KIZAKTA</span></div><div style="margin-top:-4px;font:800 15px -apple-system,Segoe UI,Roboto,Arial;color:#fff;letter-spacing:.3px;text-shadow:0 1px 0 #1a4f8a,0 2px 8px rgba(0,0,0,.45)">Pars ve Dostları: Kızak Yarışında</div><div style="width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:40%;border-radius:3px;background:#9fe0ff;animation:acY 1s ease-in-out infinite alternate"></i></div><style>@keyframes acY{from{transform:translateX(-20%)}to{transform:translateX(170%)}}</style></div><script>/* açılış ekranı sitenin seçili temasıyla aynı renkte: önce mavi, sonra tema rengi görünmesin; telefonun kenar boşlukları da aynı renk */ (function () { try { var BG = { yilbasi: 'radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)', kahve: 'radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)', vitrin: 'linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)', nese: 'linear-gradient(160deg,#4f8ff7,#a55eea 50%,#ff9f43)', kardan: 'radial-gradient(90% 60% at 50% 0%,#2f5bff,#1534c4 45%,#0a1a8a 80%,#071266)', okyanus: 'linear-gradient(180deg,#0a4d68,#088395 55%,#05bfdb)', gunbatimi: 'linear-gradient(180deg,#2d1b4e,#8e3b62 45%,#f08a4b 85%,#ffc36b)' };
-  var g = BG[localStorage.getItem('ao_tema')]; if (!g) return; document.getElementById('acil').style.background = g; var m = g.match(/#[0-9a-f]{6}/gi); document.documentElement.style.backgroundColor = m[m.length - 1]; document.body.style.backgroundColor = m[m.length - 1]; } catch (e) {} })();</script>
+  var g = BG[localStorage.getItem('ao_tema')]; if (!g) return; document.getElementById('acil').style.background = g; var m = g.match(/#[0-9a-f]{6}/gi); document.documentElement.style.setProperty('--acrenk', m[m.length - 1]); document.documentElement.classList.add('acil'); document.body.style.backgroundColor = m[m.length - 1]; } catch (e) {} })();</script>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="k" id="hSol"><small id="hSolA">BÖLÜM</small><span id="hSolB">1</span></div><div id="ilerle"><span class="bit">🏁</span></div><div class="k"><small>KEMİK</small>🦴 <span id="hKemik">0</span></div></div>
 <button id="durB" aria-label="Durdur">⏸</button>
@@ -677,7 +682,7 @@ function firlat() { yonSifirla(); /* telefonu o an nasıl tutuyorsa orası düz 
 /* ---------- döngü ---------- */
 let son0 = performance.now(), calis = true, durdu = false;
 let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } if (!S && acildi && t - menuT0 < 120) return; menuT0 = t; /* pil: menülerde arka sahne saniyede ~8 kez çizilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
-let acildi = false; function acilisBitir() { acildi = true; const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* açılış ekranı: sahne hazır olunca kaybolur (mavi boş ekran görünmesin) */
+let acildi = false; function acilisBitir() { acildi = true; document.documentElement.classList.remove('acil'); const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* açılış ekranı: sahne hazır olunca kaybolur (mavi boş ekran görünmesin) */
 requestAnimationFrame(dongu);
 document.addEventListener('visibilitychange', () => { calis = !document.hidden; if (document.hidden) muzikDur(); if (document.hidden && S && (S.faz === 'kayis')) durdur(); });
 
@@ -888,7 +893,7 @@ function konfeti() { const c = $('konf'); if (!$('son').classList.contains('on')
   const t0 = performance.now(); (function ciz(t) { x.clearRect(0, 0, W, H); if (t - t0 > 4200 || !$('son').classList.contains('on')) { c.style.display = 'none'; return; }
     for (const q of P) { q.x += q.vx; q.y += q.vy; q.vy = Math.min(q.vy + 0.03, 3.6); q.a += q.va; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.r; x.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2 * (0.6 + Math.abs(Math.sin(q.a)))); x.restore(); }
     requestAnimationFrame(ciz); })(t0); }
-function ekran(id) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('on', e.id === id)); }
+function ekran(id) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('on', e.id === id)); document.documentElement.classList.toggle('hrAcik', id === 'harita'); }
 function menuyeDon(kal) { if (S && S.on && !kal) onCik(); muzikDur(); temizle(); setTimeout(menuMuzik, 50); S = null; pars = null; $('hud').style.display = 'none'; $('durB').style.display = 'none'; $('kalp').style.display = 'none'; $('kalkanG').style.display = 'none'; ipucu(''); GOK.setHex(TEMA.sehir.gok); scene.fog.color.setHex(TEMA.sehir.sis); anaYaz(); ekran('ana'); }
 /* ana menüdeki büyük resim seçilen maskotun renginde */
 const MN_IMG = new Image(); MN_IMG.src = '/img/pars_simit.webp'; let MN_SON = '';
@@ -930,7 +935,7 @@ function kizakResim(mk) { if (KZ_RES[mk]) return KZ_RES[mk]; if (!KZ_IMG.complet
   x.putImageData(D, 0, 0); return (KZ_RES[mk] = c.toDataURL('image/webp', 0.9)); }
 function haritaYaz() { $('hCan').textContent = canYazi(); gucYaz(); document.querySelectorAll('#kisiS button').forEach((b) => { b.classList.toggle('sec', +b.dataset.n === KISI); b.onclick = () => { KISI = +b.dataset.n; LSs('kz_kisi', KISI); haritaYaz(); }; });
   if (HSAY == null) HSAY = Math.floor(ACIK / BOLUM_SAY); const enSon = Math.floor(ACIK / BOLUM_SAY); HSAY = Math.max(0, Math.min(HSAY, enSon)); $('lvA').textContent = HSAY + 1; $('lvG').disabled = HSAY === 0; $('lvI').disabled = HSAY >= enSon;
-  const H = HR_LV[HSAY % HR_LV.length], Y = HR_YOL[H[2]], src = '/img/harita_' + H[0] + '.webp'; if ($('hrR').getAttribute('src') !== src) { $('hrR').src = src; $('hrZ').style.backgroundImage = 'url(' + src + ')'; } $('hrAd').textContent = H[1];
+  const H = HR_LV[HSAY % HR_LV.length], Y = HR_YOL[H[2]], src = '/img/harita_' + H[0] + '.webp'; if ($('hrR').getAttribute('src') !== src) { $('hrR').src = src; $('hrZ').style.backgroundImage = 'url(' + src + ')'; document.documentElement.style.setProperty('--hrimg', 'url(' + src + ')'); } $('hrAd').textContent = H[1];
   const bas = HSAY * BOLUM_SAY, sira = Math.min(BOLUM_SAY - 1, ACIK - bas), L = $('bolL'); L.innerHTML = ''; let yz = 0;
   for (let k = 0; k < BOLUM_SAY; k++) { const i = bas + k, p = Y.p[k], b = document.createElement('button'), kil = i > ACIK; yz += YILDIZ[i] || 0;
     b.style.left = (p[0] / 13.44) + '%'; b.style.top = (p[1] / 7.56) + '%'; b.innerHTML = (kil ? '<svg width="10" height="12" viewBox="0 0 14 16"><rect x="1" y="7" width="12" height="9" rx="2" fill="currentColor"/><path d="M4 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" fill="none"/></svg>' : (i + 1)) + (!kil && i < ACIK ? '<small>' + '★'.repeat(YILDIZ[i] || 0) + '<span style="opacity:.35">' + '★'.repeat(3 - (YILDIZ[i] || 0)) + '</span></small>' : '');
