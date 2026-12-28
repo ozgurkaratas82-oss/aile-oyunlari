@@ -69,12 +69,13 @@ textarea{width:100%;min-height:60px}
       <textarea id="duyT" maxlength="200" placeholder="Herkese gidecek kısa mesaj (ör. Bu akşam 21:00'de Tombala var)"></textarea>
       <div class="row"><select id="duyS"><option value="30">30 dakika</option><option value="60" selected>1 saat</option><option value="180">3 saat</option><option value="1440">1 gün</option></select>
         <button class="btn blu" id="duyGo">📢 Duyur</button><button class="btn org" id="duyBk">🛠️ Bakım duyurusu</button><button class="btn" id="duyX">Duyuruyu kaldır</button></div></div>
-    <div class="card" id="s-hediye"><h2>🎁 Herkese hediye (can · kemik · jeton)</h2><div id="hedNow" class="meta"></div>
+    <div class="card" id="s-hediye"><h2>🎁 Hediye (can · kemik · jeton)</h2><div id="hedNow" class="meta"></div>
       <div class="row"><label><input type="checkbox" id="hedK" checked> 🛷 Pars Kızakta</label><label><input type="checkbox" id="hedA" checked> 🍬 Candy Burst</label></div>
       <div class="row"><label>❤️ Can <input id="hedC" type="number" min="0" max="9" value="3" style="width:56px"></label><label>🦴 Kemik (Kızak) <input id="hedB" type="number" min="0" max="1000" value="0" style="width:70px"></label><label>🪙 Jeton (Candy) <input id="hedJ" type="number" min="0" max="5000" value="0" style="width:76px"></label></div>
+      <div class="row"><label>👤 Kime <input id="hedKim" list="hedKimL" maxlength="20" placeholder="Boş = herkese" style="width:150px"><datalist id="hedKimL"></datalist></label><button class="btn" id="hedKimX" style="display:none">✕ Herkese</button></div>
       <input id="hedM" maxlength="120" placeholder="Not (ör. Yılbaşı hediyesi 🎄) — boş bırakılabilir" style="width:100%;box-sizing:border-box">
       <div class="row"><select id="hedS"><option value="6">6 saat</option><option value="24" selected>1 gün</option><option value="72">3 gün</option><option value="168">1 hafta</option></select><button class="btn org" id="hedGo">🎁 Herkese dağıt</button></div>
-      <div class="meta">Oyun açılınca herkese “Bugüne özel yönetici hediyesi” bildirimi çıkar; her cihaz bir kez alır.</div></div>
+      <div class="meta">Kime boşsa herkese, isim yazarsan (ya da Çevrimiçi listesinde 🎁) yalnız o kişiye gider. İstediğin zaman, istediğin kadar verebilirsin; her hediye oyun açılınca bildirimle bir kez alınır.</div></div>
     <div class="card" id="s-engel"><h2>⛔ Engellenenler</h2><div id="bans"></div>
       <div class="row"><input id="banN" placeholder="İsim" list="names" style="flex:1;min-width:120px"><button class="btn red" id="banGo">⛔ Engelle…</button></div></div>
     <div class="card" id="s-puan"><h2>🏆 Puan düzeltme</h2>
@@ -157,9 +158,11 @@ function render(r){
       if(a==='at'||a==='izle'){ var s=findSeat(m.hakkinda); if(!s) return toast('Şu an masada değil.'); if(a==='izle') watch(s.t); else act(s.t,'at',s.k); } }; });
     el.appendChild(d); });
   // --- çevrimiçi
+  $('hedKimL').innerHTML=ON.map(function(o){ return '<option value="'+esc(o.ad)+'">'; }).join('');
   $('online').innerHTML=ON.length?'':'<div class="empty">Şu an kimse yok.</div>';
-  ON.forEach(function(o){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm"><span class="dot on"></span>'+esc(o.ad)+(o.engel?' <span class="pill red">engelli</span>':'')+' <span class="meta">· '+esc(o.yer)+'</span></span><button class="btn blu" data-a="m">💬</button><button class="btn" data-a="p">🏆</button><button class="btn red" data-a="e">⛔</button>';
+  ON.forEach(function(o){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm"><span class="dot on"></span>'+esc(o.ad)+(o.engel?' <span class="pill red">engelli</span>':'')+' <span class="meta">· '+esc(o.yer)+'</span></span><button class="btn blu" data-a="m">💬</button><button class="btn org" data-a="h" title="Hediye ver">🎁</button><button class="btn" data-a="p">🏆</button><button class="btn red" data-a="e">⛔</button>';
     d.querySelector('[data-a=m]').onclick=function(){ var t=prompt('Mesajın ('+o.ad+') — oyunda ekranına düşer:'); if(t) islem({islem:'ozel',ad:o.ad,metin:t}).then(done); };
+    d.querySelector('[data-a=h]').onclick=function(){ $('hedKim').value=o.ad; hedKimYaz(); location.hash='#s-hediye'; $('hedC').focus(); };
     d.querySelector('[data-a=p]').onclick=function(){ $('pN').value=o.ad; location.hash='#s-puan'; $('pM').focus(); };
     d.querySelector('[data-a=e]').onclick=function(){ banDialog(o.ad,''); }; $('online').appendChild(d); });
   var LS=(r.sonGorulen||[]).filter(function(x){ return Date.now()-x.t>=75e3; }).slice(0,15);
@@ -181,7 +184,7 @@ function render(r){
   $('oyL').innerHTML=OY.map(function(o){ return '<div style="border-top:1px solid #eee3cc;padding:6px 0"><b>'+esc(o.ad)+'</b> <span style="color:#f0a800;letter-spacing:1px">'+'★★★★★'.slice(0,o.y)+'<span style="color:#ddd">'+'★★★★★'.slice(o.y)+'</span></span> <span class="meta">'+dt(o.t)+'</span> <button class="btn" data-oyx="'+esc(o.ad)+'" style="float:right;padding:2px 8px">Sil</button>'+(o.yorum?'<div style="margin-top:2px">“'+esc(o.yorum)+'”</div>':'')+'</div>'; }).join('');
   [].slice.call($('oyL').querySelectorAll('[data-oyx]')).forEach(function(b){ b.onclick=function(){ if(confirm(b.dataset.oyx+' kişisinin puanı silinsin mi?')) islem({islem:'oy-sil',ad:b.dataset.oyx}).then(done); }; });
   // --- hediye
-  var HD=r.hediyeler||[]; $('hedNow').innerHTML=HD.length?HD.map(function(h){ return '🎁 <b>'+[h.can&&h.can+' can',h.kemik&&h.kemik+' kemik',h.jeton&&h.jeton+' jeton'].filter(Boolean).join(' + ')+'</b> · '+h.oyunlar.map(function(o){ return o==='kizak'?'Kızak':'Candy'; }).join(', ')+(h.mesaj?' · '+esc(h.mesaj):'')+' · '+dt(h.until)+"'e kadar <button class=\"btn\" data-hx=\""+h.id+'\">Kaldır</button>'; }).join('<br>'):'Şu an hediye yok.';
+  var HD=r.hediyeler||[]; $('hedNow').innerHTML=HD.length?HD.map(function(h){ return '🎁 <b>'+[h.can&&h.can+' can',h.kemik&&h.kemik+' kemik',h.jeton&&h.jeton+' jeton'].filter(Boolean).join(' + ')+'</b> · '+h.oyunlar.map(function(o){ return o==='kizak'?'Kızak':'Candy'; }).join(', ')+(h.kime?' · 👤 <b>'+esc(h.kime)+'</b>':' · 👥 herkese')+(h.mesaj?' · '+esc(h.mesaj):'')+' · '+dt(h.until)+"'e kadar <button class=\"btn\" data-hx=\""+h.id+'\">Kaldır</button>'; }).join('<br>'):'Şu an hediye yok.';
   [].slice.call($('hedNow').querySelectorAll('[data-hx]')).forEach(function(b){ b.onclick=function(){ islem({islem:'hediye-kaldir',id:+b.dataset.hx}).then(done); }; });
   // --- duyuru
   var D=r.duyuru; $('duyNow').innerHTML=D?'Şu an yayında: <b>'+(D.bakim?'🛠️ ':'📢 ')+esc(D.metin)+'</b> · '+dt(D.until)+"'e kadar":'Şu an duyuru yok.';
@@ -251,7 +254,9 @@ $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
 $('duyGo').onclick=function(){ var t=$('duyT').value.trim(); if(!t) return toast('Duyuru metnini yaz.'); islem({islem:'duyur',metin:t,dk:+$('duyS').value}).then(function(r){ $('duyT').value=''; done(r); }); };
 $('duyBk').onclick=function(){ var t=$('duyT').value.trim()||'Güncelleme geliyor. Oyunlar birkaç dakika içinde yeniden başlayacak; yarım kalan oyunlar kaybolmaz.'; islem({islem:'duyur',metin:t,dk:+$('duyS').value,bakim:1}).then(function(r){ $('duyT').value=''; done(r); }); };
 $('duyX').onclick=function(){ islem({islem:'duyur',metin:''}).then(done); };
-$('hedGo').onclick=function(){ var oy=[]; if($('hedK').checked) oy.push('kizak'); if($('hedA').checked) oy.push('akide'); islem({islem:'hediye',oyunlar:oy,can:+$('hedC').value,kemik:+$('hedB').value,jeton:+$('hedJ').value,mesaj:$('hedM').value.trim(),saat:+$('hedS').value}).then(function(r){ if(r&&r.ok){ $('hedM').value=''; } done(r); }); };
+$('hedGo').onclick=function(){ var oy=[]; if($('hedK').checked) oy.push('kizak'); if($('hedA').checked) oy.push('akide'); islem({islem:'hediye',kime:$('hedKim').value.trim(),oyunlar:oy,can:+$('hedC').value,kemik:+$('hedB').value,jeton:+$('hedJ').value,mesaj:$('hedM').value.trim(),saat:+$('hedS').value}).then(function(r){ if(r&&r.ok){ $('hedM').value=''; $('hedKim').value=''; hedKimYaz(); } done(r); }); };
+function hedKimYaz(){ var k=$('hedKim').value.trim(); $('hedGo').textContent=k?'🎁 '+k+' adlı oyuncuya ver':'🎁 Herkese dağıt'; $('hedKimX').style.display=k?'':'none'; }
+$('hedKim').oninput=hedKimYaz; $('hedKimX').onclick=function(){ $('hedKim').value=''; hedKimYaz(); };
 $('pGo').onclick=function(){ var n=$('pN').value.trim(), m=parseInt($('pM').value,10); if(!n||!m) return toast('İsim ve miktar yaz.'); if(!confirm(n+' · '+$('pG').value+' puanı '+(m>0?'+':'')+m+' değişsin mi?')) return;
   islem({islem:'puan',ad:n,oyun:$('pG').value,miktar:m,sebep:$('pS').value}).then(function(r){ if(r.ok){ toast('Yeni puan: '+r.yeni); $('pM').value=''; $('pS').value=''; load(); } else done(r); }); };
 function act(t,a,k){ var p=k!=null?t.oyuncular[k]:null;

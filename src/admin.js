@@ -116,8 +116,9 @@ function hediyeler() { const now = Date.now(), L = (D.hediye || []).filter((h) =
 function hediyeVer(b) { const oy = (Array.isArray(b.oyunlar) ? b.oyunlar : []).filter((o) => HED_OYUN.includes(o)); if (!oy.length) return { error: 'En az bir oyun seç.' };
   const can = Math.max(0, Math.min(9, parseInt(b.can, 10) || 0)), kemik = Math.max(0, Math.min(1000, parseInt(b.kemik, 10) || 0)), jeton = Math.max(0, Math.min(5000, parseInt(b.jeton, 10) || 0));
   if (!can && !kemik && !jeton) return { error: 'Can, kemik ya da jeton yaz.' }; const saat = Math.max(1, Math.min(168, parseInt(b.saat, 10) || 24));
-  const h = { id: crypto.randomInt(1, 1e9), oyunlar: oy, can, kemik, jeton, mesaj: txt(b.mesaj, 120), t: Date.now(), until: Date.now() + saat * 3600e3 };
-  D.hediye = hediyeler().concat(h).slice(-10); log('🎁 Hediye dağıtıldı (' + oy.join(', ') + '): ' + [can && can + ' can', kemik && kemik + ' kemik', jeton && jeton + ' jeton'].filter(Boolean).join(', ') + (h.mesaj ? ' · ' + h.mesaj : '')); save(); return { ok: true }; }
+  const kime = txt(b.kime, 20); /* boşsa herkese, doluysa yalnız o oyuncuya; yönetici istediği kadar, istediği zaman verir */
+  const h = { id: crypto.randomInt(1, 1e9), oyunlar: oy, can, kemik, jeton, mesaj: txt(b.mesaj, 120), kime: kime || '', t: Date.now(), until: Date.now() + saat * 3600e3 };
+  D.hediye = hediyeler().concat(h).slice(-60); log('🎁 Hediye ' + (kime ? kime + ' adlı oyuncuya verildi' : 'dağıtıldı') + ' (' + oy.join(', ') + '): ' + [can && can + ' can', kemik && kemik + ' kemik', jeton && jeton + ' jeton'].filter(Boolean).join(', ') + (h.mesaj ? ' · ' + h.mesaj : '')); save(); return { ok: true }; }
 function hediyeKaldir(id) { D.hediye = hediyeler().filter((h) => h.id !== +id); log('🎁 Hediye kaldırıldı'); save(); return { ok: true }; }
 // ---- oyuncu puanları (1-5 yıldız + yorum); her isim bir oy, yeniden verirse güncellenir. Ortalama Google'a (yıldızlı sonuç) verilir ----
 const PS_SINIR = {};
@@ -131,8 +132,11 @@ function oySil(ad) { const k = key(ad); if (D.oy && D.oy[k]) { delete D.oy[k]; l
 const KZ_SINIR = {}, KZ_MASKOT = ['pars', 'tarcin', 'leksa'];
 function kizakSonuc(ad, maskot, sira, n) { ad = txt(ad, 20); sira = parseInt(sira, 10); n = parseInt(n, 10); if (!ad || /^(misafir|robot)/i.test(ad) || !(n >= 3 && n <= 5) || !(sira >= 1 && sira <= n)) return { ok: false };
   const k = key(ad), now = Date.now(); if (now - (KZ_SINIR[k] || 0) < 20e3) return { ok: false }; KZ_SINIR[k] = now; D.kz = D.kz || {};
-  const p = sira === n ? 0 : sira === 1 ? 10 : sira === 2 ? 6 : sira === 3 ? 3 : 1, x = D.kz[k] || (D.kz[k] = { ad, maskot: 'pars', puan: 0, kazan: 0, yaris: 0 });
-  x.ad = ad; if (KZ_MASKOT.includes(maskot)) x.maskot = maskot; x.puan += p; x.yaris++; if (sira === 1) x.kazan++; x.t = now; save(); return { ok: true, puan: x.puan }; }
+  const p = sira === n ? 0 : sira === 1 ? 5 : sira === 2 ? 3 : sira === 3 ? 2 : 1, x = D.kz[k] || (D.kz[k] = { ad, maskot: 'pars', puan: 0, kazan: 0, yaris: 0 });
+  x.ad = ad; if (KZ_MASKOT.includes(maskot)) x.maskot = maskot; x.puan += p; x.yaris++; if (sira === 1) x.kazan++; x.t = now;
+  if (KZ_MASKOT.includes(maskot)) { D.kzM = D.kzM || {}; const m = D.kzM[maskot] || (D.kzM[maskot] = { puan: 0, kazan: 0, yaris: 0 }); m.puan += p; m.yaris++; if (sira === 1) m.kazan++; } /* maskot başına herkesin toplamı */
+  save(); return { ok: true, puan: x.puan }; }
+function kizakMaskot() { const M = D.kzM || {}; return KZ_MASKOT.map((k) => Object.assign({ maskot: k, puan: 0, kazan: 0, yaris: 0 }, M[k] || {})); }
 function kizakSira() { return Object.values(D.kz || {}).sort((a, b) => b.puan - a.puan || b.kazan - a.kazan).slice(0, 30).map((x) => ({ ad: x.ad, maskot: x.maskot, puan: x.puan, kazan: x.kazan, yaris: x.yaris })); }
 // ---- oyuncunun 30 sn'de bir sorduğu: duyuru, cevaplar, engel ----
 // ---- oyun içinden davet: çevrimiçi oyuncuya çağrı, cevabı ve kodla katılma ----
@@ -182,6 +186,6 @@ function nabizCevap(b, yer) {
   if (ad) nabiz(ad, ids, yer, b.durum, b.masa);
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
-  return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null, hediye: hediyeler().map((h) => ({ id: h.id, oyunlar: h.oyunlar, can: h.can, kemik: h.kemik, jeton: h.jeton, mesaj: h.mesaj })) }; }
+  return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null, hediye: hediyeler().filter((h) => !h.kime || (ad && key(h.kime) === key(ad))).map((h) => ({ id: h.id, oyunlar: h.oyunlar, can: h.can, kemik: h.kemik, jeton: h.jeton, mesaj: h.mesaj, kisi: h.kime ? 1 : 0 })) }; }
 function sonIds(ad) { const x = ON[key(ad)]; return x && Date.now() - x.t < 10 * 60e3 ? x.ids.slice() : []; }
-module.exports = { kizakSonuc, kizakSira, oyVer, oyOzet, oylar, oySil, hediyeler, hediyeVer, hediyeKaldir, resim, sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };
+module.exports = { kizakSonuc, kizakSira, kizakMaskot, oyVer, oyOzet, oylar, oySil, hediyeler, hediyeVer, hediyeKaldir, resim, sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };

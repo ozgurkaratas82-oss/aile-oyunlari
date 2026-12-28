@@ -162,11 +162,11 @@ function konfetiAt(h){ for (var i=0;i<18;i++){ var a = Math.random()*Math.PI*2, 
 /* =================== CAN (5 can, her saatte 1 dolar) =================== */
 var CAN_EN = 5, CAN_SURE = 3600000;
 function canDurum(){ var d = LSj('akide_can', null) || { n:CAN_EN, t:Date.now() }; if (d.n < CAN_EN){ var k = Math.floor((Date.now() - d.t)/CAN_SURE); if (k > 0){ d.n = Math.min(CAN_EN, d.n + k); d.t += k*CAN_SURE; } } else d.t = Date.now(); LSw('akide_can', d); return d; }
-function canSay(){ return canDurum().n; }
-function canHarca(){ var d = canDurum(); if (d.n >= CAN_EN) d.t = Date.now(); d.n = Math.max(0, d.n - 1); LSw('akide_can', d); ciplerYaz(); }
+function canSay(){ return yonCan() ? CAN_EN : canDurum().n; } function yonCan(){ try { return !!localStorage.getItem('ao_admin'); } catch(e){ return false; } } /* yönetici denerken can bitmez */
+function canHarca(){ if (yonCan()) return; var d = canDurum(); if (d.n >= CAN_EN) d.t = Date.now(); d.n = Math.max(0, d.n - 1); LSw('akide_can', d); ciplerYaz(); }
 function canEkle(n){ var d = canDurum(); d.n = Math.min(8, d.n + n); LSw('akide_can', d); ciplerYaz(); }
 function canKalan(){ var d = canDurum(); if (d.n >= CAN_EN) return ''; var ms = CAN_SURE - (Date.now() - d.t); var m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60; return m + ':' + ('0'+s).slice(-2); }
-function ciplerYaz(){ var d = canDurum(); $('yzS').textContent = Object.values(yildizlar()).reduce(function(a, b){ return a + b; }, 0); $('canS').textContent = d.n; $('canZ').textContent = d.n < CAN_EN ? canKalan() : 'dolu'; $('jetS').textContent = (ENV.jeton||0).toLocaleString('tr-TR'); $('gunC').classList.toggle('nokta', gunlukVar()); if ($('canE').classList.contains('on')) $('canE2').textContent = canKalan() || 'dolu'; }
+function ciplerYaz(){ var d = canDurum(); $('yzS').textContent = Object.values(yildizlar()).reduce(function(a, b){ return a + b; }, 0); $('canS').textContent = yonCan() ? '∞' : d.n; $('canZ').textContent = yonCan() ? 'sınırsız' : d.n < CAN_EN ? canKalan() : 'dolu'; $('jetS').textContent = (ENV.jeton||0).toLocaleString('tr-TR'); $('gunC').classList.toggle('nokta', gunlukVar()); if ($('canE').classList.contains('on')) $('canE2').textContent = canKalan() || 'dolu'; }
 setInterval(function(){ if (!oyunda) ciplerYaz(); }, 1000);
 $('canC').onclick = function(){ if (canSay() >= CAN_EN) tost('❤️', 'Canların dolu!'); else { $('canE2').textContent = canKalan(); canFiyatYaz(); $('canE').classList.add('on'); } };
 /* can doldurma: her alışta fiyat 1,5 katı (200 → 300 → 450 …), gün başında sıfırlanır */
