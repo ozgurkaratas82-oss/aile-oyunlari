@@ -1,0 +1,32 @@
+diff --git a/src/kizak.html b/src/kizak.html
+index 49f049d..fccb903 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -212,2 +212,7 @@ button.hrB{font-size:20px;padding:0}
+ .hrU{left:calc(8px + max(env(safe-area-inset-left,0px), env(safe-area-inset-top,0px)))!important}
++
++/* telefonun alt çubuğu / kenar boşluğu oyunun dışında kalır: orası tema rengiyle (lacivert şerit) değil oyunla uyumlu görünsün */
++html{background:#16304d!important}
++html.hrAcik{background:#0b1a30 var(--hrimg) center/cover no-repeat!important}
++html.acil{background:var(--acrenk,#16304d)!important}
+ </style>
+@@ -216,3 +221,3 @@ button.hrB{font-size:20px;padding:0}
+ <div id="acil" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#2a5f93,#12304f 70%);transition:opacity .45s"><div style="font:italic 900 40px -apple-system,Segoe UI,Roboto,Arial;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #c2185b">PARS <span style="color:#9fe0ff;text-shadow:0 2px 0 #1a4f8a">KIZAKTA</span></div><div style="margin-top:-4px;font:800 15px -apple-system,Segoe UI,Roboto,Arial;color:#fff;letter-spacing:.3px;text-shadow:0 1px 0 #1a4f8a,0 2px 8px rgba(0,0,0,.45)">Pars ve Dostları: Kızak Yarışında</div><div style="width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:40%;border-radius:3px;background:#9fe0ff;animation:acY 1s ease-in-out infinite alternate"></i></div><style>@keyframes acY{from{transform:translateX(-20%)}to{transform:translateX(170%)}}</style></div><script>/* açılış ekranı sitenin seçili temasıyla aynı renkte: önce mavi, sonra tema rengi görünmesin; telefonun kenar boşlukları da aynı renk */ (function () { try { var BG = { yilbasi: 'radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)', kahve: 'radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)', vitrin: 'linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)', nese: 'linear-gradient(160deg,#4f8ff7,#a55eea 50%,#ff9f43)', kardan: 'radial-gradient(90% 60% at 50% 0%,#2f5bff,#1534c4 45%,#0a1a8a 80%,#071266)', okyanus: 'linear-gradient(180deg,#0a4d68,#088395 55%,#05bfdb)', gunbatimi: 'linear-gradient(180deg,#2d1b4e,#8e3b62 45%,#f08a4b 85%,#ffc36b)' };
+-  var g = BG[localStorage.getItem('ao_tema')]; if (!g) return; document.getElementById('acil').style.background = g; var m = g.match(/#[0-9a-f]{6}/gi); document.documentElement.style.backgroundColor = m[m.length - 1]; document.body.style.backgroundColor = m[m.length - 1]; } catch (e) {} })();</script>
++  var g = BG[localStorage.getItem('ao_tema')]; if (!g) return; document.getElementById('acil').style.background = g; var m = g.match(/#[0-9a-f]{6}/gi); document.documentElement.style.setProperty('--acrenk', m[m.length - 1]); document.documentElement.classList.add('acil'); document.body.style.backgroundColor = m[m.length - 1]; } catch (e) {} })();</script>
+ <canvas id="cv"></canvas>
+@@ -679,3 +684,3 @@ let son0 = performance.now(), calis = true, durdu = false;
+ let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } if (!S && acildi && t - menuT0 < 120) return; menuT0 = t; /* pil: menülerde arka sahne saniyede ~8 kez çizilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
+-let acildi = false; function acilisBitir() { acildi = true; const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* açılış ekranı: sahne hazır olunca kaybolur (mavi boş ekran görünmesin) */
++let acildi = false; function acilisBitir() { acildi = true; document.documentElement.classList.remove('acil'); const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* açılış ekranı: sahne hazır olunca kaybolur (mavi boş ekran görünmesin) */
+ requestAnimationFrame(dongu);
+@@ -890,3 +895,3 @@ function konfeti() { const c = $('konf'); if (!$('son').classList.contains('on')
+     requestAnimationFrame(ciz); })(t0); }
+-function ekran(id) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('on', e.id === id)); }
++function ekran(id) { document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('on', e.id === id)); document.documentElement.classList.toggle('hrAcik', id === 'harita'); }
+ function menuyeDon(kal) { if (S && S.on && !kal) onCik(); muzikDur(); temizle(); setTimeout(menuMuzik, 50); S = null; pars = null; $('hud').style.display = 'none'; $('durB').style.display = 'none'; $('kalp').style.display = 'none'; $('kalkanG').style.display = 'none'; ipucu(''); GOK.setHex(TEMA.sehir.gok); scene.fog.color.setHex(TEMA.sehir.sis); anaYaz(); ekran('ana'); }
+@@ -932,3 +937,3 @@ function haritaYaz() { $('hCan').textContent = canYazi(); gucYaz(); document.que
+   if (HSAY == null) HSAY = Math.floor(ACIK / BOLUM_SAY); const enSon = Math.floor(ACIK / BOLUM_SAY); HSAY = Math.max(0, Math.min(HSAY, enSon)); $('lvA').textContent = HSAY + 1; $('lvG').disabled = HSAY === 0; $('lvI').disabled = HSAY >= enSon;
+-  const H = HR_LV[HSAY % HR_LV.length], Y = HR_YOL[H[2]], src = '/img/harita_' + H[0] + '.webp'; if ($('hrR').getAttribute('src') !== src) { $('hrR').src = src; $('hrZ').style.backgroundImage = 'url(' + src + ')'; } $('hrAd').textContent = H[1];
++  const H = HR_LV[HSAY % HR_LV.length], Y = HR_YOL[H[2]], src = '/img/harita_' + H[0] + '.webp'; if ($('hrR').getAttribute('src') !== src) { $('hrR').src = src; $('hrZ').style.backgroundImage = 'url(' + src + ')'; document.documentElement.style.setProperty('--hrimg', 'url(' + src + ')'); } $('hrAd').textContent = H[1];
+   const bas = HSAY * BOLUM_SAY, sira = Math.min(BOLUM_SAY - 1, ACIK - bas), L = $('bolL'); L.innerHTML = ''; let yz = 0;
