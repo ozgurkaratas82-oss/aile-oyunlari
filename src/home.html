@@ -725,8 +725,8 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       /* yeni oyunlar: yayından 1 gün sonrasına kadar kartında YENİ yazar (bitiş zamanı Türkiye saatiyle) */
       var YON = false; try { YON = !!localStorage.getItem('ao_admin'); } catch(e){}
       /* DENEME aşamasındaki oyunlar yalnız yöneticide görünür; herkese açılınca buradan çıkarılır ve YENİ tarihi verilir */
-      var DENEME = { kizak: 1 }, gizli = function(k){ return DENEME[k] && !YON; };
-      var ACILIS = {}; /* herkese açılış anı (ms); kartta 1 gün YENİ yazar, banner'da 1 hafta en başta durur; daha yeni bir oyun açılınca önceki oyun oynanma sırasına girer */
+      var DENEME = {}, gizli = function(k){ return DENEME[k] && !YON; };
+      var ACILIS = { kizak: 1798469580000 }; /* herkese açılış anı (ms); kartta 1 gün YENİ yazar, banner'da 1 hafta en başta durur; daha yeni bir oyun açılınca önceki oyun oynanma sırasına girer */
       var YENI = {}; Object.keys(ACILIS).forEach(function(k){ YENI[k] = ACILIS[k] + 864e5; }); var yeniMi = function(k){ return YENI[k] && Date.now() < YENI[k]; };
       var kart = function(k){ var o = O[k], r = o.r.split(','); return '<a class="nfk" href="' + o.git + '" data-k="' + k + '" style="--a:' + r[0] + ';--b:' + r[1] + '"><span class="nfa' + (o.tam ? ' tam' : '') + '">' + o.a + '</span>' + (DENEME[k] ? '<span class="nfyeni" style="background:linear-gradient(180deg,#8a6aff,#5a3ad6)">DENEME</span>' : yeniMi(k) ? '<span class="nfyeni">YENİ</span>' : '') + '<em class="nfp" data-p="' + k + '"></em><b>' + o.ad + '</b><small' + (o.alt.length > 17 ? ' class="iki"' : '') + '>' + o.alt + '</small><i></i></a>'; };
       /* üst banner: yeni oyun en başta, sonra en çok oynananlar sırayla; kendiliğinden gezer, dokununca oyuna girer */
