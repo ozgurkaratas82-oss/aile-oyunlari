@@ -110,6 +110,23 @@ function tema() { return TEMALAR.includes(D.tema) ? D.tema : 'sik'; }
 function temaAyarla(t) { if (!TEMALAR.includes(t)) return { error: 'Tema bulunamadı.' }; D.tema = t; save(); log('🎨 Ana menü teması herkes için değiştirildi: ' + t); return { ok: true, tema: t }; }
 function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = null; save(); } return D.duyuru; }
 
+// ---- yönetici hediyesi: belirli oyunlarda herkese can + kemik/jeton (oyun açılınca bildirimle verilir, her cihaza bir kez) ----
+const HED_OYUN = ['kizak', 'akide'];
+function hediyeler() { const now = Date.now(), L = (D.hediye || []).filter((h) => h.until > now); if (L.length !== (D.hediye || []).length) { D.hediye = L; save(); } return L; }
+function hediyeVer(b) { const oy = (Array.isArray(b.oyunlar) ? b.oyunlar : []).filter((o) => HED_OYUN.includes(o)); if (!oy.length) return { error: 'En az bir oyun seç.' };
+  const can = Math.max(0, Math.min(9, parseInt(b.can, 10) || 0)), kemik = Math.max(0, Math.min(1000, parseInt(b.kemik, 10) || 0)), jeton = Math.max(0, Math.min(5000, parseInt(b.jeton, 10) || 0));
+  if (!can && !kemik && !jeton) return { error: 'Can, kemik ya da jeton yaz.' }; const saat = Math.max(1, Math.min(168, parseInt(b.saat, 10) || 24));
+  const h = { id: crypto.randomInt(1, 1e9), oyunlar: oy, can, kemik, jeton, mesaj: txt(b.mesaj, 120), t: Date.now(), until: Date.now() + saat * 3600e3 };
+  D.hediye = hediyeler().concat(h).slice(-10); log('🎁 Hediye dağıtıldı (' + oy.join(', ') + '): ' + [can && can + ' can', kemik && kemik + ' kemik', jeton && jeton + ' jeton'].filter(Boolean).join(', ') + (h.mesaj ? ' · ' + h.mesaj : '')); save(); return { ok: true }; }
+function hediyeKaldir(id) { D.hediye = hediyeler().filter((h) => h.id !== +id); log('🎁 Hediye kaldırıldı'); save(); return { ok: true }; }
+// ---- oyuncu puanları (1-5 yıldız + yorum); her isim bir oy, yeniden verirse güncellenir. Ortalama Google'a (yıldızlı sonuç) verilir ----
+const PS_SINIR = {};
+function oyVer(ad, y, yorum) { ad = txt(ad, 20); y = parseInt(y, 10); if (!ad) return { error: 'Önce bir isim seç.' }; if (!(y >= 1 && y <= 5)) return { error: 'Yıldız seç.' };
+  const k = key(ad), now = Date.now(); if (now - (PS_SINIR[k] || 0) < 10e3) return { error: 'Biraz bekle.' }; PS_SINIR[k] = now; D.oy = D.oy || {};
+  const yeni = !D.oy[k]; D.oy[k] = { ad, y, yorum: txt(yorum, 300), t: now }; log('⭐ ' + ad + (yeni ? ' puan verdi: ' : ' puanını değiştirdi: ') + y + ' yıldız' + (D.oy[k].yorum ? ' · “' + D.oy[k].yorum.slice(0, 60) + '”' : '')); save(); return { ok: true }; }
+function oyOzet() { const L = Object.values(D.oy || {}); if (!L.length) return { ort: 0, say: 0 }; return { ort: Math.round(L.reduce((a, b) => a + b.y, 0) / L.length * 10) / 10, say: L.length }; }
+function oylar() { return Object.values(D.oy || {}).sort((a, b) => b.t - a.t); }
+function oySil(ad) { const k = key(ad); if (D.oy && D.oy[k]) { delete D.oy[k]; log('⭐ ' + ad + ' kişisinin puanı silindi'); save(); } return { ok: true }; }
 // ---- oyuncunun 30 sn'de bir sorduğu: duyuru, cevaplar, engel ----
 // ---- oyun içinden davet: çevrimiçi oyuncuya çağrı, cevabı ve kodla katılma ----
 const DV = {}, DVY = {}, dvSinir = {}, KOD = {}; let dvSeq = 0;
@@ -158,6 +175,6 @@ function nabizCevap(b, yer) {
   if (ad) nabiz(ad, ids, yer, b.durum, b.masa);
   const e = engelli(ad, ids[0]) || (ids[1] && engelli('', ids[1]));
   const yeni = mesajlarim(ad, ids).filter((m) => m.cevap && m.ct > (+b.sonCevap || 0)); // yöneticinin yeni yazdığı (cevap ya da mesaj)
-  return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null }; }
+  return { ok: true, duyuru: duyuru(), cevaplar: yeni, engel: e ? ENGEL_MSG(e) : null, hediye: hediyeler().map((h) => ({ id: h.id, oyunlar: h.oyunlar, can: h.can, kemik: h.kemik, jeton: h.jeton, mesaj: h.mesaj })) }; }
 function sonIds(ad) { const x = ON[key(ad)]; return x && Date.now() - x.t < 10 * 60e3 ? x.ids.slice() : []; }
-module.exports = { resim, sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };
+module.exports = { oyVer, oyOzet, oylar, oySil, hediyeler, hediyeVer, hediyeKaldir, resim, sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };

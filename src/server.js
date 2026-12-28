@@ -79,6 +79,12 @@ const zlib = require('zlib');
 const ZC = new Map();
 const YAC = new Map();
 HL.temizlikEkle(() => { ZC.clear(); YAC.clear(); HL_IP.clear(); }); /* sıkıştırılmış sayfa önbelleği: gerekince kendiliğinden yeniden üretilir */
+/* ana sayfa: oyuncu puanlarının ortalaması Google'a yıldızlı sonuç bilgisi olarak eklenir (en az 3 oy olunca) */
+let HOME_PUANLI = null, HOME_ANAH = '';
+function homeYenile() { HOME_ANAH = ''; }
+function homeSayfa() { const o = ADM.oyOzet(), an = o.say >= 3 ? o.ort + '/' + o.say : ''; if (an === HOME_ANAH && HOME_PUANLI) return HOME_PUANLI;
+  const eski = HOME_PUANLI; HOME_ANAH = an; HOME_PUANLI = !an ? HOME : HOME.replace('</head>', '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Aile Oyunları', applicationCategory: 'GameApplication', operatingSystem: 'Web, Android, iOS', url: SITE + '/', offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' }, aggregateRating: { '@type': 'AggregateRating', ratingValue: String(o.ort), ratingCount: o.say, bestRating: '5', worstRating: '1' } }) + '</script></head>');
+  if (eski && eski !== HOME && eski !== HOME_PUANLI) { ZC.delete(eski); if (typeof YAC !== 'undefined') YAC.delete(eski); } return HOME_PUANLI; }
 function sendC(req, res, type, body) {
   if (YENI_ADRES && typeof body === 'string' && /html|xml/.test(type)) { let y = YAC.get(body); if (!y) { y = body.split(ESKI_SITE).join(SITE); YAC.set(body, y); } body = y; }
   let z = ZC.get(body); if (!z) { const b = Buffer.from(body); z = { gz: zlib.gzipSync(b, { level: 9 }), raw: b, tag: '"' + crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '"' }; ZC.set(body, z); }
@@ -469,7 +475,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/kur') return sendC(req, res, 'text/html; charset=utf-8', KUR_PAGE);
     if (req.method === 'GET' && (p === '/gizlilik' || p === '/privacy' || p === '/kosullar')) return sendC(req, res, 'text/html; charset=utf-8', GIZLILIK_PAGE);
     if (req.method === 'GET' && (p === '/' || p === '/tombala' || p === '/tavla' || p === '/okey' || p === '/kahvehane' || p === '/batak' || p === '/iskambil' || p === '/pisti' || p === '/yedili' || p === '/bilardo' || p === '/blok' || p === '/kizak' || p === '/dama' || p === '/mangala' || p === '/kizma' || p === '/solitaire' || p === '/akide' || p === '/yonetici' || p === '/yonetim')) {
-      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? HOME : p === '/tavla' ? TAVLA_PAGE : (p === '/okey' || p === '/kahvehane') ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/kizak' ? KIZAK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/akide' ? AKIDE_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
+      return sendC(req, res, 'text/html; charset=utf-8', p === '/' ? homeSayfa() : p === '/tavla' ? TAVLA_PAGE : (p === '/okey' || p === '/kahvehane') ? OKEY_PAGE : (p === '/batak' || p === '/iskambil') ? BATAK_PAGE : p === '/pisti' ? PISTI_PAGE : p === '/yedili' ? YEDILI_PAGE : p === '/bilardo' ? BILARDO_PAGE : p === '/blok' ? BLOK_PAGE : p === '/kizak' ? KIZAK_PAGE : p === '/dama' ? DAMA_PAGE : p === '/mangala' ? MANGALA_PAGE : p === '/kizma' ? KIZMA_PAGE : p === '/solitaire' ? SOL_PAGE : p === '/akide' ? AKIDE_PAGE : p === '/yonetim' ? YONETIM_PAGE : PAGE);
     }
     const icon = /^\/icon-(180|192|512)\.png$/.exec(p);
     if (req.method === 'GET' && icon) {
@@ -487,7 +493,7 @@ const server = http.createServer(async (req, res) => {
     }
     /* paylaşım kartları (WhatsApp, Google): src/ekresim/og_*.jpg, her oyunun kendi kartı + og_aile (ana menü ve kurulum daveti) */
     /* Candy Burst maskotu Pars: src/ekresim/pars_*.webp */
-    const prk = /^\/img\/(pars_[a-z]+)\.webp$/.exec(p);
+    const prk = /^\/img\/((?:pars|arac)_[a-z]+)\.webp$/.exec(p); /* arac_*: Pars Kızakta araçları */
     if (req.method === 'GET' && prk) { const v = IMGS[prk[1]]; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[prk[1]] || (IBUF[prk[1]] = Buffer.from(v, 'base64')); res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
     const ogk = /^\/img\/(og_[a-z]+)\.jpg$/.exec(p);
     if (req.method === 'GET' && ogk) { const v = IMGS[ogk[1]] || IMGS.og_aile; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[ogk[1]] || (IBUF[ogk[1]] = Buffer.from(v, 'base64'));
@@ -631,6 +637,7 @@ const server = http.createServer(async (req, res) => {
     // ---- Tavla ----
     if (p.startsWith('/api/tavla/')) { await sHazir; await tvBekle(b.id); return tavlaApi(p.slice(11), b, res); }
     if (p === '/api/isim/al') { const e = ADM.engelli(b.ad, (b.ids || [])[0]); if (e) return json(res, 200, { error: 'engelli', mesaj: ADM.ENGEL_MSG(e) }); return json(res, 200, await NM.al(b.ad, b.ids, !!b.uyg)); }
+    if (p === '/api/oy') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.oyVer(b.ad, b.y, b.yorum); if (r.ok) homeYenile(); return json(res, 200, r); }
     if (p === '/api/nabiz') { await ADM.ready; return json(res, 200, ADM.nabizCevap(b, String(b.yer || '').slice(0, 20))); }
     if (p === '/api/bildir') { await ADM.ready; if (b.ad && !NM.ok(b.ad, (b.ids || [])[0])) return json(res, 403, { error: NM.MSG }); const r = ADM.bildir(b); if (r.ok) { const T = { istek: '🙋 İSTEK', sikayet: '🚩 ŞİKÂYET', sorun: '🐞 SORUN' }[r.m.tur]; AL.add('bildir', T + ' · ' + r.m.ad + (r.m.hakkinda ? ' → ' + r.m.hakkinda : '') + (r.m.metin ? ': ' + r.m.metin.slice(0, 60) : '')); } return json(res, 200, r.ok ? { ok: true, id: r.id } : r); }
     // oyun içinden davet (çevrimiçi oyuncuya çağrı) ve kodla katılma
@@ -704,6 +711,9 @@ const server = http.createServer(async (req, res) => {
         if (b.islem === 'cevap') return json(res, 200, ADM.cevapla(b.mid, b.metin));
         if (b.islem === 'ozel') return json(res, 200, ADM.ozelMesaj(b.ad, b.metin));
         if (b.islem === 'duyur') return json(res, 200, ADM.duyur(b.metin, +b.dk || 60, !!b.bakim));
+        if (b.islem === 'hediye') return json(res, 200, ADM.hediyeVer(b));
+        if (b.islem === 'oy-sil') { const r = ADM.oySil(b.ad); homeYenile(); return json(res, 200, r); }
+        if (b.islem === 'hediye-kaldir') return json(res, 200, ADM.hediyeKaldir(b.id));
         if (b.islem === 'engel-kaldir') return json(res, 200, ADM.engelKaldir(b.ad));
         if (b.islem === 'engelle') {
           const r = ADM.engelle(b.ad, +b.dk || 0, b.sebep, NM.idsOf ? NM.idsOf(b.ad) : []); if (!r.ok) return json(res, 200, r);
@@ -741,7 +751,7 @@ const server = http.createServer(async (req, res) => {
         oyuncular: ['w', 'b'].map((c) => (t.players[c] ? { ad: t.players[c].name, bot: !!t.players[c].bot, cevrimici: null } : null)) }));
       const onl = new Set([...clients].filter((x) => x.pid).map((x) => x.pid));
       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || '' };
-      return json(res, 200, { ok: true, saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: (() => { const k = new Set(); const ekle = (a) => { const x = String(a || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '); if (x && !/^(misafir|robot)/.test(x)) k.add(x); }; try { ADM.tumAdlar().forEach(ekle); NM.liste().forEach((n) => ekle(n.ad)); RK.adlar().forEach(ekle); } catch (e) {} return k.size; })(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
+      return json(res, 200, { ok: true, oylar: ADM.oylar(), oyOzet: ADM.oyOzet(), hediyeler: ADM.hediyeler(), saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: (() => { const k = new Set(); const ekle = (a) => { const x = String(a || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '); if (x && !/^(misafir|robot)/.test(x)) k.add(x); }; try { ADM.tumAdlar().forEach(ekle); NM.liste().forEach((n) => ekle(n.ad)); RK.adlar().forEach(ekle); } catch (e) {} return k.size; })(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
     }
     if (/^\/api\/(okey|batak|pisti|yedili)\//.test(p)) await Promise.all([OK.hazir, BK.hazir, PS.hazir, YD.hazir]);
     if (b && b.id) { if (p.startsWith('/api/okey/')) await OK.bekle(b.id); else if (p.startsWith('/api/batak/')) await BK.bekle(b.id); else if (p.startsWith('/api/pisti/')) await PS.bekle(b.id); else if (p.startsWith('/api/yedili/')) await YD.bekle(b.id); } /* yeni sunucu: eski sunucunun son yazımını bekle */
