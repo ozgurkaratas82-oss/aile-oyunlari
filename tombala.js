@@ -13726,7 +13726,7 @@ html.acil{background:var(--acrenk,#16304d)!important}
   <div class="mnUst"><button id="cikB" class="mnCik" aria-label="\xC7\u0131k">\u2039</button><div class="logo"><b>PARS</b><span>KIZAKTA</span><small>Pars ve Dostlar\u0131: K\u0131zak Yar\u0131\u015F\u0131nda</small></div>
     <div class="kaynak"><button class="pil sbt" id="siraB"><i>\u{1F3C6}</i><b>S\u0131ralama</b></button><span class="pil"><i>\u{1F9B4}</i><b id="aKemik">0</b></span><span class="pil can"><i>\u2764\uFE0F</i><b id="aCan">5</b></span><span class="pil yil"><i>\u2B50</i><b id="aYil">0</b></span></div></div>
   <div class="mnOrta">
-    <div class="mnSol"><div class="isik"></div><img class="mnPars" src="/img/pars_simit.webp" alt="" onerror="this.style.display='none'"><div class="mnAlt">Sapandan f\u0131rlat, telefonu e\u011Ferek kay!</div></div>
+    <div class="mnSol"><div class="isik"></div><img class="mnPars" src="/img/pars_kizak.webp" alt="" onerror="this.style.display='none'"><div class="mnAlt">Sapandan f\u0131rlat, telefonu e\u011Ferek kay!</div></div>
     <div class="mnSag">
       <button id="oynaB" class="oyna"><span class="oy1">\u25B6 OYNA</span><span class="oy2" id="oynaAlt">B\xF6l\xFCm 1</span></button>
       <div class="kartlar">
@@ -14393,7 +14393,7 @@ function ekran(id) { document.querySelectorAll('.ekran').forEach((e) => e.classL
 function menuyeDon(kal) { if (S && S.on && !kal) onCik(); muzikDur(); temizle(); setTimeout(menuMuzik, 50); S = null; pars = null; $('hud').style.display = 'none'; $('durB').style.display = 'none'; $('kalp').style.display = 'none'; $('kalkanG').style.display = 'none'; ipucu(''); GOK.setHex(TEMA.sehir.gok); scene.fog.color.setHex(TEMA.sehir.sis); anaYaz(); ekran('ana'); }
 /* ana men\xFCdeki b\xFCy\xFCk resim se\xE7ilen maskotun renginde */
 const MN_IMG = new Image(); MN_IMG.src = '/img/pars_simit.webp'; let MN_SON = '';
-function mnParsYaz() { const el = document.querySelector('.mnPars'); if (!el) return; const kr = (KOST.kurk || '') + '/' + KOST.simit; if (kr === MN_SON) return; if (!MN_IMG.complete || !MN_IMG.naturalWidth) { MN_IMG.onload = mnParsYaz; return; } MN_SON = kr; el.src = kupaTuval(MN_IMG, 1, KOST.kurk, KOST.simit, KOST.pelerin, KOST.gozluk).toDataURL(); }
+function mnParsYaz() { const el = document.querySelector('.mnPars'); if (!el) return; try { if (KZ_IMG.complete && KZ_IMG.naturalWidth) { const kk = 'kizak/' + KOST.maskot; if (kk !== MN_SON) { MN_SON = kk; el.src = kizakResim(KOST.maskot); } return; } } catch (e) {} /* men\xFCde Pars k\u0131za\u011F\u0131yla (maskotun renginde) */ const kr = (KOST.kurk || '') + '/' + KOST.simit; if (kr === MN_SON) return; if (!MN_IMG.complete || !MN_IMG.naturalWidth) { MN_IMG.onload = mnParsYaz; return; } MN_SON = kr; el.src = kupaTuval(MN_IMG, 1, KOST.kurk, KOST.simit, KOST.pelerin, KOST.gozluk).toDataURL(); }
 function anaYaz() { mnParsYaz(); $('aKos').textContent = '\u015Eapka ve k\u0131yafet'; kemikYaz(); $('aCan').textContent = canYazi().replace('\u2764\uFE0F ', ''); const yt = Object.values(YILDIZ).reduce((a, b) => a + b, 0); $('aYil').textContent = yt; $('aBol').textContent = 'Level ' + (Math.floor(ACIK / BOLUM_SAY) + 1) + ' \xB7 ' + Object.keys(YILDIZ).length + ' b\xF6l\xFCm ge\xE7ildi'; $('oynaAlt').textContent = 'B\xF6l\xFCm ' + (ACIK + 1);
   let i0 = 0; while (odulBasamak(i0)[0] <= TOPLAM) i0++; const o0 = i0 ? odulBasamak(i0 - 1)[0] : 0, o1 = odulBasamak(i0)[0]; $('aOdul').style.width = Math.round((TOPLAM - o0) / (o1 - o0) * 100) + '%'; }
 /* yar\u0131\u015Ftan \xF6nce maskot se\xE7imi (her yar\u0131\u015Fta; son se\xE7ilen i\u015Faretli) */
@@ -14419,15 +14419,17 @@ const TEMA_AD = { sehir: 'Karl\u0131 \u015Eehir', orman: 'Karl\u0131 Orman', buz
 let HR_PT = null;
 /* haritada maskot k\u0131za\u011F\u0131yla: Pars mavi, Tar\xE7\u0131n pembe, Leksa k\u0131rm\u0131z\u0131 pelerinli (Leksa f\xFCme t\xFCyl\xFC) */
 const KZ_IMG = new Image(); KZ_IMG.src = '/img/pars_kizak.webp'; const KZ_RES = {};
-KZ_IMG.onload = () => { for (const k in KZ_RES) delete KZ_RES[k]; if ($('harita').classList.contains('on')) $('hrP').src = kizakResim(KOST.maskot); };
+KZ_IMG.onload = () => { for (const k in KZ_RES) delete KZ_RES[k]; MN_SON = ''; mnParsYaz(); if ($('harita').classList.contains('on')) $('hrP').src = kizakResim(KOST.maskot); };
 function kizakResim(mk) { if (KZ_RES[mk]) return KZ_RES[mk]; if (!KZ_IMG.complete || !KZ_IMG.naturalWidth) return '/img/pars_kizak.webp';
   const c = document.createElement('canvas'), W = c.width = KZ_IMG.naturalWidth, H = c.height = KZ_IMG.naturalHeight, x = c.getContext('2d'); x.drawImage(KZ_IMG, 0, 0); const D = x.getImageData(0, 0, W, H), d = D.data;
   const hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn; let h = 0; if (df) h = mx === r ? ((g - b) / df) % 6 : mx === g ? (b - r) / df + 2 : (r - g) / df + 4; h /= 6; if (h < 0) h += 1; return [h, mx ? df / mx : 0, mx / 255]; };
   const rgb = (h, s, v) => { const i = Math.floor(h * 6), f = h * 6 - i, p = v * (1 - s), q = v * (1 - f * s), t = v * (1 - (1 - f) * s); const m = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][((i % 6) + 6) % 6]; return m.map((u) => Math.round(u * 255)); };
   const hedef = { pars: [0.575, 0.85, 1.02], tarcin: [0.94, 0.62, 1.08], leksa: [0.995, 1, 0.82] }[mk] || [0.575, 0.85, 1.02];
   for (let p = 0; p < d.length; p += 4) { if (d[p + 3] < 10) continue; const y = (p / 4 / W) | 0; const [h, sa, v] = hsv(d[p], d[p + 1], d[p + 2]);
-    if ((h < 0.035 || h > 0.95) && sa > 0.45 && v > 0.25 && y < H * 0.72) { const o = rgb(hedef[0], Math.min(1, sa * hedef[1]), Math.min(1, v * hedef[2])); d[p] = o[0]; d[p + 1] = o[1]; d[p + 2] = o[2]; }
-    else if (mk === 'leksa' && h > 0.03 && h < 0.13 && sa > 0.18 && sa < 0.75 && y < H * 0.66) { const g = Math.round((d[p] * 0.3 + d[p + 1] * 0.55 + d[p + 2] * 0.15) * 0.72); d[p] = g; d[p + 1] = g + 2; d[p + 2] = g + 8; } }
+    if ((h < 0.035 || h > 0.95) && sa > 0.6 && v > 0.25 && y < H * 0.72) { const o = rgb(hedef[0], Math.min(1, sa * hedef[1]), Math.min(1, v * hedef[2])); d[p] = o[0]; d[p + 1] = o[1]; d[p + 2] = o[2]; }
+    else if (mk === 'tarcin' && (h < 0.139 || h > 0.944) && v < 0.4 && sa < 0.78) { const o = rgb(h, Math.min(1, sa * 1.05), v * (0.35 + v * 0.6)); d[p] = o[0]; d[p + 1] = o[1]; d[p + 2] = o[2]; }
+    else if (h > 0.5 && h < 0.62 && sa > 0.3 && v > 0.2 && y < H * 0.45 && mk !== 'pars') { const o = rgb(hedef[0], Math.min(1, sa * hedef[1] * 1.1), Math.min(1, v * hedef[2])); d[p] = o[0]; d[p + 1] = o[1]; d[p + 2] = o[2]; } /* maske de maskotun renginde */
+    else if (mk === 'leksa' && h > 0.03 && h < 0.13 && sa > 0.15 && sa < 0.66 && y < H * 0.8) { const g = Math.round((d[p] * 0.3 + d[p + 1] * 0.55 + d[p + 2] * 0.15) * 0.72); d[p] = g; d[p + 1] = g + 2; d[p + 2] = g + 8; } }
   x.putImageData(D, 0, 0); return (KZ_RES[mk] = c.toDataURL('image/webp', 0.9)); }
 function haritaYaz() { $('hCan').textContent = canYazi(); gucYaz(); document.querySelectorAll('#kisiS button').forEach((b) => { b.classList.toggle('sec', +b.dataset.n === KISI); b.onclick = () => { KISI = +b.dataset.n; LSs('kz_kisi', KISI); haritaYaz(); }; });
   if (HSAY == null) HSAY = Math.floor(ACIK / BOLUM_SAY); const enSon = Math.floor(ACIK / BOLUM_SAY); HSAY = Math.max(0, Math.min(HSAY, enSon)); $('lvA').textContent = HSAY + 1; $('lvG').disabled = HSAY === 0; $('lvI').disabled = HSAY >= enSon;
