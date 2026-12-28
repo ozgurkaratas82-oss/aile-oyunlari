@@ -1,5 +1,18 @@
 [
   {
+    "t": 1798440777555,
+    "k": "tel",
+    "oyun": "iskambil",
+    "tur": "kod",
+    "mesaj": "ReferenceError: Can't find variable: global",
+    "yer": "batakyerel.js:1:438",
+    "ad": "Güven",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "430x873",
+    "surum": "",
+    "not": "@https://aile-oyunlari-vwp1.onrender.com/batakyerel.js:1:379 | @https://aile-oyunlari-vwp1.onrender.com/batakyerel.js:8:5454"
+  },
+  {
     "t": 1798439621173,
     "k": "tel",
     "oyun": "iskambil",
