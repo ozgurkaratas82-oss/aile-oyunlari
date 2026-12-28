@@ -13498,7 +13498,7 @@ var require_kizak = __commonJS({
 <meta name="theme-color" content="#9cc9ee">
 <style>
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
-  html,body{margin:0;height:100%;overflow:hidden;background:#9cc9ee;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#12304f;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
   .btn{border:0;border-radius:16px;padding:12px 18px;font:900 17px inherit;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff7aa8,#e5447e);box-shadow:0 5px 0 #a8295a;cursor:pointer}
   .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8295a}
@@ -13645,6 +13645,7 @@ var require_kizak = __commonJS({
 </style>
 </head>
 <body>
+<div id="acil" style="position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#2a5f93,#12304f 70%);transition:opacity .45s"><div style="font:italic 900 40px -apple-system,Segoe UI,Roboto,Arial;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 #c2185b">PARS <span style="color:#9fe0ff;text-shadow:0 2px 0 #1a4f8a">KIZAKTA</span></div><div style="width:120px;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:40%;border-radius:3px;background:#9fe0ff;animation:acY 1s ease-in-out infinite alternate"></i></div><style>@keyframes acY{from{transform:translateX(-20%)}to{transform:translateX(170%)}}</style></div>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="k" id="hSol"><small id="hSolA">B\xD6L\xDCM</small><span id="hSolB">1</span></div><div id="ilerle"><span class="bit">\u{1F3C1}</span></div><div class="k"><small>KEM\u0130K</small>\u{1F9B4} <span id="hKemik">0</span></div></div>
 <button id="durB" aria-label="Durdur">\u23F8</button>
@@ -14070,10 +14071,10 @@ function engelUret() { const T = S.tema, B = S.B; const z = S.uret;
   const r = rastgele(); let adim = 19 - yog * 11;
   if (r < 0.16) { /* kemik dizisi */ const x = (rastgele() * 2 - 1) * (YOL - 1.2), egri = (rastgele() - 0.5) * 0.4; for (let i = 0; i < 6; i++) ekle(i === 5 && rastgele() < 0.22 ? altinKemik() : i === 3 && rastgele() < 0.3 ? hizKemik() : kemikYap(), clamp(x + egri * i * 2, -YOL + 0.8, YOL - 0.8), z - i * 1.6); adim = 10; }
   else if (r < 0.2) { ekle(mamaYap(), (rastgele() * 2 - 1) * (YOL - 1.5), z); }
-  else if (r < 0.22) { ekle(hizPedi(), (rastgele() * 2 - 1) * (YOL - 1.5), z); }
-  else if (r < 0.28) { const x = (rastgele() * 2 - 1) * (YOL - 2); ekle(rampaYap(), x, z); for (let i = 0; i < 4; i++) { const k = ekle(kemikYap(), x, z - 6 - i * 1.4); k.m.userData.halka.visible = false; k.m.position.y = 2.6 + Math.sin(i / 3 * Math.PI) * 1.4; k.havada = 1; } adim = 12; }
-  else if (r < 0.31) { ekle(kalkanYap(), (rastgele() * 2 - 1) * (YOL - 1.5), z); }
-  else if (r < 0.37) { ekle(hizKemik(), SERIT[Math.floor(rastgele() * 4)], z); } /* \u26A1 h\u0131z kemi\u011Fi */
+  else if (r < 0.29) { ekle(hizPedi(), SERIT[Math.floor(rastgele() * 4)], z); adim = 9; } /* \u23E9 h\u0131z \u015Feridi: \xFCst\xFCnden ge\xE7en h\u0131zlan\u0131r */
+  else if (r < 0.35) { const x = (rastgele() * 2 - 1) * (YOL - 2); ekle(rampaYap(), x, z); for (let i = 0; i < 4; i++) { const k = ekle(kemikYap(), x, z - 6 - i * 1.4); k.m.userData.halka.visible = false; k.m.position.y = 2.6 + Math.sin(i / 3 * Math.PI) * 1.4; k.havada = 1; } adim = 12; }
+  else if (r < 0.38) { ekle(kalkanYap(), (rastgele() * 2 - 1) * (YOL - 1.5), z); }
+  else if (r < 0.43) { ekle(hizKemik(), SERIT[Math.floor(rastgele() * 4)], z); } /* \u26A1 h\u0131z kemi\u011Fi */
   else if (T === TEMA.sehir && rastgele() < 0.16 && buyukArac()) { const a = buyukArac(), s = rastgele() < 0.5 ? -1 : 1; ekle(aracYap(a), s * (YOL - a.gen / 2 - 0.15), z, true); adim += 4; } /* kamyon, otob\xFCs, t\u0131r: kenarda tek ba\u015F\u0131na */
   else { const n = yog > 0.45 && rastgele() < (yog - 0.45) * 1.2 ? 3 : rastgele() < 0.2 + yog * 0.6 ? 2 : 1; const bos = Math.floor(rastgele() * 4); const seritler = SERIT;
     for (let i = 0, k = 0; i < 4 && k < n; i++) { if (i === bos) continue; const f = T.engel[Math.floor(rastgele() * T.engel.length)]; const m = f(); ekle(m, seritler[i] + (rastgele() - 0.5) * 1.2, z + (rastgele() - 0.5) * 2, true); k++; }
@@ -14104,7 +14105,8 @@ function firlat() { yonSifirla(); /* telefonu o an nas\u0131l tutuyorsa oras\u01
 
 /* ---------- d\xF6ng\xFC ---------- */
 let son0 = performance.now(), calis = true, durdu = false;
-function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); }
+function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
+let acildi = false; function acilisBitir() { acildi = true; const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* a\xE7\u0131l\u0131\u015F ekran\u0131: sahne haz\u0131r olunca kaybolur (mavi bo\u015F ekran g\xF6r\xFCnmesin) */
 requestAnimationFrame(dongu);
 document.addEventListener('visibilitychange', () => { calis = !document.hidden; if (document.hidden) muzikDur(); if (document.hidden && S && (S.faz === 'kayis')) durdur(); });
 
