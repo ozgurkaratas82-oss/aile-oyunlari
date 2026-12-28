@@ -13683,13 +13683,16 @@ button.hrB{font-size:20px;padding:0}
 #harita #kisiS{margin:0!important;gap:3px;color:#dbe9f7;font-weight:700}
 #harita #kisiS button{width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:#cfe0f2;font:800 13px inherit;font-family:inherit}
 #harita #kisiS button.sec{background:#fff;color:#0e2240}
-#hrO{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));bottom:10px;z-index:5;height:46px;padding:0 20px 0 16px;border:0;border-radius:13px;background:linear-gradient(180deg,#3ee28a,#17a85a);color:#fff;display:flex;align-items:center;gap:10px;font-family:inherit;box-shadow:0 6px 16px rgba(23,168,90,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+#hrO{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;height:44px;padding:0 22px 0 18px;white-space:nowrap;border:0;border-radius:13px;background:linear-gradient(180deg,#3ee28a,#17a85a);color:#fff;display:flex;align-items:center;gap:10px;font-family:inherit;box-shadow:0 6px 16px rgba(23,168,90,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 #hrO i{font-style:normal;font-size:18px}#hrO span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}#hrO b{font-size:16px;font-weight:800;letter-spacing:1px}#hrO small{font-size:10px;font-weight:700;opacity:.92;letter-spacing:.5px}
 #hrG{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:10px;z-index:6;height:40px;padding:0 14px;font-size:13px}
 #harita #gucL{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:56px;z-index:6;margin:0!important;gap:6px;flex-direction:column;align-items:stretch;display:none!important}#harita.gac #gucL{display:flex!important}#harita.gac #hrG{border-color:#ffd25a}
 #harita #gucL button{border:1px solid rgba(255,255,255,.18);background:rgba(10,24,46,.72);backdrop-filter:blur(8px);color:#fff;border-radius:11px;padding:4px 9px!important;font-size:11.5px}
 #harita #gucL button small{color:#ffd25a}
 #harita #gucL button.sec{border-color:#3ee28a;background:rgba(23,120,70,.75)}
+
+/* uygulama telefonu dik tutarken oyunu yan \xE7evirdi\u011Finde \xE7entik/ada oyunun sol kenar\u0131na d\xFC\u015Fer: Geri ve Level d\xFC\u011Fmeleri onun alt\u0131nda kalmas\u0131n */
+.hrU{left:calc(8px + max(env(safe-area-inset-left,0px), env(safe-area-inset-top,0px)))!important}
 </style>
 </head>
 <body>
