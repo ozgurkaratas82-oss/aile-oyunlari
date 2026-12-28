@@ -1,7 +1,8 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 28.12.2026 21:20 · sunucu 57 dakikadır açık · bellek 256 MB · açık masa 3
+Son alınış: 28.12.2026 21:30 · sunucu 68 dakikadır açık · bellek 256 MB · açık masa 2
 
+- 28.12 21:21 · **tavla** · sunucu · Arama odası yok. · /api/call/state · 👤 Özgür · iPhone iOS 18.7 (uygulama) · durum 404
 - 28.12 21:20 · **tavla** · sunucu · Arama odası yok. · /api/call/state · 👤 Barış · iPhone iOS 18.7 (uygulama) · durum 404
 - 28.12 20:29 · **okey** · kod · TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve("tb_name")||"",g:"okey",k:e?"win":"lose",p:e?5:0})', 'AO_PUAN.ekle' is undefined) · okey3d.js:90:1513 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631
 - 28.12 20:18 · **okey** · kod · TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve("tb_name")||"",g:"okey",k:e?"win":"lose",p:e?5:0})', 'AO_PUAN.ekle' is undefined) · okey3d.js:90:1513 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631
