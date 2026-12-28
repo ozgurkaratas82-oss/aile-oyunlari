@@ -13511,7 +13511,7 @@ var require_kizak = __commonJS({
   :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
   html,body{margin:0;height:100%;overflow:hidden;background:#12304f;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
   #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
-  .btn{border:0;border-radius:16px;padding:12px 18px;font:900 17px inherit;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff7aa8,#e5447e);box-shadow:0 5px 0 #a8295a;cursor:pointer}
+  .btn{border:0;border-radius:16px;padding:12px 18px;font-weight:900;font-size:17px;font-family:inherit;color:#fff;background:linear-gradient(180deg,#ff7aa8,#e5447e);box-shadow:0 5px 0 #a8295a;cursor:pointer}
   .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8295a}
   .btn.mavi{background:linear-gradient(180deg,#5cb8ff,#2a82e0);box-shadow:0 5px 0 #1a5aa3}
   .btn.yesil{background:linear-gradient(180deg,#5fe08f,#22a85a);box-shadow:0 5px 0 #157a3f}
@@ -13542,14 +13542,14 @@ var require_kizak = __commonJS({
   #ana .alt{color:#4b6680;font-weight:800;margin-bottom:4px}
   .kemikS{display:inline-block;background:#fff4dc;border:2px solid #ffd27a;color:#7a5410;border-radius:999px;padding:3px 10px;font-weight:900;font-size:14px}
   /* harita */
-  #kisiS button{border:2px solid #dbe6f2;background:#f5f9fd;border-radius:10px;width:42px;height:32px;font:900 16px inherit;font-family:inherit;color:#33506c}#kisiS button.sec{border-color:#e5447e;background:#ff7aa8;color:#fff}
+  #kisiS button{border:2px solid #dbe6f2;background:#f5f9fd;border-radius:10px;width:42px;height:32px;font-weight:900;font-size:16px;font-family:inherit;color:#33506c}#kisiS button.sec{border-color:#e5447e;background:#ff7aa8;color:#fff}
   #bolL{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
-  #bolL button{aspect-ratio:1;border:0;border-radius:14px;font:900 17px inherit;font-family:inherit;color:#fff;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
+  #bolL button{aspect-ratio:1;border:0;border-radius:14px;font-weight:900;font-size:17px;font-family:inherit;color:#fff;position:relative;box-shadow:0 4px 0 rgba(0,0,0,.18);cursor:pointer}
   #bolL button small{position:absolute;left:0;right:0;bottom:2px;font-size:9px;letter-spacing:-1px}
   #bolL button.kilit{background:#cdd8e4!important;color:#8a9bb0}
   /* kost\xFCmler */
   .kst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
-  .kst button{border:2px solid #dbe6f2;background:#f5f9fd;border-radius:14px;padding:8px 4px;font:800 12.5px inherit;font-family:inherit;color:#33506c;cursor:pointer}
+  .kst button{border:2px solid #dbe6f2;background:#f5f9fd;border-radius:14px;padding:8px 4px;font-weight:800;font-size:12.5px;font-family:inherit;color:#33506c;cursor:pointer}
   .kst button.sec{border-color:#e5447e;background:#fff0f6}
   .kst button .r{display:block;font-size:24px;line-height:30px}
   .kst h4{grid-column:1/-1;margin:2px 0 0;text-align:left;color:#2a5a8a}
@@ -13599,9 +13599,9 @@ var require_kizak = __commonJS({
   .kL{flex:0 0 30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 40%,#eaf6ff,#cfe6fb 70%);border-radius:20px;padding:8px}
   .kOn{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}.kOn img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(20,50,90,.3))}#kOnA{font-size:18px;color:#1d3a5a}
   .kR{flex:1;min-width:0;display:flex;flex-direction:column}.kR h2{margin:0 0 6px!important;text-align:left}
-  #kTab{display:flex;gap:5px;flex-wrap:nowrap;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}#kTab button{flex:0 0 auto;border:2px solid #d8e2ec;background:#fff;color:#2a4a66;border-radius:999px;padding:4px 10px;font:800 13px inherit;font-family:inherit}#kTab button.sec{background:linear-gradient(180deg,#ff7aa8,#e5447e);color:#fff;border-color:#e5447e;box-shadow:0 3px 0 #b02a5a}#kTab button.yon{border-color:#f0b400;color:#8a5a00}#kTab button.yon.sec{background:linear-gradient(180deg,#ffd36a,#f0960c);border-color:#f0960c;box-shadow:0 3px 0 #a86400;color:#fff}
+  #kTab{display:flex;gap:5px;flex-wrap:nowrap;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}#kTab button{flex:0 0 auto;border:2px solid #d8e2ec;background:#fff;color:#2a4a66;border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px;font-family:inherit}#kTab button.sec{background:linear-gradient(180deg,#ff7aa8,#e5447e);color:#fff;border-color:#e5447e;box-shadow:0 3px 0 #b02a5a}#kTab button.yon{border-color:#f0b400;color:#8a5a00}#kTab button.yon.sec{background:linear-gradient(180deg,#ffd36a,#f0960c);border-color:#f0960c;box-shadow:0 3px 0 #a86400;color:#fff}
   #kostL{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-content:start;padding:2px}
-  #kostL button{position:relative;border:2px solid #e0e8f0;background:#f8fbff;border-radius:16px;padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 12px inherit;font-family:inherit;color:#2a4a66;min-height:76px;box-shadow:0 3px 0 #dfe7ef}
+  #kostL button{position:relative;border:2px solid #e0e8f0;background:#f8fbff;border-radius:16px;padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700;font-size:12px;font-family:inherit;color:#2a4a66;min-height:76px;box-shadow:0 3px 0 #dfe7ef}
   #kostL button .r{font-size:28px;line-height:32px}#kostL button .f{font-weight:900;font-size:12px;color:#7a5410}#kostL button.var .f{color:#1a7a3a}
   #kostL button.sec{border-color:#e5447e;background:#fff0f5;box-shadow:0 3px 0 #e5447e}#kostL button.sec::after{content:'\u2713';position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;background:#2fbf6a;color:#fff;font:900 14px/22px inherit;box-shadow:0 2px 4px rgba(0,0,0,.25)}
   #kostL button.mk{min-height:0;padding:6px 4px 6px}#kostL.mkG{grid-template-columns:repeat(3,minmax(0,1fr))}#kostL button.mk .mkR{width:100%;height:clamp(70px,calc(100vh - 250px),150px);object-fit:contain;filter:drop-shadow(0 4px 5px rgba(0,0,0,.2))}#kostL button.mk{font-size:15px;font-weight:900}
@@ -13614,9 +13614,9 @@ var require_kizak = __commonJS({
   #izin .kutu{display:grid;grid-template-columns:150px 1fr;gap:2px 14px;align-items:center}#izin .izR{grid-row:1/6;width:150px}#izin #izinTel{margin:6px 0 8px!important}#izin p{margin:3px 0;font-size:14px}#izin .yigin{margin-top:6px;gap:8px}#izin .yigin .btn{padding:9px 12px;font-size:15px}
   #son .kutu{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;align-items:center}#son .kutu > img{grid-row:1/6}
   #son.pod{gap:14px}
-  #msec .kutu{max-width:620px}#msL{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0}#msL button{border:3px solid #e0e8f0;background:linear-gradient(180deg,#f4f9ff,#e2eefb);border-radius:20px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;font:900 17px inherit;font-family:inherit;color:#1d3a5a;box-shadow:0 4px 0 #cfdbe8}#msL button .msAd{display:block;margin:2px 0 3px;padding:3px 16px;border-radius:999px;color:#fff;font-size:19px;font-weight:900;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 3px 0 rgba(0,0,0,.18)}
-#msL button img{width:100%;height:clamp(70px,calc(100vh - 220px),180px);object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}#msL button.sec{border-color:#2fbf6a;box-shadow:0 4px 0 #1f9a52}#msL button small{font-size:11px;font-weight:800;margin-top:2px}#msL button .msP{background:#fff3d6;color:#8a5a00;border:1px solid #f0c860;border-radius:999px;padding:1px 8px;font-size:12px}#msL button:active{transform:translateY(3px)}
-  .lvO{border:2px solid #d8e2ec;background:#fff;border-radius:10px;width:30px;height:28px;font:900 18px/1 inherit;font-family:inherit;color:#2a4a66;vertical-align:middle}.lvO:disabled{opacity:.3}
+  #msec .kutu{max-width:620px}#msL{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0}#msL button{border:3px solid #e0e8f0;background:linear-gradient(180deg,#f4f9ff,#e2eefb);border-radius:20px;padding:6px 4px 8px;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:17px;font-family:inherit;color:#1d3a5a;box-shadow:0 4px 0 #cfdbe8}#msL button .msAd{display:block;margin:2px 0 3px;padding:3px 16px;border-radius:999px;color:#fff;font-size:19px;font-weight:900;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+#msL button img{width:100%;height:clamp(66px,calc(100vh - 226px),178px);object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.2))}#msL button.sec{border-color:#2fbf6a;box-shadow:0 4px 0 #1f9a52}#msL button small{font-size:11px;font-weight:800;margin-top:2px}#msL button .msP{background:#fff3d6;color:#8a5a00;border:1px solid #f0c860;border-radius:999px;padding:1px 8px;font-size:12px}#msL button:active{transform:translateY(3px)}
+  .lvO{border:2px solid #d8e2ec;background:#fff;border-radius:10px;width:30px;height:28px;font-weight:900;font-size:18px;line-height:1;font-family:inherit;color:#2a4a66;vertical-align:middle}.lvO:disabled{opacity:.3}
   .pil.sbt{color:#fff;cursor:pointer}.pil.sbt i{background:linear-gradient(180deg,#ffe27a,#f0a812)}
   #sira .kutu{max-width:560px}#srM{display:flex;gap:6px;justify-content:center;margin:0 0 4px;flex-wrap:wrap}#srM span{color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px}#srL{max-height:calc(100vh - 150px);overflow:auto;text-align:left}.sr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;margin:3px 0;background:#f6f9fc}.sr.ben{background:#fff0f5;border:2px solid #ff9ab4}.sr .no{width:30px;text-align:center;font-size:16px}.sr .ad{flex:1;font-weight:800;color:#1d3a5a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr .mk{color:#fff;font-weight:800;font-size:12px;padding:2px 9px;border-radius:999px}.sr .kz{font-size:12px;color:#7a5410;font-weight:800}.sr .pu{color:#1a7a3a;min-width:66px;text-align:right}
   #gucL{display:flex;gap:6px;justify-content:center;margin:6px 0 0}#gucL button{border:2px solid #d8e2ec;background:#fff;border-radius:12px;padding:4px 8px;font-weight:800;font-size:12px;color:#2a4a66}#gucL button small{display:block;font-size:11px;color:#7a5410}#gucL button.sec{border-color:#2fbf6a;background:#e6f8ee}
@@ -13635,7 +13635,7 @@ var require_kizak = __commonJS({
   .kgol{position:absolute;left:4%;right:4%;bottom:6%;height:7%;border-radius:50%;background:radial-gradient(rgba(10,30,60,.38),rgba(10,30,60,0) 70%)}
   @keyframes kbY{to{transform:translateX(-50%) scaleY(1)}}
   .kad{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font:800 12px -apple-system,Segoe UI,Roboto,Arial;padding:2px 9px;border-radius:10px;color:#fff;white-space:nowrap;text-shadow:none;border:2px solid #fff}
-  .kp{position:absolute;opacity:0;transform:translate(-50%,-70px);animation:kpD .5s cubic-bezier(.3,1.5,.6,1) forwards}.kp canvas{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+  .kp{position:absolute;z-index:4;opacity:0;transform:translate(-50%,-70px);animation:kpD .5s cubic-bezier(.3,1.5,.6,1) forwards}.kp canvas{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
   @keyframes kpD{to{opacity:1;transform:translate(-50%,0)}}
   .kp .zip{height:100%;animation:zip .5s ease-in-out 1.3s 10 alternate}@keyframes zip{to{transform:translateY(-12%)}}
   #yazi{top:24%}
@@ -13667,20 +13667,20 @@ var require_kizak = __commonJS({
 @keyframes hrAk{to{stroke-dashoffset:-36}}
 #hrY2{stroke:#ffffff;stroke-width:10;stroke-dasharray:0 22;stroke-linecap:round;filter:drop-shadow(0 2px 2px rgba(10,30,60,.75))}
 #bolL{position:absolute;inset:0;display:block!important;margin:0!important}
-#bolL button{position:absolute;transform:translate(-50%,-50%);width:4.1%;aspect-ratio:1;height:auto!important;min-width:24px;padding:0!important;border:0;border-radius:50%;font:800 clamp(10px,2.3vh,14px)/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(160deg,#27508a,#12294a)!important;box-shadow:inset 0 0 0 2px #ffcf5a,0 0 10px rgba(255,200,80,.6),0 3px 6px rgba(0,0,0,.5);cursor:pointer;aspect-ratio:1}
+#bolL button{position:absolute;transform:translate(-50%,-50%);width:4.1%;aspect-ratio:1;height:auto!important;min-width:24px;padding:0!important;border:0;border-radius:50%;font-weight:800;font-size:clamp(10px,2.3vh,14px);line-height:1;font-family:inherit;color:#fff;background:linear-gradient(160deg,#27508a,#12294a)!important;box-shadow:inset 0 0 0 2px #ffcf5a,0 0 10px rgba(255,200,80,.6),0 3px 6px rgba(0,0,0,.5);cursor:pointer;aspect-ratio:1}
 #bolL button small{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;font-size:clamp(7px,1.6vh,10px);letter-spacing:-1px;white-space:nowrap;color:#ffd25a;text-shadow:0 1px 2px rgba(0,0,0,.8);bottom:auto}
 #bolL button.kilit{background:rgba(235,244,252,.78)!important;color:#5b7593;box-shadow:inset 0 0 0 1.5px rgba(120,150,180,.7),0 2px 5px rgba(0,0,0,.35)}
 #bolL button.sira{width:5.4%;background:linear-gradient(160deg,#ffe28e,#e3a52e)!important;color:#3a2600;font-size:clamp(12px,2.9vh,17px);box-shadow:0 0 0 3px rgba(255,214,110,.4),0 0 22px rgba(255,200,80,.95),0 4px 8px rgba(0,0,0,.45);animation:hrNb 1.6s ease-in-out infinite}
 @keyframes hrNb{50%{box-shadow:0 0 0 6px rgba(255,214,110,.2),0 0 30px rgba(255,200,80,1),0 4px 8px rgba(0,0,0,.45)}}
 #hrP{position:absolute;width:5.8%;transform:translate(-50%,-100%);margin-top:-2.6%;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5));transition:left .25s linear,top .25s linear;z-index:3}
 .hrU{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));right:calc(58px + env(safe-area-inset-right,0px));top:5px;display:flex;align-items:center;gap:6px;z-index:5}
-.hrB{height:30px;min-width:30px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:rgba(10,24,46,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px inherit;font-family:inherit;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap}
+.hrB{height:30px;min-width:30px;padding:0 10px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:rgba(10,24,46,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px;font-family:inherit;box-shadow:0 4px 10px rgba(0,0,0,.25);white-space:nowrap}
 button.hrB{font-size:20px;padding:0}
 .hrLv{padding:0 4px;gap:4px}.hrLv span{display:flex;flex-direction:column;align-items:center;line-height:1;min-width:34px}.hrLv small{font-size:8.5px;letter-spacing:2px;color:#9fc0e2;font-weight:800}.hrLv b{font-size:15px}
 #harita .lvO{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:15px}
 .hrAd{font-size:12px;letter-spacing:1px;color:#ffe3a0}
 #harita #kisiS{margin:0!important;gap:3px;color:#dbe9f7;font-weight:700}
-#harita #kisiS button{width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:#cfe0f2;font:800 13px inherit;font-family:inherit}
+#harita #kisiS button{width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:#cfe0f2;font-weight:800;font-size:13px;font-family:inherit}
 #harita #kisiS button.sec{background:#fff;color:#0e2240}
 #hrO{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:5;height:38px;padding:0 20px 0 16px;white-space:nowrap;border:0;border-radius:13px;background:linear-gradient(180deg,#3ee28a,#17a85a);color:#fff;display:flex;align-items:center;gap:10px;font-family:inherit;box-shadow:0 6px 16px rgba(23,168,90,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 #hrO i{font-style:normal;font-size:18px}#hrO span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}#hrO b{font-size:16px;font-weight:800;letter-spacing:1px}#hrO small{font-size:10px;font-weight:700;opacity:.92;letter-spacing:.5px}
@@ -13697,6 +13697,19 @@ button.hrB{font-size:20px;padding:0}
 html{background:#16304d!important}
 html.hrAcik{background:#0b1a30 var(--hrimg) center/cover no-repeat!important}
 html.acil{background:var(--acrenk,#16304d)!important}
+
+/* sonu\xE7 penceresi: yaz\u0131lar ve d\xFC\u011Fmeler daha belirgin */
+#son .kutu h2{font-size:26px;font-weight:900;color:#123a66;letter-spacing:.2px}
+#son .odL{font-size:15.5px;font-weight:700;color:#1d3550;max-width:300px;gap:3px 12px}
+#son .odL b{font-size:16px;font-weight:900}
+#son .odL .odT{font-size:17px;font-weight:900;color:#0f2a48}
+#son .odL b.odT{color:#138a3e;font-size:18px}
+#son #sonY{font-size:38px!important;filter:drop-shadow(0 2px 2px rgba(150,100,0,.35))}
+#son .btn{font-weight:900;font-size:17px;letter-spacing:.3px;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+#son .btn.gri{color:#1d3550;text-shadow:none}
+#son #sonSonraki{font-size:18px;padding:11px}
+#son .odK{font-size:14px;font-weight:800}
+@media (min-width:740px){#son .kutu{margin-right:calc(44px + env(safe-area-inset-right,0px))}} /* sa\u011Fdaki men\xFC d\xFC\u011Fmesi say\u0131lar\u0131n \xFCst\xFCne binmesin */
 </style>
 </head>
 <body>
@@ -14145,7 +14158,7 @@ function ekle(m, x, z, engel) { m.position.x = x; m.position.z = z; scene.add(m)
    Telefon dik, yatay ya da ters tutulsa da ayn\u0131 \xE7al\u0131\u015F\u0131r; ekran y\xF6n\xFC kilidi a\xE7\u0131k/kapal\u0131 fark etmez. */
 let EGIM = LSg('kz_egim', null), egimHam = 0, egimSifir = 0, parmak = null, parmakYon = 0, tus = 0, egimGeldi = false, gx0 = 0, gy0 = -1, gx = 0, gy = -1;
 function egimOku(e) { const a = e.accelerationIncludingGravity; if (!a || a.x == null) return; const x = a.x, y = a.y; if (Math.hypot(x, y) < 2.5) return; gx += (x - gx) * 0.35; gy += (y - gy) * 0.35; if (!egimGeldi) { gx0 = gx; gy0 = gy; } egimGeldi = true;
-  const aci = Math.atan2(gx0 * gy - gy0 * gx, gx0 * gx + gy0 * gy) * 180 / Math.PI; egimHam = aci; } /* telefon sa\u011Fa yat\u0131nca Pars sa\u011Fa gider */
+  const aci = Math.atan2(gx0 * gy - gy0 * gx, gx0 * gx + gy0 * gy) * 180 / Math.PI; egimHam = aci; const fk = aci - egimSifir; if (Math.abs(fk) < 5) egimSifir += fk * 0.012; } /* telefonu d\xFCz tutarken k\xFC\xE7\xFCk kaymalar zamanla s\u0131f\u0131rlan\u0131r: Pars kendi kendine bir yana \xE7ekmez */ /* telefon sa\u011Fa yat\u0131nca Pars sa\u011Fa gider */
 function egimAc(sonra) { const izinAl = window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function' ? DeviceMotionEvent.requestPermission() : Promise.resolve('granted');
   izinAl.then((r) => { if (r === 'granted') { addEventListener('devicemotion', egimOku); EGIM = true; } else EGIM = false; LSs('kz_egim', EGIM); sonra(); }).catch(() => { EGIM = false; LSs('kz_egim', false); sonra(); }); }
 function yonSifirla() { gx0 = gx; gy0 = gy; egimHam = 0; egimSifir = 0; }
@@ -14155,10 +14168,11 @@ let parmakBas = { y: 0 }; cv.addEventListener('pointerdown', (e) => { parmakBas 
 addEventListener('pointerup', (e) => { if (!parmak) return; if (S && S.faz === 'hazir' && S.cek > 0.12) firlat(); parmak = null; parmakYon = 0; });
 addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') tus = -1; else if (e.key === 'ArrowRight') tus = 1; else if (e.key === ' ' && S && S.faz === 'hazir') { S.cek = 1; firlat(); } });
 addEventListener('keyup', (e) => { if ((e.key === 'ArrowLeft' && tus < 0) || (e.key === 'ArrowRight' && tus > 0)) tus = 0; });
-function yonDeger() { if (tus) return tus; if (EGIM && egimGeldi) { const d = egimHam - egimSifir; const v = clamp(d / 13, -1, 1); return Math.abs(v) < 0.05 ? 0 : v; } return parmakYon; }
+let DIR = 0;
+function yonDeger() { if (tus) return tus; if (EGIM && egimGeldi) { const d = egimHam - egimSifir; const dz = 1.5, m = Math.max(0, Math.abs(d) - dz), h = Math.sign(d) * Math.pow(Math.min(1, m / 17), 1.35); DIR += (h - DIR) * 0.22; return Math.abs(DIR) < 0.01 ? 0 : DIR; } /* direksiyon gibi: az e\u011Fince az, \xE7ok e\u011Fince \xE7ok d\xF6ner; yumu\u015Fak tepki, b\u0131rak\u0131nca ortalan\u0131r */ return parmakYon; }
 
 /* ---------- f\u0131rlatma ---------- */
-function firlat() { yonSifirla(); /* telefonu o an nas\u0131l tutuyorsa oras\u0131 d\xFCz say\u0131l\u0131r */ const g = 0.45 + S.cek * 0.55; S.v = 12 + g * 20; S.faz = 'kayis'; S.cek = 0; if (S.guc.hiz) { S.hizT = 3; S.v += 8; setTimeout(() => yazi('HIZLI BA\u015ELANGI\xC7!', 900), 850); } if (S.guc.kalkan) S.kalkanTek = 1; SES.firlat(); titre(25); ipucu(''); yazi(g > 0.9 ? 'S\xDCPER ATI\u015E!' : 'HAYD\u0130!', 800);
+function firlat() { yonSifirla(); setTimeout(() => { if (S && S.faz === 'kayis' && Math.abs(egimHam - egimSifir) < 6) egimSifir = egimHam; }, 500); /* parmak b\u0131rak\u0131l\u0131nca telefon oynar: yar\u0131m saniye sonra d\xFCz\xFC yeniden al */ /* telefonu o an nas\u0131l tutuyorsa oras\u0131 d\xFCz say\u0131l\u0131r */ const g = 0.45 + S.cek * 0.55; S.v = 12 + g * 20; S.faz = 'kayis'; S.cek = 0; if (S.guc.hiz) { S.hizT = 3; S.v += 8; setTimeout(() => yazi('HIZLI BA\u015ELANGI\xC7!', 900), 850); } if (S.guc.kalkan) S.kalkanTek = 1; SES.firlat(); titre(25); ipucu(''); yazi(g > 0.9 ? 'S\xDCPER ATI\u015E!' : 'HAYD\u0130!', 800);
   for (const r of S.rakip) r.v = S.v; } /* herkes ayn\u0131 h\u0131zla f\u0131rlar */
 
 /* ---------- d\xF6ng\xFC ---------- */
@@ -14215,7 +14229,7 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
   /* g\xF6r\xFCnt\xFC */
   pars.position.x = S.x; pars.position.y = S.y; if (S.faz !== 'hazir') pars.position.z = S.z; 
   const kz = pars.position.z, sallan = S.carpT > 0.9 ? (Math.random() - 0.5) * 0.5 : 0;
-  const yat = cam.aspect > 1.2, bas = S.faz === 'sayac' || S.faz === 'hazir', hedef = new THREE.Vector3(S.x * 0.8 + sallan, (bas ? 5.2 : yat ? 4.3 : 4.6) + S.y * 0.45, kz + (bas ? 9.8 : yat ? 6.0 : 7.2) + Math.min(1.5, S.v / 25)); /* biraz yukar\u0131dan: pistin ilerisi daha iyi g\xF6r\xFCns\xFCn */ /* ba\u015Flang\u0131\xE7ta geni\u015F a\xE7\u0131: t\xFCm yar\u0131\u015F\xE7\u0131lar g\xF6r\xFCns\xFCn */ cam.position.lerp(hedef, S.faz === 'sayac' ? 1 : Math.min(1, dt * 6)); cam.lookAt(S.x * 0.9, 0.5 + S.y * 0.4, kz - 9);
+  const yat = cam.aspect > 1.2, bas = S.faz === 'sayac' || S.faz === 'hazir', hedef = new THREE.Vector3(S.x * 0.8 + sallan, (bas ? 5.8 : yat ? 5.4 : 5.8) + S.y * 0.45, kz + (bas ? 10.2 : yat ? 6.6 : 7.8) + Math.min(1.5, S.v / 25)); /* biraz yukar\u0131dan: pistin ilerisi daha iyi g\xF6r\xFCns\xFCn */ /* ba\u015Flang\u0131\xE7ta geni\u015F a\xE7\u0131: t\xFCm yar\u0131\u015F\xE7\u0131lar g\xF6r\xFCns\xFCn */ cam.position.lerp(hedef, S.faz === 'sayac' ? 1 : Math.min(1, dt * 6)); cam.lookAt(S.x * 0.9, 0.3 + S.y * 0.4, kz - 10.5);
   spriteYon(pars, -S.yon * 0.22 + (S.carpT > 0 ? Math.sin(S.carpT * 30) * 0.25 : 0) + (S.y > 0 ? S.takla : 0) + (S.faz === 'kayis' ? Math.sin(tt * 9) * 0.02 : 0), S.yon);
   zemin.position.set(0, 0, kz - 60); karDoku.offset.y = -kz / (260 / 34) ; kenarL.position.z = kenarR.position.z = kz - 60;
   for (let i = kenarlar.length - 1; i >= 0; i--) if (kenarlar[i].position.z - kz > 16) { scene.remove(kenarlar[i]); kenarlar.splice(i, 1); }
@@ -14366,7 +14380,7 @@ function kursuKur(liste) { const K = $('kursu'), son = $('son'); K.innerHTML = '
   [3, 2, 1].forEach((s) => { const e = liste[s - 1]; if (!e) return; const Y = YER[s];
     const b = document.createElement('div'); b.className = 'kb k' + s; b.style.left = Y.x + '%'; b.style.height = Y.h + '%'; b.style.animationDelay = Y.g + 's'; b.innerHTML = '<i class="kno">' + s + '</i>';
     const ad = document.createElement('span'); ad.className = 'kad'; ad.style.background = e.hex; ad.textContent = e.ad; b.appendChild(ad); K.appendChild(b);
-    const im = s === 1 ? PODR.pars_zafer : PODR.pars_kursu, p = document.createElement('div'); p.className = 'kp'; p.style.left = Y.x + '%'; p.style.bottom = 'calc(' + (Y.h + 9) + '% + 4px)'; p.style.height = (s === 1 ? Y.p * 1.2 : Y.p) + '%'; p.style.animationDelay = (Y.g + 0.45) + 's';
+    const im = s === 1 ? PODR.pars_zafer : PODR.pars_kursu, p = document.createElement('div'); p.className = 'kp'; p.style.left = Y.x + '%'; p.style.bottom = 'calc(' + (Y.h + 9) + '% + 2px)'; /* k\xFCrs\xFCn\xFCn \xFCst y\xFCzeyinde durur, \xF6n\xFCnde */ p.style.height = (s === 1 ? Y.p * 1.2 : Y.p) + '%'; p.style.animationDelay = (Y.g + 0.45) + 's';
     const z = document.createElement('div'); z.className = s === 1 ? 'zip' : ''; z.style.height = '100%'; z.appendChild(kupaTuval(im, s, e.kost && e.kost.kurk)); p.appendChild(z);
     K.appendChild(p); });
   setTimeout(konfeti, 900); }
