@@ -273,7 +273,17 @@ html.tv3d-on body.th-ahsap .bwrap{box-shadow:0 16px 34px rgba(0,0,0,.55)}
 #temaPick .kapat{display:block;margin:10px auto 0;background:none;border:0;color:#f1d48a;font:inherit;font-weight:800;cursor:pointer}
 @media (orientation:portrait){ .temaBtn{padding-left:12px;padding-right:12px} .th-ahsap .top h1{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:58px} body:has(#cvBar) .game,body:has(#cvJoin) .game{padding-bottom:0} }
 @media (orientation:portrait){ html body #cvSelf{top:auto!important;bottom:calc(12px + var(--safe-b,0px))!important;right:calc(10px + var(--safe-r,0px))!important;left:auto!important;width:58px!important;aspect-ratio:1/1!important} } /* dikeyde kendi kameran sağ alt köşede, kare ve küçük: düğmelere binmez */
-@media (orientation:portrait){ body:has(#cvBar) .game,body:has(#cvJoin) .game{padding-top:86px} html.tv3d-on body:has(#cvBar) .bwrap,html.tv3d-on body:has(#cvJoin) .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 400px))!important} } /* aramada: üstte rakibin görüntüsüne yer aç, tahta biraz küçülür */
+@media (orientation:portrait){ html.cvIn body .game{padding-top:86px} html.tv3d-on.cvIn body .bwrap{height:min(calc(100vw * 1.0), calc(100dvh - 400px))!important} } /* aramada: üstte rakibin görüntüsüne yer aç, tahta biraz küçülür */
+/* oyun içinde (dikey): Tema yalnız Tavla giriş ekranında; üst sıra küçük simge; açılan yer kadar tahta büyür */
+@media (orientation:portrait){
+ html:not(.tvLobi) #temaBtn,html:not(.tvLobi) .top #ttl{display:none!important}
+ html:not(.tvLobi) #backLink{font-size:0!important;padding:0!important;width:40px;height:36px;display:inline-flex!important;align-items:center;justify-content:center;border-radius:12px!important;flex:0 0 auto}
+ html:not(.tvLobi) #backLink::before{content:'←';font-size:21px;font-weight:900;line-height:1}
+ html:not(.tvLobi) .top{margin-bottom:0!important;min-height:36px}
+ html.tv3d-on:not(.tvLobi) #vGame .bwrap{height:calc(100dvh - 310px - var(--safe-b,0px))!important;width:100vw!important;margin-left:calc(50% - 50vw)!important}
+ html.tv3d-on.cvIn:not(.tvLobi) body #vGame .bwrap{height:min(calc(100vw * 1.1), calc(100dvh - 392px - var(--safe-b,0px)))!important}
+ html:not(.tvLobi){--tvBand:46px}
+}
 
 /* Zar At: sırası gelenin tahtasının ortasında, yarı şeffaf, kalın yazı */
 #rollOv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;padding:16px 36px;border-radius:999px;border:2px solid rgba(255,255,255,.8);background:linear-gradient(180deg,#2bb56a,#1a8a4c);color:#fff;font-family:inherit;font-weight:900;font-size:27px;line-height:1;letter-spacing:.3px;text-shadow:0 2px 6px rgba(0,0,0,.65);box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:roPulse 1.6s ease-in-out infinite}
