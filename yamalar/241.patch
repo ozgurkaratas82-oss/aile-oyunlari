@@ -1,0 +1,8 @@
+diff --git a/src/kizak.html b/src/kizak.html
+index 5d73056..64c3a59 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -688,3 +688,3 @@ addEventListener('keyup', (e) => { if ((e.key === 'ArrowLeft' && tus < 0) || (e.
+ let DIR = 0;
+-function yonDeger() { if (tus) return tus; if (EGIM && egimGeldi) { const d = egimHam - egimSifir; const dz = 1.5, m = Math.max(0, Math.abs(d) - dz), h = Math.sign(d) * Math.pow(Math.min(1, m / 17), 1.35); DIR += (h - DIR) * 0.22; return Math.abs(DIR) < 0.01 ? 0 : DIR; } /* direksiyon gibi: az eğince az, çok eğince çok döner; yumuşak tepki, bırakınca ortalanır */ return parmakYon; }
++function yonDeger() { if (tus) return tus; if (EGIM && egimGeldi) { const d = egimHam - egimSifir; const dz = 1.2, m = Math.max(0, Math.abs(d) - dz), h = Math.sign(d) * Math.pow(Math.min(1, m / 10), 1.12); DIR += (h - DIR) * 0.38; return Math.abs(DIR) < 0.01 ? 0 : DIR; } /* direksiyon gibi: az eğince az, çok eğince çok döner; yumuşak tepki, bırakınca ortalanır */ return parmakYon; }
