@@ -81,7 +81,7 @@ if (ENV.top == null){ ENV.top = 1; ENV.fisek = 1; ENV.ufo = 1; }
 function envKaydet(){ LSw('akide_env', ENV); ciplerYaz(); guclendiriciYaz(); }
 function jetonEkle(n){ ENV.jeton = (ENV.jeton||0) + n; envKaydet(); }
 function jetonYok(n){ var v = ENV.jeton||0; $('jyDol').style.width = '0%'; $('jyS').textContent = '🪙 ' + v + ' / ' + n; $('jyA').innerHTML = '<b>' + (n - v) + ' jeton</b> daha lazım.'; $('jyE').classList.add('on'); setTimeout(function(){ $('jyDol').style.width = Math.max(4, Math.min(100, v / n * 100)) + '%'; }, 60); $('jyT').onclick = function(){ $('jyE').classList.remove('on'); }; }
-function harca(n){ if ((ENV.jeton||0) < n){ jetonYok(n); return false; } ENV.jeton -= n; envKaydet(); return true; }
+function harca(n){ if (yonCan()) return true; /* yönetici: her şey sınırsız */ if ((ENV.jeton||0) < n){ jetonYok(n); return false; } ENV.jeton -= n; envKaydet(); return true; }
 function guclendiriciYaz(){ document.querySelectorAll('#alt .gc').forEach(function(bt){ var k = bt.dataset.g, b = bt.querySelector('b'), n = ENV[k]||0; b.textContent = n || '+'; b.classList.toggle('al', !n); bt.classList.toggle('on', !!(KIP && KIP.tip === k)); }); }
 var FIYAT = { kepce:60, top:90, fisek:110, ufo:140, simsek:120, kasirga:150, gokkusagi:170, hamle5:90, hbomba:50, hyildirim:50 };
 var GAD = { kepce:'Kepçe', top:'Gülle', fisek:'Havai Fişek', ufo:'UFO', simsek:'Şimşek', kasirga:'Kasırga', gokkusagi:'Gökkuşağı', hamle5:'+5 Hamle', hbomba:'Hazır bomba', hyildirim:'Hazır yıldırım' };
