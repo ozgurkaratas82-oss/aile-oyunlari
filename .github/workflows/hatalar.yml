@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['hatalar/iste.txt']
 permissions:
   contents: write
 concurrency: hatalar
