@@ -1,5 +1,57 @@
 [
   {
+    "t": 1798478970315,
+    "k": "tel",
+    "oyun": "okey",
+    "tur": "kod",
+    "mesaj": "TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve(\"tb_name\")||\"\",g:\"okey\",k:e?\"win\":\"lose\",p:e?5:0})', 'AO_PUAN.ekle' is undefined)",
+    "yer": "okey3d.js:90:1513",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "852x393",
+    "surum": "a656062bfdfc",
+    "not": "Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631"
+  },
+  {
+    "t": 1798478288935,
+    "k": "tel",
+    "oyun": "okey",
+    "tur": "kod",
+    "mesaj": "TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve(\"tb_name\")||\"\",g:\"okey\",k:e?\"win\":\"lose\",p:e?5:0})', 'AO_PUAN.ekle' is undefined)",
+    "yer": "okey3d.js:90:1513",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "852x393",
+    "surum": "a656062bfdfc",
+    "not": "Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631"
+  },
+  {
+    "t": 1798477759657,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "soz",
+    "mesaj": "AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({ name:ad, g:'akide', k:'win', p:[8, 14, 20][y-1] + (Bb.ozel ? 6 : 0) })', 'AO_PUAN.ekle' is undefined)",
+    "yer": "",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a656062bfdfc",
+    "not": "kazan@https://aile-oyunlari-vwp1.onrender.com/akide:1178:59 | kontrol@https://aile-oyunlari-vwp1.onrender.com/akide:1160:10"
+  },
+  {
+    "t": 1798477529249,
+    "k": "tel",
+    "oyun": "akide",
+    "tur": "soz",
+    "mesaj": "AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({ name:ad, g:'akide', k:'win', p:[8, 14, 20][y-1] + (Bb.ozel ? 6 : 0) })', 'AO_PUAN.ekle' is undefined)",
+    "yer": "",
+    "ad": "Hatice",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "393x793",
+    "surum": "a656062bfdfc",
+    "not": "kazan@https://aile-oyunlari-vwp1.onrender.com/akide:1178:59 | kontrol@https://aile-oyunlari-vwp1.onrender.com/akide:1160:10"
+  },
+  {
     "t": 1798440777555,
     "k": "tel",
     "oyun": "iskambil",

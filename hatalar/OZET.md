@@ -1,7 +1,11 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 28.12.2026 11:03 · sunucu 19 dakikadır açık · bellek 231 MB · açık masa 1
+Son alınış: 28.12.2026 20:32 · sunucu 10 dakikadır açık · bellek 247 MB · açık masa 1
 
+- 28.12 20:29 · **okey** · kod · TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve("tb_name")||"",g:"okey",k:e?"win":"lose",p:e?5:0})', 'AO_PUAN.ekle' is undefined) · okey3d.js:90:1513 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631
+- 28.12 20:18 · **okey** · kod · TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve("tb_name")||"",g:"okey",k:e?"win":"lose",p:e?5:0})', 'AO_PUAN.ekle' is undefined) · okey3d.js:90:1513 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631
+- 28.12 20:09 · **akide** · soz · AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({ name:ad, g:'akide', k:'win', p:[8, 14, 20][y-1] + (Bb.ozel ? 6 : 0) })', 'AO_PUAN.ekle' is undefined) · 👤 Hatice · iPhone iOS 18.7 (uygulama) · kazan@https://aile-oyunlari-vwp1.onrender.com/akide:1178:59 | kontrol@https://aile-oyunlari-vwp1.onrender.com/akide:1160:10
+- 28.12 20:05 · **akide** · soz · AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({ name:ad, g:'akide', k:'win', p:[8, 14, 20][y-1] + (Bb.ozel ? 6 : 0) })', 'AO_PUAN.ekle' is undefined) · 👤 Hatice · iPhone iOS 18.7 (uygulama) · kazan@https://aile-oyunlari-vwp1.onrender.com/akide:1178:59 | kontrol@https://aile-oyunlari-vwp1.onrender.com/akide:1160:10
 - 28.12 09:52 · **iskambil** · kod · ReferenceError: Can't find variable: global · batakyerel.js:1:438 · 👤 Güven · iPhone iOS 18.7 (uygulama) · @https://aile-oyunlari-vwp1.onrender.com/batakyerel.js:1:379 | @https://aile-oyunlari-vwp1.onrender.com/batakyerel.js:8:5454
 - 28.12 09:33 · **iskambil** · kod · ReferenceError: Can't find variable: global · batakyerel.js:1:438 · 👤 Güven · iPhone iOS 18.7 (uygulama) · @https://aile-oyunlari-vwp1.onrender.com/batakyerel.js:1:379 | @https://aile-oyunlari-vwp1.onrender.com/batakyerel.js:8:5454
 - 27.12 22:47 · **okey** · grafik · 3D ekran kayboldu (telefonun belleği yetmedi olabilir) · 👤 Özkan · iPhone iOS 18.7 (Safari)
