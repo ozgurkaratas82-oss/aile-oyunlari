@@ -12889,7 +12889,7 @@ var require_blok = __commonJS({
 </style>
 </head>
 <body>
-<div id="ust"><div style="display:flex;gap:8px"><button class="btn" id="cikB">\u{1F6AA}</button><button class="btn" id="temB">\u{1F3A8}</button></div><div id="puan"><small>PUAN</small><b id="pS">0</b><div id="svY">SEV\u0130YE <span id="svS">1</span></div><div id="enY">\u{1F451} En Y\xFCksek <span id="rS">0</span> <i id="rA"></i></div></div><div style="justify-self:end;display:flex;gap:8px"><button class="btn" id="muzB">\u{1F3B5}</button><button class="btn" id="sesB">\u{1F50A}</button></div></div>
+<div id="ust"><div style="display:flex;gap:8px"><button class="btn" id="cikB">\u{1F6AA}</button><button class="btn" id="temB" style="display:none">\u{1F3A8}</button></div><div id="puan"><small>PUAN</small><b id="pS">0</b><div id="svY">SEV\u0130YE <span id="svS">1</span></div><div id="enY">\u{1F451} En Y\xFCksek <span id="rS">0</span> <i id="rA"></i></div></div><div style="justify-self:end;display:flex;gap:8px"><button class="btn" id="muzB">\u{1F3B5}</button><button class="btn" id="sesB">\u{1F50A}</button></div></div>
 <div id="rkb"><div id="rkbD"></div><span id="rkbT"></span></div><div id="gorev"></div><div id="yazi"></div><div id="seri"></div>
 <div id="pnl"><div class="kutu"><h2>\u{1F3A8} G\xF6r\xFCn\xFCm</h2><div class="tms" id="tms"></div><label class="oto"><input type="checkbox" id="otoT"> Seviye atlay\u0131nca tema kendili\u011Finden de\u011Fi\u015Fsin</label><h2 style="margin-top:14px">\u{1F4CA} \u0130statistiklerin</h2><div class="ist" id="istK"></div><h2 style="margin-top:12px">\u{1F3C5} Rozetler</h2><div class="rzs" id="rzK"></div><div class="sat"><button class="btn" id="pnlK">Tamam</button></div></div></div>
 <div id="son"><div class="kutu"><div style="font-size:40px">\u{1F9F1}</div><h2>Yer Kalmad\u0131!</h2><div id="sonT" style="font-size:16px;color:#7d5a35"></div>
@@ -13478,7 +13478,7 @@ $('tms').onclick = (e) => { const t = e.target.closest('.tm'); if (t) temaUygula
 function panelAc(e) { if (e) e.stopPropagation(); if (!bitti && !durdu) { durdu = true; clearTimeout(dusT); $('puan').classList.add('dur'); }
   $('istK').innerHTML = [['K\u0131r\u0131lan sat\u0131r', IST.satir], ['En uzun zincir', IST.zincir], ['Patlat\u0131lan bomba', IST.bomba], ['Oynanan oyun', IST.oyun], ['En iyi puan\u0131n', IST.enIyi], ['En y\xFCksek seviye', IST.sv]].map(([a, b]) => '<div>' + a + '<b>' + b + '</b></div>').join('');
   $('rzK').innerHTML = ROZET.map(r => '<div class="rz' + (IST.roz.includes(r.id) ? '' : ' yok') + '"><i>' + r.i + '</i>' + r.ad + '</div>').join(''); $('pnl').style.display = 'flex'; }
-$('temB').onclick = panelAc; $('otoT').checked = OTO_TEMA; $('otoT').onchange = () => { OTO_TEMA = $('otoT').checked; LSs('blok_oto_tema', OTO_TEMA ? '1' : '0'); }; $('pnlK').onclick = (e) => { e.stopPropagation(); $('pnl').style.display = 'none'; }; $('pnl').addEventListener('pointerdown', e => e.stopPropagation());
+$('temB').onclick = panelAc; window.AO_TEMA = panelAc; /* Tema art\u0131k \u2699\uFE0F Ayarlar'da */ $('otoT').checked = OTO_TEMA; $('otoT').onchange = () => { OTO_TEMA = $('otoT').checked; LSs('blok_oto_tema', OTO_TEMA ? '1' : '0'); }; $('pnlK').onclick = (e) => { e.stopPropagation(); $('pnl').style.display = 'none'; }; $('pnl').addEventListener('pointerdown', e => e.stopPropagation());
 temaUygula(TEMA_AD);
 $('cik2B').onclick = cik; $('yeniB').onclick = yeniOyun; sesB(); $('sesB').onclick = () => { SES = !SES; LSs('blok_ses', SES ? '1' : '0'); sesB(); if (SES) { sesAc(); setTimeout(sesTak, 50); } };
 /* ---- blok g\xF6r\xFCn\xFCm\xFC \xF6nizlemesi (se\xE7im i\xE7in): ahsap, mucevher, oyma, mermer ---- */
@@ -20967,11 +20967,13 @@ window.AO_DAVET = (function () {
     else if (window.AO_BILDIR) L.push(['bd', '\u{1F4E9}', 'Y\xF6neticiye Bildir', say(D.querySelector('#aoBdB i'))]);
     if (window.AO_OKORTAM) L.push(['ortam', '\u2615', 'Ortam sesi: ' + (window.AO_OKORTAM.acik() ? 'A\xE7\u0131k' : 'Kapal\u0131'), '']);
     if (window.AO_OKMASA) L.push(['masa', '\u{1F3A8}', 'Tema: ' + (window.AO_OKMASA.adi ? window.AO_OKMASA.adi() : (window.AO_OKMASA.ad() === 'kahve' ? 'Kahvehane' : 'Klasik')), '']); /* dokununca masa de\u011Fi\u015Fir */
+    if (typeof window.AO_TEMA === 'function') L.push(['tema', '\u{1F3A8}', 'Tema', '']); /* oyunun temas\u0131: ekrandaki d\xFC\u011Fme yerine Ayarlar'da */
     try { if (window.AO_DUR && !window.AO_DUR.durdu() && window.AO_DUR.olur()) L.push(['dur', '\u23F8', 'Oyunu Durdur', '']); } catch (e) {}
     if (window.AO_PUAN) L.push(['puan', '\u2B50', 'Aile Oyunlar\u0131\\'n\u0131 puanla', '']);
     m.innerHTML = '<div class="b"><div class="h">\u2699\uFE0F Ayarlar<button>\u2715</button></div><div class="rk" id="aoAyRk" style="display:none"></div>' + L.map(function (x) { return '<button class="s" data-k="' + x[0] + '"><b>' + x[1] + '</b>' + x[2] + (x[3] ? '<em>' + x[3] + '</em>' : '') + '</button>'; }).join('') + '</div>';
     ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { m.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     m.onclick = function (e) { if (e.target === m) return m.remove(); var b = e.target.closest('button'); if (!b) return; m.remove(); var k = b.dataset.k;
+      if (k === 'tema') { try { window.AO_TEMA(); } catch (x) {} return; }
       if (k === 'ld') D.getElementById('aoLdB').click(); else if (k === 'adm') window.AO_YON.ac(); else if (k === 'bd') window.AO_BILDIR.ac(); else if (k === 'ortam') { window.AO_OKORTAM.sec(!window.AO_OKORTAM.acik()); } else if (k === 'masa') { if (window.AO_OKMASA.sonraki) window.AO_OKMASA.sonraki(); else window.AO_OKMASA.sec(window.AO_OKMASA.ad() === 'kahve' ? 'klasik' : 'kahve'); } else if (k === 'dur') setTimeout(function () { window.AO_DUR.durdur(); }, 80); else if (k === 'puan') window.AO_PUAN.git(); };
     D.body.appendChild(m);
     try { var oy = { iskambil:'batak', tombala:'tombala' }[location.pathname.replace(/\\W/g, '')] || location.pathname.replace(/\\W/g, ''); if (window.AO_RANK) window.AO_RANK.chip(oy, D.getElementById('aoAyRk')); } catch (e) {} }

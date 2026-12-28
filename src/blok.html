@@ -78,7 +78,7 @@
 </style>
 </head>
 <body>
-<div id="ust"><div style="display:flex;gap:8px"><button class="btn" id="cikB">🚪</button><button class="btn" id="temB">🎨</button></div><div id="puan"><small>PUAN</small><b id="pS">0</b><div id="svY">SEVİYE <span id="svS">1</span></div><div id="enY">👑 En Yüksek <span id="rS">0</span> <i id="rA"></i></div></div><div style="justify-self:end;display:flex;gap:8px"><button class="btn" id="muzB">🎵</button><button class="btn" id="sesB">🔊</button></div></div>
+<div id="ust"><div style="display:flex;gap:8px"><button class="btn" id="cikB">🚪</button><button class="btn" id="temB" style="display:none">🎨</button></div><div id="puan"><small>PUAN</small><b id="pS">0</b><div id="svY">SEVİYE <span id="svS">1</span></div><div id="enY">👑 En Yüksek <span id="rS">0</span> <i id="rA"></i></div></div><div style="justify-self:end;display:flex;gap:8px"><button class="btn" id="muzB">🎵</button><button class="btn" id="sesB">🔊</button></div></div>
 <div id="rkb"><div id="rkbD"></div><span id="rkbT"></span></div><div id="gorev"></div><div id="yazi"></div><div id="seri"></div>
 <div id="pnl"><div class="kutu"><h2>🎨 Görünüm</h2><div class="tms" id="tms"></div><label class="oto"><input type="checkbox" id="otoT"> Seviye atlayınca tema kendiliğinden değişsin</label><h2 style="margin-top:14px">📊 İstatistiklerin</h2><div class="ist" id="istK"></div><h2 style="margin-top:12px">🏅 Rozetler</h2><div class="rzs" id="rzK"></div><div class="sat"><button class="btn" id="pnlK">Tamam</button></div></div></div>
 <div id="son"><div class="kutu"><div style="font-size:40px">🧱</div><h2>Yer Kalmadı!</h2><div id="sonT" style="font-size:16px;color:#7d5a35"></div>
@@ -667,7 +667,7 @@ $('tms').onclick = (e) => { const t = e.target.closest('.tm'); if (t) temaUygula
 function panelAc(e) { if (e) e.stopPropagation(); if (!bitti && !durdu) { durdu = true; clearTimeout(dusT); $('puan').classList.add('dur'); }
   $('istK').innerHTML = [['Kırılan satır', IST.satir], ['En uzun zincir', IST.zincir], ['Patlatılan bomba', IST.bomba], ['Oynanan oyun', IST.oyun], ['En iyi puanın', IST.enIyi], ['En yüksek seviye', IST.sv]].map(([a, b]) => '<div>' + a + '<b>' + b + '</b></div>').join('');
   $('rzK').innerHTML = ROZET.map(r => '<div class="rz' + (IST.roz.includes(r.id) ? '' : ' yok') + '"><i>' + r.i + '</i>' + r.ad + '</div>').join(''); $('pnl').style.display = 'flex'; }
-$('temB').onclick = panelAc; $('otoT').checked = OTO_TEMA; $('otoT').onchange = () => { OTO_TEMA = $('otoT').checked; LSs('blok_oto_tema', OTO_TEMA ? '1' : '0'); }; $('pnlK').onclick = (e) => { e.stopPropagation(); $('pnl').style.display = 'none'; }; $('pnl').addEventListener('pointerdown', e => e.stopPropagation());
+$('temB').onclick = panelAc; window.AO_TEMA = panelAc; /* Tema artık ⚙️ Ayarlar'da */ $('otoT').checked = OTO_TEMA; $('otoT').onchange = () => { OTO_TEMA = $('otoT').checked; LSs('blok_oto_tema', OTO_TEMA ? '1' : '0'); }; $('pnlK').onclick = (e) => { e.stopPropagation(); $('pnl').style.display = 'none'; }; $('pnl').addEventListener('pointerdown', e => e.stopPropagation());
 temaUygula(TEMA_AD);
 $('cik2B').onclick = cik; $('yeniB').onclick = yeniOyun; sesB(); $('sesB').onclick = () => { SES = !SES; LSs('blok_ses', SES ? '1' : '0'); sesB(); if (SES) { sesAc(); setTimeout(sesTak, 50); } };
 /* ---- blok görünümü önizlemesi (seçim için): ahsap, mucevher, oyma, mermer ---- */
