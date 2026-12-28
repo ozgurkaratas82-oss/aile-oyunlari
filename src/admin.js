@@ -26,10 +26,12 @@ setInterval(gnKaydet, 60e3).unref();
 let gnKapan = false; process.on('SIGTERM', () => { if (gnKapan) return; gnKapan = true; const bitir = () => process.exit(0); const hepsi = [gnKaydet()].concat((global.AO_KAPANIS || []).map((f) => { try { return Promise.resolve(f()); } catch (e) { return Promise.resolve(); } })); /* açık masalar da yedeklensin */
   Promise.race([Promise.all(hepsi), new Promise((r) => setTimeout(r, 6000))]).then(bitir, bitir); });
 function gunlukSay(k, ad, yer, now, onceki) {
-  const g = gunOf(now), G = GN[g] || (GN[g] = {}), x = G[k] || (G[k] = { ad, ilk: now, son: now, sn: 0, giris: 1, oyun: {} });
+  const g = gunOf(now), G = GN[g] || (GN[g] = {}), yeni = !G[k], x = G[k] || (G[k] = { ad, ilk: now, son: now, sn: 0, giris: 1, oyun: {} });
+  if (!x.ot) x.ot = [{ b: yeni ? now : x.son, s: x.son, sn: 0, o: {} }]; /* her giriş ayrı: başlangıç, bitiş, süre, oyunlar */
   x.ad = ad; if (!/^(misafir|robot)/i.test(ad) && !TUM[k]) TUM[k] = ad; const ara = onceki ? now - onceki.t : Infinity;
-  if (ara <= 90e3) { const d = Math.round(ara / 1000); x.sn += d; const y = onceki.yer || '—'; x.oyun[y] = (x.oyun[y] || 0) + d; }
-  else if (now - x.son > 5 * 60e3) x.giris++; /* 5 dk'dan uzun aradan sonra yeni giriş sayılır */
+  if (ara <= 90e3) { const d = Math.round(ara / 1000); x.sn += d; const y = onceki.yer || '—'; x.oyun[y] = (x.oyun[y] || 0) + d; const o = x.ot[x.ot.length - 1]; o.sn += d; o.o[y] = (o.o[y] || 0) + d; }
+  else if (now - x.son > 5 * 60e3) { x.giris++; x.ot.push({ b: now, s: now, sn: 0, o: {} }); if (x.ot.length > 40) x.ot.splice(0, x.ot.length - 40); }
+  x.ot[x.ot.length - 1].s = now; /* 5 dk'dan uzun aradan sonra yeni giriş sayılır */
   x.son = now; gnKirli = true;
 }
 function gunluk() { return { gunler: Object.keys(GN).sort().reverse(), veri: GN }; }
@@ -37,7 +39,7 @@ const tumAdlar = () => Object.values(TUM);
 
 // ---- çevrimiçi oyuncular (nabız) ----
 const ON = {}; // anahtar -> { ad, yer, t, ids }
-const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/kahvehane': 'Kahvehane Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Solitaire', '/akide': 'Candy Burst', '/bilardo': 'Bilardo' };
+const YER = { '/': 'Ana menü', '/tombala': 'Tombala', '/tavla': 'Tavla', '/okey': 'Okey', '/kahvehane': 'Kahvehane Okey', '/iskambil': 'İskambil / Batak', '/batak': 'Batak', '/pisti': 'Pişti', '/yedili': 'Pis Yedili', '/blok': 'Blok Patlat', '/dama': 'Dama', '/mangala': 'Mangala', '/kizma': 'Kızma Birader', '/solitaire': 'Solitaire', '/akide': 'Candy Burst', '/kizak': 'Pars Kızakta', '/bilardo': 'Bilardo' };
 // bu isimle şu anda (son 75 sn) başka bir cihaz oyunda mı?
 function baskasiAktif(ad, ids) { const x = ON[key(ad)]; if (!x || Date.now() - x.t > 75e3) return false; const my = (ids || []).map(String); return !my.some((i) => i && x.ids.includes(i)); }
 function nabiz(ad, ids, yer, durum, masa, link) { const k = key(ad); if (!k) return; if (baskasiAktif(ad, ids)) return; /* aynı isimle oyunda olan kişinin kaydı ezilmesin */ const onceki = ON[k]; try { gunlukSay(k, txt(ad, 20), YER[yer] || txt(yer, 30) || '—', Date.now(), onceki); } catch (e) {} ON[k] = { ad: txt(ad, 20), yer: YER[yer] || txt(yer, 30) || '—', t: Date.now(), ids: (ids || []).slice(0, 4).map(String), durum: ['online', 'bot'].includes(durum) ? durum : '', masa: txt(masa, 20), link: /^\/[\w\-\/?=&.%#]{0,140}$/.test(String(link || '')) ? String(link) : '' }; }

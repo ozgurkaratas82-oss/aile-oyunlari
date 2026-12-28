@@ -1238,7 +1238,7 @@ window.AO_DAVET = (function () {
         if (!r || !r.ok) { e.textContent = (r && r.error) || 'Gönderilemedi, tekrar dene.'; return; } L('ao_puanladi', '1'); L('ao_puan_y', String(y)); L('ao_puan_yorum', t.value.trim());
         m.firstChild.innerHTML = '<div style="font-size:54px">💛</div><div style="font-weight:900;font-size:19px;color:#14204a;margin:6px 0">Teşekkürler!</div><div style="font-size:14px;color:#4b6680">Puanın kaydedildi. İstediğin zaman ⚙️ Ayarlar\'dan değiştirebilirsin.</div><button style="margin-top:12px;border:0;border-radius:14px;padding:10px 22px;font-weight:900;color:#fff;background:#2f7ee0">Tamam</button>'; m.firstChild.querySelector('button').onclick = function () { m.remove(); }; })
         .catch(function () { b.disabled = false; e.textContent = 'Bağlantı yok, sonra tekrar dene.'; }); }; }
-  window.AO_PUAN = { ac: function () { ac(false); }, git: function () { ac(false); } };
+  window.AO_PUAN = window.AO_PUAN || {}; window.AO_PUAN.ac = function () { ac(false); }; window.AO_PUAN.git = function () { ac(false); }; /* puan kuyruğunu (AO_PUAN.ekle) silmeden yalnız 'puanla' penceresini ekle */
   var gun = new Date().toDateString(), G = []; try { G = JSON.parse(L('ao_gunler') || '[]'); } catch (e) {} if (G.indexOf(gun) < 0) { G.push(gun); L('ao_gunler', JSON.stringify(G.slice(-30))); }
   if (location.pathname !== '/' || L('ao_puanladi') || G.length < 3 || (+L('ao_puan_say') || 0) >= 3 || Date.now() - (+L('ao_puan_t') || 0) < 5 * 864e5) return;
   setTimeout(function () { if (D.hidden || !L('tb_name') || D.getElementById('aoPuan') || D.querySelector('#aoAyM') || [].some.call(D.body.children, function (c) { return /2147483000/.test(c.style.zIndex); })) return;
