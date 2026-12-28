@@ -1,7 +1,8 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 28.12.2026 20:57 · sunucu 34 dakikadır açık · bellek 257 MB · açık masa 1
+Son alınış: 28.12.2026 21:20 · sunucu 57 dakikadır açık · bellek 256 MB · açık masa 3
 
+- 28.12 21:20 · **tavla** · sunucu · Arama odası yok. · /api/call/state · 👤 Barış · iPhone iOS 18.7 (uygulama) · durum 404
 - 28.12 20:29 · **okey** · kod · TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve("tb_name")||"",g:"okey",k:e?"win":"lose",p:e?5:0})', 'AO_PUAN.ekle' is undefined) · okey3d.js:90:1513 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631
 - 28.12 20:18 · **okey** · kod · TypeError: AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({name:ve("tb_name")||"",g:"okey",k:e?"win":"lose",p:e?5:0})', 'AO_PUAN.ekle' is undefined) · okey3d.js:90:1513 · 👤 Hatice · iPhone iOS 18.7 (uygulama) · Jo@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:20782 | $n@https://aile-oyunlari-vwp1.onrender.com/okey3d.js:6:18631
 - 28.12 20:09 · **akide** · soz · AO_PUAN.ekle is not a function. (In 'AO_PUAN.ekle({ name:ad, g:'akide', k:'win', p:[8, 14, 20][y-1] + (Bb.ozel ? 6 : 0) })', 'AO_PUAN.ekle' is undefined) · 👤 Hatice · iPhone iOS 18.7 (uygulama) · kazan@https://aile-oyunlari-vwp1.onrender.com/akide:1178:59 | kontrol@https://aile-oyunlari-vwp1.onrender.com/akide:1160:10
