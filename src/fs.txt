@@ -367,7 +367,7 @@ window.AO_ISIM = (function () {
         else document.getElementById('aoAdmE').textContent = (r && r.error) || 'Giriş yapılamadı.'; }).catch(function () { document.getElementById('aoAdmG').disabled = false; document.getElementById('aoAdmE').textContent = 'Bağlantı hatası.'; }); };
     document.getElementById('aoAdmG').onclick = go; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); }); }
   if (!pw) return;
-  var son = 0, unread = 0, first = true, btn, badge, timer = null;
+  var son = 0, unread = 0, first = true, btn, badge, timer = null, yanlis = 0;
   function css() { var s = document.createElement('style');
     s.textContent = '#aoAdmB{position:fixed;z-index:99970;left:calc(2px + env(safe-area-inset-left,0px));top:22%;width:40px;height:40px;touch-action:none;opacity:.88;border-radius:50%;border:2px solid #f2bf4a;background:rgba(30,20,8,.82);color:#fff;font-size:20px;cursor:pointer;padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}' +
       '#aoAdmB i{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#c8102e;color:#fff;font:800 11px/18px Arial;font-style:normal;text-align:center;padding:0 4px;display:none}' +
@@ -447,7 +447,8 @@ window.AO_ISIM = (function () {
       else if (!sira) { x.dataset.manual = ''; if (x.classList.contains('mini')) { x.classList.remove('mini'); dilGuncelle(); } } }, 400); }
   function poll() { clearTimeout(timer); if (document.hidden) return;
     fetch('/api/yonetim/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: pw, son: son }) }).then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); })
-      .then(function (r) { if (r.__s === 403 || r.__s === 503) { try { localStorage.removeItem('ao_admin'); } catch (e) {} if (btn) btn.remove(); return; }
+      .then(function (r) { if (r.__s === 403) { yanlis = (yanlis || 0) + 1; if (yanlis >= 3) { try { localStorage.removeItem('ao_admin'); } catch (e) {} if (btn) btn.remove(); return; } } else yanlis = 0; /* yönetici girişi kolay düşmesin: yalnız şifre 3 kez üst üste yanlış çıkarsa (şifre değiştirildiyse) silinir; yayın/yeniden başlama sırasındaki hatalar silmez */
+        if (!r.ok) { timer = setTimeout(poll, 15000); return; }
         if (r.ok) { var ev = r.olaylar || []; if (!first) { ev.forEach(function (e) { toast(e.metin); }); unread += ev.length; setBadge(); } son = r.son; first = false; btn.title = 'Yönetici paneli · açık masa: ' + r.masa; }
         timer = setTimeout(poll, 8000); }).catch(function () { timer = setTimeout(poll, 15000); }); }
   function drag() { // düğme oyunun bir yerini kapatırsa parmakla sürüklenip başka yere konabilir; yeri hatırlanır

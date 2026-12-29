@@ -6,7 +6,7 @@ const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
 const KEY = 'aile-hatalar';
 const L = []; // en yeni sonda
 let AL = null; try { AL = require('./adminlog.js'); } catch (e) {}
-const ONEMLI = { takildi: '⏳ Oyun takıldı', masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', yeniden: '🔄 Sunucu kendiliğinden yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu' };
+const ONEMLI = { takildi: '⏳ Oyun takıldı', masa_yok: '🚪 Oyundan atıldı', kod: '💥 Oyun hatası', cokme: '💥 Sunucu hatası', soz: '💥 Sunucu hatası', yeniden: '🔄 Sunucu kendiliğinden yeniden başladı', bellek: '⚠️ Sunucu belleği yüksek', sunucu: '⚠️ Sunucu hata cevabı', kapandi: '📴 Oyun sayfası kendiliğinden kapandı', grafik: '🖼️ 3D ekran kayboldu', bildirim: '🙋 Oyuncu sorun bildirdi' };
 let bildT = 0, bekleyen = 0;
 const OAD = { okey: 'Okey', tavla: 'Tavla', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', kizma: 'Kızma Birader', akide: 'Candy Burst', seker: 'Candy Burst', solitaire: 'Solitaire', bilardo: 'Bilardo', blok: 'Blok', dama: 'Dama', mangala: 'Mangala', ana: 'Ana sayfa', sunucu: 'Sunucu' };
 const can = UP && UPT && typeof fetch === 'function';
