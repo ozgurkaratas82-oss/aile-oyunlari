@@ -6712,6 +6712,21 @@ var require_admin = __commonJS({
     function mesajlar() {
       return D.msgs.slice().reverse();
     }
+    function mesajSil(id, hepsi) {
+      if (hepsi) {
+        const n = D.msgs.length;
+        D.msgs = [];
+        log("\u{1F5D1}\uFE0F B\xFCt\xFCn mesajlar silindi (" + n + ")");
+        save2();
+        return { ok: true, silinen: n };
+      }
+      const i = D.msgs.findIndex((x) => x.id === +id);
+      if (i < 0) return { error: "Mesaj yok." };
+      const m = D.msgs.splice(i, 1)[0];
+      log("\u{1F5D1}\uFE0F Mesaj silindi (" + m.ad + ")");
+      save2();
+      return { ok: true, silinen: 1 };
+    }
     function okundu(id) {
       const m = D.msgs.find((x) => x.id === +id);
       if (!m) return { error: "Mesaj yok." };
@@ -7009,7 +7024,7 @@ var require_admin = __commonJS({
       const x = ON[key(ad)];
       return x && Date.now() - x.t < 10 * 6e4 ? x.ids.slice() : [];
     }
-    module2.exports = { kizakSonuc, kizakSira, kizakMaskot, oyVer, oyOzet, oylar, oySil, hediyeler, hediyeVer, hediyeKaldir, resim, sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };
+    module2.exports = { mesajSil, kizakSonuc, kizakSira, kizakMaskot, oyVer, oyOzet, oylar, oySil, hediyeler, hediyeVer, hediyeKaldir, resim, sonIds, baskasiAktif, ikramEt, ikramlar, masadaVar, izBirak, izAl, oyuncular, davetEt, davetlerim, davetYanit, kodAl, kodCoz, ready, log, nabiz, nabizCevap, cevrimici, sonGorulen, engelli, engelle, engelKaldir, engeller, ENGEL_MSG, bildir, mesajlarim, mesajlar, okundu, cevapla, ozelMesaj, oyuncuCevap, duyur, duyuru, tema, temaAyarla, gecmis: () => D.log.slice().reverse(), gunluk, gnHazir, tumAdlar };
   }
 });
 
@@ -19243,6 +19258,12 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
 .geriB{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--cizgi)}
 .geriB .geri{height:36px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;background:#fff;border:1px solid var(--cizgi);color:var(--yazi);text-decoration:none;font-weight:600;font-size:14px}
 .geriB b{font-size:16px;font-weight:700}
+
+.satir{display:flex;align-items:center;gap:8px;margin-top:4px;padding:12px 14px;border:1px solid var(--cizgi);border-radius:12px;background:#f9fafb;text-decoration:none;color:var(--yazi)}
+.satir span{flex:1;font-weight:600;font-size:14.5px}.satir b{font-size:13px;color:var(--soluk);font-weight:600}.satir i{font-style:normal;font-size:22px;color:#9ca3af;line-height:1}
+.kisi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f1f3}.kisi:last-child{border-bottom:0}
+.kisi .av{flex:0 0 38px;height:38px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+.kisi .bil b{display:block;font-size:15px}.kisi .bil small{display:block;font-size:12.5px;color:var(--soluk)}
 </style>
 </head>
 <body>
@@ -19260,7 +19281,7 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
     <div class="nav" id="nav"></div>
     <div class="card" id="s-cevrim"><h2>\u{1F465} \u015Eu an \xE7evrimi\xE7i</h2><div id="online"></div><div class="meta" style="margin-top:6px" id="lastseen"></div></div>
     <div class="card" id="s-masa"><h2>\u{1F3B2} A\xE7\u0131k masalar</h2><div class="sum" id="sum"></div><div class="meta" style="margin-top:6px">\u{1F464} insan \xB7 \u{1F916} bilgisayar \xB7 <span class="dot on"></span>ba\u011Fl\u0131. Elini g\xF6rmek i\xE7in \xF6nce oyuncudan izin iste; oyuncu oyundan \xE7\u0131kmadan cevap verir.</div><div id="tables"></div></div>
-    <div class="card" id="s-mesaj"><h2>\u{1F4E9} Gelen mesajlar <span class="meta" style="font-weight:500">istek \xB7 \u015Fik\xE2yet \xB7 sorun</span></h2><div id="msgs"></div></div>
+    <div class="card" id="s-mesaj"><h2>\u{1F4E9} Gelen mesajlar <span class="meta" style="font-weight:500">istek \xB7 \u015Fik\xE2yet \xB7 sorun</span></h2><div id="msgs"></div><div class="row" id="msgTop" style="justify-content:flex-end"></div></div>
     <div class="card" id="s-oy"><h2>\u2B50 Puanlar ve yorumlar</h2><div id="oyOz" class="meta"></div><div id="oyL"></div></div>
     <div class="card" id="s-duyuru"><h2>\u{1F4E2} Duyuru \xB7 \u{1F6E0}\uFE0F Bak\u0131m</h2><div id="duyNow" class="meta"></div>
       <textarea id="duyT" maxlength="200" placeholder="Herkese gidecek k\u0131sa mesaj (\xF6r. Bu ak\u015Fam 21:00'de Tombala var)"></textarea>
@@ -19273,6 +19294,7 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
         <button class="btn" id="pushDene">\u{1F4F1} Kendime dene</button><button class="btn blu" id="pushGo">\u{1F514} Herkese g\xF6nder</button></div>
       <div class="meta" style="margin-top:6px">Bildirim, izin veren herkesin telefonuna site kapal\u0131yken de d\xFC\u015Fer; dokununca se\xE7ti\u011Fin sayfa a\xE7\u0131l\u0131r. Kendine denemek i\xE7in bu telefonda sitede bildirime izin vermi\u015F olman gerekir.</div>
       <div class="ayir"></div><div class="alt">Yeni y\u0131l mesaj\u0131</div><div class="meta">1 Ocak 00:00'da herkese otomatik \xE7\u0131kar. Buradan yaln\u0131z kendine deneyebilirsin.</div><div class="row"><button class="btn" id="yyDene">\u{1F386} Yeni y\u0131l mesaj\u0131n\u0131 dene</button></div></div>
+    <div class="card" id="s-pushL" style="display:none"><h2>\u{1F465} Bildirim izni verenler <span class="meta" id="pushLsSay" style="font-weight:500"></span></h2><div id="pushLs"></div></div>
     <div class="card" id="s-hediye"><h2>\u{1F381} Hediye (can \xB7 kemik \xB7 jeton)</h2><div id="hedNow" class="meta"></div>
       <div class="row"><label><input type="checkbox" id="hedK" checked> \u{1F6F7} Pars K\u0131zakta</label><label><input type="checkbox" id="hedA" checked> \u{1F36C} Candy Burst</label></div>
       <div class="row"><label>\u2764\uFE0F Can <input id="hedC" type="number" min="0" max="9" value="3" style="width:56px"></label><label>\u{1F9B4} Kemik (K\u0131zak) <input id="hedB" type="number" min="0" max="1000" value="0" style="width:70px"></label><label>\u{1FA99} Jeton (Candy) <input id="hedJ" type="number" min="0" max="5000" value="0" style="width:76px"></label></div>
@@ -19338,25 +19360,34 @@ function render(r){
   var SEK=[
     ['bil','\u{1F4E9}','Mesajlar',yeni?yeni+' yeni mesaj':(M.length?M.length+' mesaj':'Mesaj yok'),yeni?'kirmizi':'',['s-mesaj','s-oy']],
     ['hata','\u{1F41E}','Hatalar',hy?hy+' yeni hata':'Hata yok',hy?'kirmizi':'',['s-hata']],
-    ['ana','\u{1F465}','Oyuncular',ON.length?ON.length+' \xE7evrimi\xE7i \xB7 '+T.length+' masa':'\u015Eu an kimse yok',ON.length?'yesil':'',['s-cevrim','s-masa']],
+    ['ana','\u{1F465}','Oyuncular ve masalar',ON.length?ON.length+' \xE7evrimi\xE7i \xB7 '+T.length+' masa':'\u015Eu an kimse yok',ON.length?'yesil':'',['s-cevrim','s-masa','s-tombala']],
     ['duy','\u{1F4E2}','Duyuru',D0?(D0.bakim?'Bak\u0131m yay\u0131nda':'Duyuru yay\u0131nda'):'Duyuru yok',D0?'mavi':'',['s-duyuru']],
     ['bld','\u{1F514}','Bildirim',(window.__pushN!=null?window.__pushN+' cihaz izinli':'Telefona bildirim'),'',['s-push']],
     ['hed','\u{1F381}','Hediye',HD0.length?HD0.length+' hediye da\u011F\u0131t\u0131mda':'Hediye yok',HD0.length?'turuncu':'',['s-hediye']],
     ['gun','\u{1F4C5}','G\xFCnl\xFCk','Kim ne zaman girdi','',['s-gunluk']],
-    ['dig','\u2699\uFE0F','Di\u011Fer','Engel \xB7 Puan \xB7 Tombala \xB7 \u0130simler','',['s-engel','s-puan','s-tombala','s-isim','s-gecmis','s-stat']]];
+    ['dig','\u2699\uFE0F','Di\u011Fer','Engel \xB7 Puan \xB7 \u0130simler \xB7 Ge\xE7mi\u015F','',['s-engel','s-puan','s-isim','s-gecmis','s-stat']],
+    ['bldL','\u{1F465}','\u0130zin verenler','','',['s-pushL'],'bld']];
   var akt=(function(){ try{ return sessionStorage.getItem('yon_sek')||'menu'; }catch(e){ return 'menu'; } })(); if(akt!=='menu'&&!SEK.some(function(x){ return x[0]===akt; })) akt='menu';
   function navCiz(k){ akt=k; try{ sessionStorage.setItem('yon_sek',k); }catch(e){}
-    if(k==='menu') $('nav').innerHTML='<div class="menuG">'+SEK.map(function(x){ return '<a href="#" data-s="'+x[0]+'" class="mk '+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+esc(x[3])+'</small></a>'; }).join('')+'</div>';
-    else { var x=SEK.filter(function(y){ return y[0]===k; })[0]; $('nav').innerHTML='<div class="geriB"><a href="#" data-s="menu" class="geri">\u2039 Men\xFC</a><b>'+x[1]+' '+x[2]+'</b></div>'; }
+    if(k==='menu') $('nav').innerHTML='<div class="menuG">'+SEK.filter(function(x){ return !x[6]; }).map(function(x){ return '<a href="#" data-s="'+x[0]+'" class="mk '+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+esc(x[3])+'</small></a>'; }).join('')+'</div>';
+    else { var x=SEK.filter(function(y){ return y[0]===k; })[0], ust=x[6]?SEK.filter(function(y){ return y[0]===x[6]; })[0]:null; $('nav').innerHTML='<div class="geriB"><a href="#" data-s="'+(ust?ust[0]:'menu')+'" class="geri">\u2039 '+(ust?ust[2]:'Men\xFC')+'</a><b>'+x[1]+' '+x[2]+'</b></div>'; }
     $('nav').classList.toggle('acik',k==='menu');
-    SEK.forEach(function(x){ x[5].forEach(function(id){ var c=$(id); if(c) c.style.display=x[0]===k?'':'none'; }); }); }
+    SEK.forEach(function(x){ x[5].forEach(function(id){ var c=$(id); if(c) c.style.display=x[0]===k?'':'none'; }); });
+    /* Tombala kart\u0131 yaln\u0131z Tombala'da oyuncu varken g\xF6r\xFCn\xFCr (yeni oyun, izle, \xE7\u0131kar i\xE7in) */
+    if(k==='ana'&&!((r.tombala||{}).liste||[]).length&&$('s-tombala')) $('s-tombala').style.display='none'; }
   navCiz(akt);
+  if(!window.__kayG){ window.__kayG=1; var kx=0, ky=0, kt=0, kaydir=false;
+    document.addEventListener('touchstart',function(e){ var t=e.touches[0]; kaydir=!!(t&&!(e.target.closest&&e.target.closest('input,textarea,select,table,.board'))); if(!kaydir) return; kx=t.clientX; ky=t.clientY; kt=Date.now(); },{passive:true});
+    document.addEventListener('touchend',function(e){ if(!kaydir) return; var t=e.changedTouches[0]; if(!t) return; var dx=t.clientX-kx, dy=t.clientY-ky;
+      if(dx>70&&Math.abs(dy)<Math.max(50,dx*.5)&&Date.now()-kt<800&&kx<window.innerWidth*.6&&window.__navCiz&&(function(){ try{ return (sessionStorage.getItem('yon_sek')||'menu')!=='menu'; }catch(x){ return false; } })()){ var ak=(function(){ try{ return sessionStorage.getItem('yon_sek'); }catch(x){ return ''; } })(); window.__navCiz(ak==='bldL'?'bld':'menu'); window.scrollTo(0,0); } },{passive:true}); }
+  window.__navCiz=navCiz;
   $('nav').onclick=function(ev){ var a=ev.target.closest('a[data-s]'); if(!a) return; ev.preventDefault(); navCiz(a.dataset.s); window.scrollTo(0,0); };
   // isim listesi (\xF6neri)
   var all={}; (r.isimler||[]).forEach(function(n){ all[n.ad]=1; }); ON.forEach(function(o){ all[o.ad]=1; }); (r.oyuncuPuan||[]).forEach(function(n){ all[n]=1; });
   $('names').innerHTML=Object.keys(all).sort().map(function(n){ return '<option value="'+esc(n)+'">'; }).join('');
   // --- bildirimler
-  var el=$('msgs'); el.innerHTML=M.length?'':'<div class="empty">Hen\xFCz bildirim yok.</div>';
+  var el=$('msgs'); el.innerHTML=M.length?'':'<div class="empty">Hen\xFCz mesaj yok.</div>';
+  $('msgTop').innerHTML=M.length>1?'<button class="btn red" id="msgHepsi">\u{1F5D1} B\xFCt\xFCn mesajlar\u0131 sil ('+M.length+')</button>':''; if($('msgHepsi')) $('msgHepsi').onclick=function(){ if(confirm('B\xFCt\xFCn mesajlar ('+M.length+') silinsin mi? Oyuncular\u0131n ekran\u0131ndan da kalkar, geri al\u0131namaz.')) islem({islem:'mesaj-sil',hepsi:true}).then(done); };
   M.slice(0,60).forEach(function(m){ var d=document.createElement('div'); d.className='msg'+(m.durum==='yeni'?' yeni':'');
     var h='<div><b>'+TUR[m.tur]+'</b> \xB7 <b>'+esc(m.ad)+'</b>'+(m.hakkinda?' \u2192 <span class="pill red">'+esc(m.hakkinda)+'</span>':'')+' <span class="meta">\xB7 '+(m.oyun?esc(m.oyun)+' \xB7 ':'')+hm(m.t)+' ('+ago(m.t)+')</span> '+(m.durum==='yeni'?'<span class="pill red">'+(m.ot?'YEN\u0130 CEVAP':'YEN\u0130')+'</span>':m.durum==='okundu'?'<span class="pill">okundu</span>':(m.durum==='gonderildi'||(m.tur==='yonetici'&&m.durum==='cevap'))?'<span class="pill">g\xF6nderildi</span>':'<span class="pill yes">cevapland\u0131</span>')+'</div>';
     if(m.metin) h+='<div class="tx">'+esc(m.metin)+'</div>';
@@ -19364,13 +19395,14 @@ function render(r){
     if(m.resim) h+='<div class="row"><button class="btn blu" data-a="resim">\u{1F4F7} Oyun ekran\u0131n\u0131 g\xF6r</button></div><div class="rsm">'+(window.RSM&&RSM[m.id]?'<img src="'+RSM[m.id]+'" style="width:100%;max-width:520px;border-radius:10px;margin-top:6px;border:1px solid #d9b56a">':'')+'</div>';
     if(m.kon&&m.kon.length){ m.kon.forEach(function(x){ h+=x.k==='y'?'<div class="cv">\u{1F4AC} Sen: '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>':'<div class="tx oc">\u{1F5E8}\uFE0F <b>'+esc(m.ad)+':</b> '+esc(x.metin)+' <span class="meta">'+hm(x.t)+'</span></div>'; }); }
     else if(m.cevap) h+='<div class="cv">\u{1F4AC} '+esc(m.cevap)+'</div>';
-    if(m.tur==='yonetici'){ h+='<div class="row"><button class="btn blu" data-a="yaz">\u270D\uFE0F Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">\u{1F440} Okundu</button>':'')+'</div>'; }
-    if(m.tur!=='yonetici'){ h+='<div class="row">'+['Tamam, bak\u0131yorum \u{1F44D}','\xC7\xF6z\xFCld\xFC \u2705','Te\u015Fekk\xFCrler \u{1F64F}'].map(function(q){ return '<button class="btn grn" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'<button class="btn blu" data-a="yaz">\u270D\uFE0F Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">\u{1F440} Okundu</button>':'')+'</div>';
+    if(m.tur==='yonetici'){ h+='<div class="row"><button class="btn blu" data-a="yaz">\u270D\uFE0F Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">\u{1F440} Okundu</button>':'')+'<button class="btn red" data-a="sil">\u{1F5D1} Sil</button></div>'; }
+    if(m.tur!=='yonetici'){ h+='<div class="row">'+['Tamam, bak\u0131yorum \u{1F44D}','\xC7\xF6z\xFCld\xFC \u2705','Te\u015Fekk\xFCrler \u{1F64F}'].map(function(q){ return '<button class="btn grn" data-q="'+esc(q)+'">'+esc(q)+'</button>'; }).join('')+'<button class="btn blu" data-a="yaz">\u270D\uFE0F Cevap yaz</button>'+(m.durum==='yeni'?'<button class="btn" data-a="ok">\u{1F440} Okundu</button>':'')+'<button class="btn red" data-a="sil">\u{1F5D1} Sil</button></div>';
       if(m.tur==='sikayet'&&m.hakkinda){ var tb=findSeat(m.hakkinda); h+='<div class="row"><span class="meta">'+esc(m.hakkinda)+' i\xE7in:</span>'+(tb?'<button class="btn red" data-a="at">\u{1F6AB} Masadan at</button><button class="btn" data-a="izle">\u{1F441} Masay\u0131 izle</button>':'<span class="meta">\u015Fu an masada de\u011Fil</span>')+'<button class="btn red" data-a="engel">\u26D4 Engelle</button></div>'; } }
     d.innerHTML=h;
     [].slice.call(d.querySelectorAll('[data-q]')).forEach(function(b){ b.onclick=function(){ islem({islem:'cevap',mid:m.id,metin:b.dataset.q}).then(done); }; });
     [].slice.call(d.querySelectorAll('[data-a]')).forEach(function(b){ b.onclick=function(){ var a=b.dataset.a;
       if(a==='ok') islem({islem:'okundu',mid:m.id}).then(done);
+      if(a==='sil'){ if(confirm(m.ad+' mesaj\u0131 silinsin mi? Oyuncunun ekran\u0131ndan da kalkar.')) islem({islem:'mesaj-sil',mid:m.id}).then(done); return; }
       if(a==='resim'){ var kt=d.querySelector('.rsm'); if(kt.innerHTML){ kt.innerHTML=''; return; } kt.innerHTML='<div class="meta">Y\xFCkleniyor\u2026</div>'; islem({islem:'resim',mid:m.id}).then(function(r){ if(r&&r.resim){ window.RSM=window.RSM||{}; RSM[m.id]=r.resim; } kt.innerHTML=r&&r.resim?'<img src="'+r.resim+'" style="width:100%;max-width:520px;border-radius:10px;margin-top:6px;border:1px solid #d9b56a">':'<div class="meta">G\xF6r\xFCnt\xFC bulunamad\u0131 (30 g\xFCnden eski olabilir).</div>'; }); }
       if(a==='yaz'){ var t=prompt('Cevab\u0131n ('+m.ad+'):'); if(t) islem({islem:'cevap',mid:m.id,metin:t}).then(done); }
       if(a==='engel') banDialog(m.hakkinda, '\u015Eik\xE2yet: '+(m.metin||'').slice(0,60));
@@ -19489,10 +19521,13 @@ function surumGoster(){ function tz(t){ var d=new Date(t), z=function(n){ return
     if(tel!==null) h+='<br>\u{1F4F1} Bu telefon: '+(tel===j.derleme?'<b style="color:#1f8a4c">\u2705 g\xFCncel</b>':'<b style="color:#c8102e">\u26A0\uFE0F eski'+(tel?' ('+tz(tel)+')':'')+' \u2014 uygulamay\u0131 kapat\u0131p a\xE7</b>');
     $('surumB').innerHTML=h; }).catch(function(){}); }
 setTimeout(surumGoster,500); setInterval(surumGoster,60000);
-var pushAcik=false; try{ pushAcik=sessionStorage.getItem('yon_pushls')==='1'; }catch(x){}
 function pushSay(){ api('/api/push/liste').then(function(r){ if(!r||!r.ok) return; var L=r.liste||[], ad={}; window.__pushN=L.length; var mk=document.querySelector('.menuG a[data-s=bld] small'); if(mk) mk.textContent=L.length+' cihaz izinli'; L.forEach(function(x){ var k=x.ad||'\u0130simsiz'; (ad[k]=ad[k]||[]).push(x); });
-  $('pushSay').innerHTML='\u{1F514} Bildirim izni veren: <b>'+L.length+' cihaz</b>'+(L.length?'<div><button type="button" class="btn" id="pushLst" style="margin-top:6px">'+(pushAcik?'\u25BE Listeyi kapat':'\u25B8 Kimler izin verdi? ('+L.length+')')+'</button></div><div id="pushLs" style="display:'+(pushAcik?'':'none')+';margin-top:6px">'+Object.keys(ad).sort(function(a,b){ return a==='\u0130simsiz'?1:b==='\u0130simsiz'?-1:a.localeCompare(b,'tr'); }).map(function(k){ return '<div style="padding:5px 0;border-bottom:1px solid #eadfca"><b>'+esc(k)+'</b> <span style="color:#7a6a4f">\xB7 '+ad[k].map(function(x){ var d=new Date(x.t); return esc(x.cihaz||'cihaz')+(x.t?' ('+d.getDate()+'.'+(d.getMonth()+1)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+')':''); }).join(', ')+'</span></div>'; }).join('')+(ad['\u0130simsiz']?'<div class="meta" style="margin-top:4px">\u0130simsiz olanlar bu g\xFCncellemeden \xF6nce izin verenler; uygulamay\u0131 bir sonraki a\xE7\u0131\u015Flar\u0131nda isimleri g\xF6r\xFCn\xFCr.</div>':'')+'</div>':'');
-  var a=$('pushLst'); if(a) a.onclick=function(e){ e.preventDefault(); pushAcik=!pushAcik; try{ sessionStorage.setItem('yon_pushls',pushAcik?'1':''); }catch(x){} var d=$('pushLs'); d.style.display=pushAcik?'':'none'; a.textContent=pushAcik?'\u25BE Listeyi kapat':'\u25B8 Kimler izin verdi? ('+L.length+')'; }; }); }
+  var kisi=Object.keys(ad).filter(function(k){ return k!=='\u0130simsiz'; }).length;
+  $('pushSay').innerHTML='<a href="#" class="satir" id="pushLst"><span>\u{1F465} \u0130zin verenler</span><b>'+L.length+' cihaz'+(kisi?' \xB7 '+kisi+' ki\u015Fi':'')+'</b><i>\u203A</i></a>';
+  $('pushLst').onclick=function(e){ e.preventDefault(); if(window.__navCiz){ window.__navCiz('bldL'); window.scrollTo(0,0); } };
+  function tz(t){ var d=new Date(t), z=function(n){ return ('0'+n).slice(-2); }; return z(d.getDate())+'.'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+  $('pushLs').innerHTML=L.length?Object.keys(ad).sort(function(a,b){ return a==='\u0130simsiz'?1:b==='\u0130simsiz'?-1:a.localeCompare(b,'tr'); }).map(function(k){ return '<div class="kisi"><div class="av">'+esc((k[0]||'?').toLocaleUpperCase('tr'))+'</div><div class="bil"><b>'+esc(k)+'</b>'+ad[k].map(function(x){ return '<small>'+esc(x.cihaz||'cihaz')+(x.t?' \xB7 '+tz(x.t):'')+'</small>'; }).join('')+'</div></div>'; }).join('')+(ad['\u0130simsiz']?'<div class="meta" style="margin-top:8px">\u0130simsiz olanlar bu g\xFCncellemeden \xF6nce izin verenler; uygulamay\u0131 bir sonraki a\xE7\u0131\u015Flar\u0131nda isimleri g\xF6r\xFCn\xFCr.</div>':''):'<div class="empty">Hen\xFCz kimse izin vermedi.</div>';
+  $('pushLsSay').textContent=L.length+' cihaz'+(kisi?' \xB7 '+kisi+' ki\u015Fi':''); }); }
 function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
 $('yyDene').onclick=function(){ try{ if(window.top!==window&&window.top.AO_YY_DENE&&window.top.AO_YY_DENE()) return; }catch(e){}
   /* ana sayfa eski s\xFCr\xFCmdeyse paneli de\u011Fil b\xFCt\xFCn sayfay\u0131 yeni s\xFCr\xFCmle a\xE7 (panelin i\xE7ine ana sayfa y\xFCklenmesin) */
@@ -23014,6 +23049,7 @@ var server = http.createServer(async (req, res) => {
         if (b.islem === "resim") return json(res, 200, { ok: true, resim: await ADM.resim(b.mid) });
         if (b.islem === "tema") return json(res, 200, ADM.temaAyarla(String(b.tema || "")));
         if (b.islem === "cevap") return json(res, 200, ADM.cevapla(b.mid, b.metin));
+        if (b.islem === "mesaj-sil") return json(res, 200, ADM.mesajSil(b.mid, !!b.hepsi));
         if (b.islem === "ozel") return json(res, 200, ADM.ozelMesaj(b.ad, b.metin));
         if (b.islem === "duyur") return json(res, 200, ADM.duyur(b.metin, +b.dk || 60, !!b.bakim));
         if (b.islem === "hediye") return json(res, 200, ADM.hediyeVer(b));

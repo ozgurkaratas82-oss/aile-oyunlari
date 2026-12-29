@@ -716,6 +716,7 @@ const server = http.createServer(async (req, res) => {
         if (b.islem === 'resim') return json(res, 200, { ok: true, resim: await ADM.resim(b.mid) });
         if (b.islem === 'tema') return json(res, 200, ADM.temaAyarla(String(b.tema || '')));
         if (b.islem === 'cevap') return json(res, 200, ADM.cevapla(b.mid, b.metin));
+        if (b.islem === 'mesaj-sil') return json(res, 200, ADM.mesajSil(b.mid, !!b.hepsi));
         if (b.islem === 'ozel') return json(res, 200, ADM.ozelMesaj(b.ad, b.metin));
         if (b.islem === 'duyur') return json(res, 200, ADM.duyur(b.metin, +b.dk || 60, !!b.bakim));
         if (b.islem === 'hediye') return json(res, 200, ADM.hediyeVer(b));
