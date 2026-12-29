@@ -19198,7 +19198,7 @@ textarea{width:100%;min-height:60px}
   </div>
 
   <div id="panel" style="display:none">
-    <div class="top"><h1>\u{1F6E0}\uFE0F Y\xF6netici</h1><span class="sp"></span><span class="meta" id="upd"></span><button class="btn" id="ref">\u{1F504}</button><button class="btn" id="out">\xC7\u0131k\u0131\u015F</button></div>
+    <div class="top"><h1>\u{1F6E0}\uFE0F Y\xF6netici</h1><span class="sp"></span><span class="meta" id="surumB" style="margin-right:8px;text-align:right;line-height:1.25"></span><span class="meta" id="upd"></span><button class="btn" id="ref">\u{1F504}</button><button class="btn" id="out">\xC7\u0131k\u0131\u015F</button></div>
     <div class="nav" id="nav"></div>
     <div class="card" id="s-cevrim"><h2>\u{1F465} \u015Eu an \xE7evrimi\xE7i</h2><div id="online"></div><div class="meta" style="margin-top:6px" id="lastseen"></div></div>
     <div class="card" id="s-masa"><h2>\u{1F3B2} A\xE7\u0131k masalar</h2><div class="sum" id="sum"></div><div class="meta" style="margin-top:6px">\u{1F464} insan \xB7 \u{1F916} bilgisayar \xB7 <span class="dot on"></span>ba\u011Fl\u0131. Elini g\xF6rmek i\xE7in \xF6nce oyuncudan izin iste; oyuncu oyundan \xE7\u0131kmadan cevap verir.</div><div id="tables"></div></div>
@@ -19410,6 +19410,12 @@ function banDialog(ad,sebep){ if(!ad) return toast('\u0130sim yok.'); var m=docu
   document.body.appendChild(m); m.onclick=function(e){ if(e.target===m) m.remove(); }; m.querySelector('[data-x]').onclick=function(){ m.remove(); };
   [].slice.call(m.querySelectorAll('[data-d]')).forEach(function(b){ b.onclick=function(){ islem({islem:'engelle',ad:ad,dk:+b.dataset.d,sebep:m.querySelector('#bS').value}).then(function(r){ m.remove(); done(r); }); }; }); }
 $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
+function surumGoster(){ function tz(t){ var d=new Date(t), z=function(n){ return ('0'+n).slice(-2); }; return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+  fetch('/api/surum',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.derleme) return; var h='\u{1F4E6} S\xFCr\xFCm: <b>'+tz(j.derleme)+'</b>';
+    var tel=null; try{ if(window.top!==window) tel=window.top.AO_DERLEME||0; }catch(e){}
+    if(tel!==null) h+='<br>\u{1F4F1} Bu telefon: '+(tel===j.derleme?'<b style="color:#1f8a4c">\u2705 g\xFCncel</b>':'<b style="color:#c8102e">\u26A0\uFE0F eski'+(tel?' ('+tz(tel)+')':'')+' \u2014 uygulamay\u0131 kapat\u0131p a\xE7</b>');
+    $('surumB').innerHTML=h; }).catch(function(){}); }
+setTimeout(surumGoster,500); setInterval(surumGoster,60000);
 var pushAcik=false; try{ pushAcik=sessionStorage.getItem('yon_pushls')==='1'; }catch(x){}
 function pushSay(){ api('/api/push/liste').then(function(r){ if(!r||!r.ok) return; var L=r.liste||[], ad={}; L.forEach(function(x){ var k=x.ad||'\u0130simsiz'; (ad[k]=ad[k]||[]).push(x); });
   $('pushSay').innerHTML='\u{1F514} Bildirim izni veren: <b>'+L.length+' cihaz</b>'+(L.length?'<div><button type="button" class="btn" id="pushLst" style="margin-top:6px">'+(pushAcik?'\u25BE Listeyi kapat':'\u25B8 Kimler izin verdi? ('+L.length+')')+'</button></div><div id="pushLs" style="display:'+(pushAcik?'':'none')+';margin-top:6px">'+Object.keys(ad).sort(function(a,b){ return a==='\u0130simsiz'?1:b==='\u0130simsiz'?-1:a.localeCompare(b,'tr'); }).map(function(k){ return '<div style="padding:5px 0;border-bottom:1px solid #eadfca"><b>'+esc(k)+'</b> <span style="color:#7a6a4f">\xB7 '+ad[k].map(function(x){ var d=new Date(x.t); return esc(x.cihaz||'cihaz')+(x.t?' ('+d.getDate()+'.'+(d.getMonth()+1)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+')':''); }).join(', ')+'</span></div>'; }).join('')+(ad['\u0130simsiz']?'<div class="meta" style="margin-top:4px">\u0130simsiz olanlar bu g\xFCncellemeden \xF6nce izin verenler; uygulamay\u0131 bir sonraki a\xE7\u0131\u015Flar\u0131nda isimleri g\xF6r\xFCn\xFCr.</div>':'')+'</div>':'');
@@ -19881,7 +19887,8 @@ var require_tavla3d_bundle = __commonJS({
 // src/fs.txt
 var require_fs = __commonJS({
   "src/fs.txt"(exports2, module2) {
-    module2.exports = `/* Hata kayd\u0131: oyunda \xE7\u0131kan hatalar, sunucunun "masa bulunamad\u0131" gibi ret cevaplar\u0131 ve ba\u011Flant\u0131 kopmalar\u0131
+    module2.exports = `window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki s\xFCr\xFCm\xFCn yay\u0131n zaman\u0131 */
+/* Hata kayd\u0131: oyunda \xE7\u0131kan hatalar, sunucunun "masa bulunamad\u0131" gibi ret cevaplar\u0131 ve ba\u011Flant\u0131 kopmalar\u0131
    k\u0131sa bir kay\u0131t olarak y\xF6neticiye gider (sayfa ba\u015F\u0131na en \xE7ok 8 kay\u0131t; ayn\u0131 hata bir kez). */
 (function () {
   if (window.__aoHata) return; window.__aoHata = 1;
@@ -21151,8 +21158,8 @@ window.AO_DAVET = (function () {
 (function () { var D = document, W = window, ANAH = 'ao_yy2027', BAS = Date.parse('2027-01-01T00:00:00+03:00'), BIT = Date.parse('2027-01-08T00:00:00+03:00');
   function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } } var test = /[?&]yytest\\b/.test(location.search) && !!L('ao_admin'); /* deneme yaln\u0131z y\xF6neticide */
   /* y\xF6netim panelinden deneme: panel bu sayfan\u0131n i\xE7inde a\xE7\u0131k oldu\u011Fundan mesaj burada, dokunu\u015Fla sesli a\xE7\u0131l\u0131r */
-  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
-  if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
+  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; dogrudan = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
+  var dogrudan = false; if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
   /* ses kilidi: telefonlar dokunmadan ses \xE7ald\u0131rmaz; sayfadaki ilk dokunu\u015Fta ses a\xE7\u0131l\u0131r, b\xF6ylece 00:00'da mesaj do\u011Frudan sesli gelir */
   function sesAl() { if (!W.__aoSes) { try { W.__aoSes = new (W.AudioContext || W.webkitAudioContext)(); } catch (e) { return null; } } return W.__aoSes; }
   function kilitAc() { var A = sesAl(); if (!A) return; try { if (A.state !== 'running') A.resume(); var b = A.createBuffer(1, 1, 22050), s0 = A.createBufferSource(); s0.buffer = b; s0.connect(A.destination); s0.start(0); } catch (e) {}
@@ -21229,7 +21236,7 @@ window.AO_DAVET = (function () {
     var tsk = o.querySelector('button'); tsk.onclick = function () { if (tsk.disabled) return; tsk.disabled = true; kilitAc(); tsk.textContent = '\u{1F389} Size de mutlu y\u0131llar!'; /* te\u015Fekk\xFCr: son bir fi\u015Fek g\xF6sterisi, 2 sn sonra kapan\u0131r */
       ['sakayik', 'sogut', 'palmiye'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.2 + j * .3), h * (.18 + Math.random() * .15), tr); }, j * 250); }); setTimeout(kapat, 2000); }; o.addEventListener('pointerdown', kilitAc, true);
     /* ses h\xE2l\xE2 kapal\u0131ysa ve deneme ise: tek dokunu\u015Fla sesli ba\u015Flat (ger\xE7ek mesajda beklemeden ba\u015Flar, ilk dokunu\u015Fta ses gelir) */
-    if (test && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>\u{1F50A}</b>Sesli izlemek i\xE7in dokun'; o.appendChild(bt);
+    if (test && !dogrudan && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>\u{1F50A}</b>Sesli izlemek i\xE7in dokun'; o.appendChild(bt); o.style.opacity = '1';
       bt.addEventListener('pointerdown', function () { kilitAc(); bt.remove(); akis(); }, { once: true }); } else akis(); }
   function kur() { clearTimeout(tmr); var n = simdi(); if (test) return goster(); if (n >= BIT) return;
     if (n >= BAS) { if (D.hidden) D.addEventListener('visibilitychange', function f() { if (!D.hidden) { D.removeEventListener('visibilitychange', f); goster(); } }); else goster(); return; }
@@ -21701,7 +21708,14 @@ var ESKI_SITE = "https://aile-oyunlari-vwp1.onrender.com";
 var SITE = String(process.env.SITE_URL || ESKI_SITE).trim().replace(/\/+$/, "");
 var YENI_ADRES = SITE !== ESKI_SITE;
 var SITEMAP_TARIH = "2026-12-28";
-var FSJS = require_fs().split("__AO_SITE__").join(YENI_ADRES ? SITE : "");
+var DERLEME = (() => {
+  try {
+    return Math.round(fs.statSync(__filename).mtimeMs);
+  } catch (e) {
+    return Date.now();
+  }
+})();
+var FSJS = require_fs().split("__AO_SITE__").join(YENI_ADRES ? SITE : "").split("__AO_DERLEME__").join(String(DERLEME));
 var ROTJS = require_rot();
 var THREEJS = require_three_bundle();
 var BATAKY = require_batakyerel_bundle();
@@ -22648,7 +22662,7 @@ var server = http.createServer(async (req, res) => {
       res.writeHead(200, { "Content-Type": JS, "Cache-Control": "no-cache", "Service-Worker-Allowed": "/" });
       return res.end(swKod());
     }
-    if (req.method === "GET" && p === "/api/surum") return json(res, 200, { surum: SURUM() });
+    if (req.method === "GET" && p === "/api/surum") return json(res, 200, { surum: SURUM(), derleme: DERLEME });
     if (req.method === "GET" && p === "/api/tema") {
       await ADM.ready;
       res.setHeader("Cache-Control", "no-store");

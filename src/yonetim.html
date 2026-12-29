@@ -59,7 +59,7 @@ textarea{width:100%;min-height:60px}
   </div>
 
   <div id="panel" style="display:none">
-    <div class="top"><h1>🛠️ Yönetici</h1><span class="sp"></span><span class="meta" id="upd"></span><button class="btn" id="ref">🔄</button><button class="btn" id="out">Çıkış</button></div>
+    <div class="top"><h1>🛠️ Yönetici</h1><span class="sp"></span><span class="meta" id="surumB" style="margin-right:8px;text-align:right;line-height:1.25"></span><span class="meta" id="upd"></span><button class="btn" id="ref">🔄</button><button class="btn" id="out">Çıkış</button></div>
     <div class="nav" id="nav"></div>
     <div class="card" id="s-cevrim"><h2>👥 Şu an çevrimiçi</h2><div id="online"></div><div class="meta" style="margin-top:6px" id="lastseen"></div></div>
     <div class="card" id="s-masa"><h2>🎲 Açık masalar</h2><div class="sum" id="sum"></div><div class="meta" style="margin-top:6px">👤 insan · 🤖 bilgisayar · <span class="dot on"></span>bağlı. Elini görmek için önce oyuncudan izin iste; oyuncu oyundan çıkmadan cevap verir.</div><div id="tables"></div></div>
@@ -271,6 +271,12 @@ function banDialog(ad,sebep){ if(!ad) return toast('İsim yok.'); var m=document
   document.body.appendChild(m); m.onclick=function(e){ if(e.target===m) m.remove(); }; m.querySelector('[data-x]').onclick=function(){ m.remove(); };
   [].slice.call(m.querySelectorAll('[data-d]')).forEach(function(b){ b.onclick=function(){ islem({islem:'engelle',ad:ad,dk:+b.dataset.d,sebep:m.querySelector('#bS').value}).then(function(r){ m.remove(); done(r); }); }; }); }
 $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
+function surumGoster(){ function tz(t){ var d=new Date(t), z=function(n){ return ('0'+n).slice(-2); }; return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
+  fetch('/api/surum',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.derleme) return; var h='📦 Sürüm: <b>'+tz(j.derleme)+'</b>';
+    var tel=null; try{ if(window.top!==window) tel=window.top.AO_DERLEME||0; }catch(e){}
+    if(tel!==null) h+='<br>📱 Bu telefon: '+(tel===j.derleme?'<b style="color:#1f8a4c">✅ güncel</b>':'<b style="color:#c8102e">⚠️ eski'+(tel?' ('+tz(tel)+')':'')+' — uygulamayı kapatıp aç</b>');
+    $('surumB').innerHTML=h; }).catch(function(){}); }
+setTimeout(surumGoster,500); setInterval(surumGoster,60000);
 var pushAcik=false; try{ pushAcik=sessionStorage.getItem('yon_pushls')==='1'; }catch(x){}
 function pushSay(){ api('/api/push/liste').then(function(r){ if(!r||!r.ok) return; var L=r.liste||[], ad={}; L.forEach(function(x){ var k=x.ad||'İsimsiz'; (ad[k]=ad[k]||[]).push(x); });
   $('pushSay').innerHTML='🔔 Bildirim izni veren: <b>'+L.length+' cihaz</b>'+(L.length?'<div><button type="button" class="btn" id="pushLst" style="margin-top:6px">'+(pushAcik?'▾ Listeyi kapat':'▸ Kimler izin verdi? ('+L.length+')')+'</button></div><div id="pushLs" style="display:'+(pushAcik?'':'none')+';margin-top:6px">'+Object.keys(ad).sort(function(a,b){ return a==='İsimsiz'?1:b==='İsimsiz'?-1:a.localeCompare(b,'tr'); }).map(function(k){ return '<div style="padding:5px 0;border-bottom:1px solid #eadfca"><b>'+esc(k)+'</b> <span style="color:#7a6a4f">· '+ad[k].map(function(x){ var d=new Date(x.t); return esc(x.cihaz||'cihaz')+(x.t?' ('+d.getDate()+'.'+(d.getMonth()+1)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+')':''); }).join(', ')+'</span></div>'; }).join('')+(ad['İsimsiz']?'<div class="meta" style="margin-top:4px">İsimsiz olanlar bu güncellemeden önce izin verenler; uygulamayı bir sonraki açışlarında isimleri görünür.</div>':'')+'</div>':'');

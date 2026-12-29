@@ -1,3 +1,4 @@
+window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın zamanı */
 /* Hata kaydı: oyunda çıkan hatalar, sunucunun "masa bulunamadı" gibi ret cevapları ve bağlantı kopmaları
    kısa bir kayıt olarak yöneticiye gider (sayfa başına en çok 8 kayıt; aynı hata bir kez). */
 (function () {
@@ -1268,8 +1269,8 @@ window.AO_DAVET = (function () {
 (function () { var D = document, W = window, ANAH = 'ao_yy2027', BAS = Date.parse('2027-01-01T00:00:00+03:00'), BIT = Date.parse('2027-01-08T00:00:00+03:00');
   function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } } var test = /[?&]yytest\b/.test(location.search) && !!L('ao_admin'); /* deneme yalnız yöneticide */
   /* yönetim panelinden deneme: panel bu sayfanın içinde açık olduğundan mesaj burada, dokunuşla sesli açılır */
-  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
-  if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
+  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; dogrudan = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
+  var dogrudan = false; if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
   /* ses kilidi: telefonlar dokunmadan ses çaldırmaz; sayfadaki ilk dokunuşta ses açılır, böylece 00:00'da mesaj doğrudan sesli gelir */
   function sesAl() { if (!W.__aoSes) { try { W.__aoSes = new (W.AudioContext || W.webkitAudioContext)(); } catch (e) { return null; } } return W.__aoSes; }
   function kilitAc() { var A = sesAl(); if (!A) return; try { if (A.state !== 'running') A.resume(); var b = A.createBuffer(1, 1, 22050), s0 = A.createBufferSource(); s0.buffer = b; s0.connect(A.destination); s0.start(0); } catch (e) {}
@@ -1346,7 +1347,7 @@ window.AO_DAVET = (function () {
     var tsk = o.querySelector('button'); tsk.onclick = function () { if (tsk.disabled) return; tsk.disabled = true; kilitAc(); tsk.textContent = '🎉 Size de mutlu yıllar!'; /* teşekkür: son bir fişek gösterisi, 2 sn sonra kapanır */
       ['sakayik', 'sogut', 'palmiye'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.2 + j * .3), h * (.18 + Math.random() * .15), tr); }, j * 250); }); setTimeout(kapat, 2000); }; o.addEventListener('pointerdown', kilitAc, true);
     /* ses hâlâ kapalıysa ve deneme ise: tek dokunuşla sesli başlat (gerçek mesajda beklemeden başlar, ilk dokunuşta ses gelir) */
-    if (test && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>🔊</b>Sesli izlemek için dokun'; o.appendChild(bt);
+    if (test && !dogrudan && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>🔊</b>Sesli izlemek için dokun'; o.appendChild(bt); o.style.opacity = '1';
       bt.addEventListener('pointerdown', function () { kilitAc(); bt.remove(); akis(); }, { once: true }); } else akis(); }
   function kur() { clearTimeout(tmr); var n = simdi(); if (test) return goster(); if (n >= BIT) return;
     if (n >= BAS) { if (D.hidden) D.addEventListener('visibilitychange', function f() { if (!D.hidden) { D.removeEventListener('visibilitychange', f); goster(); } }); else goster(); return; }

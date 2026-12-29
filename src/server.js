@@ -64,7 +64,8 @@ const TAVLA3D = require('./tavla3d.bundle.txt');
 /* Sitenin adresi: kendi alan adı alınınca Render'da SITE_URL ayarı girilir (ör. https://aileoyunlari.com); girilmezse eski adres kullanılır */
 const ESKI_SITE = 'https://aile-oyunlari-vwp1.onrender.com', SITE = String(process.env.SITE_URL || ESKI_SITE).trim().replace(/\/+$/, ''), YENI_ADRES = SITE !== ESKI_SITE;
 const SITEMAP_TARIH = '2026-12-28'; /* site haritası son güncelleme: sayfalar değişince bu tarihi yenile */
-const FSJS = require('./fs.txt').split('__AO_SITE__').join(YENI_ADRES ? SITE : '');
+const DERLEME = (() => { try { return Math.round(fs.statSync(__filename).mtimeMs); } catch (e) { return Date.now(); } })(); /* sürümün yayın zamanı (yönetim panelinde gösterilir) */
+const FSJS = require('./fs.txt').split('__AO_SITE__').join(YENI_ADRES ? SITE : '').split('__AO_DERLEME__').join(String(DERLEME));
 const ROTJS = require('./rot.txt');
 const THREEJS = require('./three.bundle.txt'); // ortak 3D motoru (bütün 3D oyunlar bunu kullanır)
 const BATAKY = require('./batakyerel.bundle.txt'); // Batak: bilgisayara karşı oyun telefonun içinde
@@ -569,7 +570,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/img/u_bilardo.jpg') { const b = Buffer.from(BILRES, 'base64'); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': b.length, 'Cache-Control': 'max-age=86400' }); return res.end(b); }
     if (req.method === 'GET' && p === '/ses/caylar.mp3') { const b = Buffer.from(CAYSES, 'base64'); res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Content-Length': b.length, 'Cache-Control': 'public, max-age=31536000, immutable' }); return res.end(b); }
     if (req.method === 'GET' && p === '/sw.js') { res.writeHead(200, { 'Content-Type': JS, 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return res.end(swKod()); }
-    if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM() });
+    if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM(), derleme: DERLEME });
     if (req.method === 'GET' && p === '/api/tema') { await ADM.ready; res.setHeader('Cache-Control', 'no-store'); return json(res, 200, { tema: ADM.tema() }); }
     if (req.method === 'GET' && p === '/tavla3d.js') return sendC(req, res, JS, TAVLA3D);
     if (req.method === 'GET' && p === '/call.js') return sendC(req, res, JS, CALLJS);
