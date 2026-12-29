@@ -1,6 +1,6 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 29.12.2026 19:40 · sunucu 15 dakikadır açık · bellek 250 MB · açık masa 2
+Son alınış: 29.12.2026 20:01 · sunucu 4 dakikadır açık · bellek 252 MB · açık masa 3
 
 - 29.12 18:45 · **iskambil** · sunucu · Bu kart elinde yok. · /api/batak/play · 👤 Güven · iPhone iOS 18.7 (uygulama) · durum 400
 - 28.12 21:21 · **tavla** · sunucu · Arama odası yok. · /api/call/state · 👤 Özgür · iPhone iOS 18.7 (uygulama) · durum 404
