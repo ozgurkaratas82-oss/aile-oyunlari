@@ -1,0 +1,52 @@
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 8a1532b..92df307 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -92,2 +92,5 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
+ .menuG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
++.sekB{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px}.sekB::-webkit-scrollbar{display:none}
++.sekB a{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:#fff;border:1px solid var(--cizgi);color:var(--yazi);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.04)}
++.sekB a.on{background:#1f2937;border-color:#1f2937;color:#fff}
+ @media(min-width:620px){.menuG{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@@ -207,11 +210,18 @@ function render(r){
+   var SEK=[
+-    ['bil','📩','Mesajlar',yeni?yeni+' yeni mesaj':(M.length?M.length+' mesaj':'Mesaj yok'),yeni?'kirmizi':'',['s-mesaj','s-oy']],
++    ['bil','📩','Mesajlar',yeni?yeni+' yeni mesaj':(M.length?M.length+' mesaj':'Mesaj yok'),yeni?'kirmizi':'',['s-mesaj'],null,'Mesajlar'],
++    ['bilOy','⭐','Puanlar ve yorumlar','','',['s-oy'],'bil','⭐ Puanlar ve yorumlar'],
+     ['hata','🐞','Hatalar',hy?hy+' yeni hata':'Hata yok',hy?'kirmizi':'',['s-hata']],
+-    ['ana','👥','Oyuncular ve masalar',ON.length?ON.length+' çevrimiçi · '+T.filter(aktifM).length+' masa':'Şu an kimse yok',ON.length?'yesil':'',['s-cevrim','s-masa','s-tombala']],
++    ['ana','👥','Oyuncular ve masalar',ON.length?ON.length+' çevrimiçi · '+T.filter(aktifM).length+' masa':'Şu an kimse yok',ON.length?'yesil':'',['s-cevrim'],null,'Çevrimiçi'],
++    ['anaM','🎲','Açık masalar','','',['s-masa','s-tombala'],'ana','🎲 Masalar'],
+     ['duy','📢','Duyuru',D0?(D0.bakim?'Bakım yayında':'Duyuru yayında'):'Duyuru yok',D0?'mavi':'',['s-duyuru']],
+-    ['bld','🔔','Bildirim',(window.__pushN!=null?window.__pushN+' cihaz izinli':'Telefona bildirim'),'',['s-push']],
++    ['bld','🔔','Bildirim',(window.__pushN!=null?window.__pushN+' cihaz izinli':'Telefona bildirim'),'',['s-push'],null,'Bildirim gönder'],
+     ['hed','🎁','Hediye',HD0.length?HD0.length+' hediye dağıtımda':'Hediye yok',HD0.length?'turuncu':'',['s-hediye']],
+     ['gun','📅','Günlük','Kim ne zaman girdi','',['s-gunluk']],
+-    ['dig','⚙️','Diğer','Engel · Puan · İsimler · Geçmiş','',['s-engel','s-puan','s-isim','s-gecmis','s-stat']],
+-    ['bldL','👥','İzin verenler','','',['s-pushL'],'bld']];
++    ['dig','⚙️','Diğer','Engel · Puan · İsimler · Geçmiş','',[]],
++    ['dEng','⛔','Engellenenler','Engellenen oyuncular','',['s-engel'],'dig','⛔ Engel'],
++    ['dPuan','🏆','Puan düzeltme','Oyuncunun puanını düzelt','',['s-puan'],'dig','🏆 Puan'],
++    ['dIsim','🏷️','Kayıtlı isimler','Ayrılmış isimler ve kodlar','',['s-isim'],'dig','🏷️ İsimler'],
++    ['dGec','📜','İşlem geçmişi','Panelde yapılanlar','',['s-gecmis'],'dig','📜 Geçmiş'],
++    ['dStat','📊','Açılan masalar','Oyunlara göre masa sayısı','',['s-stat'],'dig','📊 Masalar'],
++    ['bldL','👥','İzin verenler','','',['s-pushL'],'bld','👥 İzin verenler']];
+   var akt=(function(){ try{ return sessionStorage.getItem('yon_sek')||'menu'; }catch(e){ return 'menu'; } })(); if(akt!=='menu'&&!SEK.some(function(x){ return x[0]===akt; })) akt='menu';
+@@ -219,3 +229,11 @@ function render(r){
+     if(k==='menu') $('nav').innerHTML='<div class="menuG">'+SEK.filter(function(x){ return !x[6]; }).map(function(x){ return '<a href="#" data-s="'+x[0]+'" class="mk '+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+esc(x[3])+'</small></a>'; }).join('')+'</div>';
+-    else { var x=SEK.filter(function(y){ return y[0]===k; })[0], ust=x[6]?SEK.filter(function(y){ return y[0]===x[6]; })[0]:null; $('nav').innerHTML='<div class="geriB"><a href="#" data-s="'+(ust?ust[0]:'menu')+'" class="geri">‹ '+(ust?ust[2]:'Menü')+'</a><b>'+x[1]+' '+x[2]+'</b></div>'; }
++    else { var x=SEK.filter(function(y){ return y[0]===k; })[0], ana=x[6]?SEK.filter(function(y){ return y[0]===x[6]; })[0]:x;
++      var cocuk=SEK.filter(function(y){ return y[6]===ana[0]; });
++      if(x===ana&&!x[5].length&&cocuk.length){ /* kendi içeriği olmayan bölüm (Diğer): son açılan ya da ilk sekmeye geç */ var son=null; try{ son=sessionStorage.getItem('yon_alt_'+ana[0]); }catch(e){} var hedef=cocuk.filter(function(y){ return y[0]===son; })[0]||cocuk[0]; return navCiz(hedef[0]); }
++      if(x!==ana){ try{ sessionStorage.setItem('yon_alt_'+ana[0],k); }catch(e){} }
++      /* alt bölümleri olan menü: üstte sayfa sekmeleri, seçili olan koyu */
++      var sekler=(ana[5].length?[[ana[0],ana[1]+' '+(ana[7]||ana[2])]]:[]).concat(cocuk.map(function(y){ return [y[0],y[7]||(y[1]+' '+y[2])]; }));
++      $('nav').innerHTML='<div class="geriB"><a href="#" data-s="menu" class="geri">‹ Menü</a><b>'+ana[1]+' '+ana[2]+'</b></div>'+(sekler.length>1?'<div class="sekB">'+sekler.map(function(y){ return '<a href="#" data-s="'+y[0]+'"'+(y[0]===k?' class="on"':'')+'>'+y[1]+'</a>'; }).join('')+'</div>':'');
++      var on=$('nav').querySelector('.sekB a.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
++    if(k==='dGec'&&$('logIc')&&$('logIc').style.display==='none'&&$('logH')) $('logH').click(); /* kendi sayfasında geçmiş hemen açık gelsin */
+     $('nav').classList.toggle('acik',k==='menu');
+@@ -223,3 +241,3 @@ function render(r){
+     /* Tombala kartı yalnız Tombala'da oyuncu varken görünür (yeni oyun, izle, çıkar için) */
+-    if(k==='ana'&&!((r.tombala||{}).liste||[]).length&&$('s-tombala')) $('s-tombala').style.display='none'; }
++    if(k==='anaM'&&!((r.tombala||{}).liste||[]).length&&$('s-tombala')) $('s-tombala').style.display='none'; }
+   navCiz(akt);
