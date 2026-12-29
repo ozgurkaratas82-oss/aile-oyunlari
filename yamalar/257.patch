@@ -1,0 +1,20 @@
+diff --git a/src/fs.js b/src/fs.js
+index edb24a4..9f945c2 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -1345,3 +1345,4 @@ window.AO_DAVET = (function () {
+     var kapandi = 0; function kapat() { if (kapandi) return; kapandi = 1; o.classList.remove('ac'); setTimeout(function () { cancelAnimationFrame(raf); W.removeEventListener('resize', boy); o.remove(); st.remove(); if (test && /[?&]geri=1/.test(location.search)) location.replace('/yonetim'); }, 650); }
+-    o.querySelector('button').onclick = kapat; o.addEventListener('pointerdown', kilitAc, true);
++    var tsk = o.querySelector('button'); tsk.onclick = function () { if (tsk.disabled) return; tsk.disabled = true; kilitAc(); tsk.textContent = '🎉 Size de mutlu yıllar!'; /* teşekkür: son bir fişek gösterisi, 2 sn sonra kapanır */
++      ['sakayik', 'sogut', 'palmiye'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.2 + j * .3), h * (.18 + Math.random() * .15), tr); }, j * 250); }); setTimeout(kapat, 2000); }; o.addEventListener('pointerdown', kilitAc, true);
+     /* ses hâlâ kapalıysa ve deneme ise: tek dokunuşla sesli başlat (gerçek mesajda beklemeden başlar, ilk dokunuşta ses gelir) */
+diff --git a/src/fs.txt b/src/fs.txt
+index edb24a4..9f945c2 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -1345,3 +1345,4 @@ window.AO_DAVET = (function () {
+     var kapandi = 0; function kapat() { if (kapandi) return; kapandi = 1; o.classList.remove('ac'); setTimeout(function () { cancelAnimationFrame(raf); W.removeEventListener('resize', boy); o.remove(); st.remove(); if (test && /[?&]geri=1/.test(location.search)) location.replace('/yonetim'); }, 650); }
+-    o.querySelector('button').onclick = kapat; o.addEventListener('pointerdown', kilitAc, true);
++    var tsk = o.querySelector('button'); tsk.onclick = function () { if (tsk.disabled) return; tsk.disabled = true; kilitAc(); tsk.textContent = '🎉 Size de mutlu yıllar!'; /* teşekkür: son bir fişek gösterisi, 2 sn sonra kapanır */
++      ['sakayik', 'sogut', 'palmiye'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.2 + j * .3), h * (.18 + Math.random() * .15), tr); }, j * 250); }); setTimeout(kapat, 2000); }; o.addEventListener('pointerdown', kilitAc, true);
+     /* ses hâlâ kapalıysa ve deneme ise: tek dokunuşla sesli başlat (gerçek mesajda beklemeden başlar, ilk dokunuşta ses gelir) */
