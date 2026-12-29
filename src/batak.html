@@ -378,8 +378,9 @@ function ruleHint(sn,c){ var h=sn.myHand, tr=sn.trick; if(!tr.length) return 'Ko
   if(!h.some(function(x){ return x[0]===led; }) && c[0]!==sn.trump && h.some(function(x){ return x[0]===sn.trump; })) return 'Rengin yok: koz atmalısın.';
   return 'Büyüğün varsa büyüğünü atmalısın.'; }
 var playing=false;
-function playCard(c,e){ if(playing) return; playing=true; e.style.transform='translateY(-40px)'; snd('card');
-  post('play',{id:TID,c:c}).then(function(){ playing=false; }); }
+var atildi=null, atildiT=0; /* az önce atılan kart, yeni durum gelene kadar ikinci kez atılmasın */
+function playCard(c,e){ if(playing||(c===atildi&&Date.now()-atildiT<4000)) return; playing=true; e.style.transform='translateY(-40px)'; snd('card');
+  post('play',{id:TID,c:c}).then(function(r){ playing=false; if(r&&!r.error){ atildi=c; atildiT=Date.now(); } }); }
 function seatC(v){ var r=$('seat'+v).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
 function trickSpot(v,cw){ var port=innerHeight>innerWidth, dx=cw*0.62, dy=cw*(port?0.55:0.4); return [[0,dy],[dx,0],[0,-dy],[-dx,0]][v]; }
 function renderTrick(sn,old){ var el=$('trick'); var cw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw'));

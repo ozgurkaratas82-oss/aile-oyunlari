@@ -413,10 +413,11 @@ function renderHand(sn){ var el=$('hand'); var cw=CW(), n=sn.myHand.length, W=in
     e.onclick=function(){ if(!myTurn){ toast('Sıra sende değil.'); return; } if(!ok){ toast(sn.pen?'7 cezası var: 7 at ya da desteden '+sn.pen+' kart çek.':(sn.drew?'Çektiğin kartı oynayabilir ya da pas diyebilirsin.':'Bu kart atılamaz: aynı renk, aynı sayı ya da Vale olmalı.')); return; } playCard(c,e); };
     el.appendChild(e); }); }
 var playing=false;
-function playCard(c,e){ if(playing) return;
+var atildi=null, atildiT=0; /* az önce atılan kart, yeni durum gelene kadar ikinci kez atılmasın */
+function playCard(c,e){ if(playing||(c===atildi&&Date.now()-atildiT<4000)) return;
   if(+c.slice(1)===11){ suitAsk(function(su){ go(su); }); return; } go(null);
   function go(su){ playing=true; e.style.transform='translateY(-40px)'; snd('card'); var tek=TEK; TEK=false;
-    post('play',{id:TID,c:c,tek:tek,suit:su}).then(function(){ playing=false; }); } }
+    post('play',{id:TID,c:c,tek:tek,suit:su}).then(function(r){ playing=false; if(r&&!r.error){ atildi=c; atildiT=Date.now(); } }); } }
 function suitAsk(cb){ var P=$('suitPanel'); P.innerHTML='<h3>Vale: rengi seç</h3><div class="ps">Bundan sonra hangi renkle devam edilsin?</div><div class="suits">'+['S','H','D','C'].map(function(s){ var n=ST.myHand.filter(function(c){ return c[0]===s&&+c.slice(1)!==11; }).length; return '<button data-k="'+s+'">'+suitSvg(s,(s==='H'||s==='D')?'#c8102e':'#1d1d1d')+'<div style="font-weight:900;color:#3b2a1d;font-size:12px;margin-top:-4px">'+n+' kart</div></button>'; }).join('')+'</div><button class="sbtn alt" id="suitNo" style="margin-top:8px;padding:8px">Vazgeç</button>';
   P.classList.remove('hidden'); [].slice.call(P.querySelectorAll('[data-k]')).forEach(function(b){ b.onclick=function(){ P.classList.add('hidden'); cb(b.dataset.k); }; }); $('suitNo').onclick=function(){ P.classList.add('hidden'); }; }
 $('deck').onclick=function(){ if(!AO_SIRA()){ toast('Sıra sende değil.'); return; } if(ST.drew){ toast('Bir kart çektin: oynayabilirsen oyna, yoksa Pas de.'); return; } if(playing) return; playing=true; snd('card'); post('draw',{id:TID}).then(function(){ playing=false; }); };

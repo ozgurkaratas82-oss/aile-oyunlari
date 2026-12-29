@@ -378,8 +378,9 @@ function renderHand(sn){ var el=$('hand'); var cw=CW(), n=sn.myHand.length, W=in
     e.onclick=function(){ if(!myTurn){ toast('Sıra sende değil.'); return; } playCard(c,e); };
     el.appendChild(e); }); }
 var playing=false;
-function playCard(c,e){ if(playing) return; playing=true; e.style.transform='translateY(-40px)'; snd('card');
-  post('play',{id:TID,c:c}).then(function(){ playing=false; }); }
+var atildi=null, atildiT=0; /* az önce atılan kart, yeni durum gelene kadar ikinci kez atılmasın */
+function playCard(c,e){ if(playing||(c===atildi&&Date.now()-atildiT<4000)) return; playing=true; e.style.transform='translateY(-40px)'; snd('card');
+  post('play',{id:TID,c:c}).then(function(r){ playing=false; if(r&&!r.error){ atildi=c; atildiT=Date.now(); } }); }
 function seatC(v){ var r=$('seat'+v).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2}; }
 // yerdeki kartlar: kapalılar alta, açıklar üst üste (son kartlar hafif kaydırılmış)
 var pileK=[], pileHid=0;

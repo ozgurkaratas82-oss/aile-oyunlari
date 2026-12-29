@@ -273,7 +273,7 @@ function banDialog(ad,sebep){ if(!ad) return toast('İsim yok.'); var m=document
 $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
 function pushSay(){ api('/api/push/sayi').then(function(r){ if(r&&r.ok) $('pushSay').textContent='🔔 Bildirim izni veren cihaz: '+r.sayi; }); }
 function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
-$('yyDene').onclick=function(){ location.href='/?yytest'; };
+$('yyDene').onclick=function(){ location.href='/?yytest&geri=1'; };
 $('pushDene').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Başlık ya da metin yaz.'); if(!navigator.serviceWorker) return toast('Bu tarayıcı bildirim desteklemiyor.');
   navigator.serviceWorker.getRegistration('/').then(function(reg){ return reg&&reg.pushManager ? reg.pushManager.getSubscription() : null; }).then(function(s){ if(!s) return toast('Bu cihazda bildirim izni yok. Önce sitede “İzin ver” de.'); v.sub=s.toJSON(); return api('/api/push/test',v).then(function(r){ toast(r&&r.ok?'📱 Bildirim bu cihaza gönderildi.':((r&&r.error)||'Gönderilemedi.')); }); }).catch(function(){ toast('Gönderilemedi.'); }); };
 $('pushGo').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Başlık ya da metin yaz.'); if(!confirm('Bu bildirim izin veren HERKESE gidecek:\n\n'+v.baslik+'\n'+v.metin+'\n\nGönderilsin mi?')) return; var b=$('pushGo'); b.disabled=true;
