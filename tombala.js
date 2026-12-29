@@ -19410,7 +19410,10 @@ function banDialog(ad,sebep){ if(!ad) return toast('\u0130sim yok.'); var m=docu
   document.body.appendChild(m); m.onclick=function(e){ if(e.target===m) m.remove(); }; m.querySelector('[data-x]').onclick=function(){ m.remove(); };
   [].slice.call(m.querySelectorAll('[data-d]')).forEach(function(b){ b.onclick=function(){ islem({islem:'engelle',ad:ad,dk:+b.dataset.d,sebep:m.querySelector('#bS').value}).then(function(r){ m.remove(); done(r); }); }; }); }
 $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
-function pushSay(){ api('/api/push/sayi').then(function(r){ if(r&&r.ok) $('pushSay').textContent='\u{1F514} Bildirim izni veren cihaz: '+r.sayi; }); }
+var pushAcik=false; try{ pushAcik=sessionStorage.getItem('yon_pushls')==='1'; }catch(x){}
+function pushSay(){ api('/api/push/liste').then(function(r){ if(!r||!r.ok) return; var L=r.liste||[], ad={}; L.forEach(function(x){ var k=x.ad||'\u0130simsiz'; (ad[k]=ad[k]||[]).push(x); });
+  $('pushSay').innerHTML='\u{1F514} Bildirim izni veren: <b>'+L.length+' cihaz</b>'+(L.length?'<div><button type="button" class="btn" id="pushLst" style="margin-top:6px">'+(pushAcik?'\u25BE Listeyi kapat':'\u25B8 Kimler izin verdi? ('+L.length+')')+'</button></div><div id="pushLs" style="display:'+(pushAcik?'':'none')+';margin-top:6px">'+Object.keys(ad).sort(function(a,b){ return a==='\u0130simsiz'?1:b==='\u0130simsiz'?-1:a.localeCompare(b,'tr'); }).map(function(k){ return '<div style="padding:5px 0;border-bottom:1px solid #eadfca"><b>'+esc(k)+'</b> <span style="color:#7a6a4f">\xB7 '+ad[k].map(function(x){ var d=new Date(x.t); return esc(x.cihaz||'cihaz')+(x.t?' ('+d.getDate()+'.'+(d.getMonth()+1)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+')':''); }).join(', ')+'</span></div>'; }).join('')+(ad['\u0130simsiz']?'<div class="meta" style="margin-top:4px">\u0130simsiz olanlar bu g\xFCncellemeden \xF6nce izin verenler; uygulamay\u0131 bir sonraki a\xE7\u0131\u015Flar\u0131nda isimleri g\xF6r\xFCn\xFCr.</div>':'')+'</div>':'');
+  var a=$('pushLst'); if(a) a.onclick=function(e){ e.preventDefault(); pushAcik=!pushAcik; try{ sessionStorage.setItem('yon_pushls',pushAcik?'1':''); }catch(x){} var d=$('pushLs'); d.style.display=pushAcik?'':'none'; a.textContent=pushAcik?'\u25BE Listeyi kapat':'\u25B8 Kimler izin verdi? ('+L.length+')'; }; }); }
 function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
 $('yyDene').onclick=function(){ try{ if(window.top!==window&&window.top.AO_YY_DENE&&window.top.AO_YY_DENE()) return; }catch(e){}
   /* ana sayfa eski s\xFCr\xFCmdeyse paneli de\u011Fil b\xFCt\xFCn sayfay\u0131 yeni s\xFCr\xFCmle a\xE7 (panelin i\xE7ine ana sayfa y\xFCklenmesin) */
@@ -21239,11 +21242,13 @@ window.AO_DAVET = (function () {
 /* web bildirimi izni: y\u0131lba\u015F\u0131 gecesi 00:00 bildirimi i\xE7in (izin verenlere site kapal\u0131yken de gelir) */
 (function () { var D = document, W = window, N = navigator; function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   if (!('serviceWorker' in N) || !('PushManager' in W) || !W.Notification || !W.isSecureContext) return;
+  function cihaz() { var u = N.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (N.platform === 'MacIntel' && N.maxTouchPoints > 1), uyg = N.standalone || (W.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (ios) return (/iPad/.test(u) || !/iPhone|iPod/.test(u) ? 'iPad' : 'iPhone') + (uyg ? ' \xB7 Uygulama' : ' \xB7 Safari'); if (/Android/.test(u)) return 'Android' + (uyg ? ' \xB7 Uygulama' : ' \xB7 Chrome'); return 'Bilgisayar' + (uyg ? ' \xB7 Uygulama' : ''); }
   function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var r = atob(s + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; }
   function abone() { var f = W.__aoFetch || fetch; return N.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { if (s) return s;
       return f('/api/push/anahtar', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.pub) throw 0; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.pub) }); }); }); })
-    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) }).then(function () { L('ao_bild_t', String(Date.now())); W.__aoAbone = j; }); }).catch(function () {}); }
-  if (Notification.permission === 'granted') { if (Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
+    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, ad: L('tb_name') || '', cihaz: cihaz() }) }).then(function () { L('ao_bild_t', String(Date.now())); L('ao_bild_v', '2'); W.__aoAbone = j; }); }).catch(function () {}); }
+  if (Notification.permission === 'granted') { if (L('ao_bild_v') !== '2' || Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
   if (Notification.permission !== 'default') return; var YYm = Date.now() < Date.parse('2027-01-01T00:00:00+03:00');
   if (location.pathname !== '/' || Date.now() - (+L('ao_bild_s') || 0) < 12 * 3600e3 || (+L('ao_bild_n') || 0) >= 3) return;
   setTimeout(function () { if (D.hidden || !L('tb_name') || D.getElementById('aoBild') || D.getElementById('aoYY') || D.getElementById('aoPuan') || D.querySelector('#aoAyM')) return;
@@ -21553,7 +21558,8 @@ var require_push = __commonJS({
         if (p === "/api/push/abone" && req.method === "POST") {
           govdeOku(req, (s) => {
             if (!gecerli(s) || !sOk2()) return yaz(res, 400, { ok: false });
-            sUpc2(["HSET", AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now() })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false }));
+            const ad = String(s.ad || "").replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 30), cz = String(s.cihaz || "").replace(/[<>\u0000-\u001f]/g, "").slice(0, 40);
+            sUpc2(["HSET", AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now(), ad, cihaz: cz })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false }));
           });
           return true;
         }
@@ -21577,6 +21583,24 @@ var require_push = __commonJS({
           govdeOku(req, (b) => {
             if (!yetkili(b)) return yaz(res, 403, { ok: false });
             sUpc2(["HLEN", AB]).then((r) => yaz(res, 200, { ok: true, sayi: r && Number(r.result) || 0 })).catch(() => yaz(res, 200, { ok: true, sayi: 0 }));
+          });
+          return true;
+        }
+        if (p === "/api/push/liste" && req.method === "POST") {
+          govdeOku(req, (b) => {
+            if (!yetkili(b)) return yaz(res, 403, { ok: false });
+            sUpc2(["HGETALL", AB]).then((r) => {
+              const a = r && r.result || [], L = [];
+              for (let i = 1; i < a.length; i += 2) {
+                try {
+                  const x = JSON.parse(a[i]);
+                  L.push({ ad: x.ad || "", cihaz: x.cihaz || "", t: x.t || 0 });
+                } catch (e) {
+                }
+              }
+              L.sort((p1, p2) => p2.t - p1.t);
+              yaz(res, 200, { ok: true, liste: L });
+            }).catch(() => yaz(res, 200, { ok: true, liste: [] }));
           });
           return true;
         }

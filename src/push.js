@@ -70,7 +70,8 @@ module.exports = function (sUpc, sOk, SITE) {
   return function yol(req, res, p) {
     if (p === '/api/push/anahtar' && req.method === 'GET') { anahtar().then((k) => yaz(res, k ? 200 : 503, k ? { pub: k.pub } : { error: 'yok' })); return true; }
     if (p === '/api/push/abone' && req.method === 'POST') { govdeOku(req, (s) => { if (!gecerli(s) || !sOk()) return yaz(res, 400, { ok: false });
-      sUpc(['HSET', AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now() })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false })); }); return true; }
+      const ad = String(s.ad || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 30), cz = String(s.cihaz || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 40);
+      sUpc(['HSET', AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now(), ad, cihaz: cz })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false })); }); return true; }
     const yetkili = (b) => { const w = ADMIN(); return w && esit(b.sifre || '', w); };
     /* yönetim panelinden: bildirim metni (başlık, metin, açılacak sayfa) */
     const mesaj = (b) => { const baslik = String(b.baslik || '').trim().slice(0, 60), metin = String(b.metin || '').trim().slice(0, 180), url = /^\/[a-z0-9\/?=&_-]*$/i.test(b.url || '') ? b.url : '/';
@@ -78,6 +79,8 @@ module.exports = function (sUpc, sOk, SITE) {
     if (p === '/api/push/test' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false, error: 'Şifre yanlış.' }); if (!gecerli(b.sub || {})) return yaz(res, 400, { ok: false, error: 'Bu cihazda bildirim izni yok.' });
       anahtar().then((k) => k ? gonder(b.sub, mesaj(b) || YY) : 0).then((st) => yaz(res, 200, { ok: st >= 200 && st < 300, durum: st })); }); return true; }
     if (p === '/api/push/sayi' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false }); sUpc(['HLEN', AB]).then((r) => yaz(res, 200, { ok: true, sayi: (r && Number(r.result)) || 0 })).catch(() => yaz(res, 200, { ok: true, sayi: 0 })); }); return true; }
+    if (p === '/api/push/liste' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false }); sUpc(['HGETALL', AB]).then((r) => { const a = (r && r.result) || [], L = [];
+      for (let i = 1; i < a.length; i += 2) { try { const x = JSON.parse(a[i]); L.push({ ad: x.ad || '', cihaz: x.cihaz || '', t: x.t || 0 }); } catch (e) {} } L.sort((p1, p2) => p2.t - p1.t); yaz(res, 200, { ok: true, liste: L }); }).catch(() => yaz(res, 200, { ok: true, liste: [] })); }); return true; }
     if (p === '/api/push/gonder' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false, error: 'Şifre yanlış.' }); const m = mesaj(b); if (!m) return yaz(res, 400, { ok: false, error: 'Başlık ya da metin yaz.' });
       const n = Date.now(); if (n - sonGonder < 60e3) return yaz(res, 429, { ok: false, error: 'Az önce gönderildi, 1 dakika bekle.' }); sonGonder = n;
       herkese(m).then((s) => { console.log('[bildirim] panel', JSON.stringify(s)); yaz(res, 200, Object.assign({ ok: true }, s)); }); }); return true; }

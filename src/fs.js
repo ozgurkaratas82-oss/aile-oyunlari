@@ -1359,11 +1359,13 @@ window.AO_DAVET = (function () {
 /* web bildirimi izni: yılbaşı gecesi 00:00 bildirimi için (izin verenlere site kapalıyken de gelir) */
 (function () { var D = document, W = window, N = navigator; function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   if (!('serviceWorker' in N) || !('PushManager' in W) || !W.Notification || !W.isSecureContext) return;
+  function cihaz() { var u = N.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (N.platform === 'MacIntel' && N.maxTouchPoints > 1), uyg = N.standalone || (W.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (ios) return (/iPad/.test(u) || !/iPhone|iPod/.test(u) ? 'iPad' : 'iPhone') + (uyg ? ' · Uygulama' : ' · Safari'); if (/Android/.test(u)) return 'Android' + (uyg ? ' · Uygulama' : ' · Chrome'); return 'Bilgisayar' + (uyg ? ' · Uygulama' : ''); }
   function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var r = atob(s + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; }
   function abone() { var f = W.__aoFetch || fetch; return N.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { if (s) return s;
       return f('/api/push/anahtar', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.pub) throw 0; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.pub) }); }); }); })
-    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) }).then(function () { L('ao_bild_t', String(Date.now())); W.__aoAbone = j; }); }).catch(function () {}); }
-  if (Notification.permission === 'granted') { if (Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
+    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, ad: L('tb_name') || '', cihaz: cihaz() }) }).then(function () { L('ao_bild_t', String(Date.now())); L('ao_bild_v', '2'); W.__aoAbone = j; }); }).catch(function () {}); }
+  if (Notification.permission === 'granted') { if (L('ao_bild_v') !== '2' || Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
   if (Notification.permission !== 'default') return; var YYm = Date.now() < Date.parse('2027-01-01T00:00:00+03:00');
   if (location.pathname !== '/' || Date.now() - (+L('ao_bild_s') || 0) < 12 * 3600e3 || (+L('ao_bild_n') || 0) >= 3) return;
   setTimeout(function () { if (D.hidden || !L('tb_name') || D.getElementById('aoBild') || D.getElementById('aoYY') || D.getElementById('aoPuan') || D.querySelector('#aoAyM')) return;
