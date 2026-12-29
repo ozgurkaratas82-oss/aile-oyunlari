@@ -1267,6 +1267,8 @@ window.AO_DAVET = (function () {
 /* 2027 yeni yıl mesajı: 1 Ocak 00:00'da (sunucu saatiyle) açık olan herkese, sonra açanlara ilk açışta; her cihazda 1 kez (1-7 Ocak) */
 (function () { var D = document, W = window, ANAH = 'ao_yy2027', BAS = Date.parse('2027-01-01T00:00:00+03:00'), BIT = Date.parse('2027-01-08T00:00:00+03:00');
   function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } } var test = /[?&]yytest\b/.test(location.search) && !!L('ao_admin'); /* deneme yalnız yöneticide */
+  /* yönetim panelinden deneme: panel bu sayfanın içinde açık olduğundan mesaj burada, dokunuşla sesli açılır */
+  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
   if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
   /* ses kilidi: telefonlar dokunmadan ses çaldırmaz; sayfadaki ilk dokunuşta ses açılır, böylece 00:00'da mesaj doğrudan sesli gelir */
   function sesAl() { if (!W.__aoSes) { try { W.__aoSes = new (W.AudioContext || W.webkitAudioContext)(); } catch (e) { return null; } } return W.__aoSes; }

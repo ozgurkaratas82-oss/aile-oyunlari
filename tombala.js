@@ -19412,7 +19412,7 @@ function banDialog(ad,sebep){ if(!ad) return toast('\u0130sim yok.'); var m=docu
 $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
 function pushSay(){ api('/api/push/sayi').then(function(r){ if(r&&r.ok) $('pushSay').textContent='\u{1F514} Bildirim izni veren cihaz: '+r.sayi; }); }
 function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
-$('yyDene').onclick=function(){ location.href='/?yytest&geri=1'; };
+$('yyDene').onclick=function(){ try{ if(window.top!==window&&window.top.AO_YY_DENE&&window.top.AO_YY_DENE()) return; }catch(e){} location.href='/?yytest&geri=1'; };
 $('pushDene').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Ba\u015Fl\u0131k ya da metin yaz.'); if(!navigator.serviceWorker) return toast('Bu taray\u0131c\u0131 bildirim desteklemiyor.');
   navigator.serviceWorker.getRegistration('/').then(function(reg){ return reg&&reg.pushManager ? reg.pushManager.getSubscription() : null; }).then(function(s){ if(!s) return toast('Bu cihazda bildirim izni yok. \xD6nce sitede \u201C\u0130zin ver\u201D de.'); v.sub=s.toJSON(); return api('/api/push/test',v).then(function(r){ toast(r&&r.ok?'\u{1F4F1} Bildirim bu cihaza g\xF6nderildi.':((r&&r.error)||'G\xF6nderilemedi.')); }); }).catch(function(){ toast('G\xF6nderilemedi.'); }); };
 $('pushGo').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Ba\u015Fl\u0131k ya da metin yaz.'); if(!confirm('Bu bildirim izin veren HERKESE gidecek:\\n\\n'+v.baslik+'\\n'+v.metin+'\\n\\nG\xF6nderilsin mi?')) return; var b=$('pushGo'); b.disabled=true;
@@ -21145,6 +21145,8 @@ window.AO_DAVET = (function () {
 /* 2027 yeni y\u0131l mesaj\u0131: 1 Ocak 00:00'da (sunucu saatiyle) a\xE7\u0131k olan herkese, sonra a\xE7anlara ilk a\xE7\u0131\u015Fta; her cihazda 1 kez (1-7 Ocak) */
 (function () { var D = document, W = window, ANAH = 'ao_yy2027', BAS = Date.parse('2027-01-01T00:00:00+03:00'), BIT = Date.parse('2027-01-08T00:00:00+03:00');
   function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } } var test = /[?&]yytest\\b/.test(location.search) && !!L('ao_admin'); /* deneme yaln\u0131z y\xF6neticide */
+  /* y\xF6netim panelinden deneme: panel bu sayfan\u0131n i\xE7inde a\xE7\u0131k oldu\u011Fundan mesaj burada, dokunu\u015Fla sesli a\xE7\u0131l\u0131r */
+  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
   if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
   /* ses kilidi: telefonlar dokunmadan ses \xE7ald\u0131rmaz; sayfadaki ilk dokunu\u015Fta ses a\xE7\u0131l\u0131r, b\xF6ylece 00:00'da mesaj do\u011Frudan sesli gelir */
   function sesAl() { if (!W.__aoSes) { try { W.__aoSes = new (W.AudioContext || W.webkitAudioContext)(); } catch (e) { return null; } } return W.__aoSes; }
