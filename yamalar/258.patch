@@ -1,0 +1,35 @@
+diff --git a/src/fs.js b/src/fs.js
+index 9f945c2..1516018 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -1287,5 +1287,5 @@ window.AO_DAVET = (function () {
+       + '#aoYY .mu{font-weight:900;font-size:min(15vw,11vh,84px);line-height:1;color:#fff;text-shadow:0 0 18px #ffd76acc,0 0 42px #ff9a3c66;letter-spacing:-.01em}'
+-      + '#aoYY .yl{font-weight:900;font-size:min(30vw,22vh,170px);line-height:1.02;margin-top:.04em;background:linear-gradient(100deg,#b9801e 0%,#fff2c2 20%,#e8b54a 38%,#fffbe8 50%,#d9992a 62%,#fff2c2 80%,#b9801e 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(232,181,74,.55));animation:aoYYp 2.6s linear infinite}@keyframes aoYYp{to{background-position:-250% 0}}'
++      + '#aoYY .yl{font-weight:900;font-size:min(30vw,22vh,170px);line-height:1.02;margin-top:.04em;background:linear-gradient(100deg,#ff3b55 0%,#ff9a3c 15%,#ffe14a 30%,#2fd16b 46%,#3fc8ff 62%,#8a6bff 78%,#ff5ab4 90%,#ff3b55 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(255,255,255,.35));animation:aoYYp 2.6s linear infinite}@keyframes aoYYp{to{background-position:-250% 0}}'
+       + '#aoYY .al{color:#fff2c2;font-weight:700;font-size:min(4.6vw,3.2vh,20px);margin:.5em auto 0;max-width:30em;line-height:1.35;opacity:.95}'
+-      + '#aoYY button{margin-top:min(5vw,3.4vh,26px);border:0;border-radius:999px;padding:.7em 1.8em;font:900 min(4.8vw,3.4vh,20px) inherit;font-family:inherit;color:#3a2205;background:linear-gradient(180deg,#fff2c2,#e8b54a);box-shadow:0 6px 20px rgba(232,181,74,.45),inset 0 -3px 0 #b9801e;cursor:pointer}'
++      + '#aoYY button{margin-top:min(5vw,3.4vh,26px);border:2px solid #fff6d6;border-radius:999px;padding:.6em 1.6em;font-family:inherit;font-weight:900;font-size:min(6.4vw,4.4vh,28px);letter-spacing:.01em;color:#3a1a00;text-shadow:0 1px 0 #fff6;background:linear-gradient(180deg,#fff6d6,#f2c45a 55%,#d9992a);box-shadow:0 0 22px rgba(255,210,110,.75),0 6px 20px rgba(0,0,0,.35),inset 0 -4px 0 #a86f12;cursor:pointer;animation:aoYYb 1.6s ease-in-out infinite}@keyframes aoYYb{50%{box-shadow:0 0 34px rgba(255,220,130,1),0 6px 20px rgba(0,0,0,.35),inset 0 -4px 0 #a86f12}}#aoYY button:disabled{opacity:1;color:#3a1a00;font-size:min(5.6vw,4vh,25px)}#aoYY button{white-space:nowrap;max-width:92vw}'
+       + '#aoYY .pz{position:absolute;width:22px;height:22px;pointer-events:none;background:radial-gradient(circle,#fffbe8 0,#fffbe8 12%,transparent 13%),linear-gradient(0deg,transparent 46%,#fffbe8 50%,transparent 54%),linear-gradient(90deg,transparent 46%,#fffbe8 50%,transparent 54%);border-radius:50%;opacity:0;animation:aoYYz 2.2s ease-in-out infinite}@keyframes aoYYz{0%,40%,100%{opacity:0;transform:scale(.2) rotate(0)}62%{opacity:1;transform:scale(1.3) rotate(45deg)}85%{opacity:0;transform:scale(.3) rotate(90deg)}}';
+diff --git a/src/fs.txt b/src/fs.txt
+index 9f945c2..1516018 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -1287,5 +1287,5 @@ window.AO_DAVET = (function () {
+       + '#aoYY .mu{font-weight:900;font-size:min(15vw,11vh,84px);line-height:1;color:#fff;text-shadow:0 0 18px #ffd76acc,0 0 42px #ff9a3c66;letter-spacing:-.01em}'
+-      + '#aoYY .yl{font-weight:900;font-size:min(30vw,22vh,170px);line-height:1.02;margin-top:.04em;background:linear-gradient(100deg,#b9801e 0%,#fff2c2 20%,#e8b54a 38%,#fffbe8 50%,#d9992a 62%,#fff2c2 80%,#b9801e 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(232,181,74,.55));animation:aoYYp 2.6s linear infinite}@keyframes aoYYp{to{background-position:-250% 0}}'
++      + '#aoYY .yl{font-weight:900;font-size:min(30vw,22vh,170px);line-height:1.02;margin-top:.04em;background:linear-gradient(100deg,#ff3b55 0%,#ff9a3c 15%,#ffe14a 30%,#2fd16b 46%,#3fc8ff 62%,#8a6bff 78%,#ff5ab4 90%,#ff3b55 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(255,255,255,.35));animation:aoYYp 2.6s linear infinite}@keyframes aoYYp{to{background-position:-250% 0}}'
+       + '#aoYY .al{color:#fff2c2;font-weight:700;font-size:min(4.6vw,3.2vh,20px);margin:.5em auto 0;max-width:30em;line-height:1.35;opacity:.95}'
+-      + '#aoYY button{margin-top:min(5vw,3.4vh,26px);border:0;border-radius:999px;padding:.7em 1.8em;font:900 min(4.8vw,3.4vh,20px) inherit;font-family:inherit;color:#3a2205;background:linear-gradient(180deg,#fff2c2,#e8b54a);box-shadow:0 6px 20px rgba(232,181,74,.45),inset 0 -3px 0 #b9801e;cursor:pointer}'
++      + '#aoYY button{margin-top:min(5vw,3.4vh,26px);border:2px solid #fff6d6;border-radius:999px;padding:.6em 1.6em;font-family:inherit;font-weight:900;font-size:min(6.4vw,4.4vh,28px);letter-spacing:.01em;color:#3a1a00;text-shadow:0 1px 0 #fff6;background:linear-gradient(180deg,#fff6d6,#f2c45a 55%,#d9992a);box-shadow:0 0 22px rgba(255,210,110,.75),0 6px 20px rgba(0,0,0,.35),inset 0 -4px 0 #a86f12;cursor:pointer;animation:aoYYb 1.6s ease-in-out infinite}@keyframes aoYYb{50%{box-shadow:0 0 34px rgba(255,220,130,1),0 6px 20px rgba(0,0,0,.35),inset 0 -4px 0 #a86f12}}#aoYY button:disabled{opacity:1;color:#3a1a00;font-size:min(5.6vw,4vh,25px)}#aoYY button{white-space:nowrap;max-width:92vw}'
+       + '#aoYY .pz{position:absolute;width:22px;height:22px;pointer-events:none;background:radial-gradient(circle,#fffbe8 0,#fffbe8 12%,transparent 13%),linear-gradient(0deg,transparent 46%,#fffbe8 50%,transparent 54%),linear-gradient(90deg,transparent 46%,#fffbe8 50%,transparent 54%);border-radius:50%;opacity:0;animation:aoYYz 2.2s ease-in-out infinite}@keyframes aoYYz{0%,40%,100%{opacity:0;transform:scale(.2) rotate(0)}62%{opacity:1;transform:scale(1.3) rotate(45deg)}85%{opacity:0;transform:scale(.3) rotate(90deg)}}';
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 5aad826..485a12d 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -275,3 +275,5 @@ function pushSay(){ api('/api/push/sayi').then(function(r){ if(r&&r.ok) $('pushS
+ function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
+-$('yyDene').onclick=function(){ try{ if(window.top!==window&&window.top.AO_YY_DENE&&window.top.AO_YY_DENE()) return; }catch(e){} location.href='/?yytest&geri=1'; };
++$('yyDene').onclick=function(){ try{ if(window.top!==window&&window.top.AO_YY_DENE&&window.top.AO_YY_DENE()) return; }catch(e){}
++  /* ana sayfa eski sürümdeyse paneli değil bütün sayfayı yeni sürümle aç (panelin içine ana sayfa yüklenmesin) */
++  try{ (window.top||window).location.href='/?yytest&geri=1'; }catch(e){ location.href='/?yytest&geri=1'; } };
+ $('pushDene').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Başlık ya da metin yaz.'); if(!navigator.serviceWorker) return toast('Bu tarayıcı bildirim desteklemiyor.');
