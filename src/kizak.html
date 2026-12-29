@@ -199,6 +199,11 @@ button.hrB{font-size:20px;padding:0}
 #harita #kisiS{margin:0!important;gap:3px;color:#dbe9f7;font-weight:700}
 #harita #kisiS button{width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:#cfe0f2;font-weight:800;font-size:13px;font-family:inherit}
 #harita #kisiS button.sec{background:#fff;color:#0e2240}
+#hrOk{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(5,14,28,.45)}#hrOk.ac{display:flex}
+#hrOk .kt{min-width:200px;max-width:80vw;background:linear-gradient(180deg,#14325a,#0b1d36);border:2px solid #ffd25a;border-radius:20px;padding:12px 18px 14px;text-align:center;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;gap:4px;animation:hrOkG .4s cubic-bezier(.3,1.5,.5,1)}
+#hrOk img{height:min(84px,18vh)}#hrOk b{font-size:22px}#hrOk small{color:#ffd25a;font-weight:700;margin-bottom:6px}#hrOk .btn{width:100%;font-size:18px;padding:9px}
+#hrOk .hrOkK{border:0;background:none;color:#cfe0f2;font:inherit;font-size:13px;margin-top:2px}
+@keyframes hrOkG{from{transform:scale(.6);opacity:0}}
 #hrO{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:5;height:38px;padding:0 20px 0 16px;white-space:nowrap;border:0;border-radius:13px;background:linear-gradient(180deg,#3ee28a,#17a85a);color:#fff;display:flex;align-items:center;gap:10px;font-family:inherit;box-shadow:0 6px 16px rgba(23,168,90,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 #hrO i{font-style:normal;font-size:18px}#hrO span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}#hrO b{font-size:16px;font-weight:800;letter-spacing:1px}#hrO small{font-size:10px;font-weight:700;opacity:.92;letter-spacing:.5px}
 #hrG{position:absolute;right:calc(10px + env(safe-area-inset-right,0px));bottom:10px;z-index:6;height:40px;padding:0 14px;font-size:13px}
@@ -274,7 +279,7 @@ html.acil{background:var(--acrenk,#16304d)!important}
 
 <div class="ekran" id="dur"><div class="kutu"><h2>⏸ Durdu</h2><div class="yigin"><button class="btn yesil" id="devB">▶ Devam</button><button class="btn mavi" id="kalB">🎯 Ortala (telefonu düz tut)</button><button class="btn gri" id="mzB">🎵 Müzik: Açık</button><button class="btn gri" id="durCik">🚪 Menüye dön</button></div></div></div>
 
-<div class="ekran" id="son"><div id="kursu"></div><canvas id="konf"></canvas><div class="kutu"><img id="sonR" src="/img/pars_kupa.webp" alt="" style="width:130px" onerror="this.style.display='none'"><h2 id="sonT">Bitti!</h2><div id="sonA" style="margin:4px 0"></div><div id="sonY" style="font-size:34px;letter-spacing:4px"></div><div class="bb"><button class="btn gri" id="sonMenu">🏠 Menü</button><button class="btn" id="sonTekrar">🔄 Tekrar</button></div><button class="btn yesil" id="sonSonraki" style="width:100%;margin-top:10px;display:none">Sonraki bölüm ›</button></div></div>
+<div class="ekran" id="son"><div id="kursu"></div><canvas id="konf"></canvas><div class="kutu"><img id="sonR" src="/img/pars_kupa.webp" alt="" style="width:130px" onerror="this.style.display='none'"><h2 id="sonT">Bitti!</h2><div id="sonA" style="margin:4px 0"></div><div id="sonY" style="font-size:34px;letter-spacing:4px"></div><div class="bb"><button class="btn gri" id="sonMenu">🏠 Menü</button><button class="btn" id="sonTekrar">🔄 Tekrar</button></div><button class="btn yesil" id="sonSonraki" style="width:100%;margin-top:10px;display:none">Devam ›</button></div></div>
 
 <script src="/call.js"></script>
 <script src="/fs.js"></script>
@@ -969,7 +974,12 @@ function kizakResim(mk) { if (KZ_RES[mk]) return KZ_RES[mk]; if (!KZ_IMG.complet
     else if (h > 0.5 && h < 0.62 && sa > 0.3 && v > 0.2 && y < H * 0.45 && mk !== 'pars') { const o = rgb(hedef[0], Math.min(1, sa * hedef[1] * 1.1), Math.min(1, v * hedef[2])); d[p] = o[0]; d[p + 1] = o[1]; d[p + 2] = o[2]; } /* maske de maskotun renginde */
     else if (mk === 'leksa' && h > 0.03 && h < 0.13 && sa > 0.15 && sa < 0.66 && y < H * 0.8) { const g = Math.round((d[p] * 0.3 + d[p + 1] * 0.55 + d[p + 2] * 0.15) * 0.72); d[p] = g; d[p + 1] = g + 2; d[p + 2] = g + 8; } }
   x.putImageData(D, 0, 0); return (KZ_RES[mk] = c.toDataURL('image/webp', 0.9)); }
-function haritaYaz() { $('hCan').textContent = canYazi(); gucYaz(); document.querySelectorAll('#kisiS button').forEach((b) => { b.classList.toggle('sec', +b.dataset.n === KISI); b.onclick = () => { KISI = +b.dataset.n; LSs('kz_kisi', KISI); haritaYaz(); }; });
+let HR_ONAY = 0;
+/* Pars yeni durağa varınca: "Bölüm N · Oyna" onayı */
+function hrVardi() { if (!HR_ONAY) return; HR_ONAY = 0; let k = $('hrOk'); if (!k) { k = document.createElement('div'); k.id = 'hrOk'; $('harita').appendChild(k); }
+  const bi = bolumBilgi(ACIK); k.innerHTML = '<div class="kt"><img src="' + kizakResim(KOST.maskot) + '" alt=""><b>Bölüm ' + (ACIK + 1) + '</b><small>' + TEMA_AD[bi.tema] + '</small><button class="btn yesil" id="hrOkO">Oyna ▶</button><button class="hrOkK" id="hrOkK">Haritada kal</button></div>';
+  setTimeout(() => k.classList.add('ac'), 350); $('hrOkO').onclick = () => { k.classList.remove('ac'); oyna('bolum', ACIK); }; $('hrOkK').onclick = () => k.classList.remove('ac'); }
+function haritaYaz() { const ok0 = $('hrOk'); if (ok0) ok0.classList.remove('ac'); $('hCan').textContent = canYazi(); gucYaz(); document.querySelectorAll('#kisiS button').forEach((b) => { b.classList.toggle('sec', +b.dataset.n === KISI); b.onclick = () => { KISI = +b.dataset.n; LSs('kz_kisi', KISI); haritaYaz(); }; });
   if (HSAY == null) HSAY = Math.floor(ACIK / BOLUM_SAY); const enSon = Math.floor(ACIK / BOLUM_SAY); HSAY = Math.max(0, Math.min(HSAY, enSon)); $('lvA').textContent = HSAY + 1; $('lvG').disabled = HSAY === 0; $('lvI').disabled = HSAY >= enSon;
   const H = HR_LV[HSAY % HR_LV.length], Y = HR_YOL[H[2]], src = '/img/harita_' + H[0] + '.webp'; if ($('hrR').getAttribute('src') !== src) { $('hrR').src = src; $('hrZ').style.backgroundImage = 'url(' + src + ')'; document.documentElement.style.setProperty('--hrimg', 'url(' + src + ')'); } $('hrAd').textContent = H[1];
   const bas = HSAY * BOLUM_SAY, sira = Math.min(BOLUM_SAY - 1, ACIK - bas), L = $('bolL'); L.innerHTML = ''; let yz = 0;
@@ -984,8 +994,7 @@ function haritaYaz() { $('hCan').textContent = canYazi(); gucYaz(); document.que
   const P = $('hrP'); P.src = kizakResim(KOST.maskot); P.style.display = ACIK >= bas && ACIK < bas + BOLUM_SAY ? '' : 'none';
   const yer = (di, q) => { q = q || Y.d[di]; P.style.left = (q[0] / 13.44) + '%'; P.style.top = (q[1] / 7.56) + '%'; const ust = q[1] < 175; P.style.transform = ust ? 'translate(-50%,0)' : ''; P.style.marginTop = ust ? '2.6%' : ''; }; /* üst kenara yakın durakta Pars durağın altında durur */
   const gor = LSg('kz_hrgor', ACIK), onceK = Math.max(0, Math.min(sira, gor - bas));
-  if (sira >= 0) { if (onceK < sira) { let di = Y.s[onceK]; yer(0, Y.p[onceK]); clearInterval(HR_PT); HR_PT = setInterval(() => { di = Math.min(Y.s[sira], di + 2); if (di >= Y.s[sira]) { clearInterval(HR_PT); yer(0, Y.p[sira]); } else yer(di); }, 30); } else yer(0, Y.p[sira]); } /* Pars tam durağın üstünde durur, yolda pisti izler */
-  LSs('kz_hrgor', ACIK);
+  if (sira >= 0) { if (onceK < sira) { let di = Y.s[onceK]; yer(0, Y.p[onceK]); clearInterval(HR_PT); HR_PT = setTimeout(() => { HR_PT = setInterval(() => { di = Math.min(Y.s[sira], di + 2); if (di >= Y.s[sira]) { clearInterval(HR_PT); yer(0, Y.p[sira]); LSs('kz_hrgor', ACIK); hrVardi(); } else yer(di); }, 30); }, 600); } else { clearInterval(HR_PT); yer(0, Y.p[sira]); LSs('kz_hrgor', ACIK); hrVardi(); } } else { LSs('kz_hrgor', ACIK); hrVardi(); } /* Pars tam durağın üstünde durur, yolda pisti izler */
   const bi = bolumBilgi(Math.min(ACIK, bas + BOLUM_SAY - 1)); $('hrOA').textContent = 'Bölüm ' + (Math.min(ACIK, bas + BOLUM_SAY - 1) + 1) + ' · ' + TEMA_AD[bi.tema];
   $('hrO').onclick = () => oyna('bolum', Math.min(ACIK, bas + BOLUM_SAY - 1)); $('hrG').onclick = () => $('harita').classList.toggle('gac'); }
 const KOSTUM = { maskot: [['pars', '🐶', 'Pars', 0], ['tarcin', '🦊', 'Tarçın', 0], ['leksa', '🐺', 'Leksa', 0]], arac: [['simit', '🛟', 'Simit', 0], ['kizak', '🛷', 'Kızak', 300]], simit: [['pembe', '🩷', 'Pembe', 0], ['kirmizi', '❤️', 'Kırmızı', 60], ['mavi', '💙', 'Mavi', 40], ['yesil', '💚', 'Yeşil', 40], ['sari', '💛', 'Sarı', 60], ['gokkusagi', '🌈', 'Gökkuşağı', 150]], sapka: [['yok', '➖', 'Şapkasız', 0], ['kirmizi', '🧶', 'Kırmızı bere', 50], ['mavi', '🧢', 'Mavi bere', 50], ['cizgili', '🎄', 'Yeşil bere', 70], ['noel', '🎅', 'Noel şapkası', 80], ['kask', '⛑️', 'Kayak kaskı', 100], ['kovboy', '🤠', 'Kovboy', 120], ['korsan', '🏴‍☠️', 'Korsan', 120], ['viking', '⚔️', 'Viking', 150], ['tac', '👑', 'Taç', 200]], pelerin: [['kirmizi', '🟥', 'Kırmızı', 0], ['mor', '🟪', 'Mor', 40], ['turuncu', '🟧', 'Turuncu', 40], ['yesil', '🟩', 'Yeşil', 40], ['altin', '🟨', 'Altın', 120]], yonetici: [['kraltac', '👑', 'Yönetici tacı', 0], ['kovboyset', '🤠', 'Kovboy kıyafeti', 0], ['tuylu', '🪶', 'Tüylü başlık', 0], ['silindir', '🎩', 'Silindir şapka', 0], ['kral', '🦁', 'Kral pelerini', 0], ['noelbaba', '🎅', 'Noel Baba kıyafeti', 0]], gozluk: [['mavi', '🔵', 'Mavi', 0], ['pembe', '🩷', 'Pembe', 30], ['siyah', '⚫', 'Siyah', 30], ['yesil', '🟢', 'Yeşil', 30]] };
@@ -1029,7 +1038,7 @@ $('mzB').onclick = () => { MUZIK = !MUZIK; LSs('kz_muzik', MUZIK); muzikDugme();
 $('kalB').onclick = () => { yonSifirla(); yazi('Ortalandı', 700); };
 $('durCik').onclick = () => { if (S && !S.bitti && S.mod === 'bolum' && S.faz !== 'sayac') canDus(); durdu = false; menuyeDon(); }; /* yarışı yarıda bırakmak = 1 can */
 $('sonMenu').onclick = () => menuyeDon(); $('sonTekrar').onclick = () => { if (S && S.on) { onLobiDon(); return; } canGuncel(); if (CAN.n <= 0 && !sinirsizMi()) { canYok(); return; } ekran(''); basla(S.mod, S.bol); };
-$('sonSonraki').onclick = () => { canGuncel(); if (CAN.n <= 0 && !sinirsizMi()) { canYok(); return; } ekran(''); basla('bolum', S.bol + 1); };
+$('sonSonraki').onclick = () => { HSAY = null; HR_ONAY = 1; haritaYaz(); ekran('harita'); }; /* Candy Burst gibi: önce haritaya döner, Pars yeni durağa yürür, oyuncu onaylayınca oynar */
 /* yönetici hediyesi (fs.js bildirim gösterir) */
 window.AO_HEDIYE = { oyun: 'kizak', ver: (h) => { const p = []; if (h.can) { canGuncel(); CAN.n = Math.min(CAN_UST, CAN.n + h.can); LSs('kz_can', CAN); p.push('❤️ ' + h.can + ' can'); } if (h.kemik) { KEMIK += h.kemik; p.push('🦴 ' + h.kemik + ' kemik'); } if (!p.length) return ''; kemikYaz(); anaYaz(); if ($('harita').classList.contains('on')) haritaYaz(); return 'Sana ' + p.join(' ve ') + ' hediye etti!'; } };
 setTimeout(() => window.AO_HED_TARA && AO_HED_TARA(), 1500);
