@@ -54,7 +54,7 @@ module.exports = function (sUpc, sOk, SITE) {
   }
   /* yılbaşı: 00:00'da gönder; sunucu o saatte uyuyor olmasın diye 31 Aralık akşamı kendini uyanık tutar */
   const YY = { baslik: '🎉 Mutlu Yıllar!', metin: 'Hoş geldin 2027! Aile Oyunları ailesi olarak sevdiklerinizle sağlıklı, mutlu bir yıl dileriz.', url: '/?yy=1', tag: 'yy2027' };
-  let yyT = null;
+  let yyT = null, sonGonder = 0;
   function yyKontrol() {
     clearTimeout(yyT); const n = Date.now(); if (n >= BIT || !sOk()) return;
     if (n >= BAS) { sUpc(['SET', YY_BAYRAK, String(n), 'NX', 'EX', '1209600']).then((r) => { if (r && r.result === 'OK') herkese(YY).then((s) => console.log('[bildirim] yılbaşı', JSON.stringify(s))); }).catch(() => {}); return; }
@@ -71,8 +71,16 @@ module.exports = function (sUpc, sOk, SITE) {
     if (p === '/api/push/anahtar' && req.method === 'GET') { anahtar().then((k) => yaz(res, k ? 200 : 503, k ? { pub: k.pub } : { error: 'yok' })); return true; }
     if (p === '/api/push/abone' && req.method === 'POST') { govdeOku(req, (s) => { if (!gecerli(s) || !sOk()) return yaz(res, 400, { ok: false });
       sUpc(['HSET', AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now() })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false })); }); return true; }
-    if (p === '/api/push/test' && req.method === 'POST') { govdeOku(req, (b) => { const w = ADMIN(); if (!w || !esit(b.sifre || '', w)) return yaz(res, 403, { ok: false }); if (!gecerli(b.sub || {})) return yaz(res, 400, { ok: false });
-      anahtar().then((k) => k ? gonder(b.sub, YY) : 0).then((st) => yaz(res, 200, { ok: st >= 200 && st < 300, durum: st })); }); return true; }
+    const yetkili = (b) => { const w = ADMIN(); return w && esit(b.sifre || '', w); };
+    /* yönetim panelinden: bildirim metni (başlık, metin, açılacak sayfa) */
+    const mesaj = (b) => { const baslik = String(b.baslik || '').trim().slice(0, 60), metin = String(b.metin || '').trim().slice(0, 180), url = /^\/[a-z0-9\/?=&_-]*$/i.test(b.url || '') ? b.url : '/';
+      return baslik || metin ? { baslik: baslik || 'Aile Oyunları', metin, url, tag: 'ao-' + Date.now() } : null; };
+    if (p === '/api/push/test' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false, error: 'Şifre yanlış.' }); if (!gecerli(b.sub || {})) return yaz(res, 400, { ok: false, error: 'Bu cihazda bildirim izni yok.' });
+      anahtar().then((k) => k ? gonder(b.sub, mesaj(b) || YY) : 0).then((st) => yaz(res, 200, { ok: st >= 200 && st < 300, durum: st })); }); return true; }
+    if (p === '/api/push/sayi' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false }); sUpc(['HLEN', AB]).then((r) => yaz(res, 200, { ok: true, sayi: (r && Number(r.result)) || 0 })).catch(() => yaz(res, 200, { ok: true, sayi: 0 })); }); return true; }
+    if (p === '/api/push/gonder' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false, error: 'Şifre yanlış.' }); const m = mesaj(b); if (!m) return yaz(res, 400, { ok: false, error: 'Başlık ya da metin yaz.' });
+      const n = Date.now(); if (n - sonGonder < 60e3) return yaz(res, 429, { ok: false, error: 'Az önce gönderildi, 1 dakika bekle.' }); sonGonder = n;
+      herkese(m).then((s) => { console.log('[bildirim] panel', JSON.stringify(s)); yaz(res, 200, Object.assign({ ok: true }, s)); }); }); return true; }
     return false;
   };
 };

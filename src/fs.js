@@ -1266,12 +1266,16 @@ window.AO_DAVET = (function () {
 
 /* 2027 yeni yıl mesajı: 1 Ocak 00:00'da (sunucu saatiyle) açık olan herkese, sonra açanlara ilk açışta; her cihazda 1 kez (1-7 Ocak) */
 (function () { var D = document, W = window, ANAH = 'ao_yy2027', BAS = Date.parse('2027-01-01T00:00:00+03:00'), BIT = Date.parse('2027-01-08T00:00:00+03:00');
-  var test = /[?&]yytest\b/.test(location.search); function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } } var test = /[?&]yytest\b/.test(location.search) && !!L('ao_admin'); /* deneme yalnız yöneticide */
   if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
   function simdi() { return Date.now() + fark; }
   function goster() { if (D.getElementById('aoYY')) return; if (!test) { if (L(ANAH)) return; L(ANAH, '1'); }
     var st = D.createElement('style'); st.textContent = '#aoYY{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 70% at 50% 40%,rgba(58,36,120,.92),rgba(7,5,26,.96));font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;opacity:0;transition:opacity .6s;touch-action:manipulation}#aoYY.ac{opacity:1}#aoYY canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'
-      + '#aoYY .k{position:relative;text-align:center;padding:0 18px;max-width:94vw;transform:scale(.6);transition:transform .9s cubic-bezier(.2,1.4,.4,1)}#aoYY.ac .k{transform:scale(1)}'
+      + '#aoYY .k{position:relative;z-index:2;text-align:center;padding:0 18px;max-width:94vw;opacity:0;transform:scale(.6);transition:transform .9s cubic-bezier(.2,1.4,.4,1),opacity .5s}#aoYY.msg .k{opacity:1;transform:scale(1)}'
+      + '#aoYY .pr{position:absolute;left:50%;bottom:0;height:min(58vh,78vw);width:auto;z-index:1;transform:translate(-50%,105%);transition:transform .7s cubic-bezier(.2,1.25,.4,1),height .7s,left .7s;filter:drop-shadow(0 10px 24px #000b);pointer-events:none}#aoYY.ac .pr{transform:translate(-50%,0)}#aoYY.msg .pr{height:min(24vh,30vw);left:86%}'
+      + '#aoYY .pr.vur{animation:aoYYv .22s ease-out}@keyframes aoYYv{40%{transform:translate(-50%,0) scale(1.07) rotate(-2deg)}}#aoYY.sars{animation:aoYYs .2s}@keyframes aoYYs{30%{transform:translate(3px,-2px)}60%{transform:translate(-3px,2px)}}'
+      + '#aoYY .hl{position:absolute;z-index:3;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff8;pointer-events:none;animation:aoYYh .55s ease-out forwards}@keyframes aoYYh{to{transform:scale(4);opacity:0}}'
+      + '#aoYY .tk{position:absolute;z-index:3;color:#fff;font-weight:900;font-size:min(7vw,5vh,34px);text-shadow:0 2px 8px #000a;pointer-events:none;animation:aoYYt .8s ease-out forwards}@keyframes aoYYt{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-30px)}}'
       + '#aoYY .mu{font-weight:900;font-size:min(15vw,11vh,84px);line-height:1;color:#fff;text-shadow:0 0 18px #ffd76acc,0 0 42px #ff9a3c66;letter-spacing:-.01em}'
       + '#aoYY .yl{font-weight:900;font-size:min(30vw,22vh,170px);line-height:1.02;margin-top:.04em;background:linear-gradient(100deg,#b9801e 0%,#fff2c2 20%,#e8b54a 38%,#fffbe8 50%,#d9992a 62%,#fff2c2 80%,#b9801e 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(232,181,74,.55));animation:aoYYp 2.6s linear infinite}@keyframes aoYYp{to{background-position:-250% 0}}'
       + '#aoYY .al{color:#fff2c2;font-weight:700;font-size:min(4.6vw,3.2vh,20px);margin:.5em auto 0;max-width:30em;line-height:1.35;opacity:.95}'
@@ -1279,25 +1283,58 @@ window.AO_DAVET = (function () {
       + '#aoYY .pz{position:absolute;width:22px;height:22px;pointer-events:none;background:radial-gradient(circle,#fffbe8 0,#fffbe8 12%,transparent 13%),linear-gradient(0deg,transparent 46%,#fffbe8 50%,transparent 54%),linear-gradient(90deg,transparent 46%,#fffbe8 50%,transparent 54%);border-radius:50%;opacity:0;animation:aoYYz 2.2s ease-in-out infinite}@keyframes aoYYz{0%,40%,100%{opacity:0;transform:scale(.2) rotate(0)}62%{opacity:1;transform:scale(1.3) rotate(45deg)}85%{opacity:0;transform:scale(.3) rotate(90deg)}}';
     D.head.appendChild(st);
     var o = D.createElement('div'); o.id = 'aoYY'; o.setAttribute('role', 'dialog');
-    o.innerHTML = '<canvas></canvas><div class="k"><div class="mu">Mutlu Yıllar!</div><div class="yl">2027</div><div class="al">Aile Oyunları ailesi olarak sevdiklerinizle birlikte sağlıklı, mutlu ve bol kahkahalı bir yıl dileriz 🎉</div><button type="button">Teşekkürler 🎆</button></div>';
+    o.innerHTML = '<canvas></canvas><img class="pr" src="/img/pars_selam.webp" alt=""><div class="k"><div class="mu">Mutlu Yıllar!</div><div class="yl">2027</div><div class="al">Aile Oyunları ailesi olarak sevdiklerinizle birlikte sağlıklı, mutlu ve bol kahkahalı bir yıl dileriz 🎉</div><button type="button">Teşekkürler 🎆</button></div>';
     D.body.appendChild(o); var k = o.querySelector('.k'), yl = o.querySelector('.yl');
     for (var i = 0; i < 9; i++) { var p = D.createElement('i'); p.className = 'pz'; p.style.left = (8 + Math.random() * 84) + '%'; p.style.top = (20 + Math.random() * 60) + '%'; p.style.animationDelay = (-Math.random() * 2.2).toFixed(2) + 's'; p.style.animationDuration = (1.6 + Math.random() * 1.4).toFixed(2) + 's'; yl.style.position = 'relative'; yl.appendChild(p); }
     var c = o.querySelector('canvas'), x = c.getContext('2d'), w = 0, h = 0, P = [], raf = 0, son = 0, roketT = 0, t0 = performance.now();
     function boy() { var d = Math.min(1.5, W.devicePixelRatio || 1); w = W.innerWidth; h = W.innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); } boy(); W.addEventListener('resize', boy);
-    var R = ['#ffd76a', '#fff2c2', '#ff5a7a', '#5ee0ff', '#b48cff', '#7dffb0', '#ff9a3c'];
-    function patla(px, py, n) { var a1 = R[Math.random() * R.length | 0], a2 = R[Math.random() * R.length | 0]; for (var i = 0; i < n; i++) { var a = i / n * 6.283, v = (1.6 + Math.random() * 2.4) * (n > 60 ? 1.3 : 1); P.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1, c: i % 3 ? a1 : a2, s: 1.3 + Math.random() * 1.6 }); } }
-    function roket() { P.push({ x: w * (.12 + Math.random() * .76), y: h + 8, vx: (Math.random() - .5), vy: -(h * .011 + Math.random() * 2.5), t: 1, c: '#fff2c2', s: 2, rk: 1, hy: h * (.1 + Math.random() * .35) }); }
-    for (var j = 0; j < 5; j++) setTimeout(function () { patla(w * (.15 + Math.random() * .7), h * (.12 + Math.random() * .3), 80); }, 250 + j * 380);
-    function ad(t) { raf = requestAnimationFrame(ad); if (D.hidden || t - son < 33) return; son = t; x.clearRect(0, 0, w, h);
-      if (t - roketT > 500 + Math.random() * 700) { roketT = t; roket(); }
-      for (var i = P.length - 1; i >= 0; i--) { var p = P[i]; p.x += p.vx; p.y += p.vy;
-        if (p.rk) { p.vy += .06; x.globalAlpha = .9; x.fillStyle = p.c; x.fillRect(p.x - 1, p.y, 2, 7); if (p.y <= p.hy || p.vy >= 0) { P.splice(i, 1); patla(p.x, p.y, Math.random() < .35 ? 90 : 50); } continue; }
-        p.vx *= .975; p.vy = p.vy * .975 + .035; p.t -= .014; if (p.t <= 0) { P.splice(i, 1); continue; } x.globalAlpha = Math.min(1, p.t * 1.4); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.s * (.5 + p.t * .5), 0, 6.283); x.fill(); }
-      x.globalAlpha = 1; }
-    raf = requestAnimationFrame(ad); requestAnimationFrame(function () { o.classList.add('ac'); });
-    var kapandi = 0; function kapat() { if (kapandi) return; kapandi = 1; o.classList.remove('ac'); setTimeout(function () { cancelAnimationFrame(raf); W.removeEventListener('resize', boy); o.remove(); st.remove(); }, 650); }
+    /* gerçekçi havai fişek: iz bırakan kıvılcımlar, yerçekimi, hava direnci, parlama, çatırtı; türler: şakayık, söğüt (altın), halka, çatırdayan, palmiye */
+    var R = [[255, 70, 90], [255, 200, 80], [90, 200, 255], [170, 120, 255], [110, 255, 160], [255, 140, 60], [255, 255, 255], [255, 110, 200]], F = [], fl = [];
+    function rk(a, al) { return 'rgba(' + a[0] + ',' + a[1] + ',' + a[2] + ',' + al + ')'; }
+    function kiv(x0, y0, vx, vy, renk, o2) { o2 = o2 || {}; P.push({ x: x0, y: y0, px: x0, py: y0, vx: vx, vy: vy, c: renk, t: 1, om: (o2.om || (1.1 + Math.random() * .6)) * 1.25, dr: o2.dr || .975, g: o2.g || .045, s: (o2.s || (1.6 + Math.random() * 1.2)) * 1.4, tit: o2.tit, cat: o2.cat, kuyruk: o2.kuyruk }); }
+    function sesPat(buyuk) { if (!ses || ses.state !== 'running') return; try { var n = ses.currentTime + .05, len = Math.floor(ses.sampleRate * (buyuk ? 1.2 : .8)), bf = ses.createBuffer(1, len, ses.sampleRate), d = bf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+        var nz = ses.createBufferSource(); nz.buffer = bf; var lp = ses.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = buyuk ? 380 : 600; var g = ses.createGain(); g.gain.value = buyuk ? .55 : .35; nz.connect(lp); lp.connect(g); g.connect(ses.destination); nz.start(n); } catch (e) {} }
+    function sesCat() { if (!ses || ses.state !== 'running') return; try { for (var k = 0; k < 10; k++) { var n = ses.currentTime + .2 + Math.random() * .6, len = 300, bf = ses.createBuffer(1, len, ses.sampleRate), d = bf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var nz = ses.createBufferSource(); nz.buffer = bf; var hp = ses.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500; var g = ses.createGain(); g.gain.value = .12; nz.connect(hp); hp.connect(g); g.connect(ses.destination); nz.start(n); } } catch (e) {} }
+    function patla(px, py, tur) { tur = tur || ['sakayik', 'sakayik', 'sogut', 'halka', 'cat', 'palmiye'][Math.random() * 6 | 0];
+      var c1 = R[Math.random() * R.length | 0], c2 = R[Math.random() * R.length | 0], k = Math.min(w, h) / 280, i, a, v, n;
+      fl.push({ x: px, y: py, t: 1, r: 145 * k, c: c1 }); sesPat(tur !== 'cat');
+      if (tur === 'sakayik') { n = 150; for (i = 0; i < n; i++) { a = Math.random() * 6.283; v = (2.2 + Math.random() * 2.6) * k * (Math.random() < .5 ? 1 : .8); kiv(px, py, Math.cos(a) * v, Math.sin(a) * v, i % 4 ? c1 : c2, { tit: 1 }); } }
+      else if (tur === 'sogut') { n = 120; var al = [255, 190, 90]; for (i = 0; i < n; i++) { a = Math.random() * 6.283; v = (1.6 + Math.random() * 2.2) * k; kiv(px, py, Math.cos(a) * v, Math.sin(a) * v, al, { om: 2.6 + Math.random(), dr: .965, g: .028, s: 1.6, kuyruk: 1 }); } }
+      else if (tur === 'halka') { n = 70; var ey = Math.random() * 6.283; for (i = 0; i < n; i++) { a = i / n * 6.283; v = 3.6 * k; var vx = Math.cos(a) * v, vy = Math.sin(a) * v * .55; kiv(px, py, vx * Math.cos(ey) - vy * Math.sin(ey), vx * Math.sin(ey) + vy * Math.cos(ey), c1, { s: 1.8 }); } for (i = 0; i < 30; i++) { a = Math.random() * 6.283; v = Math.random() * 1.2 * k; kiv(px, py, Math.cos(a) * v, Math.sin(a) * v, c2); } }
+      else if (tur === 'cat') { n = 110; for (i = 0; i < n; i++) { a = Math.random() * 6.283; v = (1.8 + Math.random() * 2.4) * k; kiv(px, py, Math.cos(a) * v, Math.sin(a) * v, [255, 230, 170], { cat: 1, om: .8 + Math.random() * .5 }); } sesCat(); }
+      else { n = 9; for (i = 0; i < n; i++) { a = i / n * 6.283 + Math.random() * .2; v = 3.4 * k; for (var j = 0; j < 9; j++) { var vv = v * (1 - j * .07); kiv(px, py, Math.cos(a) * vv, Math.sin(a) * vv, j ? c1 : [255, 255, 230], { om: 1.9, dr: .97, g: .04, s: 2 - j * .12, kuyruk: 1 }); } } } }
+    function roket() { var x0 = w * (.12 + Math.random() * .76); F.push({ x: x0, y: h + 6, vx: (Math.random() - .5) * 1.2, vy: -(h * .0115 + Math.random() * 2.2), hy: h * (.1 + Math.random() * .32) }); }
+    var sonT = 0;
+    function ad(t) { raf = requestAnimationFrame(ad); if (D.hidden) return; var dt = Math.min(2.5, sonT ? (t - sonT) / 16.7 : 1); sonT = t;
+      x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,' + (0.17 * dt) + ')'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'lighter';
+      if (o.classList.contains('msg') && t - roketT > 450 + Math.random() * 650) { roketT = t; roket(); if (Math.random() < .3) roket(); }
+      for (var i = F.length - 1; i >= 0; i--) { var r = F[i], ox = r.x, oy = r.y; r.x += r.vx * dt; r.vy += .07 * dt; r.y += r.vy * dt;
+        x.strokeStyle = 'rgba(255,230,180,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(ox, oy); x.lineTo(r.x, r.y); x.stroke();
+        if (Math.random() < .7) kiv(r.x, r.y, (Math.random() - .5) * .8, Math.random() * .8, [255, 180, 90], { om: .35 + Math.random() * .3, s: 1, g: .03 });
+        if (r.y <= r.hy || r.vy >= -0.4) { F.splice(i, 1); patla(r.x, r.y); } }
+      for (i = P.length - 1; i >= 0; i--) { var p = P[i]; p.px = p.x; p.py = p.y; var dr = Math.pow(p.dr, dt); p.vx *= dr; p.vy = p.vy * dr + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt / (60 * p.om);
+        if (p.t <= 0) { if (p.cat) { for (var q = 0; q < 3; q++) kiv(p.x, p.y, (Math.random() - .5) * 2, (Math.random() - .5) * 2, [255, 255, 255], { om: .15, s: 1.2, g: .01 }); } P.splice(i, 1); continue; }
+        var al = Math.min(1, p.t * 1.6); if (p.tit && p.t < .45) al *= Math.random() < .5 ? .25 : 1; if (p.cat && p.t < .5) al *= Math.random() < .6 ? 0 : 1;
+        var lw = p.s * (p.kuyruk ? 1 : .5 + p.t * .7), sx = p.px - (p.kuyruk ? p.vx * 2 : 0), sy = p.py - (p.kuyruk ? p.vy * 2 : 0); x.lineCap = 'round';
+        x.strokeStyle = rk(p.c, al * .2); x.lineWidth = lw * 3; x.beginPath(); x.moveTo(sx, sy); x.lineTo(p.x, p.y); x.stroke();
+        x.strokeStyle = rk([Math.min(255, p.c[0] + 70), Math.min(255, p.c[1] + 70), Math.min(255, p.c[2] + 70)], al); x.lineWidth = lw; x.beginPath(); x.moveTo(sx, sy); x.lineTo(p.x, p.y); x.stroke(); }
+      for (i = fl.length - 1; i >= 0; i--) { var f = fl[i]; f.t -= .07 * dt; if (f.t <= 0) { fl.splice(i, 1); continue; } var gr = x.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r); gr.addColorStop(0, rk([255, 255, 240], .72 * f.t)); gr.addColorStop(.25, rk(f.c, .36 * f.t)); gr.addColorStop(1, rk(f.c, 0)); x.fillStyle = gr; x.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); }
+      x.globalCompositeOperation = 'source-over'; }
+    raf = requestAnimationFrame(ad); requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('ac'); }); });
+    /* Pars ekrana "tık tık" vurur, sonra mesaj gelir */
+    var pr = o.querySelector('.pr'), ses = null; try { ses = new (W.AudioContext || W.webkitAudioContext)(); if (ses.state === 'suspended') ses.resume(); } catch (e) {}
+    function tik() { if (ses) try { var n = ses.currentTime, len = Math.floor(ses.sampleRate * .09), bf = ses.createBuffer(1, len, ses.sampleRate), d = bf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6); var nz = ses.createBufferSource(); nz.buffer = bf; var lp = ses.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; var g = ses.createGain(); g.gain.value = .9; nz.connect(lp); lp.connect(g); g.connect(ses.destination); nz.start(n);
+        var os = ses.createOscillator(), g2 = ses.createGain(); os.frequency.setValueAtTime(190, n); os.frequency.exponentialRampToValueAtTime(90, n + .12); g2.gain.setValueAtTime(.7, n); g2.gain.exponentialRampToValueAtTime(.001, n + .16); os.connect(g2); g2.connect(ses.destination); os.start(n); os.stop(n + .18); } catch (e) {}
+      pr.classList.remove('vur'); void pr.offsetWidth; pr.classList.add('vur'); o.classList.remove('sars'); void o.offsetWidth; o.classList.add('sars');
+      var r = pr.getBoundingClientRect(), x0 = r.left + r.width * .74, y0 = r.top + r.height * .3, hl = D.createElement('i'); hl.className = 'hl'; hl.style.left = x0 + 'px'; hl.style.top = y0 + 'px'; o.appendChild(hl);
+      var tk = D.createElement('b'); tk.className = 'tk'; tk.textContent = 'tık!'; tk.style.left = (x0 + 18) + 'px'; tk.style.top = (y0 - 40) + 'px'; o.appendChild(tk); setTimeout(function () { hl.remove(); tk.remove(); }, 900); }
+    setTimeout(tik, 1000); setTimeout(tik, 1380);
+    setTimeout(function () { o.classList.add('msg'); ['sogut', 'sakayik', 'halka', 'palmiye', 'cat'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.18 + Math.random() * .64), h * (.12 + Math.random() * .28), tr); }, j * 420); }); }, 2100);
+    var kapandi = 0; function kapat() { if (kapandi) return; kapandi = 1; o.classList.remove('ac'); setTimeout(function () { cancelAnimationFrame(raf); W.removeEventListener('resize', boy); o.remove(); st.remove(); try { ses && ses.close(); } catch (e) {} }, 650); }
     o.querySelector('button').onclick = kapat; o.addEventListener('click', function (e) { if (e.target === o || e.target === c) kapat(); });
-    setTimeout(kapat, 20000); }
+    setTimeout(kapat, 22000); }
   function kur() { clearTimeout(tmr); var n = simdi(); if (test) return goster(); if (n >= BIT) return;
     if (n >= BAS) { if (D.hidden) D.addEventListener('visibilitychange', function f() { if (!D.hidden) { D.removeEventListener('visibilitychange', f); goster(); } }); else goster(); return; }
     var k = BAS - n; tmr = setTimeout(kur, k > 6e5 ? 6e5 : k + 50); }
@@ -1314,13 +1351,13 @@ window.AO_DAVET = (function () {
       return f('/api/push/anahtar', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.pub) throw 0; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.pub) }); }); }); })
     .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) }).then(function () { L('ao_bild_t', String(Date.now())); W.__aoAbone = j; }); }).catch(function () {}); }
   if (Notification.permission === 'granted') { if (Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
-  if (Notification.permission !== 'default' || Date.now() > Date.parse('2027-01-01T00:00:00+03:00')) return;
+  if (Notification.permission !== 'default') return; var YYm = Date.now() < Date.parse('2027-01-01T00:00:00+03:00');
   if (location.pathname !== '/' || Date.now() - (+L('ao_bild_s') || 0) < 12 * 3600e3 || (+L('ao_bild_n') || 0) >= 3) return;
   setTimeout(function () { if (D.hidden || !L('tb_name') || D.getElementById('aoBild') || D.getElementById('aoYY') || D.getElementById('aoPuan') || D.querySelector('#aoAyM')) return;
     L('ao_bild_s', String(Date.now())); L('ao_bild_n', String((+L('ao_bild_n') || 0) + 1));
     var st = D.createElement('style'); st.textContent = '#aoBild{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:2147483500;width:min(94vw,440px);box-sizing:border-box;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(135deg,#2a1b5e,#140d33);border:1.5px solid #e8b54a;box-shadow:0 12px 40px #000a,0 0 24px rgba(232,181,74,.3);color:#fff2c2;font:700 14px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;transition:transform .5s cubic-bezier(.2,1.2,.4,1)}#aoBild.ac{transform:translate(-50%,0)}#aoBild b{display:block;color:#fff;font-size:16.5px;font-weight:900;margin-bottom:3px}#aoBild .r{display:flex;gap:8px;margin-top:10px}#aoBild button{flex:1;border:0;border-radius:999px;padding:10px 8px;font:900 15px inherit;font-family:inherit;cursor:pointer}#aoBild .e{color:#3a2205;background:linear-gradient(180deg,#fff2c2,#e8b54a);box-shadow:inset 0 -3px 0 #b9801e}#aoBild .h{color:#fff2c2;background:rgba(255,255,255,.1)}#aoBild .i{float:left;font-size:34px;line-height:1;margin:0 10px 2px 0}';
     D.head.appendChild(st); var m = D.createElement('div'); m.id = 'aoBild'; m.setAttribute('role', 'dialog');
-    m.innerHTML = '<span class="i">🎆</span><b>Yılbaşı gecesi sana bir sürprizimiz var!</b>Tam 00:00\'da "Mutlu Yıllar 2027" bildirimi göndereceğiz. Kaçırmamak için bildirimlere izin ver; uygulama kapalı olsa da gelir.<div class="r"><button type="button" class="h">Şimdi değil</button><button type="button" class="e">🔔 İzin ver</button></div>';
+    m.innerHTML = (YYm ? '<span class="i">🎆</span><b>Yılbaşı gecesi sana bir sürprizimiz var!</b>Tam 00:00\'da "Mutlu Yıllar 2027" bildirimi göndereceğiz. Yeni oyunlar ve yenilikleri de haber vereceğiz. Kaçırmamak için bildirimlere izin ver; uygulama kapalı olsa da gelir.' : '<span class="i">🔔</span><b>Yeniliklerden haberdar ol!</b>Yeni oyunlar, yeni bölümler ve güncellemeler eklendiğinde sana haber verelim. Uygulama kapalı olsa da gelir.') + '<div class="r"><button type="button" class="h">Şimdi değil</button><button type="button" class="e">🔔 İzin ver</button></div>';
     D.body.appendChild(m); requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('ac'); }); });
     function kapat() { m.classList.remove('ac'); setTimeout(function () { m.remove(); st.remove(); }, 500); }
     m.querySelector('.h').onclick = kapat;
