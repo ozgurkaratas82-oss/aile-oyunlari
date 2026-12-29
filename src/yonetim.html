@@ -73,7 +73,7 @@ textarea{width:100%;min-height:60px}
       <input id="pushB" maxlength="60" placeholder="Başlık (ör. 🎉 Yeni oyun: Pars Kızakta!)" style="width:100%;box-sizing:border-box;margin-top:6px">
       <textarea id="pushM" maxlength="180" placeholder="Kısa metin (ör. Pars ve dostlarıyla kızak yarışı başladı, hemen dene!)"></textarea>
       <div class="row"><select id="pushU"><option value="/">Ana menü açılsın</option><option value="/kizak">Pars Kızakta</option><option value="/okey">Okey</option><option value="/tavla">Tavla</option><option value="/iskambil">Batak</option><option value="/pisti">Pişti</option><option value="/yedili">Pis Yedili</option><option value="/kizma">Kızma Birader</option><option value="/bilardo">Bilardo</option><option value="/blok">Blok Patlat</option><option value="/dama">Dama</option><option value="/mangala">Mangala</option></select>
-        <button class="btn" id="pushDene">📱 Önce kendime dene</button><button class="btn blu" id="pushGo">🔔 Herkese gönder</button></div>
+        <button class="btn" id="yyDene">🎆 Yeni yıl mesajını dene</button><button class="btn" id="pushDene">📱 Önce kendime dene</button><button class="btn blu" id="pushGo">🔔 Herkese gönder</button></div>
       <div class="meta" style="margin-top:6px">Bildirim, izin veren herkesin telefonuna site kapalıyken de düşer; dokununca seçtiğin sayfa açılır. Kendine denemek için bu telefonda sitede bildirime izin vermiş olman gerekir.</div></div>
     <div class="card" id="s-hediye"><h2>🎁 Hediye (can · kemik · jeton)</h2><div id="hedNow" class="meta"></div>
       <div class="row"><label><input type="checkbox" id="hedK" checked> 🛷 Pars Kızakta</label><label><input type="checkbox" id="hedA" checked> 🍬 Candy Burst</label></div>
@@ -273,6 +273,7 @@ function banDialog(ad,sebep){ if(!ad) return toast('İsim yok.'); var m=document
 $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
 function pushSay(){ api('/api/push/sayi').then(function(r){ if(r&&r.ok) $('pushSay').textContent='🔔 Bildirim izni veren cihaz: '+r.sayi; }); }
 function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
+$('yyDene').onclick=function(){ location.href='/?yytest'; };
 $('pushDene').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Başlık ya da metin yaz.'); if(!navigator.serviceWorker) return toast('Bu tarayıcı bildirim desteklemiyor.');
   navigator.serviceWorker.getRegistration('/').then(function(reg){ return reg&&reg.pushManager ? reg.pushManager.getSubscription() : null; }).then(function(s){ if(!s) return toast('Bu cihazda bildirim izni yok. Önce sitede “İzin ver” de.'); v.sub=s.toJSON(); return api('/api/push/test',v).then(function(r){ toast(r&&r.ok?'📱 Bildirim bu cihaza gönderildi.':((r&&r.error)||'Gönderilemedi.')); }); }).catch(function(){ toast('Gönderilemedi.'); }); };
 $('pushGo').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Başlık ya da metin yaz.'); if(!confirm('Bu bildirim izin veren HERKESE gidecek:\n\n'+v.baslik+'\n'+v.metin+'\n\nGönderilsin mi?')) return; var b=$('pushGo'); b.disabled=true;

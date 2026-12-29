@@ -107,7 +107,7 @@ function oyuncuCevap(b) {
 // ---- duyuru (bakım duyurusu dahil) ----
 function duyur(metin, dk, bakim) { metin = txt(metin, 200); if (!metin) { D.duyuru = null; log('📢 Duyuru kaldırıldı'); save(); return { ok: true }; }
   D.duyuru = { id: crypto.randomInt(1, 1e9), metin, t: Date.now(), until: Date.now() + (dk || 60) * 60e3, bakim: !!bakim }; log((bakim ? '🛠️ Bakım duyurusu: ' : '📢 Duyuru: ') + metin); save(); return { ok: true }; }
-const TEMALAR = ['sik', 'yilbasi', 'kahve', 'vitrin', 'nese', 'kardan', 'okyanus', 'gunbatimi'];
+const TEMALAR = ['sik', 'yilbasi', 'kahve', 'vitrin', 'nese', 'kardan', 'okyanus', 'gunbatimi', 'yeniyil'];
 function tema() { return TEMALAR.includes(D.tema) ? D.tema : 'sik'; }
 function temaAyarla(t) { if (!TEMALAR.includes(t)) return { error: 'Tema bulunamadı.' }; D.tema = t; save(); log('🎨 Ana menü teması herkes için değiştirildi: ' + t); return { ok: true, tema: t }; }
 function duyuru() { if (D.duyuru && D.duyuru.until < Date.now()) { D.duyuru = null; save(); } return D.duyuru; }
