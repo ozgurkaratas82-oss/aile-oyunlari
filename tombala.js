@@ -21221,7 +21221,8 @@ window.AO_DAVET = (function () {
     function akis() { bas(); setTimeout(tik, 1000); setTimeout(tik, 1380);
     setTimeout(function () { o.classList.add('msg'); ['sogut', 'sakayik', 'halka', 'palmiye', 'cat'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.18 + Math.random() * .64), h * (.12 + Math.random() * .28), tr); }, j * 420); }); }, 2100); setTimeout(kapat, 25000); }
     var kapandi = 0; function kapat() { if (kapandi) return; kapandi = 1; o.classList.remove('ac'); setTimeout(function () { cancelAnimationFrame(raf); W.removeEventListener('resize', boy); o.remove(); st.remove(); if (test && /[?&]geri=1/.test(location.search)) location.replace('/yonetim'); }, 650); }
-    o.querySelector('button').onclick = kapat; o.addEventListener('pointerdown', kilitAc, true);
+    var tsk = o.querySelector('button'); tsk.onclick = function () { if (tsk.disabled) return; tsk.disabled = true; kilitAc(); tsk.textContent = '\u{1F389} Size de mutlu y\u0131llar!'; /* te\u015Fekk\xFCr: son bir fi\u015Fek g\xF6sterisi, 2 sn sonra kapan\u0131r */
+      ['sakayik', 'sogut', 'palmiye'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.2 + j * .3), h * (.18 + Math.random() * .15), tr); }, j * 250); }); setTimeout(kapat, 2000); }; o.addEventListener('pointerdown', kilitAc, true);
     /* ses h\xE2l\xE2 kapal\u0131ysa ve deneme ise: tek dokunu\u015Fla sesli ba\u015Flat (ger\xE7ek mesajda beklemeden ba\u015Flar, ilk dokunu\u015Fta ses gelir) */
     if (test && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>\u{1F50A}</b>Sesli izlemek i\xE7in dokun'; o.appendChild(bt);
       bt.addEventListener('pointerdown', function () { kilitAc(); bt.remove(); akis(); }, { once: true }); } else akis(); }

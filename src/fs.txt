@@ -1343,7 +1343,8 @@ window.AO_DAVET = (function () {
     function akis() { bas(); setTimeout(tik, 1000); setTimeout(tik, 1380);
     setTimeout(function () { o.classList.add('msg'); ['sogut', 'sakayik', 'halka', 'palmiye', 'cat'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.18 + Math.random() * .64), h * (.12 + Math.random() * .28), tr); }, j * 420); }); }, 2100); setTimeout(kapat, 25000); }
     var kapandi = 0; function kapat() { if (kapandi) return; kapandi = 1; o.classList.remove('ac'); setTimeout(function () { cancelAnimationFrame(raf); W.removeEventListener('resize', boy); o.remove(); st.remove(); if (test && /[?&]geri=1/.test(location.search)) location.replace('/yonetim'); }, 650); }
-    o.querySelector('button').onclick = kapat; o.addEventListener('pointerdown', kilitAc, true);
+    var tsk = o.querySelector('button'); tsk.onclick = function () { if (tsk.disabled) return; tsk.disabled = true; kilitAc(); tsk.textContent = '🎉 Size de mutlu yıllar!'; /* teşekkür: son bir fişek gösterisi, 2 sn sonra kapanır */
+      ['sakayik', 'sogut', 'palmiye'].forEach(function (tr, j) { setTimeout(function () { patla(w * (.2 + j * .3), h * (.18 + Math.random() * .15), tr); }, j * 250); }); setTimeout(kapat, 2000); }; o.addEventListener('pointerdown', kilitAc, true);
     /* ses hâlâ kapalıysa ve deneme ise: tek dokunuşla sesli başlat (gerçek mesajda beklemeden başlar, ilk dokunuşta ses gelir) */
     if (test && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>🔊</b>Sesli izlemek için dokun'; o.appendChild(bt);
       bt.addEventListener('pointerdown', function () { kilitAc(); bt.remove(); akis(); }, { once: true }); } else akis(); }
