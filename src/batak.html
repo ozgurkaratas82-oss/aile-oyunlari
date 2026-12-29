@@ -326,7 +326,7 @@ function onSnap(sn){
   if(sn.mySeat<0){ post('join',{id:sn.id}); return; }
   if(sn.mode) LSs(TK(sn.mode),sn.id); // bu türün Devam Et kaydı
   if(window.AO_IZIN) AO_IZIN.show(sn.izin, function(v){ post('izin',{id:TID,v:v}); });
-  if(sn.phase==='wait'){ show('scrWait'); renderWait(sn); return; }
+  if(sn.phase==='wait'){ setupCall(sn); show('scrWait'); renderWait(sn); return; }
   if($('game').classList.contains('hidden')) show('game');
   setupCall(sn);
   layout();
@@ -448,9 +448,9 @@ setInterval(function(){ var j=document.getElementById('cvJoin'), br=document.get
 setInterval(function(){ if(ST&&!$('game').classList.contains('hidden')){ var tk=(window.CALL&&CALL.talking)?CALL.talking():[]; for(var s=0;s<4;s++){ var x=ST.seats[s]; if(!x) continue; var v=V(s); $('seat'+v).classList.toggle('talk', tk.indexOf(v===0?'me':'n:'+x.name)>=0); } } },400);
 // ---------- görüntülü / sesli görüşme (yalnızca masada başka insan varsa) ----------
 var callRoom=null;
-function setupCall(sn){ if(!window.CALL) return; var humans=sn.seats.filter(function(x){ return x&&!x.bot; }).length; if(humans<2 && !callRoom) return;
+function setupCall(sn){ if(!window.CALL) return; if(!sn||!sn.id) return; /* masaya girer girmez (tek başınayken de) görüşme hazır */
   var room='batak:'+sn.id; if(callRoom===room) return; callRoom=room;
-  CALL.setup({ room: room, name: myName()||'Oyuncu', pid: myPid(), place: function(m){ if(!ST) return null; for(var s=0;s<4;s++){ var x=ST.seats[s]; if(x&&x.ph&&m.ph&&x.ph===m.ph){ var v=V(s), r=$('seat'+v).getBoundingClientRect(), w=Math.min(110,innerWidth*.24);
+  CALL.setup({ room: room, name: myName()||'Oyuncu', pid: myPid(), place: function(m){ if(!ST) return null; if($('game').classList.contains('hidden')) return CALL.yigin(m); for(var s=0;s<4;s++){ var x=ST.seats[s]; if(x&&x.ph&&m.ph&&x.ph===m.ph){ var v=V(s), r=$('seat'+v).getBoundingClientRect(), w=Math.min(110,innerWidth*.24);
       if(v===2) return { x:r.right+w/2+8, y:r.bottom+6, w:w }; if(v===1) return { x:r.left+r.width/2, y:r.top-6, w:w }; if(v===3) return { x:r.left+r.width/2, y:r.top-6, w:w }; } } return null; } });
   CALL.setRoom(room); }
 

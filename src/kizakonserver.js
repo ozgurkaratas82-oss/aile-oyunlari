@@ -30,7 +30,7 @@ function sonuclandir(t) {
   t.sonuc = biten.filter((s) => O.includes(s)).concat(kalan); t.faz = 'bitti'; push(t);
 }
 /* konumları masadakilere dağıt (yalnız yarışta) */
-setInterval(() => { for (const t of Object.values(tables)) { if (t.faz !== 'yaris' || !t.pozKirli) continue; t.pozKirli = false; const p = []; for (const [s, v] of Object.entries(t.poz)) p.push([s[0] === 'b' ? s : +s, v.z, v.x, v.y, v.yon, v.k]); for (const c of clients) if (c.id === t.id) send(c, 'k', p); } }, 140).unref();
+setInterval(() => { for (const t of Object.values(tables)) { if (t.faz !== 'yaris' || !t.pozKirli) continue; t.pozKirli = false; const p = []; for (const [s, v] of Object.entries(t.poz)) p.push([s[0] === 'b' ? s : +s, v.z, v.x, v.y, v.yon, v.k, v.h || 0]); for (const c of clients) if (c.id === t.id) send(c, 'k', p); } }, 140).unref();
 
 function events(req, res, url) {
   const id = String(url.searchParams.get('id') || ''), pid = String(url.searchParams.get('pid') || '').slice(0, 40);
@@ -74,7 +74,7 @@ function api(act, b, res, json) {
     clearTimeout(t.sonT); t.sonT = setTimeout(() => sonuclandir(t), 5 * 60e3); /* en geç 5 dakikada biter */
     push(t); return json(res, 200, { ok: true });
   }
-  if (act === 'konum') { if (t.faz !== 'yaris' || +b.no !== t.no) return json(res, 200, { ok: false }); const n = (v) => Math.round((+v || 0) * 100) / 100; t.poz[s] = { z: n(b.z), x: n(b.x), y: n(b.y), yon: n(b.yon), k: b.k ? 1 : 0 };
+  if (act === 'konum') { if (t.faz !== 'yaris' || +b.no !== t.no) return json(res, 200, { ok: false }); const n = (v) => Math.round((+v || 0) * 100) / 100; t.poz[s] = { z: n(b.z), x: n(b.x), y: n(b.y), yon: n(b.yon), k: b.k ? 1 : 0, h: b.h ? 1 : 0 };
     if (t.sahip === pid && Array.isArray(b.bot)) b.bot.slice(0, t.botSay || 0).forEach((v, i) => { if (Array.isArray(v)) t.poz['b' + i] = { z: n(v[0]), x: n(v[1]), y: n(v[2]), yon: n(v[3]), k: v[4] ? 1 : 0 }; });
     t.pozKirli = true; t.touched = Date.now(); return json(res, 200, { ok: true }); }
   if (act === 'bitti') { /* çizgiyi geçti: bitiş sırasına girer; herkes bitirince ya da ilk bitirenden 40 sn sonra yarış sonuçlanır */

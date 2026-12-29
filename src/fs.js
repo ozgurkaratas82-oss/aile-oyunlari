@@ -929,7 +929,7 @@ window.AO_DAVET = (function () {
       var RNK = ['#db2777', '#2563eb', '#d97706', '#059669', '#7c3aed', '#dc2626', '#0891b2', '#65a30d'], renk = function (ad) { var h = 0; for (var q = 0; q < ad.length; q++) h = (h * 31 + ad.charCodeAt(q)) >>> 0; return RNK[h % RNK.length]; };
       var avt = function (x) { var hf = (x.ad || '?').trim().charAt(0).toLocaleUpperCase('tr'); return '<span class="av" style="background:' + renk(x.ad || '') + '">' + esc(hf) + '<i' + (x.durum === 'online' ? ' class="mv"' : '') + '></i></span>'; };
       var bos = L.filter(function (x) { return x.durum !== 'online'; });
-      P.querySelector('.stk').innerHTML = L.slice(0, 4).map(avt).join(''); P.querySelector('.sy').textContent = L.length ? L.length + ' çevrimiçi' : 'Çevrimiçi';
+      P.querySelector('.stk').innerHTML = L.slice(0, 4).map(avt).join(''); P.querySelector('.sy').textContent = L.length ? L.length + ' çevrimiçi' : 'Çevrimiçi'; try { window.dispatchEvent(new CustomEvent('aoOnSay', { detail: L.length })); } catch (e) {} /* görüşme düğmesinde çevrimiçi sayısı */
       if (pIlk) { pIlk = false; if (bos.length && !pAcik) { pAcik = true; P.classList.add('acik'); } }
       var eski = {}; [].slice.call(l.querySelectorAll('button.ok')).forEach(function (b) { eski[b.dataset.ad] = 1; });
       l.innerHTML = L.length ? L.map(function (x) { var on = x.durum === 'online';

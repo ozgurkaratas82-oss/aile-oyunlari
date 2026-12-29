@@ -473,7 +473,7 @@ function netUygula() { const d = NET.gelen; if (!d || hareket || darbe || (!NET.
   M3.forEach((m, i) => { const t = T[i]; m.visible = !t.cep; m.position.set(t.x, R, t.y); }); IZ.forEach(m => m.visible = false);
   Object.assign(O, d.O); NET.k = d.k; hud(); if (d.msg) bilgi(d.msg); if (d.kaz >= 0) bitir(d.kaz, d.neden); aciAyarla(); aimGuncelle(); kamHedef(false); iste(); }
 function netDurumGonder() { NET.k++; NET.benim = false; npost('durum', { id: NET.id, durum: { k: NET.k, T: T.map(t => [t.n, +t.x.toFixed(5), +t.y.toFixed(5), t.cep ? 1 : 0]), O: { sira: O.sira, grup: O.grup, elde: O.elde, bitti: O.bitti, ilkVurus: O.ilkVurus, skor: O.skor }, msg: sonBilgi, kaz: O.bitti ? O.kaz : -1, neden: O.neden || '' } }); }
-function cagriKur() { if (!window.CALL || !NET.id || !NET.seats.every(Boolean)) return; const room = 'bilardo:' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
+function cagriKur() { if (!window.CALL || !NET.id) return; /* masaya girer girmez görüşme hazır */ const room = 'bilardo:' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
   CALL.setup({ room, name: myName() || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(150, innerWidth * .3, innerHeight * .28 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 140, w }; } }); CALL.setRoom(room); }
 addEventListener('resize', kamKur); document.addEventListener('visibilitychange', () => { if (!document.hidden) { son = 0; iste(); } });
 kur(); toplarKur(); aci = 0; aciAyarla(); kamKur(); aimGuncelle(); hud(); segBoya(); $('yuk').remove(); iste();

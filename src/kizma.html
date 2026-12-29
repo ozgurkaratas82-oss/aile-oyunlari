@@ -573,7 +573,7 @@ $('lobiBas').onclick = () => { if ($('lobiBas').classList.contains('pasif')) ret
 $('lobiCik').onclick = () => { npost('ayril', { id: NET.id }).then(() => { if (NET.es) NET.es.close(); NET.on = false; NET.id = null; $('lobi').classList.remove('on'); $('bas').classList.add('on'); history.replaceState(null, '', '/kizma'); liste(); }); };
 $('sonLobi').onclick = () => { npost('lobi', { id: NET.id }); };
 /* görüntülü / sesli görüşme: masadakiler (2 kişi olunca) */
-function cagriKur() { if (!window.CALL || !NET.id || NET.seats.filter((x) => x && !x.gitti).length < 2) return; const room = 'kizma:' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
+function cagriKur() { if (!window.CALL || !NET.id) return; /* masaya girer girmez görüşme hazır */ const room = 'kizma:' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
   CALL.setup({ room, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(120, innerWidth * .26, innerHeight * .22 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 170, w }; } }); CALL.setRoom(room); }
 window.AO_DUR_NOKTA = (x, y) => { /* sadece ortadaki Karataş Family yazısına dokununca durur */
   if (secilecek) return false; /* taş seçerken dokunuş her zaman taşa gider */

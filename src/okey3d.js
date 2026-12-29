@@ -2595,9 +2595,7 @@ function onTable(msg) {
   if (sn.turnMs) { NET.turnMs = sn.turnMs; NET.warnMs = sn.warnMs; }
   if (sn.left != null) { NET.deadline = performance.now() + sn.left; NET.warned = false; }
   if ($('invBtn')) $('invBtn').classList.remove('hidden');
-  if (sn.phase === 'lobby') { NET.on = false; renderRoom(sn); return; }
-  $('startMenu').classList.add('hidden');
-  G.mode = sn.mode; G.hand = sn.hand;
+  /* görüntülü görüşme masaya girer girmez hazır olsun (bekleme salonunda da 📹 düğmesi görünür, Tavla'daki gibi) */
   if (window.CALL && NET.callRoom !== 'okey:' + sn.id) {
     NET.callRoom = 'okey:' + sn.id;
     CALL.setup({ room: NET.callRoom, name: LSg('tb_name') || 'Oyuncu', pid: myPid(), size: camSize, place: (m) => {
@@ -2619,6 +2617,9 @@ function onTable(msg) {
       return port ? { x: 12 + w / 2 + k * (w + 8), y: Math.max(150, (canvas.getBoundingClientRect().top + screenOf(slotWorld(2, 1, 7)).y) - 40), w } : { x: 12 + w / 2 + k * (w + 8), y: innerHeight - R2.h - 8, w }; } });
     CALL.setRoom(NET.callRoom);
   }
+  if (sn.phase === 'lobby') { NET.on = false; renderRoom(sn); return; }
+  $('startMenu').classList.add('hidden');
+  G.mode = sn.mode; G.hand = sn.hand;
   if (!NET.on) { NET.on = true; NET.seq = sn.seq; NET.lastSeq = sn.seq; netRebuild(sn); return; }
   if (!msg.events.length && NET.lastSeq != null && sn.seq !== NET.lastSeq && sn.phase !== 'lobby') { /* bağlantı koptu-geldi, aradaki hamleler kaçtı: masayı sunucudan baştan kur (donma olmasın) */
     NET.lastSeq = sn.seq; NET.q.length = 0; NET.busy = false; NET.dealing = false; netRebuild(sn); return; }

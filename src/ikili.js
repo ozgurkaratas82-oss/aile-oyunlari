@@ -154,7 +154,7 @@ export function cerceve(G) {
     const o = d.seats[1 - NET.ben]; if (!o) bilgi('Rakip masadan ayrıldı', 0); else if (!o.online) bilgi(o.name + ' bağlantısı koptu, bekleniyor…', 0);
     if (d.bitti && d.bitti.terk && !K.bittiG) { sonGoster({ kaz: d.bitti.kaz, neden: 'Rakip oyundan ayrıldı' }); }
     hud(); cagriKur(); }
-  function cagriKur() { if (!window.CALL || !NET.id || !NET.seats.every(Boolean)) return; const room = G.kod + ':' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
+  function cagriKur() { if (!window.CALL || !NET.id) return; /* masaya girer girmez görüşme hazır */ const room = G.kod + ':' + NET.id; if (NET.cagri === room) return; NET.cagri = room;
     CALL.setup({ room, name: myName() || 'Oyuncu', pid: myPid(), place: () => { const w = Math.min(130, innerWidth * .28, innerHeight * .25 * 4 / 3); return { x: 12 + w / 2, y: innerHeight - 150, w }; } }); CALL.setRoom(room); }
   window.AO_SIRA_BENDE = () => !K.mesgul && !K.bittiG && (K.mod === 'iki' || G.sira() === 0);
   window.AO_DURAKLAT = () => !!K.mod && K.mod !== 'online' && !K.bittiG;
