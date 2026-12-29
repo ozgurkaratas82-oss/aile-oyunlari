@@ -1,0 +1,71 @@
+diff --git a/src/fs.js b/src/fs.js
+index 683fdcd..3a13263 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -1 +1,2 @@
++window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın zamanı */
+ /* Hata kaydı: oyunda çıkan hatalar, sunucunun "masa bulunamadı" gibi ret cevapları ve bağlantı kopmaları
+@@ -1270,4 +1271,4 @@ window.AO_DAVET = (function () {
+   /* yönetim panelinden deneme: panel bu sayfanın içinde açık olduğundan mesaj burada, dokunuşla sesli açılır */
+-  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
+-  if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
++  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; dogrudan = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
++  var dogrudan = false; if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
+   /* ses kilidi: telefonlar dokunmadan ses çaldırmaz; sayfadaki ilk dokunuşta ses açılır, böylece 00:00'da mesaj doğrudan sesli gelir */
+@@ -1348,3 +1349,3 @@ window.AO_DAVET = (function () {
+     /* ses hâlâ kapalıysa ve deneme ise: tek dokunuşla sesli başlat (gerçek mesajda beklemeden başlar, ilk dokunuşta ses gelir) */
+-    if (test && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>🔊</b>Sesli izlemek için dokun'; o.appendChild(bt);
++    if (test && !dogrudan && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>🔊</b>Sesli izlemek için dokun'; o.appendChild(bt); o.style.opacity = '1';
+       bt.addEventListener('pointerdown', function () { kilitAc(); bt.remove(); akis(); }, { once: true }); } else akis(); }
+diff --git a/src/fs.txt b/src/fs.txt
+index 683fdcd..3a13263 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -1 +1,2 @@
++window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın zamanı */
+ /* Hata kaydı: oyunda çıkan hatalar, sunucunun "masa bulunamadı" gibi ret cevapları ve bağlantı kopmaları
+@@ -1270,4 +1271,4 @@ window.AO_DAVET = (function () {
+   /* yönetim panelinden deneme: panel bu sayfanın içinde açık olduğundan mesaj burada, dokunuşla sesli açılır */
+-  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
+-  if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
++  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; dogrudan = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
++  var dogrudan = false; if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
+   /* ses kilidi: telefonlar dokunmadan ses çaldırmaz; sayfadaki ilk dokunuşta ses açılır, böylece 00:00'da mesaj doğrudan sesli gelir */
+@@ -1348,3 +1349,3 @@ window.AO_DAVET = (function () {
+     /* ses hâlâ kapalıysa ve deneme ise: tek dokunuşla sesli başlat (gerçek mesajda beklemeden başlar, ilk dokunuşta ses gelir) */
+-    if (test && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>🔊</b>Sesli izlemek için dokun'; o.appendChild(bt);
++    if (test && !dogrudan && (!ses || ses.state !== 'running')) { var bt = D.createElement('div'); bt.className = 'bsl'; bt.innerHTML = '<b>🔊</b>Sesli izlemek için dokun'; o.appendChild(bt); o.style.opacity = '1';
+       bt.addEventListener('pointerdown', function () { kilitAc(); bt.remove(); akis(); }, { once: true }); } else akis(); }
+diff --git a/src/server.js b/src/server.js
+index 6a349e7..f56ed57 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -66,3 +66,4 @@ const ESKI_SITE = 'https://aile-oyunlari-vwp1.onrender.com', SITE = String(proce
+ const SITEMAP_TARIH = '2026-12-28'; /* site haritası son güncelleme: sayfalar değişince bu tarihi yenile */
+-const FSJS = require('./fs.txt').split('__AO_SITE__').join(YENI_ADRES ? SITE : '');
++const DERLEME = (() => { try { return Math.round(fs.statSync(__filename).mtimeMs); } catch (e) { return Date.now(); } })(); /* sürümün yayın zamanı (yönetim panelinde gösterilir) */
++const FSJS = require('./fs.txt').split('__AO_SITE__').join(YENI_ADRES ? SITE : '').split('__AO_DERLEME__').join(String(DERLEME));
+ const ROTJS = require('./rot.txt');
+@@ -571,3 +572,3 @@ const server = http.createServer(async (req, res) => {
+     if (req.method === 'GET' && p === '/sw.js') { res.writeHead(200, { 'Content-Type': JS, 'Cache-Control': 'no-cache', 'Service-Worker-Allowed': '/' }); return res.end(swKod()); }
+-    if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM() });
++    if (req.method === 'GET' && p === '/api/surum') return json(res, 200, { surum: SURUM(), derleme: DERLEME });
+     if (req.method === 'GET' && p === '/api/tema') { await ADM.ready; res.setHeader('Cache-Control', 'no-store'); return json(res, 200, { tema: ADM.tema() }); }
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 2d20dfa..67361c7 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -61,3 +61,3 @@ textarea{width:100%;min-height:60px}
+   <div id="panel" style="display:none">
+-    <div class="top"><h1>🛠️ Yönetici</h1><span class="sp"></span><span class="meta" id="upd"></span><button class="btn" id="ref">🔄</button><button class="btn" id="out">Çıkış</button></div>
++    <div class="top"><h1>🛠️ Yönetici</h1><span class="sp"></span><span class="meta" id="surumB" style="margin-right:8px;text-align:right;line-height:1.25"></span><span class="meta" id="upd"></span><button class="btn" id="ref">🔄</button><button class="btn" id="out">Çıkış</button></div>
+     <div class="nav" id="nav"></div>
+@@ -273,2 +273,8 @@ function banDialog(ad,sebep){ if(!ad) return toast('İsim yok.'); var m=document
+ $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
++function surumGoster(){ function tz(t){ var d=new Date(t), z=function(n){ return ('0'+n).slice(-2); }; return z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes()); }
++  fetch('/api/surum',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||!j.derleme) return; var h='📦 Sürüm: <b>'+tz(j.derleme)+'</b>';
++    var tel=null; try{ if(window.top!==window) tel=window.top.AO_DERLEME||0; }catch(e){}
++    if(tel!==null) h+='<br>📱 Bu telefon: '+(tel===j.derleme?'<b style="color:#1f8a4c">✅ güncel</b>':'<b style="color:#c8102e">⚠️ eski'+(tel?' ('+tz(tel)+')':'')+' — uygulamayı kapatıp aç</b>');
++    $('surumB').innerHTML=h; }).catch(function(){}); }
++setTimeout(surumGoster,500); setInterval(surumGoster,60000);
+ var pushAcik=false; try{ pushAcik=sessionStorage.getItem('yon_pushls')==='1'; }catch(x){}
