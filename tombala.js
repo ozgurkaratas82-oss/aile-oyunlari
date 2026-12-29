@@ -19254,6 +19254,9 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
 .nav{display:block;overflow:visible;padding:0;background:transparent;border:0;position:sticky;top:53px;z-index:5}
 .nav.acik{position:static}
 .menuG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+.sekB{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px}.sekB::-webkit-scrollbar{display:none}
+.sekB a{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:#fff;border:1px solid var(--cizgi);color:var(--yazi);font-weight:600;font-size:14.5px;text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sekB a.on{background:#1f2937;border-color:#1f2937;color:#fff}
 @media(min-width:620px){.menuG{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .menuG .mk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:104px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--cizgi);box-shadow:0 1px 3px rgba(0,0,0,.04);text-decoration:none;color:var(--yazi);position:relative}
 .menuG .mk i{font-style:normal;font-size:26px;line-height:1;margin-bottom:8px}
@@ -19369,23 +19372,38 @@ function render(r){
   var HD0=r.hediyeler||[], D0=r.duyuru, hy=hataYeni(r);
   /* ana ekran: men\xFC kutular\u0131; dikkat isteyen kutu renkli */
   var SEK=[
-    ['bil','\u{1F4E9}','Mesajlar',yeni?yeni+' yeni mesaj':(M.length?M.length+' mesaj':'Mesaj yok'),yeni?'kirmizi':'',['s-mesaj','s-oy']],
+    ['bil','\u{1F4E9}','Mesajlar',yeni?yeni+' yeni mesaj':(M.length?M.length+' mesaj':'Mesaj yok'),yeni?'kirmizi':'',['s-mesaj'],null,'Mesajlar'],
+    ['bilOy','\u2B50','Puanlar ve yorumlar','','',['s-oy'],'bil','\u2B50 Puanlar ve yorumlar'],
     ['hata','\u{1F41E}','Hatalar',hy?hy+' yeni hata':'Hata yok',hy?'kirmizi':'',['s-hata']],
-    ['ana','\u{1F465}','Oyuncular ve masalar',ON.length?ON.length+' \xE7evrimi\xE7i \xB7 '+T.filter(aktifM).length+' masa':'\u015Eu an kimse yok',ON.length?'yesil':'',['s-cevrim','s-masa','s-tombala']],
+    ['ana','\u{1F465}','Oyuncular ve masalar',ON.length?ON.length+' \xE7evrimi\xE7i \xB7 '+T.filter(aktifM).length+' masa':'\u015Eu an kimse yok',ON.length?'yesil':'',['s-cevrim'],null,'\xC7evrimi\xE7i'],
+    ['anaM','\u{1F3B2}','A\xE7\u0131k masalar','','',['s-masa','s-tombala'],'ana','\u{1F3B2} Masalar'],
     ['duy','\u{1F4E2}','Duyuru',D0?(D0.bakim?'Bak\u0131m yay\u0131nda':'Duyuru yay\u0131nda'):'Duyuru yok',D0?'mavi':'',['s-duyuru']],
-    ['bld','\u{1F514}','Bildirim',(window.__pushN!=null?window.__pushN+' cihaz izinli':'Telefona bildirim'),'',['s-push']],
+    ['bld','\u{1F514}','Bildirim',(window.__pushN!=null?window.__pushN+' cihaz izinli':'Telefona bildirim'),'',['s-push'],null,'Bildirim g\xF6nder'],
     ['hed','\u{1F381}','Hediye',HD0.length?HD0.length+' hediye da\u011F\u0131t\u0131mda':'Hediye yok',HD0.length?'turuncu':'',['s-hediye']],
     ['gun','\u{1F4C5}','G\xFCnl\xFCk','Kim ne zaman girdi','',['s-gunluk']],
-    ['dig','\u2699\uFE0F','Di\u011Fer','Engel \xB7 Puan \xB7 \u0130simler \xB7 Ge\xE7mi\u015F','',['s-engel','s-puan','s-isim','s-gecmis','s-stat']],
-    ['bldL','\u{1F465}','\u0130zin verenler','','',['s-pushL'],'bld']];
+    ['dig','\u2699\uFE0F','Di\u011Fer','Engel \xB7 Puan \xB7 \u0130simler \xB7 Ge\xE7mi\u015F','',[]],
+    ['dEng','\u26D4','Engellenenler','Engellenen oyuncular','',['s-engel'],'dig','\u26D4 Engel'],
+    ['dPuan','\u{1F3C6}','Puan d\xFCzeltme','Oyuncunun puan\u0131n\u0131 d\xFCzelt','',['s-puan'],'dig','\u{1F3C6} Puan'],
+    ['dIsim','\u{1F3F7}\uFE0F','Kay\u0131tl\u0131 isimler','Ayr\u0131lm\u0131\u015F isimler ve kodlar','',['s-isim'],'dig','\u{1F3F7}\uFE0F \u0130simler'],
+    ['dGec','\u{1F4DC}','\u0130\u015Flem ge\xE7mi\u015Fi','Panelde yap\u0131lanlar','',['s-gecmis'],'dig','\u{1F4DC} Ge\xE7mi\u015F'],
+    ['dStat','\u{1F4CA}','A\xE7\u0131lan masalar','Oyunlara g\xF6re masa say\u0131s\u0131','',['s-stat'],'dig','\u{1F4CA} Masalar'],
+    ['bldL','\u{1F465}','\u0130zin verenler','','',['s-pushL'],'bld','\u{1F465} \u0130zin verenler']];
   var akt=(function(){ try{ return sessionStorage.getItem('yon_sek')||'menu'; }catch(e){ return 'menu'; } })(); if(akt!=='menu'&&!SEK.some(function(x){ return x[0]===akt; })) akt='menu';
   function navCiz(k){ akt=k; try{ sessionStorage.setItem('yon_sek',k); }catch(e){}
     if(k==='menu') $('nav').innerHTML='<div class="menuG">'+SEK.filter(function(x){ return !x[6]; }).map(function(x){ return '<a href="#" data-s="'+x[0]+'" class="mk '+x[4]+'"><i>'+x[1]+'</i><b>'+x[2]+'</b><small>'+esc(x[3])+'</small></a>'; }).join('')+'</div>';
-    else { var x=SEK.filter(function(y){ return y[0]===k; })[0], ust=x[6]?SEK.filter(function(y){ return y[0]===x[6]; })[0]:null; $('nav').innerHTML='<div class="geriB"><a href="#" data-s="'+(ust?ust[0]:'menu')+'" class="geri">\u2039 '+(ust?ust[2]:'Men\xFC')+'</a><b>'+x[1]+' '+x[2]+'</b></div>'; }
+    else { var x=SEK.filter(function(y){ return y[0]===k; })[0], ana=x[6]?SEK.filter(function(y){ return y[0]===x[6]; })[0]:x;
+      var cocuk=SEK.filter(function(y){ return y[6]===ana[0]; });
+      if(x===ana&&!x[5].length&&cocuk.length){ /* kendi i\xE7eri\u011Fi olmayan b\xF6l\xFCm (Di\u011Fer): son a\xE7\u0131lan ya da ilk sekmeye ge\xE7 */ var son=null; try{ son=sessionStorage.getItem('yon_alt_'+ana[0]); }catch(e){} var hedef=cocuk.filter(function(y){ return y[0]===son; })[0]||cocuk[0]; return navCiz(hedef[0]); }
+      if(x!==ana){ try{ sessionStorage.setItem('yon_alt_'+ana[0],k); }catch(e){} }
+      /* alt b\xF6l\xFCmleri olan men\xFC: \xFCstte sayfa sekmeleri, se\xE7ili olan koyu */
+      var sekler=(ana[5].length?[[ana[0],ana[1]+' '+(ana[7]||ana[2])]]:[]).concat(cocuk.map(function(y){ return [y[0],y[7]||(y[1]+' '+y[2])]; }));
+      $('nav').innerHTML='<div class="geriB"><a href="#" data-s="menu" class="geri">\u2039 Men\xFC</a><b>'+ana[1]+' '+ana[2]+'</b></div>'+(sekler.length>1?'<div class="sekB">'+sekler.map(function(y){ return '<a href="#" data-s="'+y[0]+'"'+(y[0]===k?' class="on"':'')+'>'+y[1]+'</a>'; }).join('')+'</div>':'');
+      var on=$('nav').querySelector('.sekB a.on'); if(on&&on.scrollIntoView) try{ on.scrollIntoView({inline:'center',block:'nearest'}); }catch(e){} }
+    if(k==='dGec'&&$('logIc')&&$('logIc').style.display==='none'&&$('logH')) $('logH').click(); /* kendi sayfas\u0131nda ge\xE7mi\u015F hemen a\xE7\u0131k gelsin */
     $('nav').classList.toggle('acik',k==='menu');
     SEK.forEach(function(x){ x[5].forEach(function(id){ var c=$(id); if(c) c.style.display=x[0]===k?'':'none'; }); });
     /* Tombala kart\u0131 yaln\u0131z Tombala'da oyuncu varken g\xF6r\xFCn\xFCr (yeni oyun, izle, \xE7\u0131kar i\xE7in) */
-    if(k==='ana'&&!((r.tombala||{}).liste||[]).length&&$('s-tombala')) $('s-tombala').style.display='none'; }
+    if(k==='anaM'&&!((r.tombala||{}).liste||[]).length&&$('s-tombala')) $('s-tombala').style.display='none'; }
   navCiz(akt);
   if(!window.__kayG){ window.__kayG=1; var kx=0, ky=0, kt=0, kaydir=false;
     document.addEventListener('touchstart',function(e){ var t=e.touches[0]; kaydir=!!(t&&!(e.target.closest&&e.target.closest('input,textarea,select,table,.board'))); if(!kaydir) return; kx=t.clientX; ky=t.clientY; kt=Date.now(); },{passive:true});
