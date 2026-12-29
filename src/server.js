@@ -152,6 +152,7 @@ if (S.adminPid === undefined) S.adminPid = null;
 const SYK = 'aile-durum-yedek', LK = 'aile-lider', sUP = process.env.UPSTASH_REDIS_REST_URL, sUT = process.env.UPSTASH_REDIS_REST_TOKEN, sCl = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
 const sUpc = (cmd) => fetch(sCl(sUP), { method: 'POST', headers: { Authorization: 'Bearer ' + sCl(sUT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json());
 const sOk = () => sUP && sUT && typeof fetch === 'function';
+const PUSH = require('./push.js')(sUpc, sOk, SITE); /* web bildirimi */
 global.AO_DEVIR = global.AO_DEVIR || { oldu: false, sonYazim: false };
 function sYaz() { if (!sOk() || (global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim)) return Promise.resolve(); let j; try { j = JSON.stringify({ t: Date.now(), S }); } catch (e) { return Promise.resolve(); } return sUpc(['SET', SYK, j, 'EX', '7200']).catch(() => {}); }
 let sYT = null; function sYazSonra() { clearTimeout(sYT); sYT = setTimeout(sYaz, 3000); }
@@ -555,6 +556,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/call/events') return CALL.events(req, res, url);
     if (req.method === 'GET' && p === '/call/watch') return CALL.watch(req, res, url);
     if (req.method === 'GET' && p === '/tcard3d.js') return sendC(req, res, JS, TCARD3D);
+    if (p.startsWith('/api/push/') && PUSH(req, res, p)) return;
     if (req.method === 'GET' && p === '/fs.js') return sendC(req, res, JS, FSJS);
     if (req.method === 'GET' && p === '/rot.js') return sendC(req, res, JS, ROTJS);
     if (req.method === 'GET' && p === '/three.js') return sendC(req, res, JS, THREEJS);

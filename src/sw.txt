@@ -50,6 +50,11 @@ var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><me
   '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a1640;color:#fff;font:600 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:20px;box-sizing:border-box">' +
   '<div><div style="font-size:54px">📴</div><h2 style="margin:8px 0">İnternet yok</h2><p style="opacity:.85;line-height:1.45">Bu bölüm için internet gerekli.<br>Tavla, Okey ve Batak\'ı bilgisayara karşı internetsiz oynayabilirsin.</p>' +
   '<a href="/" style="display:inline-block;margin-top:10px;background:#f2c14e;color:#3a2410;text-decoration:none;border-radius:14px;padding:12px 22px;font-weight:900">🏠 Ana Menü</a></div></body></html>';
+/* web bildirimi: site kapalıyken de gelir; dokununca site açılır */
+self.addEventListener('push', function (e) { var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunları', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, data: { url: d.url || '/' } })); });
+self.addEventListener('notificationclick', function (e) { e.notification.close(); var u = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) { for (var i = 0; i < l.length; i++) { if ('focus' in l[i]) return l[i].focus(); } return self.clients.openWindow(u); })); });
 self.addEventListener('fetch', function (e) {
   var q = e.request; if (q.method !== 'GET') return;
   var u = new URL(q.url); if (u.origin !== location.origin) return;

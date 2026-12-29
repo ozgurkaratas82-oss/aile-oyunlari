@@ -20755,7 +20755,7 @@ window.AO_DAVET = (function () {
   if (window.__AO_TEMA_FS) return; window.__AO_TEMA_FS = 1;
   var p = location.pathname; if (p === '/' || p === '/home' || p === '/home.html' || /yonetim|preview/.test(p) || window !== window.top) return;
   var BG = { yilbasi: 'radial-gradient(80% 50% at 50% 0%,#1f3d7a,#0b1636 60%,#050a1c)', kahve: 'radial-gradient(70% 55% at 50% 40%,#1f7a4a,#0f4a2c 60%,#082616)', vitrin: 'linear-gradient(180deg,#1a1033,#2b1450 45%,#12091f)',
-    nese: 'linear-gradient(160deg,#4f8ff7,#a55eea 50%,#ff9f43)', kardan: 'radial-gradient(90% 60% at 50% 0%,#2f5bff,#1534c4 45%,#0a1a8a 80%,#071266)', okyanus: 'linear-gradient(180deg,#0a4d68,#088395 55%,#05bfdb)', gunbatimi: 'linear-gradient(180deg,#2d1b4e,#8e3b62 45%,#f08a4b 85%,#ffc36b)' };
+    nese: 'linear-gradient(160deg,#4f8ff7,#a55eea 50%,#ff9f43)', kardan: 'radial-gradient(90% 60% at 50% 0%,#2f5bff,#1534c4 45%,#0a1a8a 80%,#071266)', okyanus: 'linear-gradient(180deg,#0a4d68,#088395 55%,#05bfdb)', gunbatimi: 'linear-gradient(180deg,#2d1b4e,#8e3b62 45%,#f08a4b 85%,#ffc36b)', yeniyil: 'radial-gradient(90% 55% at 50% 0%,#4a3488,#1a1142 50%,#07051a 85%)' };
   var t = 'sik'; try { t = localStorage.getItem('ao_tema') || 'sik'; } catch (e) {}
   var azHareket = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var st = document.createElement('style'), bg = document.createElement('div'); bg.id = 'aoTemaBg';
@@ -21066,6 +21066,69 @@ window.AO_DAVET = (function () {
   if (location.pathname !== '/' || L('ao_puanladi') || G.length < 3 || (+L('ao_puan_say') || 0) >= 3 || Date.now() - (+L('ao_puan_t') || 0) < 5 * 864e5) return;
   setTimeout(function () { if (D.hidden || !L('tb_name') || D.getElementById('aoPuan') || D.querySelector('#aoAyM') || [].some.call(D.body.children, function (c) { return /2147483000/.test(c.style.zIndex); })) return;
     L('ao_puan_t', String(Date.now())); L('ao_puan_say', String((+L('ao_puan_say') || 0) + 1)); ac(true); }, 3000); })();
+
+/* 2027 yeni y\u0131l mesaj\u0131: 1 Ocak 00:00'da (sunucu saatiyle) a\xE7\u0131k olan herkese, sonra a\xE7anlara ilk a\xE7\u0131\u015Fta; her cihazda 1 kez (1-7 Ocak) */
+(function () { var D = document, W = window, ANAH = 'ao_yy2027', BAS = Date.parse('2027-01-01T00:00:00+03:00'), BIT = Date.parse('2027-01-08T00:00:00+03:00');
+  var test = /[?&]yytest\\b/.test(location.search); function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
+  function simdi() { return Date.now() + fark; }
+  function goster() { if (D.getElementById('aoYY')) return; if (!test) { if (L(ANAH)) return; L(ANAH, '1'); }
+    var st = D.createElement('style'); st.textContent = '#aoYY{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 70% at 50% 40%,rgba(58,36,120,.92),rgba(7,5,26,.96));font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;opacity:0;transition:opacity .6s;touch-action:manipulation}#aoYY.ac{opacity:1}#aoYY canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}'
+      + '#aoYY .k{position:relative;text-align:center;padding:0 18px;max-width:94vw;transform:scale(.6);transition:transform .9s cubic-bezier(.2,1.4,.4,1)}#aoYY.ac .k{transform:scale(1)}'
+      + '#aoYY .mu{font-weight:900;font-size:min(15vw,11vh,84px);line-height:1;color:#fff;text-shadow:0 0 18px #ffd76acc,0 0 42px #ff9a3c66;letter-spacing:-.01em}'
+      + '#aoYY .yl{font-weight:900;font-size:min(30vw,22vh,170px);line-height:1.02;margin-top:.04em;background:linear-gradient(100deg,#b9801e 0%,#fff2c2 20%,#e8b54a 38%,#fffbe8 50%,#d9992a 62%,#fff2c2 80%,#b9801e 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(232,181,74,.55));animation:aoYYp 2.6s linear infinite}@keyframes aoYYp{to{background-position:-250% 0}}'
+      + '#aoYY .al{color:#fff2c2;font-weight:700;font-size:min(4.6vw,3.2vh,20px);margin:.5em auto 0;max-width:30em;line-height:1.35;opacity:.95}'
+      + '#aoYY button{margin-top:min(5vw,3.4vh,26px);border:0;border-radius:999px;padding:.7em 1.8em;font:900 min(4.8vw,3.4vh,20px) inherit;font-family:inherit;color:#3a2205;background:linear-gradient(180deg,#fff2c2,#e8b54a);box-shadow:0 6px 20px rgba(232,181,74,.45),inset 0 -3px 0 #b9801e;cursor:pointer}'
+      + '#aoYY .pz{position:absolute;width:22px;height:22px;pointer-events:none;background:radial-gradient(circle,#fffbe8 0,#fffbe8 12%,transparent 13%),linear-gradient(0deg,transparent 46%,#fffbe8 50%,transparent 54%),linear-gradient(90deg,transparent 46%,#fffbe8 50%,transparent 54%);border-radius:50%;opacity:0;animation:aoYYz 2.2s ease-in-out infinite}@keyframes aoYYz{0%,40%,100%{opacity:0;transform:scale(.2) rotate(0)}62%{opacity:1;transform:scale(1.3) rotate(45deg)}85%{opacity:0;transform:scale(.3) rotate(90deg)}}';
+    D.head.appendChild(st);
+    var o = D.createElement('div'); o.id = 'aoYY'; o.setAttribute('role', 'dialog');
+    o.innerHTML = '<canvas></canvas><div class="k"><div class="mu">Mutlu Y\u0131llar!</div><div class="yl">2027</div><div class="al">Aile Oyunlar\u0131 ailesi olarak sevdiklerinizle birlikte sa\u011Fl\u0131kl\u0131, mutlu ve bol kahkahal\u0131 bir y\u0131l dileriz \u{1F389}</div><button type="button">Te\u015Fekk\xFCrler \u{1F386}</button></div>';
+    D.body.appendChild(o); var k = o.querySelector('.k'), yl = o.querySelector('.yl');
+    for (var i = 0; i < 9; i++) { var p = D.createElement('i'); p.className = 'pz'; p.style.left = (8 + Math.random() * 84) + '%'; p.style.top = (20 + Math.random() * 60) + '%'; p.style.animationDelay = (-Math.random() * 2.2).toFixed(2) + 's'; p.style.animationDuration = (1.6 + Math.random() * 1.4).toFixed(2) + 's'; yl.style.position = 'relative'; yl.appendChild(p); }
+    var c = o.querySelector('canvas'), x = c.getContext('2d'), w = 0, h = 0, P = [], raf = 0, son = 0, roketT = 0, t0 = performance.now();
+    function boy() { var d = Math.min(1.5, W.devicePixelRatio || 1); w = W.innerWidth; h = W.innerHeight; c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); } boy(); W.addEventListener('resize', boy);
+    var R = ['#ffd76a', '#fff2c2', '#ff5a7a', '#5ee0ff', '#b48cff', '#7dffb0', '#ff9a3c'];
+    function patla(px, py, n) { var a1 = R[Math.random() * R.length | 0], a2 = R[Math.random() * R.length | 0]; for (var i = 0; i < n; i++) { var a = i / n * 6.283, v = (1.6 + Math.random() * 2.4) * (n > 60 ? 1.3 : 1); P.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1, c: i % 3 ? a1 : a2, s: 1.3 + Math.random() * 1.6 }); } }
+    function roket() { P.push({ x: w * (.12 + Math.random() * .76), y: h + 8, vx: (Math.random() - .5), vy: -(h * .011 + Math.random() * 2.5), t: 1, c: '#fff2c2', s: 2, rk: 1, hy: h * (.1 + Math.random() * .35) }); }
+    for (var j = 0; j < 5; j++) setTimeout(function () { patla(w * (.15 + Math.random() * .7), h * (.12 + Math.random() * .3), 80); }, 250 + j * 380);
+    function ad(t) { raf = requestAnimationFrame(ad); if (D.hidden || t - son < 33) return; son = t; x.clearRect(0, 0, w, h);
+      if (t - roketT > 500 + Math.random() * 700) { roketT = t; roket(); }
+      for (var i = P.length - 1; i >= 0; i--) { var p = P[i]; p.x += p.vx; p.y += p.vy;
+        if (p.rk) { p.vy += .06; x.globalAlpha = .9; x.fillStyle = p.c; x.fillRect(p.x - 1, p.y, 2, 7); if (p.y <= p.hy || p.vy >= 0) { P.splice(i, 1); patla(p.x, p.y, Math.random() < .35 ? 90 : 50); } continue; }
+        p.vx *= .975; p.vy = p.vy * .975 + .035; p.t -= .014; if (p.t <= 0) { P.splice(i, 1); continue; } x.globalAlpha = Math.min(1, p.t * 1.4); x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.s * (.5 + p.t * .5), 0, 6.283); x.fill(); }
+      x.globalAlpha = 1; }
+    raf = requestAnimationFrame(ad); requestAnimationFrame(function () { o.classList.add('ac'); });
+    var kapandi = 0; function kapat() { if (kapandi) return; kapandi = 1; o.classList.remove('ac'); setTimeout(function () { cancelAnimationFrame(raf); W.removeEventListener('resize', boy); o.remove(); st.remove(); }, 650); }
+    o.querySelector('button').onclick = kapat; o.addEventListener('click', function (e) { if (e.target === o || e.target === c) kapat(); });
+    setTimeout(kapat, 20000); }
+  function kur() { clearTimeout(tmr); var n = simdi(); if (test) return goster(); if (n >= BIT) return;
+    if (n >= BAS) { if (D.hidden) D.addEventListener('visibilitychange', function f() { if (!D.hidden) { D.removeEventListener('visibilitychange', f); goster(); } }); else goster(); return; }
+    var k = BAS - n; tmr = setTimeout(kur, k > 6e5 ? 6e5 : k + 50); }
+  function saat() { var t1 = Date.now(); (W.__aoFetch || fetch)('/favicon.ico', { method: 'HEAD', cache: 'no-store' }).then(function (r) { var d = Date.parse(r.headers.get('date') || ''); if (d) fark = d + 500 - (t1 + Date.now()) / 2; }).catch(function () {}).then(kur); }
+  if (test) { (D.readyState === 'loading' ? D.addEventListener('DOMContentLoaded', kur) : kur()); return; }
+  if (Date.now() < BIT + 864e5 && Date.now() > BAS - 30 * 864e5) saat();
+  D.addEventListener('visibilitychange', function () { if (!D.hidden && !L(ANAH)) saat(); }); })();
+
+/* web bildirimi izni: y\u0131lba\u015F\u0131 gecesi 00:00 bildirimi i\xE7in (izin verenlere site kapal\u0131yken de gelir) */
+(function () { var D = document, W = window, N = navigator; function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  if (!('serviceWorker' in N) || !('PushManager' in W) || !W.Notification || !W.isSecureContext) return;
+  function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var r = atob(s + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; }
+  function abone() { var f = W.__aoFetch || fetch; return N.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription().then(function (s) { if (s) return s;
+      return f('/api/push/anahtar', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.pub) throw 0; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.pub) }); }); }); })
+    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) }).then(function () { L('ao_bild_t', String(Date.now())); W.__aoAbone = j; }); }).catch(function () {}); }
+  if (Notification.permission === 'granted') { if (Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
+  if (Notification.permission !== 'default' || Date.now() > Date.parse('2027-01-01T00:00:00+03:00')) return;
+  if (location.pathname !== '/' || Date.now() - (+L('ao_bild_s') || 0) < 12 * 3600e3 || (+L('ao_bild_n') || 0) >= 3) return;
+  setTimeout(function () { if (D.hidden || !L('tb_name') || D.getElementById('aoBild') || D.getElementById('aoYY') || D.getElementById('aoPuan') || D.querySelector('#aoAyM')) return;
+    L('ao_bild_s', String(Date.now())); L('ao_bild_n', String((+L('ao_bild_n') || 0) + 1));
+    var st = D.createElement('style'); st.textContent = '#aoBild{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:2147483500;width:min(94vw,440px);box-sizing:border-box;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(135deg,#2a1b5e,#140d33);border:1.5px solid #e8b54a;box-shadow:0 12px 40px #000a,0 0 24px rgba(232,181,74,.3);color:#fff2c2;font:700 14px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;transition:transform .5s cubic-bezier(.2,1.2,.4,1)}#aoBild.ac{transform:translate(-50%,0)}#aoBild b{display:block;color:#fff;font-size:16.5px;font-weight:900;margin-bottom:3px}#aoBild .r{display:flex;gap:8px;margin-top:10px}#aoBild button{flex:1;border:0;border-radius:999px;padding:10px 8px;font:900 15px inherit;font-family:inherit;cursor:pointer}#aoBild .e{color:#3a2205;background:linear-gradient(180deg,#fff2c2,#e8b54a);box-shadow:inset 0 -3px 0 #b9801e}#aoBild .h{color:#fff2c2;background:rgba(255,255,255,.1)}#aoBild .i{float:left;font-size:34px;line-height:1;margin:0 10px 2px 0}';
+    D.head.appendChild(st); var m = D.createElement('div'); m.id = 'aoBild'; m.setAttribute('role', 'dialog');
+    m.innerHTML = '<span class="i">\u{1F386}</span><b>Y\u0131lba\u015F\u0131 gecesi sana bir s\xFCrprizimiz var!</b>Tam 00:00\\'da "Mutlu Y\u0131llar 2027" bildirimi g\xF6nderece\u011Fiz. Ka\xE7\u0131rmamak i\xE7in bildirimlere izin ver; uygulama kapal\u0131 olsa da gelir.<div class="r"><button type="button" class="h">\u015Eimdi de\u011Fil</button><button type="button" class="e">\u{1F514} \u0130zin ver</button></div>';
+    D.body.appendChild(m); requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add('ac'); }); });
+    function kapat() { m.classList.remove('ac'); setTimeout(function () { m.remove(); st.remove(); }, 500); }
+    m.querySelector('.h').onclick = kapat;
+    m.querySelector('.e').onclick = function () { kapat(); var p = Notification.requestPermission(function (x) { if (x === 'granted') abone(); }); if (p && p.then) p.then(function (x) { if (x === 'granted') abone(); }); };
+  }, 6000); })();
 `;
   }
 });
@@ -21189,6 +21252,11 @@ var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><me
   '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0a1640;color:#fff;font:600 17px -apple-system,Segoe UI,Roboto,Arial,sans-serif;text-align:center;padding:20px;box-sizing:border-box">' +
   '<div><div style="font-size:54px">\u{1F4F4}</div><h2 style="margin:8px 0">\u0130nternet yok</h2><p style="opacity:.85;line-height:1.45">Bu b\xF6l\xFCm i\xE7in internet gerekli.<br>Tavla, Okey ve Batak\\'\u0131 bilgisayara kar\u015F\u0131 internetsiz oynayabilirsin.</p>' +
   '<a href="/" style="display:inline-block;margin-top:10px;background:#f2c14e;color:#3a2410;text-decoration:none;border-radius:14px;padding:12px 22px;font-weight:900">\u{1F3E0} Ana Men\xFC</a></div></body></html>';
+/* web bildirimi: site kapal\u0131yken de gelir; dokununca site a\xE7\u0131l\u0131r */
+self.addEventListener('push', function (e) { var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunlar\u0131', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, data: { url: d.url || '/' } })); });
+self.addEventListener('notificationclick', function (e) { e.notification.close(); var u = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) { for (var i = 0; i < l.length; i++) { if ('focus' in l[i]) return l[i].focus(); } return self.clients.openWindow(u); })); });
 self.addEventListener('fetch', function (e) {
   var q = e.request; if (q.method !== 'GET') return;
   var u = new URL(q.url); if (u.origin !== location.origin) return;
@@ -21219,6 +21287,162 @@ self.addEventListener('fetch', function (e) {
 var require_caylar = __commonJS({
   "src/caylar.txt"(exports2, module2) {
     module2.exports = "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";
+  }
+});
+
+// src/push.js
+var require_push = __commonJS({
+  "src/push.js"(exports2, module2) {
+    var crypto2 = require("crypto");
+    module2.exports = function(sUpc2, sOk2, SITE2) {
+      const VK = "push-vapid", AB = "push-abone", YY_BAYRAK = "push-yy2027";
+      const BAS = Date.parse("2027-01-01T00:00:00+03:00"), BIT = Date.parse("2027-01-03T00:00:00+03:00");
+      const HOST = /^(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]*\.push\.apple\.com|[a-z0-9.-]*\.notify\.windows\.com)$/;
+      let K = null, kP = null;
+      const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+      function anahtar() {
+        if (K) return Promise.resolve(K);
+        if (!sOk2()) return Promise.resolve(null);
+        if (kP) return kP;
+        kP = sUpc2(["GET", VK]).then((r) => {
+          if (r && r.result) {
+            K = JSON.parse(r.result);
+            return K;
+          }
+          const { publicKey, privateKey } = crypto2.generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+          const jp = publicKey.export({ format: "jwk" });
+          const yeni = { pub: Buffer.concat([Buffer.from([4]), Buffer.from(jp.x, "base64url"), Buffer.from(jp.y, "base64url")]).toString("base64url"), jwk: privateKey.export({ format: "jwk" }) };
+          return sUpc2(["SET", VK, JSON.stringify(yeni), "NX"]).then((s) => s && s.result === "OK" ? K = yeni : sUpc2(["GET", VK]).then((r2) => K = JSON.parse(r2.result)));
+        }).catch(() => null).finally(() => {
+          kP = null;
+        });
+        return kP;
+      }
+      function jwt(aud) {
+        const h = b64({ typ: "JWT", alg: "ES256" }), pl = b64({ aud, exp: Math.floor(Date.now() / 1e3) + 12 * 3600, sub: SITE2 });
+        const imza = crypto2.sign("sha256", Buffer.from(h + "." + pl), { key: crypto2.createPrivateKey({ key: K.jwk, format: "jwk" }), dsaEncoding: "ieee-p1363" });
+        return h + "." + pl + "." + imza.toString("base64url");
+      }
+      const hkdf = (salt, ikm, info, n) => Buffer.from(crypto2.hkdfSync("sha256", ikm, salt, info, n));
+      function sifrele(keys, metin) {
+        const ua = Buffer.from(keys.p256dh, "base64url"), auth = Buffer.from(keys.auth, "base64url");
+        const e = crypto2.createECDH("prime256v1"), as = e.generateKeys(), ortak = e.computeSecret(ua), salt = crypto2.randomBytes(16);
+        const ikm = hkdf(auth, ortak, Buffer.concat([Buffer.from("WebPush: info\0"), ua, as]), 32);
+        const cek = hkdf(salt, ikm, Buffer.from("Content-Encoding: aes128gcm\0"), 16), nonce = hkdf(salt, ikm, Buffer.from("Content-Encoding: nonce\0"), 12);
+        const c = crypto2.createCipheriv("aes-128-gcm", cek, nonce), ct = Buffer.concat([c.update(Buffer.concat([Buffer.from(metin), Buffer.from([2])])), c.final(), c.getAuthTag()]);
+        const rs = Buffer.alloc(4);
+        rs.writeUInt32BE(4096);
+        return Buffer.concat([salt, rs, Buffer.from([as.length]), as, ct]);
+      }
+      function gonder(sub, veri) {
+        const u = new URL(sub.endpoint), govde = sifrele(sub.keys, JSON.stringify(veri));
+        return fetch(sub.endpoint, { method: "POST", headers: { TTL: "172800", Urgency: "high", "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", Authorization: "vapid t=" + jwt(u.protocol + "//" + u.host) + ",k=" + K.pub }, body: govde }).then((r) => r.status).catch(() => 0);
+      }
+      function gecerli(s) {
+        try {
+          const u = new URL(s.endpoint);
+          return u.protocol === "https:" && HOST.test(u.hostname) && s.keys && /^[A-Za-z0-9_-]{80,100}$/.test(s.keys.p256dh) && /^[A-Za-z0-9_-]{16,30}$/.test(s.keys.auth) && s.endpoint.length < 900;
+        } catch (e) {
+          return false;
+        }
+      }
+      const kimlik = (ep) => crypto2.createHash("sha1").update(ep).digest("hex");
+      function herkese(veri) {
+        return anahtar().then((k) => {
+          if (!k) return { gonderilen: 0 };
+          return sUpc2(["HGETALL", AB]).then((r) => {
+            const a = r && r.result || [], L = [];
+            for (let i2 = 0; i2 < a.length; i2 += 2) {
+              try {
+                L.push([a[i2], JSON.parse(a[i2 + 1])]);
+              } catch (e) {
+              }
+            }
+            let ok = 0, sil = 0, i = 0;
+            const isci = () => {
+              if (i >= L.length) return Promise.resolve();
+              const [id, s] = L[i++];
+              return gonder(s, veri).then((st) => {
+                if (st >= 200 && st < 300) ok++;
+                else if (st === 404 || st === 410) {
+                  sil++;
+                  sUpc2(["HDEL", AB, id]).catch(() => {
+                  });
+                }
+              }).then(isci);
+            };
+            return Promise.all(Array.from({ length: Math.min(20, L.length) }, isci)).then(() => ({ toplam: L.length, gonderilen: ok, silinen: sil }));
+          });
+        }).catch(() => ({ gonderilen: 0 }));
+      }
+      const YY = { baslik: "\u{1F389} Mutlu Y\u0131llar!", metin: "Ho\u015F geldin 2027! Aile Oyunlar\u0131 ailesi olarak sevdiklerinizle sa\u011Fl\u0131kl\u0131, mutlu bir y\u0131l dileriz.", url: "/?yy=1", tag: "yy2027" };
+      let yyT = null;
+      function yyKontrol() {
+        clearTimeout(yyT);
+        const n = Date.now();
+        if (n >= BIT || !sOk2()) return;
+        if (n >= BAS) {
+          sUpc2(["SET", YY_BAYRAK, String(n), "NX", "EX", "1209600"]).then((r) => {
+            if (r && r.result === "OK") herkese(YY).then((s) => console.log("[bildirim] y\u0131lba\u015F\u0131", JSON.stringify(s)));
+          }).catch(() => {
+          });
+          return;
+        }
+        if (BAS - n < 6 * 36e5) fetch(SITE2 + "/__surum", { cache: "no-store" }).catch(() => {
+        });
+        yyT = setTimeout(yyKontrol, Math.min(BAS - n + 300, 8 * 6e4));
+      }
+      setTimeout(yyKontrol, 5e3);
+      const ADMIN = () => String(process.env.ADMIN_SIFRE || "").trim().replace(/^["']|["']$/g, "");
+      const esit = (a, b) => {
+        a = Buffer.from(String(a));
+        b = Buffer.from(String(b));
+        return a.length === b.length && crypto2.timingSafeEqual(a, b);
+      };
+      function govdeOku(req, cb) {
+        let b = "";
+        req.on("data", (d) => {
+          b += d;
+          if (b.length > 3e3) req.destroy();
+        });
+        req.on("end", () => {
+          let j = null;
+          try {
+            j = JSON.parse(b);
+          } catch (e) {
+          }
+          cb(j || {});
+        });
+      }
+      function yaz(res, kod, o) {
+        res.writeHead(kod, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+        res.end(JSON.stringify(o));
+      }
+      return function yol(req, res, p) {
+        if (p === "/api/push/anahtar" && req.method === "GET") {
+          anahtar().then((k) => yaz(res, k ? 200 : 503, k ? { pub: k.pub } : { error: "yok" }));
+          return true;
+        }
+        if (p === "/api/push/abone" && req.method === "POST") {
+          govdeOku(req, (s) => {
+            if (!gecerli(s) || !sOk2()) return yaz(res, 400, { ok: false });
+            sUpc2(["HSET", AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now() })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false }));
+          });
+          return true;
+        }
+        if (p === "/api/push/test" && req.method === "POST") {
+          govdeOku(req, (b) => {
+            const w = ADMIN();
+            if (!w || !esit(b.sifre || "", w)) return yaz(res, 403, { ok: false });
+            if (!gecerli(b.sub || {})) return yaz(res, 400, { ok: false });
+            anahtar().then((k) => k ? gonder(b.sub, YY) : 0).then((st) => yaz(res, 200, { ok: st >= 200 && st < 300, durum: st }));
+          });
+          return true;
+        }
+        return false;
+      };
+    };
+    module2.exports._test = {};
   }
 });
 
@@ -21454,6 +21678,7 @@ var sUT = process.env.UPSTASH_REDIS_REST_TOKEN;
 var sCl = (v) => String(v || "").trim().replace(/^["']|["']$/g, "");
 var sUpc = (cmd) => fetch(sCl(sUP), { method: "POST", headers: { Authorization: "Bearer " + sCl(sUT), "Content-Type": "application/json" }, body: JSON.stringify(cmd) }).then((r) => r.json());
 var sOk = () => sUP && sUT && typeof fetch === "function";
+var PUSH = require_push()(sUpc, sOk, SITE);
 global.AO_DEVIR = global.AO_DEVIR || { oldu: false, sonYazim: false };
 function sYaz() {
   if (!sOk() || global.AO_DEVIR.oldu && !global.AO_DEVIR.sonYazim) return Promise.resolve();
@@ -22214,6 +22439,7 @@ var server = http.createServer(async (req, res) => {
     if (req.method === "GET" && p === "/call/events") return CALL.events(req, res, url);
     if (req.method === "GET" && p === "/call/watch") return CALL.watch(req, res, url);
     if (req.method === "GET" && p === "/tcard3d.js") return sendC(req, res, JS, TCARD3D);
+    if (p.startsWith("/api/push/") && PUSH(req, res, p)) return;
     if (req.method === "GET" && p === "/fs.js") return sendC(req, res, JS, FSJS);
     if (req.method === "GET" && p === "/rot.js") return sendC(req, res, JS, ROTJS);
     if (req.method === "GET" && p === "/three.js") return sendC(req, res, JS, THREEJS);
