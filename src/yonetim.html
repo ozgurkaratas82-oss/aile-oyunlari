@@ -110,6 +110,7 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
 .kisi{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f0f1f3}.kisi:last-child{border-bottom:0}
 .kisi .av{flex:0 0 38px;height:38px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
 .kisi .bil b{display:block;font-size:15px}.kisi .bil small{display:block;font-size:12.5px;color:var(--soluk)}
+.sum em{display:block;font-style:normal;font-size:11px;color:#9ca3af;font-weight:600;margin-top:2px}.tbl.yarim{opacity:.6}
 </style>
 </head>
 <body>
@@ -206,7 +207,7 @@ function render(r){
   var SEK=[
     ['bil','📩','Mesajlar',yeni?yeni+' yeni mesaj':(M.length?M.length+' mesaj':'Mesaj yok'),yeni?'kirmizi':'',['s-mesaj','s-oy']],
     ['hata','🐞','Hatalar',hy?hy+' yeni hata':'Hata yok',hy?'kirmizi':'',['s-hata']],
-    ['ana','👥','Oyuncular ve masalar',ON.length?ON.length+' çevrimiçi · '+T.length+' masa':'Şu an kimse yok',ON.length?'yesil':'',['s-cevrim','s-masa','s-tombala']],
+    ['ana','👥','Oyuncular ve masalar',ON.length?ON.length+' çevrimiçi · '+T.filter(aktifM).length+' masa':'Şu an kimse yok',ON.length?'yesil':'',['s-cevrim','s-masa','s-tombala']],
     ['duy','📢','Duyuru',D0?(D0.bakim?'Bakım yayında':'Duyuru yayında'):'Duyuru yok',D0?'mavi':'',['s-duyuru']],
     ['bld','🔔','Bildirim',(window.__pushN!=null?window.__pushN+' cihaz izinli':'Telefona bildirim'),'',['s-push']],
     ['hed','🎁','Hediye',HD0.length?HD0.length+' hediye dağıtımda':'Hediye yok',HD0.length?'turuncu':'',['s-hediye']],
@@ -257,18 +258,23 @@ function render(r){
   // --- çevrimiçi
   $('hedKimL').innerHTML=ON.map(function(o){ return '<option value="'+esc(o.ad)+'">'; }).join('');
   $('online').innerHTML=ON.length?'':'<div class="empty">Şu an kimse yok.</div>';
-  ON.forEach(function(o){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm"><span class="dot on"></span>'+esc(o.ad)+(o.engel?' <span class="pill red">engelli</span>':'')+' <span class="meta">· '+esc(o.yer)+'</span></span><button class="btn blu" data-a="m">💬</button><button class="btn org" data-a="h" title="Hediye ver">🎁</button><button class="btn" data-a="p">🏆</button><button class="btn red" data-a="e">⛔</button>';
+  ON.forEach(function(o){ var d=document.createElement('div'); d.className='seat'; d.innerHTML='<span class="nm"><span class="dot on"></span>'+esc(o.ad)+(o.yon?' <span class="pill blu">🛠️ Yönetici</span>':'')+(o.engel?' <span class="pill red">engelli</span>':'')+' <span class="meta">· '+esc(o.yer)+'</span></span><button class="btn blu" data-a="m">💬</button><button class="btn org" data-a="h" title="Hediye ver">🎁</button><button class="btn" data-a="p">🏆</button><button class="btn red" data-a="e">⛔</button>';
     d.querySelector('[data-a=m]').onclick=function(){ var t=prompt('Mesajın ('+o.ad+') — oyunda ekranına düşer:'); if(t) islem({islem:'ozel',ad:o.ad,metin:t}).then(done); };
-    d.querySelector('[data-a=h]').onclick=function(){ $('hedKim').value=o.ad; hedKimYaz(); location.hash='#s-hediye'; $('hedC').focus(); };
+    d.querySelector('[data-a=h]').onclick=function(){ $('hedKim').value=o.ad; hedKimYaz(); if(window.__navCiz){ window.__navCiz('hed'); window.scrollTo(0,0); } $('hedC').focus(); };
     d.querySelector('[data-a=p]').onclick=function(){ $('pN').value=o.ad; location.hash='#s-puan'; $('pM').focus(); };
     d.querySelector('[data-a=e]').onclick=function(){ banDialog(o.ad,''); }; $('online').appendChild(d); });
   var LS=(r.sonGorulen||[]).filter(function(x){ return Date.now()-x.t>=75e3; }).slice(0,15);
   $('lastseen').innerHTML=LS.length?'Son görülenler: '+LS.map(function(x){ return esc(x.ad)+' ('+ago(x.t)+')'; }).join(' · '):'';
   // --- masalar
-  var by={tavla:0,okey:0,batak:0,pisti:0,yedili:0}; T.forEach(function(t){ by[t.oyun]=(by[t.oyun]||0)+1; });
-  $('sum').innerHTML='<div><b>'+by.tavla+'</b><small>🎲 Tavla</small></div><div><b>'+by.okey+'</b><small>🀄 Okey (online)</small></div><div><b>'+by.batak+'</b><small>🃏 Batak</small></div><div><b>'+by.pisti+'</b><small>🃏 Pişti</small></div><div><b>'+by.yedili+'</b><small>🃏 Pis Yedili</small></div><div><b>'+r.tombala.oyuncu+'</b><small>🎱 Tombala ('+r.tombala.cevrimici+' bağlı)</small></div>';
-  var te=$('tables'); te.innerHTML=T.length?'':'<div class="empty">Şu an açık masa yok.</div>';
-  T.sort(function(a,b){ return (b.son||0)-(a.son||0); }).forEach(function(t){ var d=document.createElement('div'); d.className='tbl';
+  function aktifM(t){ var o=(t.oyuncular||[]).filter(Boolean); if(!o.some(function(p){ return p.cevrimici===true||p.cevrimici===false; })) return true; return o.some(function(p){ return !p.bot&&p.cevrimici; }); }
+  var by={tavla:0,okey:0,batak:0,pisti:0,yedili:0}, yb={}; T.forEach(function(t){ if(aktifM(t)) by[t.oyun]=(by[t.oyun]||0)+1; else yb[t.oyun]=(yb[t.oyun]||0)+1; });
+  function yz(k){ return yb[k]?'<em>+'+yb[k]+' yarım</em>':''; }
+  $('sum').innerHTML='<div><b>'+by.tavla+'</b><small>🎲 Tavla</small>'+yz('tavla')+'</div><div><b>'+by.okey+'</b><small>🀄 Okey (online)</small>'+yz('okey')+'</div><div><b>'+by.batak+'</b><small>🃏 Batak</small>'+yz('batak')+'</div><div><b>'+by.pisti+'</b><small>🃏 Pişti</small>'+yz('pisti')+'</div><div><b>'+by.yedili+'</b><small>🃏 Pis Yedili</small>'+yz('yedili')+'</div><div><b>'+r.tombala.oyuncu+'</b><small>🎱 Tombala ('+r.tombala.cevrimici+' bağlı)</small></div>';
+  var TA=T.filter(aktifM), TY=T.filter(function(t){ return !aktifM(t); });
+  var te=$('tables'); te.innerHTML=TA.length?'':'<div class="empty">Şu an oynanan masa yok.</div>';
+  TA.sort(function(a,b){ return (b.son||0)-(a.son||0); }).concat(TY.length?[{__ayrac:1}]:[]).concat(TY.sort(function(a,b){ return (b.son||0)-(a.son||0); })).forEach(function(t){
+    if(t.__ayrac){ var ay=document.createElement('div'); ay.className='alt'; ay.style.marginTop='16px'; ay.innerHTML='⏸ Yarım kalan masalar ('+TY.length+')<div class="meta" style="text-transform:none;letter-spacing:0;font-weight:500;margin-top:3px">Başında kimse yok. Bilgisayara karşı yarım oyunlar 2 gün saklanır, oyuncu "Devam Et" deyince kaldığı yerden sürer; online masalar 15 dk sonra kendiliğinden kapanır.</div>'; te.appendChild(ay); return; }
+    var d=document.createElement('div'); d.className='tbl'+(aktifM(t)?'':' yarim');
     var h='<div class="hd"><b>'+GN[t.oyun]+'</b><span class="pill">'+esc(t.tur)+'</span><span class="meta">'+esc(t.durum)+' · açıldı '+hm(t.acilis)+' · son hareket '+ago(t.son)+'</span><span class="sp"></span><button class="btn" data-a="izle">👁 İzle</button><button class="btn red" data-a="kapat">✖ Kapat</button></div>';
     (t.oyuncular||[]).forEach(function(p,k){ if(!p){ h+='<div class="seat"><span class="nm" style="color:#aaa">○ boş</span></div>'; return; }
       h+='<div class="seat"><span class="nm">'+(p.bot?'🤖 ':'👤 ')+(p.cevrimici?'<span class="dot on"></span>':(p.bot?'':'<span class="dot"></span>'))+esc(p.ad)+'</span>';
