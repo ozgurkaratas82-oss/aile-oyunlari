@@ -1,0 +1,59 @@
+diff --git a/src/fs.js b/src/fs.js
+index 1516018..683fdcd 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -1361,2 +1361,4 @@ window.AO_DAVET = (function () {
+   if (!('serviceWorker' in N) || !('PushManager' in W) || !W.Notification || !W.isSecureContext) return;
++  function cihaz() { var u = N.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (N.platform === 'MacIntel' && N.maxTouchPoints > 1), uyg = N.standalone || (W.matchMedia && matchMedia('(display-mode: standalone)').matches);
++    if (ios) return (/iPad/.test(u) || !/iPhone|iPod/.test(u) ? 'iPad' : 'iPhone') + (uyg ? ' · Uygulama' : ' · Safari'); if (/Android/.test(u)) return 'Android' + (uyg ? ' · Uygulama' : ' · Chrome'); return 'Bilgisayar' + (uyg ? ' · Uygulama' : ''); }
+   function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var r = atob(s + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; }
+@@ -1364,4 +1366,4 @@ window.AO_DAVET = (function () {
+       return f('/api/push/anahtar', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.pub) throw 0; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.pub) }); }); }); })
+-    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) }).then(function () { L('ao_bild_t', String(Date.now())); W.__aoAbone = j; }); }).catch(function () {}); }
+-  if (Notification.permission === 'granted') { if (Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
++    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, ad: L('tb_name') || '', cihaz: cihaz() }) }).then(function () { L('ao_bild_t', String(Date.now())); L('ao_bild_v', '2'); W.__aoAbone = j; }); }).catch(function () {}); }
++  if (Notification.permission === 'granted') { if (L('ao_bild_v') !== '2' || Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
+   if (Notification.permission !== 'default') return; var YYm = Date.now() < Date.parse('2027-01-01T00:00:00+03:00');
+diff --git a/src/fs.txt b/src/fs.txt
+index 1516018..683fdcd 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -1361,2 +1361,4 @@ window.AO_DAVET = (function () {
+   if (!('serviceWorker' in N) || !('PushManager' in W) || !W.Notification || !W.isSecureContext) return;
++  function cihaz() { var u = N.userAgent, ios = /iPhone|iPad|iPod/.test(u) || (N.platform === 'MacIntel' && N.maxTouchPoints > 1), uyg = N.standalone || (W.matchMedia && matchMedia('(display-mode: standalone)').matches);
++    if (ios) return (/iPad/.test(u) || !/iPhone|iPod/.test(u) ? 'iPad' : 'iPhone') + (uyg ? ' · Uygulama' : ' · Safari'); if (/Android/.test(u)) return 'Android' + (uyg ? ' · Uygulama' : ' · Chrome'); return 'Bilgisayar' + (uyg ? ' · Uygulama' : ''); }
+   function b64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var r = atob(s + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; }
+@@ -1364,4 +1366,4 @@ window.AO_DAVET = (function () {
+       return f('/api/push/anahtar', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.pub) throw 0; return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(j.pub) }); }); }); })
+-    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys }) }).then(function () { L('ao_bild_t', String(Date.now())); W.__aoAbone = j; }); }).catch(function () {}); }
+-  if (Notification.permission === 'granted') { if (Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
++    .then(function (s) { var j = s.toJSON ? s.toJSON() : s; return f('/api/push/abone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, ad: L('tb_name') || '', cihaz: cihaz() }) }).then(function () { L('ao_bild_t', String(Date.now())); L('ao_bild_v', '2'); W.__aoAbone = j; }); }).catch(function () {}); }
++  if (Notification.permission === 'granted') { if (L('ao_bild_v') !== '2' || Date.now() - (+L('ao_bild_t') || 0) > 864e5) setTimeout(abone, 4000); return; }
+   if (Notification.permission !== 'default') return; var YYm = Date.now() < Date.parse('2027-01-01T00:00:00+03:00');
+diff --git a/src/push.js b/src/push.js
+index d301821..5e7c299 100644
+--- a/src/push.js
++++ b/src/push.js
+@@ -72,3 +72,4 @@ module.exports = function (sUpc, sOk, SITE) {
+     if (p === '/api/push/abone' && req.method === 'POST') { govdeOku(req, (s) => { if (!gecerli(s) || !sOk()) return yaz(res, 400, { ok: false });
+-      sUpc(['HSET', AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now() })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false })); }); return true; }
++      const ad = String(s.ad || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 30), cz = String(s.cihaz || '').replace(/[<>\u0000-\u001f]/g, '').slice(0, 40);
++      sUpc(['HSET', AB, kimlik(s.endpoint), JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth }, t: Date.now(), ad, cihaz: cz })]).then(() => yaz(res, 200, { ok: true })).catch(() => yaz(res, 500, { ok: false })); }); return true; }
+     const yetkili = (b) => { const w = ADMIN(); return w && esit(b.sifre || '', w); };
+@@ -80,2 +81,4 @@ module.exports = function (sUpc, sOk, SITE) {
+     if (p === '/api/push/sayi' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false }); sUpc(['HLEN', AB]).then((r) => yaz(res, 200, { ok: true, sayi: (r && Number(r.result)) || 0 })).catch(() => yaz(res, 200, { ok: true, sayi: 0 })); }); return true; }
++    if (p === '/api/push/liste' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false }); sUpc(['HGETALL', AB]).then((r) => { const a = (r && r.result) || [], L = [];
++      for (let i = 1; i < a.length; i += 2) { try { const x = JSON.parse(a[i]); L.push({ ad: x.ad || '', cihaz: x.cihaz || '', t: x.t || 0 }); } catch (e) {} } L.sort((p1, p2) => p2.t - p1.t); yaz(res, 200, { ok: true, liste: L }); }).catch(() => yaz(res, 200, { ok: true, liste: [] })); }); return true; }
+     if (p === '/api/push/gonder' && req.method === 'POST') { govdeOku(req, (b) => { if (!yetkili(b)) return yaz(res, 403, { ok: false, error: 'Şifre yanlış.' }); const m = mesaj(b); if (!m) return yaz(res, 400, { ok: false, error: 'Başlık ya da metin yaz.' });
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 485a12d..2d20dfa 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -273,3 +273,6 @@ function banDialog(ad,sebep){ if(!ad) return toast('İsim yok.'); var m=document
+ $('banGo').onclick=function(){ banDialog($('banN').value.trim(),''); };
+-function pushSay(){ api('/api/push/sayi').then(function(r){ if(r&&r.ok) $('pushSay').textContent='🔔 Bildirim izni veren cihaz: '+r.sayi; }); }
++var pushAcik=false; try{ pushAcik=sessionStorage.getItem('yon_pushls')==='1'; }catch(x){}
++function pushSay(){ api('/api/push/liste').then(function(r){ if(!r||!r.ok) return; var L=r.liste||[], ad={}; L.forEach(function(x){ var k=x.ad||'İsimsiz'; (ad[k]=ad[k]||[]).push(x); });
++  $('pushSay').innerHTML='🔔 Bildirim izni veren: <b>'+L.length+' cihaz</b>'+(L.length?'<div><button type="button" class="btn" id="pushLst" style="margin-top:6px">'+(pushAcik?'▾ Listeyi kapat':'▸ Kimler izin verdi? ('+L.length+')')+'</button></div><div id="pushLs" style="display:'+(pushAcik?'':'none')+';margin-top:6px">'+Object.keys(ad).sort(function(a,b){ return a==='İsimsiz'?1:b==='İsimsiz'?-1:a.localeCompare(b,'tr'); }).map(function(k){ return '<div style="padding:5px 0;border-bottom:1px solid #eadfca"><b>'+esc(k)+'</b> <span style="color:#7a6a4f">· '+ad[k].map(function(x){ var d=new Date(x.t); return esc(x.cihaz||'cihaz')+(x.t?' ('+d.getDate()+'.'+(d.getMonth()+1)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+')':''); }).join(', ')+'</span></div>'; }).join('')+(ad['İsimsiz']?'<div class="meta" style="margin-top:4px">İsimsiz olanlar bu güncellemeden önce izin verenler; uygulamayı bir sonraki açışlarında isimleri görünür.</div>':'')+'</div>':'');
++  var a=$('pushLst'); if(a) a.onclick=function(e){ e.preventDefault(); pushAcik=!pushAcik; try{ sessionStorage.setItem('yon_pushls',pushAcik?'1':''); }catch(x){} var d=$('pushLs'); d.style.display=pushAcik?'':'none'; a.textContent=pushAcik?'▾ Listeyi kapat':'▸ Kimler izin verdi? ('+L.length+')'; }; }); }
+ function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
