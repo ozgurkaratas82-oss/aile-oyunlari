@@ -1,5 +1,18 @@
 [
   {
+    "t": 1798559106079,
+    "k": "tel",
+    "oyun": "iskambil",
+    "tur": "sunucu",
+    "mesaj": "Bu kart elinde yok.",
+    "yer": "/api/batak/play",
+    "ad": "Güven",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "430x873",
+    "surum": "390545324cbe",
+    "not": "durum 400"
+  },
+  {
     "t": 1798482097989,
     "k": "tel",
     "oyun": "tavla",
