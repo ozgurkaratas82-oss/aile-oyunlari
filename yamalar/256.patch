@@ -1,0 +1,27 @@
+diff --git a/src/fs.js b/src/fs.js
+index 19ff00d..edb24a4 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -1269,2 +1269,4 @@ window.AO_DAVET = (function () {
+   function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } } var test = /[?&]yytest\b/.test(location.search) && !!L('ao_admin'); /* deneme yalnız yöneticide */
++  /* yönetim panelinden deneme: panel bu sayfanın içinde açık olduğundan mesaj burada, dokunuşla sesli açılır */
++  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
+   if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
+diff --git a/src/fs.txt b/src/fs.txt
+index 19ff00d..edb24a4 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -1269,2 +1269,4 @@ window.AO_DAVET = (function () {
+   function L(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } } var test = /[?&]yytest\b/.test(location.search) && !!L('ao_admin'); /* deneme yalnız yöneticide */
++  /* yönetim panelinden deneme: panel bu sayfanın içinde açık olduğundan mesaj burada, dokunuşla sesli açılır */
++  W.AO_YY_DENE = function () { if (!L('ao_admin')) return false; test = true; kilitAc(); var e = D.getElementById('aoYY'); if (e) e.remove(); goster(); return true; };
+   if (!test && L(ANAH)) return; var fark = 0, tmr = 0;
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 9920b35..5aad826 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -275,3 +275,3 @@ function pushSay(){ api('/api/push/sayi').then(function(r){ if(r&&r.ok) $('pushS
+ function pushVeri(){ return {baslik:$('pushB').value.trim(),metin:$('pushM').value.trim(),url:$('pushU').value}; }
+-$('yyDene').onclick=function(){ location.href='/?yytest&geri=1'; };
++$('yyDene').onclick=function(){ try{ if(window.top!==window&&window.top.AO_YY_DENE&&window.top.AO_YY_DENE()) return; }catch(e){} location.href='/?yytest&geri=1'; };
+ $('pushDene').onclick=function(){ var v=pushVeri(); if(!v.baslik&&!v.metin) return toast('Başlık ya da metin yaz.'); if(!navigator.serviceWorker) return toast('Bu tarayıcı bildirim desteklemiyor.');
