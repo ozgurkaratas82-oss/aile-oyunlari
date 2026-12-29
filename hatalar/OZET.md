@@ -1,6 +1,6 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 28.12.2026 21:32 · sunucu 69 dakikadır açık · bellek 256 MB · açık masa 2
+Son alınış: 29.12.2026 09:46 · sunucu 3 dakikadır açık · bellek 242 MB · açık masa 1
 
 - 28.12 21:21 · **tavla** · sunucu · Arama odası yok. · /api/call/state · 👤 Özgür · iPhone iOS 18.7 (uygulama) · durum 404
 - 28.12 21:20 · **tavla** · sunucu · Arama odası yok. · /api/call/state · 👤 Barış · iPhone iOS 18.7 (uygulama) · durum 404
