@@ -347,7 +347,7 @@ function safe(){ var e=document.getElementById('safeProbe'); if(!e){ e=document.
 function seatPos(v){ var W=innerWidth, H=innerHeight, port=H>W, sa=safe();
   if(v===0){ var hr=$('hand').getBoundingClientRect(); var top=hr.height?hr.top:H-160; return {x:W/2, y:top-(port?22:18)}; }
   if(v===2) return {x:W/2, y:sa.t+(port?(W<=480?104:70):58)};
-  if(v===1) return {x:W-8-sa.r-(port?0:30), y:port?H*0.30:H*0.42, a:'r'};
+  if(v===1) return {x:W-8-sa.r-30, y:port?H*0.30:H*0.42, a:'r'};
   return {x:8+sa.l+(port?0:30), y:port?H*0.30:H*0.42, a:'l'}; }
 function CW(){ return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')); }
 function layout(){ var W=innerWidth, H=innerHeight, port=H>W;

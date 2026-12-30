@@ -449,7 +449,7 @@ window.AO_ISIM = (function () {
     fetch('/api/yonetim/olay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sifre: pw, son: son }) }).then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); })
       .then(function (r) { if (r.__s === 403) { yanlis = (yanlis || 0) + 1; if (yanlis >= 3) { try { localStorage.removeItem('ao_admin'); } catch (e) {} if (btn) btn.remove(); return; } } else yanlis = 0; /* yönetici girişi kolay düşmesin: yalnız şifre 3 kez üst üste yanlış çıkarsa (şifre değiştirildiyse) silinir; yayın/yeniden başlama sırasındaki hatalar silmez */
         if (!r.ok) { timer = setTimeout(poll, 15000); return; }
-        if (r.ok) { var ev = r.olaylar || []; if (!first) { ev.forEach(function (e) { toast(e.metin); }); unread += ev.length; setBadge(); } son = r.son; first = false; btn.title = 'Yönetici paneli · açık masa: ' + r.masa; }
+        if (r.ok) { var ev = r.olaylar || []; if (!first) { var ben = ''; try { ben = localStorage.getItem('tb_name') || ''; } catch (x) {} ev = ev.filter(function (e) { return !ben || String(e.metin).replace(/^\S+\s/, '').indexOf(ben + ' ') !== 0; }); /* kendi açtığın masanın haberi sana gösterilmez */ ev.forEach(function (e) { toast(e.metin); }); unread += ev.length; setBadge(); } son = r.son; first = false; btn.title = 'Yönetici paneli · açık masa: ' + r.masa; }
         timer = setTimeout(poll, 8000); }).catch(function () { timer = setTimeout(poll, 15000); }); }
   function drag() { // düğme oyunun bir yerini kapatırsa parmakla sürüklenip başka yere konabilir; yeri hatırlanır
     var pos = null; try { pos = JSON.parse(localStorage.getItem('ao_admbtn') || 'null'); } catch (e) {}

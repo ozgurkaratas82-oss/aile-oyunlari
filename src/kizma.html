@@ -67,6 +67,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #basla.pasif{background:linear-gradient(180deg,#b9a894,#8a7766)}
 #kurallar{font-size:12.5px;color:#7a5a3a;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.4;display:none}
 #kurallar.on{display:block}
+
+.oyG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.oyT{background:#fffaf0;border:3px solid #e2c79c;border-radius:14px;padding:5px 4px 4px;min-width:0}.oyT.eksik{border-color:#e8703a;box-shadow:0 0 0 3px rgba(232,112,58,.25)}
+.oyT .no{font-size:11px;font-weight:900;color:#a0703a}.oyT .tip{width:100%;margin:3px 0;padding:4px 2px;border:2px solid #d9b98a;border-radius:10px;background:#fff;font:800 11.5px inherit;color:#5a3a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oyT .sec{display:flex;gap:5px;justify-content:center;align-items:center;margin-top:2px}.oyT .rsec{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #c99a62,inset 0 -4px 0 rgba(0,0,0,.25);background:#f3e6cf;font-size:16px;padding:0}
+.oyT .fsec.k{width:40px;height:40px;border-radius:10px;border:2px solid #d9b98a;background:#fff;padding:0;display:flex;align-items:center;justify-content:center;font-size:20px;overflow:hidden}.oyT .fsec.k img{width:100%;height:100%;object-fit:contain}
+.oyT .ipucu{font-size:10.5px;font-weight:800;color:#8a6a4a;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:landscape) and (max-height:520px){ /* yatayda da kaydırmadan sığsın */
+#bas .kart{max-width:760px;padding:8px 12px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:8px;align-items:center}#bas .kart>*{grid-column:1/-1}#bas .kart>div:first-child{display:none}#bas .kart h1{font-size:20px}#bas .kart p{margin:0 0 2px;font-size:12px}#bas .kart h3{margin:4px 0 3px;font-size:12.5px}
+#bas .oyG{grid-template-columns:repeat(6,1fr)}#bas .kart .bt{grid-column:auto;margin:5px 0;padding:9px 6px;font-size:14px}#bas{padding:6px 6px 44px}#bas .oyT .ipucu{display:none}#bas .kart h3{margin:2px 0 2px}#bas .kart h1{font-size:18px;margin:0}#bas .seg button{padding:5px 4px}#bas .kart p{display:none}#bas .oyT{padding:3px}#bas .oyT .tip{margin:2px 0}}
+@media (orientation:portrait) and (max-height:760px){ /* küçük telefon: zar resmi gizlenir, düğmeler incelir */
+#bas .kart>div:first-child{display:none}#bas .kart{padding:10px 12px}#bas .kart h1{font-size:24px}#bas .kart h3{margin:7px 0 4px}#bas .kart .bt{margin:6px 0;padding:10px}#bas .oyT .ipucu{display:none}}
 #emek{font-size:10.5px;color:#9a7a5a;margin-top:8px;line-height:1.35}
 #son .ik{font-size:64px;line-height:1}
 #figSecL h3{margin:10px 2px 6px}.fgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px}
@@ -98,12 +109,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   <h3>Oyuncular · rengini ve taşını seç</h3><div id="liste"></div>
   <h3>Bilgisayar ne kadar zor?</h3><div class="seg" id="zor"><button data-z="kolay">Kolay</button><button data-z="orta">Orta</button><button data-z="zor">Zor</button></div>
   <button class="bt y" id="basla">▶️ Oyunu Başlat</button>
-  <button class="bt m" id="onlineB">🌐 Online Oyna · arkadaşlarınla</button>
+  <button class="bt m" id="onlineB">🌐 Online Oyna</button>
   <button class="bt g" id="kurB">📖 Nasıl Oynanır?</button>
-  <div id="kurallar">• Sıra sende olunca zarı at. <b>6</b> atarsan evden bir taşını başlangıç deliğine çıkarabilirsin; 6 atan bir kez daha atar.<br>• Bütün taşların evdeyse 6 için 3 hakkın var.<br>• Taşın, zardaki sayı kadar ilerler. Rakibin taşının üstüne gelirsen onu evine gönderirsin: <b>kızdırdın!</b><br>• Tahtayı dolaşan taş kendi renkli yoluna girer; oraya tam sayıyla girilir, kendi taşının üstünden atlanmaz.<br>• Dört taşını da kendi yoluna ilk sokan 1. olur; oyun bitmez, kalanlar 2., 3.… olmak için devam eder.<br>• Online: masa aç, davet linkini gönder, 2–6 kişi kendi telefonundan oynar; zarı sunucu atar. Puan: 1. +20, 2. +10 (3+ kişide), 3. +5 (5+ kişide); yarıda bırakan −10.</div>
+  <div id="kurallar">• Sıra sende olunca zarı at. <b>6</b> atarsan evden bir taşını başlangıç deliğine çıkarabilirsin; 6 atan bir kez daha atar.<br>• Bütün taşların evdeyse 6 için 3 hakkın var.<br>• Taşın, zardaki sayı kadar ilerler. Rakibin taşının üstüne gelirsen onu evine gönderirsin: <b>kızdırdın!</b><br>• Tahtayı dolaşan taş kendi renkli yoluna girer; oraya tam sayıyla girilir, kendi taşının üstünden atlanmaz.<br>• Dört taşını da kendi yoluna ilk sokan 1. olur; oyun bitmez, kalanlar 2., 3.… olmak için devam eder.<br>• Online: masa aç, davet linkini gönder, 2–6 kişi kendi telefonundan oynar; zarı sunucu atar. Puan: 1. +20, 2. +10 (3+ kişide), 3. +5 (5+ kişide); yarıda bırakan −10.<br><div id="emek">3D modeller (CC BY 4.0, sadeleştirildi): Şahlanan at – PropShop™ · Ateş Boğası – Atahan3D · T-Rex – savounited · Fil – Rukh3D · Aslan ve kartal heykelleri – serbest lisanslı (Sketchfab) · Deve – 3dzip · Gergedan – lantra · Yeniçeri – Miniatures-With-Personality · Samuray – swbasmx · Savaşçı – PIXERWAR · Gemi – ikreinin · Klasik araba – Comrade1280 · Şövalye heykeli – Noobozkurt (CC0) · Yeniçeri Ağası – Ded Makar. Tahta ve zar kendi çizimimiz.</div></div>
   <button class="bt g" id="anaB">🏠 Ana Menü</button>
-  <div id="emek">3D modeller (CC BY 4.0, sadeleştirildi): Şahlanan at – PropShop™ · Ateş Boğası – Atahan3D · T-Rex – savounited · Fil – Rukh3D · Aslan ve kartal heykelleri – serbest lisanslı (Sketchfab) · Deve – 3dzip · Gergedan – lantra · Yeniçeri – Miniatures-With-Personality · Samuray – swbasmx · Savaşçı – PIXERWAR · Gemi – ikreinin · Klasik araba – Comrade1280 · Şövalye heykeli – Noobozkurt (CC0) · Yeniçeri Ağası – Ded Makar. Tahta ve zar kendi çizimimiz.</div>
 </div></div>
+<div class="ekran" id="renkSec" style="z-index:9"><div class="kart" style="max-width:340px"><h1 style="font-size:20px" id="renkSecB">Rengini seç</h1><div class="renkler" id="renkSecL" style="justify-content:center;flex-wrap:wrap;margin:10px 0"></div><button class="bt g" onclick="this.closest('.ekran').classList.remove('on')">Kapat</button></div></div>
 <div class="ekran" id="figSec" style="z-index:9"><div class="kart" style="max-width:460px"><h1 style="font-size:22px">🧩 Taşını Seç</h1><p id="figSecY">Rengine göre boyanır</p><div id="figSecL"></div><button class="bt g" id="figSecK">Kapat</button></div></div>
 <div class="ekran" id="lobi"><div class="kart">
   <div style="font-size:40px;line-height:1">🌐</div><h1 style="font-size:24px">Online Masa</h1><p id="lobiY">Arkadaşlarını davet et; herkes rengini ve taşını seçsin.</p>
@@ -479,14 +490,17 @@ $('figSecK').onclick = () => $('figSec').classList.remove('on');
 const figKutu = (fig, i, renk) => fig ? `<div class="fsec" data-i="${i}"><img data-foto="${fig}" data-renk="${renk || ''}" alt="">${FIG[fig].ad}<span>Değiştir</span></div>` : `<div class="fsec yok" data-i="${i}">🧩 Taşını seç</div>`;
 function liste() { document.querySelectorAll('#sayi button').forEach((b) => b.classList.toggle('on', +b.dataset.n === SAYI)); document.querySelectorAll('#zor button').forEach((b) => b.classList.toggle('on', b.dataset.z === ZOR));
   const P = OYS.slice(0, SAYI);
-  $('liste').innerHTML = P.map((o, i) => { const R = SIRA.map((k) => { const baska = P.some((x, j) => j !== i && x.renk === k); return `<button class="rs ${o.renk === k ? 'on' : ''} ${baska ? 'dolu' : ''}" data-i="${i}" data-k="${k}" style="background:${RENK[k]}" ${baska ? 'disabled' : ''}>${o.renk === k ? '✓' : ''}</button>`; }).join('');
-      const GR = { h: '🐾 Hayvanlar', k: '⚔️ Kahramanlar', t: '⛵ Taşıtlar' }; let gr = ''; const F = Object.keys(FIG).filter((f) => !FIG[f].ozel || (SAHIP && i === 0)).map((f) => { const g = FIG[f].grup || 'h', ara = g !== gr ? `<div class="grb">${GR[gr = g]}</div>` : ''; return ara + (() => { const baska = P.some((x, j) => j !== i && x.fig === f); return `<div class="fig ${o.fig === f ? 'on' : ''} ${baska ? 'dolu' : ''}" data-i="${i}" data-f="${f}"><img data-foto="${f}" alt="">${FIG[f].ad}</div>`; })(); }).join('');
-      return `<div class="oyk ${o.tip === 'ben' && (!o.renk || !o.fig) ? 'eksik' : ''}"><div class="satir"><div class="kim">${i + 1}. oyuncu</div><select data-i="${i}"><option value="ben" ${o.tip === 'ben' ? 'selected' : ''}>🙂 İnsan</option><option value="bot" ${o.tip === 'bot' ? 'selected' : ''}>🤖 Bilgisayar</option></select></div>
-        ${o.tip === 'bot' ? '<p class="not">Bilgisayar boş kalan renk ve taşlardan birini alır.</p>' : `<div class="etik">Rengini seç</div><div class="renkler">${R}</div><div class="etik">Taşın</div>${figKutu(o.fig, i, o.renk)}`}</div>`; }).join('');
-  document.querySelectorAll('#liste select').forEach((x) => x.onchange = () => { OYS[+x.dataset.i].tip = x.value; liste(); });
+  /* oyuncular küçük kutular halinde yan yana: kutuya dokununca renk, sonra taş seçilir (ekran kaydırmadan sığsın) */
+  $('liste').innerHTML = '<div class="oyG">' + P.map((o, i) => { const insan = o.tip === 'ben';
+      return `<div class="oyT ${insan && (!o.renk || !o.fig) ? 'eksik' : ''}"><div class="no">${i + 1}. oyuncu</div><button class="tip" data-i="${i}">${insan ? '🙂 İnsan' : '🤖 Bilgisayar'}</button>
+        ${insan ? `<div class="sec"><button class="rsec" data-i="${i}" style="${o.renk ? 'background:' + RENK[o.renk] : ''}">${o.renk ? '' : '🎨'}</button>${o.fig ? `<button class="fsec k" data-i="${i}"><img data-foto="${o.fig}" data-renk="${o.renk || ''}" alt=""></button>` : `<button class="fsec k yok" data-i="${i}">🧩</button>`}</div><div class="ipucu">${!o.renk ? 'Renk seç' : !o.fig ? 'Taş seç' : FIG[o.fig].ad}</div>` : '<div class="ipucu">Boş kalanı alır</div>'}</div>`; }).join('') + '</div>';
+  document.querySelectorAll('#liste .tip').forEach((x) => x.onclick = () => { const o = OYS[+x.dataset.i]; o.tip = o.tip === 'ben' ? 'bot' : 'ben'; liste(); });
   const figAc = (i) => { const P2 = OYS.slice(0, SAYI); figSecAc(OYS[i].fig, P2.filter((x, j) => j !== i && x.fig).map((x) => x.fig), SAHIP && i === 0, OYS[i].renk, (f) => { OYS[i].fig = f; liste(); }); };
-  document.querySelectorAll('#liste .rs').forEach((b) => b.onclick = () => { const i = +b.dataset.i; OYS[i].renk = b.dataset.k; tak(.4, 1.4); liste(); if (!OYS[i].fig) figAc(i); }); /* renk seçilince taş ekranı açılır */
-  document.querySelectorAll('#liste .fsec').forEach((x) => x.onclick = () => figAc(+x.dataset.i));
+  const renkAc = (i) => { $('renkSecL').innerHTML = SIRA.map((k) => { const baska = P.some((x, j) => j !== i && x.renk === k); return `<button class="rs ${OYS[i].renk === k ? 'on' : ''} ${baska ? 'dolu' : ''}" data-k="${k}" style="background:${RENK[k]}" ${baska ? 'disabled' : ''}>${OYS[i].renk === k ? '✓' : ''}</button>`; }).join('');
+    $('renkSecB').textContent = (i + 1) + '. oyuncu · rengini seç'; $('renkSec').classList.add('on');
+    $('renkSecL').querySelectorAll('.rs').forEach((b) => b.onclick = () => { OYS[i].renk = b.dataset.k; tak(.4, 1.4); $('renkSec').classList.remove('on'); liste(); if (!OYS[i].fig) figAc(i); }); };
+  document.querySelectorAll('#liste .rsec').forEach((b) => b.onclick = () => renkAc(+b.dataset.i));
+  document.querySelectorAll('#liste .fsec').forEach((x) => x.onclick = () => { const i = +x.dataset.i; if (!OYS[i].renk) renkAc(i); else figAc(i); });
   document.querySelectorAll('#liste img[data-foto]').forEach(async (im) => { im.src = await foto(im.dataset.foto, im.dataset.renk); });
   const eksik = P.some((o) => o.tip === 'ben' && (!o.renk || !o.fig)), insan = P.some((o) => o.tip === 'ben');
   $('basla').classList.toggle('pasif', eksik || !insan); $('basla').textContent = !insan ? 'En az bir insan oyuncu seç' : eksik ? 'Rengini ve taşını seç' : '▶️ Oyunu Başlat'; }

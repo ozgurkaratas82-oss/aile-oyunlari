@@ -44,6 +44,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .kart .bt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .bt.y{background:linear-gradient(180deg,#36c46e,#13803f)} .bt.m{background:linear-gradient(180deg,#4a8fe8,#2559b8)} .bt.t{background:linear-gradient(180deg,#e8a33a,#b86d12)} .bt.g{background:linear-gradient(180deg,#9a8574,#6b5646)}
 .seg{display:flex;gap:6px;justify-content:center;margin:2px 0 6px}
+@media (orientation:landscape) and (max-height:520px){ /* yatay telefonda menü kaydırmadan sığsın: düğmeler iki sütun */
+.ekran{padding:8px}.kart{max-width:560px;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;column-gap:10px;max-height:calc(100% - 4px);overflow:auto}.kart>*{grid-column:1/-1}.kart>div:first-child{font-size:30px!important;line-height:1!important}.kart h1{font-size:22px}.kart p{margin:0 0 6px;font-size:12.5px}.kart .bt{grid-column:auto;margin:5px 0;padding:9px 8px;font-size:15px}#iKur{grid-column:1/-1}}
 .seg button{flex:1;border:2px solid #c99a62;background:#fffaf0;color:#7a5a3a;border-radius:12px;padding:7px 4px;font-weight:900;font-size:14px;font-family:inherit}
 .seg button.on{background:#ffd34d;border-color:#b8860b;color:#3b2206}
 #iSon h1{font-size:34px} #iSon .ik{font-size:64px;line-height:1;margin-bottom:6px}

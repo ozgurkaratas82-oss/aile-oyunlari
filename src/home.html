@@ -755,7 +755,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         ['🎲 Şans Oyunları', ['tombala','kizma']],
         ['🎯 Beceri Oyunları', ['akide','kizak','blok','bilardo','bil3']]
       ];
-      var son = []; try { son = JSON.parse(localStorage.getItem('ao_son') || '[]').filter(function(k){ return O[k]; }); } catch(e){}
+      var son = []; try { son = JSON.parse(localStorage.getItem('ao_son') || '[]').filter(function(k, i, a){ return O[k] && a.indexOf(k) === i; }).slice(0, 4); } catch(e){} /* aynı oyun bir kez, en fazla 4 oyun */
       if (!son.length) son = ['okey','tavla','akide','kizma'];
       /* yeni oyunlar: yayından 1 gün sonrasına kadar kartında YENİ yazar (bitiş zamanı Türkiye saatiyle) */
       var YON = false; try { YON = !!localStorage.getItem('ao_admin'); } catch(e){}
@@ -802,7 +802,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
         T.addEventListener('touchend', function(e){ if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40){ git(n + (dx < 0 ? 1 : -1)); sur(); } });
         T.addEventListener('click', function(e){ if (kay){ e.preventDefault(); e.stopPropagation(); kay = false; } }, true); }
       { var b0 = nf.querySelector('#nfBan .nfo'); if (b0 && !nf.querySelector('#nfBan .nfo.on')) b0.classList.add('on'); }
-      nf.addEventListener('click', function(e){ var a = e.target.closest('[data-k]'); if (!a) return; var k = a.dataset.k; son = [k].concat(son.filter(function(x){ return x !== k; })).slice(0, 6); try { localStorage.setItem('ao_son', JSON.stringify(son)); } catch(x){} });
+      nf.addEventListener('click', function(e){ var a = e.target.closest('[data-k]'); if (!a) return; var k = a.dataset.k; son = [k].concat(son.filter(function(x){ return x !== k; })).slice(0, 4); try { localStorage.setItem('ao_son', JSON.stringify(son)); } catch(x){} });
     })();
     function diz(){ document.querySelectorAll('.kolaj').forEach(function(k){ var n = k.children.length, r = k.getBoundingClientRect(); if (!r.width || !r.height) return;
       var a = r.width / r.height, best = null;
