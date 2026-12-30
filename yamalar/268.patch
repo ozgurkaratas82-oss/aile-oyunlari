@@ -1,0 +1,103 @@
+diff --git a/src/kizak.html b/src/kizak.html
+index eeda15e..b4939eb 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -768,7 +995,8 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+     if (S.kaza > 0) { S.kaza -= dt; S.v = 0; if (S.kaza > 0.55) S.z += dt * 3; S.x += (S.kazaX - S.x) * Math.min(1, dt * 4); if (S.kaza <= 0) { S.v = 11; S.carpT = 0.7; yazi('DEVAM!', 600); } }
+-    else if (S.y <= 0) S.x = clamp(S.x + S.yon * dt * (11 + S.v * 0.24), -YOL + 0.85, YOL - 0.85); else S.x = clamp(S.x + S.yon * dt * 5, -YOL + 0.85, YOL - 0.85);
++    else if (S.y <= (S.yerY || 0) + 0.01) S.x = clamp(S.x + S.yon * dt * (11 + S.v * 0.24), -YOL + 0.85, YOL - 0.85); else S.x = clamp(S.x + S.yon * dt * 5, -YOL + 0.85, YOL - 0.85);
+     S.zOnce = S.z; S.z -= S.v * dt; S.mesafe = -S.z;
+-    if (S.y > 0 || S.vy > 0) { S.vy -= 22 * dt; S.y += S.vy * dt; S.takla += dt * 6.5; if (S.y <= 0) { S.y = 0; S.vy = 0; S.takla = 0; titre(20); gurultu(.2, .15, 700); } }
++    { const yer = S.catilar ? catiYuksek(S.x, S.z, S.y) : 0, once = S.yerY || 0; S.yerY = yer; if (once > 0 && yer === 0 && S.vy <= 0) { S.vy = 6; yazi('UÇUŞ!', 600); } /* çatının sonundan yola uç */
++      if (S.y > yer + 0.01 || S.vy > 0) { S.vy -= 22 * dt; S.y += S.vy * dt; S.takla += dt * 6.5; if (S.y <= yer) { S.y = yer; S.vy = 0; S.takla = 0; titre(20); gurultu(.2, .15, 700); if (yer > 0) { yazi('ÇATIDA! 🏠', 700); SES.hiz(); S.hizT = Math.max(S.hizT, 1.2); } } } else S.y = yer; }
+     /* üretim */
+-    while (S.uret > S.z - 150) engelUret(); for (let z = S.kenarUret; z > S.z - 150; z = S.kenarUret) { const once = S.kenarUret; kenarUret(z); if (S.kenarUret === once) break; }
++    while (S.uret > S.z - 150) (S.mod === 'ralli' ? ralliUret : engelUret)(); for (let z = S.kenarUret; z > S.z - 150; z = S.kenarUret) { const once = S.kenarUret; kenarUret(z); if (S.kenarUret === once) break; }
+     /* rakipler */
+@@ -778,2 +1006,3 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+       if (dz > 12) { scene.remove(o.m); nesne.splice(i, 1); continue; }
++      if (o.m.userData.rres) { const yk = dz > -9; if (o.m.userData.rres.visible === yk) { o.m.userData.rres.visible = !yk; o.m.userData.r3.forEach((c) => { c.visible = yk; }); } }
+       if (o.tip === 'kemik' || o.tip === 'hizkemik') o.m.rotation.y += dt * 4; if (o.m.userData.hale) { const p = 1 + Math.sin(tt * 5 + o.m.position.z) * 0.12; o.m.userData.hale.material.opacity = 0.75 + Math.sin(tt * 6) * 0.2; o.m.userData.halka.scale.setScalar(p); } if (o.tip === 'hizkemik') HK_PAR.rotation = tt * 1.5; /* yıldızlar döner, parıldar */ if (o.tip === 'kalkan') o.m.position.y = 1 + Math.sin(tt * 3) * 0.15;
+@@ -784,3 +1013,3 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+       if (o.tip === 'hiz') { if (!o.alindi && Math.abs(dx) < 1.2 && Math.abs(dz) < 1.7 && S.y < 0.3) { S.hizT = 2.2; SES.hiz(); titre(30); yazi('HIZ!', 600); o.alindi = 1; } continue; }
+-      if (o.tip === 'rampa') { if (!o.alindi && Math.abs(dx) < 1.4 && dz < 1.2 && dz > -1.6 && S.y < 0.2) { S.vy = 8 + S.v * 0.12; S.y = 0.05; S.hizT = Math.max(S.hizT, 2); SES.ziplama(); yazi('UÇUŞ! HIZ!', 700); o.alindi = 1; } continue; }
++      if (o.tip === 'rampa') { if (!o.alindi && Math.abs(dx) < (o.gx || 1.4) && dz < 1.2 && dz > -1.6 && S.y < 0.2) { S.vy = o.vy || (8 + S.v * 0.12); S.y = 0.05; S.hizT = Math.max(S.hizT, 2); SES.ziplama(); yazi('UÇUŞ! HIZ!', 700); o.alindi = 1; } continue; }
+       if (o.tip === 'kalkan') { if (Math.abs(dx) < 1.2 && Math.abs(dz) < 1.2 && S.y < 2) { S.kalkan = 8; SES.kalkan(); scene.remove(o.m); nesne.splice(i, 1); yazi('KALKAN!', 600); } continue; }
+@@ -789,3 +1018,3 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+     /* sıra ve ilerleme */
+-    if (S.mod === 'bolum') { const L = S.B.boy; let sira = 1; for (const r of S.rakip) { if (r.z < S.z) sira++; if (r.nok) r.nok.style.left = clamp(-r.z / L * 100, 0, 100) + '%'; } if (S.bitti) sira = S.sira; S.sira = sira; S.benNok.style.left = clamp(-S.z / L * 100, 0, 100) + '%'; $('hSolA').textContent = 'SIRA'; $('hSolB').textContent = sira + '/' + (S.rakip.length + 1);
++    if (S.mod === 'bolum' || S.mod === 'ralli') { const L = S.B.boy; let sira = 1; for (const r of S.rakip) { if (r.z < S.z) sira++; if (r.nok) r.nok.style.left = clamp(-r.z / L * 100, 0, 100) + '%'; } if (S.bitti) sira = S.sira; S.sira = sira; S.benNok.style.left = clamp(-S.z / L * 100, 0, 100) + '%'; $('hSolA').textContent = 'SIRA'; $('hSolB').textContent = sira + '/' + (S.rakip.length + 1);
+       if (S.faz === 'kayis' && S.z <= -L) bitir(); }
+@@ -793,2 +1022,3 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+   }
++  if (S.mod === 'ralli') ralliAdim(dt, tt);
+   /* görüntü */
+@@ -796,5 +1026,6 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+   const kz = pars.position.z, sallan = S.carpT > 0.9 ? (Math.random() - 0.5) * 0.5 : 0;
+-  const yat = cam.aspect > 1.2, bas = S.faz === 'sayac' || S.faz === 'hazir', hedef = new THREE.Vector3(S.x * 0.8 + sallan, (bas ? 5.8 : yat ? 5.4 : 5.8) + S.y * 0.45, kz + (bas ? 10.2 : yat ? 6.6 : 7.8) + Math.min(1.5, S.v / 25)); /* biraz yukarıdan: pistin ilerisi daha iyi görünsün */ /* başlangıçta geniş açı: tüm yarışçılar görünsün */ cam.position.lerp(hedef, S.faz === 'sayac' ? 1 : Math.min(1, dt * 6)); cam.lookAt(S.x * 0.9, 0.3 + S.y * 0.4, kz - 10.5);
++  const yat = cam.aspect > 1.2, bas = S.faz === 'sayac' || S.faz === 'hazir', yerS = (S.yerS = (S.yerS || 0) + ((S.yerY || 0) - (S.yerS || 0)) * Math.min(1, dt * 4)), ral = S.mod === 'ralli' && !bas, tic = ral && S.tuneller && S.tuneller.some((t) => kz <= t.z0 + 3 && kz >= t.z1 - 2 && S.y < t.h - 1.5), /* tünelin içinde kamera alçalır */ hedef = new THREE.Vector3(S.x * 0.8 + sallan, (bas ? 5.8 : tic ? 2.5 : ral ? 4.1 : yat ? 5.4 : 5.8) + S.y * 0.45 + yerS * 0.55, kz + (bas ? 10.2 : tic ? 4.6 : ral ? 5.4 : yat ? 6.6 : 7.8) + Math.min(1.5, S.v / 25)); /* biraz yukarıdan: pistin ilerisi daha iyi görünsün */ /* başlangıçta geniş açı: tüm yarışçılar görünsün */ cam.position.lerp(hedef, S.faz === 'sayac' ? 1 : Math.min(1, dt * 6)); cam.lookAt(S.x * 0.9, (ral ? 1.1 : 0.3) + S.y * 0.4 + yerS * 0.6, kz - 10.5);
++  if (S.mod === 'ralli') { const hiz = S.faz === 'kayis' && (S.hizT > 0 || S.turbo), f = cam.userData.fov0 + (hiz ? 8 : 0) + Math.min(4, S.v / 9); if (Math.abs(cam.fov - f) > 0.05) { cam.fov += (f - cam.fov) * Math.min(1, dt * 3); cam.updateProjectionMatrix(); } $('hizC').classList.toggle('on', !!hiz); } /* hız hissi: açı genişler, kenarlarda rüzgâr çizgileri */
+   spriteYon(pars, -S.yon * 0.22 + (S.carpT > 0 ? Math.sin(S.carpT * 30) * 0.25 : 0) + (S.y > 0 ? S.takla : 0) + (S.faz === 'kayis' ? Math.sin(tt * 9) * 0.02 : 0), S.yon);
+-  zemin.position.set(0, 0, kz - 60); karDoku.offset.y = -kz / (260 / 34) ; kenarL.position.z = kenarR.position.z = kz - 60;
++  zemin.position.set(0, 0, kz - 60); karDoku.offset.y = -kz / (260 / 34) ; if (pistM.visible) { pistM.position.z = setler[0].position.z = setler[1].position.z = kz - 60; pistDoku.offset.y = -kz / (260 / 30); } kenarL.position.z = kenarR.position.z = kz - 60;
+   for (let i = kenarlar.length - 1; i >= 0; i--) if (kenarlar[i].position.z - kz > 16) { scene.remove(kenarlar[i]); birBosalt(kenarlar[i]); kenarlar.splice(i, 1); }
+@@ -811,4 +1042,4 @@ function rakipAdim(r, dt) {
+   for (let i = nesne.length - 1; i >= 0; i--) { const o = nesne[i]; if (o.tip !== 'hizkemik') continue; if (Math.abs(o.m.position.z - r.z) < 1.2 && Math.abs(o.m.position.x - r.x) < 1.2) { r.hizT = Math.max(r.hizT || 0, 1.6); scene.remove(o.m); nesne.splice(i, 1); } } /* rakip de hız kemiği alır */
+-  for (const o of nesne) { if (o.tip !== 'rampa' && o.tip !== 'hiz') continue; const ddz = o.m.position.z - r.z; if (Math.abs(ddz) > 1.6 || Math.abs(o.m.position.x - r.x) > 1.4) continue; o.rk = o.rk || []; if (o.rk.includes(r)) continue; o.rk.push(r); r.hizT = 2; if (o.tip === 'rampa' && r.y <= 0) r.vy = 7 + r.v * 0.1; }
+-  if (r.y > 0 || r.vy > 0) { r.y += r.vy * dt; r.vy -= 22 * dt; if (r.y <= 0) { r.y = 0; r.vy = 0; } }
++  for (const o of nesne) { if (o.tip !== 'rampa' && o.tip !== 'hiz') continue; const ddz = o.m.position.z - r.z; if (Math.abs(ddz) > 1.6 || Math.abs(o.m.position.x - r.x) > (o.gx || 1.4)) continue; o.rk = o.rk || []; if (o.rk.includes(r)) continue; o.rk.push(r); r.hizT = 2; if (o.tip === 'rampa' && r.y <= 0) r.vy = o.vy || (7 + r.v * 0.1); }
++  { const ry = S.catilar ? catiYuksek(r.x, r.z, r.y) : 0, ro = r.yerY || 0; r.yerY = ry; if (ro > 0 && ry === 0 && r.vy <= 0) r.vy = 6; if (r.y > ry + 0.01 || r.vy > 0) { r.y += r.vy * dt; r.vy -= 22 * dt; if (r.y <= ry) { r.y = ry; r.vy = 0; } } else r.y = ry; } /* rakip de çatıya çıkabilir */
+   /* önündeki engelden kaç */
+@@ -823,3 +1054,3 @@ function rakipAdim(r, dt) {
+   r.m.position.set(r.x, r.y, r.z); r.yon += (clamp((r.hedefX - r.x) / 2, -1, 1) - r.yon) * Math.min(1, dt * 6); spriteYonR(r);
+-  if (S.mod === 'bolum' && r.z <= -S.B.boy && !r.bitti) { r.bitti = performance.now(); }
++  if ((S.mod === 'bolum' || S.mod === 'ralli') && r.z <= -S.B.boy && !r.bitti) { r.bitti = performance.now(); }
+ }
+@@ -897,3 +1128,3 @@ function bitir() {
+   if (S.on) { const ben = { ben: 1, z: S.z, ad: maskotAd(), kost: KOST, hex: SIMIT_HEX[KOST.simit] || '#ff5f97' }; S.sonListe = S.onSonuc.map((k) => k === S.onBen ? ben : S.rakip.find((r) => r.key === k)).filter(Boolean).map((r) => r.ben ? r : { z: r.z, ad: r.ad, kost: r.kost, hex: r.hex }); if (!S.sonListe.includes(ben)) S.sonListe.push(ben); S.sira = S.sonListe.indexOf(ben) + 1; }
+-  else if (S.mod === 'bolum') { S.sonListe = [{ ben: 1, z: S.z, ad: maskotAd(), kost: KOST, hex: SIMIT_HEX[KOST.simit] || '#ff5f97' }].concat(S.rakip.map((r) => ({ z: r.z, ad: r.ad, kost: r.kost, hex: r.hex }))).sort((a, b) => a.z - b.z); S.sira = S.sonListe.findIndex((e) => e.ben) + 1; } $('kalkanG').style.display = 'none';
++  else if (S.mod === 'bolum' || S.mod === 'ralli') { S.sonListe = [{ ben: 1, z: S.z, ad: maskotAd(), kost: KOST, hex: SIMIT_HEX[KOST.simit] || '#ff5f97' }].concat(S.rakip.map((r) => ({ z: r.z, ad: r.ad, kost: r.kost, hex: r.hex }))).sort((a, b) => a.z - b.z); S.sira = S.sonListe.findIndex((e) => e.ben) + 1; } $('kalkanG').style.display = 'none';
+   const kazanilan = S.kemik;
+@@ -903,2 +1134,4 @@ function bitir() {
+       baslik = sira === 1 ? 'Birinci oldun! 🏆' : sira === n ? 'Sonuncu kaldın' : sira + '. oldun'; alt = odulHesap(kazanilan, yz, sira); siraGonder(sira, n); if (yz) SES.bitis(); else resim = '/img/pars_uzgun.webp'; $('sonSonraki').style.display = 'none'; }
++    else if (S.mod === 'ralli') { const sira = S.sira, n = S.rakip.length + 1; yz = sira === n ? 0 : sira === 1 ? 3 : sira === 2 ? 2 : 1;
++      baslik = sira === 1 ? 'Rallide birinci! 🏆' : sira === n ? 'Sonuncu kaldın' : sira + '. oldun'; alt = odulHesap(kazanilan, yz, sira); if (yz) SES.bitis(); else resim = '/img/pars_uzgun.webp'; $('sonSonraki').style.display = 'none'; }
+     else if (S.mod === 'bolum') { const sira = S.sira, n = S.rakip.length + 1; yz = sira === n ? 0 : sira === 1 ? 3 : sira === 2 ? 2 : 1; /* sonuncu değilsen geçersin */
+@@ -909,4 +1142,4 @@ function bitir() {
+       KEMIK += kazanilan; kemikYaz(); baslik = rekor ? 'Yeni rekor! 🎉' : 'Kayış bitti'; alt = m + ' metre · 🦴 ' + kazanilan + ' kemik' + (rekor ? '' : ' · Rekorun: ' + REKOR + ' m'); if (rekor) SES.bitis(); $('sonSonraki').style.display = 'none'; resim = rekor ? '/img/pars_kupa.webp' : '/img/pars_uzgun.webp'; }
+-    $('sonT').textContent = baslik; $('sonA').innerHTML = alt; $('sonY').textContent = S.mod === 'bolum' ? '⭐'.repeat(yz) + '☆'.repeat(3 - yz) : ''; $('sonR').src = resim; $('sonR').style.display = ''; kursuKur(S.mod === 'bolum' ? S.sonListe : null); $('sonTekrar').textContent = S.on ? '🔄 Yeni yarış' : '🔄 Tekrar'; ekran('son');
+-  }, S.mod === 'bolum' ? 1300 : 700);
++    $('sonT').textContent = baslik; $('sonA').innerHTML = alt; $('sonY').textContent = S.mod === 'bolum' || S.mod === 'ralli' ? '⭐'.repeat(yz) + '☆'.repeat(3 - yz) : ''; $('sonR').src = resim; $('sonR').style.display = ''; kursuKur(S.mod === 'bolum' || S.mod === 'ralli' ? S.sonListe : null); $('sonTekrar').textContent = S.on ? '🔄 Yeni yarış' : '🔄 Tekrar'; ekran('son');
++  }, S.mod === 'bolum' || S.mod === 'ralli' ? 1300 : 700);
+ }
+@@ -961,3 +1194,3 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
+ function ekran(id) { if (id) { const eb = $('enB'); if (eb) eb.classList.remove('on'); } document.querySelectorAll('.ekran').forEach((e) => e.classList.toggle('on', e.id === id)); document.documentElement.classList.toggle('hrAcik', id === 'harita'); uyanikTut(id === '' || id === 'dur' || id === 'onl'); }
+-function menuyeDon(kal) { if (S && S.on && !kal) onCik(); muzikDur(); temizle(); setTimeout(menuMuzik, 50); S = null; pars = null; $('hud').style.display = 'none'; $('durB').style.display = 'none'; $('kalp').style.display = 'none'; $('kalkanG').style.display = 'none'; ipucu(''); GOK.setHex(TEMA.sehir.gok); scene.fog.color.setHex(TEMA.sehir.sis); anaYaz(); ekran('ana'); }
++function menuyeDon(kal) { ralliGorunum(false); if (S && S.on && !kal) onCik(); muzikDur(); temizle(); setTimeout(menuMuzik, 50); S = null; pars = null; $('hud').style.display = 'none'; $('durB').style.display = 'none'; $('kalp').style.display = 'none'; $('kalkanG').style.display = 'none'; ipucu(''); GOK.setHex(TEMA.sehir.gok); scene.fog.color.setHex(TEMA.sehir.sis); anaYaz(); ekran('ana'); }
+ /* ana menüdeki büyük resim seçilen maskotun renginde */
+@@ -965,3 +1198,3 @@ const MN_IMG = new Image(); MN_IMG.src = '/img/pars_simit.webp'; let MN_SON = ''
+ function mnParsYaz() { const el = document.querySelector('.mnPars'); if (!el) return; try { if (KZ_IMG.complete && KZ_IMG.naturalWidth) { const kk = 'kizak/' + KOST.maskot + '/' + KOST.arac; if (kk !== MN_SON) { MN_SON = kk; el.src = kizakResim(KOST.maskot); } return; } } catch (e) {} /* menüde Pars kızağıyla (maskotun renginde) */ const kr = (KOST.kurk || '') + '/' + KOST.simit; if (kr === MN_SON) return; if (!MN_IMG.complete || !MN_IMG.naturalWidth) { MN_IMG.onload = mnParsYaz; return; } MN_SON = kr; el.src = kupaTuval(MN_IMG, 1, KOST.kurk, KOST.simit, KOST.pelerin, KOST.gozluk).toDataURL(); }
+-function anaYaz() { mnParsYaz(); $('aKos').textContent = 'Şapka ve kıyafet'; kemikYaz(); $('aCan').textContent = canYazi().replace('❤️ ', ''); const yt = Object.values(YILDIZ).reduce((a, b) => a + b, 0); $('aYil').textContent = yt; $('aBol').textContent = 'Level ' + (Math.floor(ACIK / BOLUM_SAY) + 1) + ' · ' + Object.keys(YILDIZ).length + ' bölüm geçildi'; $('oynaAlt').textContent = 'Bölüm ' + (ACIK + 1);
++function anaYaz() { mnParsYaz(); $('ralB').style.display = yoneticiMi() ? '' : 'none'; /* Kızak Rallisi: önce yalnız yöneticide DENEME */ $('aKos').textContent = 'Şapka ve kıyafet'; kemikYaz(); $('aCan').textContent = canYazi().replace('❤️ ', ''); const yt = Object.values(YILDIZ).reduce((a, b) => a + b, 0); $('aYil').textContent = yt; $('aBol').textContent = 'Level ' + (Math.floor(ACIK / BOLUM_SAY) + 1) + ' · ' + Object.keys(YILDIZ).length + ' bölüm geçildi'; $('oynaAlt').textContent = 'Bölüm ' + (ACIK + 1);
+   let i0 = 0; while (odulBasamak(i0)[0] <= TOPLAM) i0++; const o0 = i0 ? odulBasamak(i0 - 1)[0] : 0, o1 = odulBasamak(i0)[0]; $('aOdul').style.width = Math.round((TOPLAM - o0) / (o1 - o0) * 100) + '%'; }
+@@ -1050,3 +1283,3 @@ function kostYaz() { kemikYaz(); const turler = ['arac', 'sapka', 'yonetici'].fi
+   try { $('kOnR').src = parsTuval(KOST).toDataURL(); } catch (e) {} $('kOnA').textContent = maskotAd(); }
+-$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; $('oynaB').onclick = () => oyna('bolum', ACIK); $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
++$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; $('oynaB').onclick = () => oyna('bolum', ACIK); $('ralB').onclick = () => oyna('ralli', 0); $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
+ $('aileB').onclick = () => onAc();
+@@ -1072,3 +1305,3 @@ setTimeout(() => window.AO_HED_TARA && AO_HED_TARA(), 1500);
+ window.AO_OYUNDA = () => !!(S && !S.bitti && (S.faz === 'kayis' || S.faz === 'hazir' || S.faz === 'sayac'));
+-window.AO_DURUM = () => S ? 'Pars Kızakta · ' + (S.mod === 'bolum' ? (S.bol + 1) + '. bölüm · sıra ' + S.sira + '/' + (S.rakip.length + 1) : 'sonsuz · ' + Math.floor(S.mesafe) + ' m') + ' · aşama ' + S.faz + ' · hız ' + S.v.toFixed(1) + ' · yön: ' + (EGIM ? 'eğme' : 'parmak') : 'Pars Kızakta · menü';
++window.AO_DURUM = () => S ? 'Pars Kızakta · ' + (S.mod === 'ralli' ? 'Kızak Rallisi · sıra ' + S.sira : S.mod === 'bolum' ? (S.bol + 1) + '. bölüm · sıra ' + S.sira + '/' + (S.rakip.length + 1) : 'sonsuz · ' + Math.floor(S.mesafe) + ' m') + ' · aşama ' + S.faz + ' · hız ' + S.v.toFixed(1) + ' · yön: ' + (EGIM ? 'eğme' : 'parmak') : 'Pars Kızakta · menü';
+ /* ---------- online yarış: 2–5 kişi, davet linkiyle; 3'ten az kişide bilgisayar yarışçısı tamamlar; görüntülü ve sesli görüşme ---------- */
+diff --git a/src/server.js b/src/server.js
+index a19917a..b8a8906 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -498,4 +498,4 @@ const server = http.createServer(async (req, res) => {
+     /* Candy Burst maskotu Pars: src/ekresim/pars_*.webp */
+-    const prk = /^\/img\/((?:pars|arac|harita)_[a-z]+)\.webp$/.exec(p); /* arac_*: Pars Kızakta araçları */
+-    if (req.method === 'GET' && prk) { const v = IMGS[prk[1]]; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[prk[1]] || (IBUF[prk[1]] = Buffer.from(v, 'base64')); res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
++    const prk = /^\/img\/((?:pars|arac|harita|rally)_[a-z0-9]+)\.webp$/.exec(p); /* arac_*: Pars Kızakta araçları; rally_*: Kızak Rallisi köy evleri, hayvanlar */
++    if (req.method === 'GET' && prk) { const v = IMGS[prk[1]]; if (!v) { res.writeHead(404); return res.end(); } const bf = imgBuf(prk[1]); /* küçültülmüş webp sürümü (yüklenen büyük PNG telefona inmesin) */ res.writeHead(200, { 'Content-Type': IMGW[prk[1]] && IMGW[prk[1]].w ? 'image/webp' : /^iVBOR/.test(v) ? 'image/png' : 'image/webp', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
+     const ogk = /^\/img\/(og_[a-z]+)\.jpg$/.exec(p);
