@@ -214,7 +214,7 @@ function myPid(){ var p=LSg('ao_pid'); if(!p){ p=Math.random().toString(36).slic
 function myName(){ return LSg('tb_name')||''; }
 function esc(s){ return String(s==null?'':s).replace(/[<>&"]/g,function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]; }); }
 var toastT; function toast(t){ var e=$('toast'); e.textContent=t; e.style.opacity='1'; clearTimeout(toastT); toastT=setTimeout(function(){ e.style.opacity='0'; },2600); }
-function post(act,body){ body=body||{}; body.pid=myPid(); body.name=myName()||'Oyuncu'; return fetch('/api/batak/'+act,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(r){ if(r&&r.error) toast(r.error); return r; }).catch(function(){ toast('Bağlantı sorunu, tekrar dene.'); return null; }); }
+function post(act,body){ body=body||{}; body.pid=myPid(); body.name=myName()||'Oyuncu'; return fetch('/api/batak/'+act,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(r){ if(r&&r.error){ if(act==='play'&&/elinde yok|Sıra sende değil/.test(r.error)&&TID){ enter(TID); } else toast(r.error); } return r; }).catch(function(){ toast('Bağlantı sorunu, tekrar dene.'); return null; }); }
 
 // ---------- kart çizimi ----------
 var SP={S:'M50 4C35 25 4 40 4 62c0 14 11 22 24 22 8 0 14-4 18-9-1 10-6 17-14 22h36c-8-5-13-12-14-22 4 5 10 9 18 9 13 0 24-8 24-22C96 40 65 25 50 4Z',
