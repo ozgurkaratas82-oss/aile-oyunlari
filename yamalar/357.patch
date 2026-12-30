@@ -1,0 +1,86 @@
+diff --git a/src/kizak.html b/src/kizak.html
+index a20f947..763bdf5 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -700,7 +700,7 @@ function bolumBilgi(i) { return { tema: TEMA_SIRA[i % 3], /* her bölüm farklı
+    ileri baktıkça yol sağa/sola kıvrılır, iner çıkar. Virajda kızak dışa kayar, oyuncu içe doğru tutar. */
+-const RALLI_BOY = 2600; /* köy → tarla → şehir → dağ → göl → orman → bitiş */
++const RALLI_BOY = 2800; /* köy → tarla → şehir → dağ → göl → orman → bitiş */
+ /* pist profili: [mesafe, viraj (+ sağa), tepe (+ yukarı)] noktaları arasında yumuşak geçiş */
+-const RALLI_PROF = [[0, 0, 0], [200, 0, 0], [222, 0.003, 0], [240, 0, 0], [360, 0, 0], [380, -0.004, 0.001], [400, 0, 0], [495, 0, 0], [530, 0.005, 0], [580, 0.004, -0.001], [612, 0, 0], [740, 0, 0], [800, 0.002, 0], [880, -0.002, 0], [960, 0.002, 0], [1022, 0, 0],
+-  [1150, 0, 0], [1185, 0.005, 0.0013], [1235, -0.006, 0], [1285, 0, 0.001], [1292, 0, 0], [1395, 0, 0], [1430, -0.005, -0.001], [1468, 0, 0], [1585, 0, 0], [1650, 0.003, 0], [1750, -0.003, 0.001], [1850, 0.002, 0], [1922, 0, 0],
+-  [2050, 0, 0], [2100, 0.005, 0], [2200, -0.0055, 0.001], [2300, 0.004, -0.001], [2380, 0, 0], [2800, 0, 0]]; /* geçişlerde ve sapmalarda yol düz */
++const RALLI_PROF = [[0, 0, 0], [230, 0, 0], [243, 0.002, 0], [255, 0, 0], [385, 0, 0], [400, -0.004, 0.001], [420, 0, 0], [540, 0, 0], [565, 0.004, 0], [592, 0, 0], [600, 0, 0], [730, 0, 0], [755, 0.002, 0], [780, 0, 0], [900, 0, 0], [940, -0.002, 0], [980, 0.002, 0], [1010, 0, 0],
++  [1150, 0, 0], [1185, 0.005, 0.0013], [1235, -0.006, 0], [1285, 0, 0.001], [1292, 0, 0], [1395, 0, 0], [1430, -0.005, -0.001], [1468, 0, 0], [1585, 0, 0], [1650, 0.003, 0], [1750, -0.003, 0.001], [1850, 0.002, 0], [1900, 0, 0],
++  [2030, 0, 0], [2100, 0.005, 0], [2200, -0.0055, 0.001], [2262, 0.003, -0.001], [2298, 0, 0], [2410, 0, 0], [2525, 0, 0], [2545, 0.003, 0], [2563, 0, 0], [2680, 0, 0], [3000, 0, 0]]; /* geçişlerde ve sapmalarda yol düz */
+ function ralliProf(d) { const P = RALLI_PROF; for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; if (d <= b[0]) { const t = clamp((d - a[0]) / (b[0] - a[0]), 0, 1), u = t * t * (3 - 2 * t); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; } } return [0, 0]; }
+@@ -708,3 +708,3 @@ function ralliProf(d) { const P = RALLI_PROF; for (let i = 0; i < P.length - 1;
+ function ralliBolge(d) { return d < 340 ? 'koy' : d < 700 ? 'tarla' : d < 1000 ? 'sehir' : d < 1450 ? 'dag' : d < 1990 ? 'gol' : d < 2500 ? 'orman' : 'final'; }
+-const RALLI_OLAY = [[560, 'rampa'], [900, 'rampa'], [1720, 'rampa'], [2280, 'rampa']]; /* sabit rampalar */
++const RALLI_OLAY = [[565, 'rampa'], [945, 'rampa'], [1720, 'rampa'], [2060, 'rampa']]; /* sabit rampalar */
+ 
+@@ -764,6 +764,10 @@ function traktor() { if (!RR.traktor) return null; const g = new THREE.Group();
+ /* bölüm geçişleri: zorunlu geniş rampa → yoldan çıkıp yan yana evlerin çatılarına uçulur, 4-5 çatı kayılır, sondan yeni piste inilir */
+-const RALLI_GECIS = [[262, 5, 'koy'], [636, 5, 'sehir'], [1046, 5, 'kaya'], [1926, 5, 'kutuk'], [2420, 4, 'koy']]; /* [rampa, ev sayısı, tür] */
++const RALLI_GECIS = [[290, 5, 'koy'], [636, 5, 'sehir'], [1046, 5, 'kaya'], [1926, 5, 'kutuk'], [2440, 4, 'koy']]; /* [rampa, ev sayısı, tür] */
+ const GECIS_YUK = { koy: 6.4, sehir: 8.6, kaya: 7.4, kutuk: 6.2 };
+ /* yoldan sapma: pistten yana çıkıp binanın camını kırarak içine girilir, içinde yavaşça (5-6 sn) geçilir, öbür uçtaki camı kırıp yola dönülür */
+-const RALLI_SAPMA = [[130, 'market', 64, 1], [425, 'ahir', 60, -1], [1320, 'magara', 56, 1], [1500, 'gol', 70, -1]]; /* [giriş camının yeri, tür, iç uzunluk, taraf (1 sağ, -1 sol)] */
++const yonOkDoku = doku(256, 256, (x, w, h) => { x.clearRect(0, 0, w, h); x.lineJoin = 'round'; x.lineCap = 'round'; for (const [y0, a] of [[70, 1], [150, 0.75]]) { x.strokeStyle = 'rgba(255,255,255,' + a + ')'; x.lineWidth = 34; x.beginPath(); x.moveTo(40, y0 + 70); x.lineTo(128, y0 - 10); x.lineTo(216, y0 + 70); x.stroke(); } });
++const OK_M = new THREE.MeshBasicMaterial({ map: yonOkDoku, color: 0xffd23a, transparent: true, opacity: 0.7, depthWrite: false, side: THREE.DoubleSide });
++function okYap(boy, dik) { const m = new THREE.Mesh(G.duz, OK_M); m.scale.set(boy, boy, 1); if (!dik) m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.frustumCulled = false; return m; } /* yanıp sönen yön oku (yerde veya dik) */
++function okKoy(x, z, aci, boy, dik, y) { const g = new THREE.Group(), m = okYap(boy, dik); if (dik) m.rotation.z = aci; else m.rotation.z = aci; g.add(m); g.position.set(x, y || 0.06, z); scene.add(g); kenarlar.push(g); return g; }
++const RALLI_SAPMA = [[150, 'market', 64, 1], [460, 'ahir', 60, -1], [820, 'market', 64, 1], [1320, 'magara', 56, 1], [1500, 'gol', 70, -1], [2330, 'magara', 56, -1], [2600, 'ahir', 60, 1]]; /* market, ahır, mağara ikişer kez */ /* [giriş camının yeri, tür, iç uzunluk, taraf (1 sağ, -1 sol)] */
+ const SAPMA_X = YOL + 6.2, SAPMA_W = 4.2, SAPMA_HIZ = 11; /* binanın içindeki koridorun merkezi, yarı genişliği, içerideki hız */
+@@ -795,5 +799,6 @@ function sapmaBina(d0, tur, uz, sx) { if (tur === 'gol') return golSapma(d0, uz,
+     const f = duzlem(g, kaplama(ON, 1, 1, mag ? 0x5a5e66 : ah ? 0xa8322a : 0x2f6b4a, mag && !on), w, hh, cx, hh / 2, zz, mag && !on ? Math.PI : 0); /* ön ve arka cephe (Gemini resmi): markette cam, ahırda kapı kırılır; mağarada girilip çıkılır */
+-    if (!mag) (S.camlar || (S.camlar = [])).push({ m: f, z: zz, x: cx, ahsap: ah }); }
++    f.userData.ayri = 1; /* birleştirmeye girmesin: kırılınca gerçekten kaybolsun */
++    if (!mag) (S.camlar || (S.camlar = [])).push({ m: f, z: zz, x: cx, ahsap: ah, w, hh }); else if (on) (S.magOn || (S.magOn = [])).push({ m: f, z: zz }); }
+   if (mag) { for (const zz of [z0 + 0.5, z1 - 0.5]) for (const k of [-1, 1]) { const ad = RRsec(['dkaya1', 'dkaya1', 'dkaya2']); if (ad) { const r = resimNesne(ad, 11); r.position.set(cx + k * (W + 5.2), r.position.y - 0.3, zz); g.add(r); } }
+-    const dag = new THREE.Mesh(G.kure, RM.kar); dag.scale.set(W * 1.5, H * 1.25, uz * 0.45); dag.position.set(cx, H * 0.45, zm); g.add(dag); } /* mağaranın iki yanında karlı kayalar, üstünde karlı tepe: dağın içinden geçiliyor */
++    const dag = new THREE.Mesh(G.kure, RM.kar); dag.scale.set(W * 1.6, 3.2, uz * 0.45); dag.position.set(cx, H + 2.6, zm); /* tepe tavanın üstünde: girişi kapatmaz */ g.add(dag); } /* mağaranın iki yanında karlı kayalar, üstünde karlı tepe: dağın içinden geçiliyor */
+   g.traverse((c) => { c.frustumCulled = false; }); return g; }
+@@ -801,4 +806,11 @@ function sapmaBina(d0, tur, uz, sx) { if (tur === 'gol') return golSapma(d0, uz,
+ const PARCA = []; function camKir(c, ben) { if (c.kirik) return; c.kirik = 1; c.m.visible = false; const yakin = Math.abs(S.z - c.z) < 40; if (yakin) { try { SES.kirik(); } catch (e) {} } if (ben) yazi(c.ahsap ? 'KÜT! KAPI KIRILDI!' : 'ŞANGIR!', 700);
+-  for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(G.duz, c.ahsap ? RM.kirmizi : c.m.material); m.scale.set(0.3 + Math.random() * 0.5, 0.3 + Math.random() * 0.5, 1); m.position.set(c.x + (Math.random() - 0.5) * 6, 0.5 + Math.random() * 3, c.z); m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 6, 2 + Math.random() * 4, -4 - Math.random() * 6); m.userData.t = 0; scene.add(m); PARCA.push(m); } }
+-function parcaAdim(dt) { for (let i = PARCA.length - 1; i >= 0; i--) { const m = PARCA[i], v = m.userData.v; m.position.addScaledVector(v, dt); v.y -= 14 * dt; m.rotation.x += dt * 6; m.rotation.y += dt * 5; m.userData.t += dt; if (m.userData.t > 1.6 || m.position.y < 0) { scene.remove(m); PARCA.splice(i, 1); } } }
++  const w = c.w || 9, hh = c.hh || 5, nx = c.ahsap ? 6 : 7, ny = c.ahsap ? 4 : 5, vz = -((S.v || 10) + 3); /* cephe gerçekten parçalanır: resmin kendi parçaları içeri doğru savrulur */
++  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const pw = w / nx * (c.ahsap ? 1 : 0.6 + Math.random() * 0.5), ph = hh / ny * (c.ahsap ? 0.9 : 0.6 + Math.random() * 0.5), ge = new THREE.PlaneGeometry(pw, ph), uv = ge.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i + uv.getX(k)) / nx, (j + uv.getY(k)) / ny);
++    const m = new THREE.Mesh(ge, c.m.material); m.position.set(c.x - w / 2 + (i + 0.5) * w / nx, (j + 0.5) * hh / ny, c.z - 0.1); m.scale.setScalar(0.8); m.userData.v = new THREE.Vector3((m.position.x - c.x) * (2 + Math.random() * 2) + (Math.random() - 0.5) * 4, 2 + Math.random() * 5, vz - 2 - Math.random() * 7); /* kızaktan hızlı ileri ve yanlara savrulur: kameranın önünü kapatmaz */ m.userData.r = new THREE.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 7, (Math.random() - 0.5) * 9); m.userData.t = 0; m.userData.kal = 1; scene.add(m); PARCA.push(m); }
++  if (!c.ahsap) for (let i = 0; i < 40; i++) { const sh = new THREE.Shape(), r = 0.15 + Math.random() * 0.35; sh.moveTo(0, r); sh.lineTo(r * (0.4 + Math.random() * 0.6), -r * 0.6); sh.lineTo(-r * (0.4 + Math.random() * 0.6), -r * (0.3 + Math.random() * 0.6));
++    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), CAM_KIRIK); m.position.set(c.x + (Math.random() - 0.5) * w * 0.8, 0.6 + Math.random() * hh * 0.7, c.z - 0.2); m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 8, Math.random() * 4, vz - Math.random() * 8); m.userData.r = new THREE.Vector3(Math.random() * 14, Math.random() * 14, Math.random() * 14); m.userData.t = 0; m.userData.kal = 1; scene.add(m); PARCA.push(m); } /* parlayan cam kırıkları */
++  else for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(G.kutu, RM.kirmizi); m.scale.set(0.12, 0.6 + Math.random() * 1.2, 0.08); m.position.set(c.x + (Math.random() - 0.5) * w * 0.6, 0.5 + Math.random() * hh * 0.6, c.z - 0.2); m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 7, 1 + Math.random() * 4, vz - Math.random() * 6); m.userData.r = new THREE.Vector3(Math.random() * 10, Math.random() * 10, Math.random() * 10); m.userData.t = 0; m.userData.kal = 1; scene.add(m); PARCA.push(m); } } /* ahır kapısından kopan tahta kıymıkları */
++function parcaAdim(dt) { for (let i = PARCA.length - 1; i >= 0; i--) { const m = PARCA[i], u = m.userData, v = u.v; u.t += dt; if (!u.yerde) { m.position.addScaledVector(v, dt); v.y -= 14 * dt; if (u.r) { m.rotation.x += u.r.x * dt; m.rotation.y += u.r.y * dt; m.rotation.z += u.r.z * dt; } else { m.rotation.x += dt * 6; m.rotation.y += dt * 5; } if (m.position.y < 0.06) { if (u.kal) { u.yerde = 1; m.position.y = 0.04; m.rotation.set(-Math.PI / 2, 0, Math.random() * 6); } else u.t = 99; } } /* kırıklar yere düşüp orada kalır */
++  if (u.t > (u.kal ? 12 : 1.6) || (S && m.position.z - S.z > 30)) { scene.remove(m); PARCA.splice(i, 1); } } }
++const CAM_KIRIK = new THREE.MeshPhongMaterial({ color: 0xcfe8f4, transparent: true, opacity: 0.55, shininess: 120, specular: 0xffffff, side: THREE.DoubleSide });
+ const xSinir = () => (S && (S.gecisX || S.sapmaX)) || YOL - 0.85; /* geçişte kızak yoldan çıkıp yandaki çatılara gidebilir */ /* [rampanın yeri, ev sayısı] */
+@@ -1033,2 +1045,3 @@ function ralliUret() { const z = S.uret, d = -z, b = ralliBolge(d);
+   for (const [a0, tur, uz, sx] of RALLI_SAPMA) if (d > a0 - 34 && d < a0 + uz + 10) { /* sapma: yol kapalı, kemikler binanın içinde */
++    for (let k = 0; k < 4; k++) { const t = k / 3; okKoy(sx * (YOL - 2.4) * t, -(a0 - 32 + k * 7), -sx * (0.45 + t * 0.5), 2.6); } okKoy(sx * (YOL + 0.8), -(a0 - 5), -sx * Math.PI / 2, 2.4, true, 2.2); /* yerde ve girişte yanıp sönen oklar: buradan sap */
+     for (let zz = a0 - 6; zz < a0 + uz - 10; zz += 12) for (const x of [-YOL + 2.4, 0, YOL - 2.4]) ekle(ENG('bariyer', 3.2, bariyer)(), x, -zz, true);
+@@ -1037,2 +1050,3 @@ function ralliUret() { const z = S.uret, d = -z, b = ralliBolge(d);
+   for (const [g0, n, tur] of RALLI_GECIS) if (d > g0 - 34 && d < g0 + GECIS_ARA + n * GECIS_EV + 10) { /* geçiş: yolun tamamını kaplayan 3 rampa, kaçış yok */
++    for (let k = 0; k < 3; k++) for (const x of [-YOL + 2.4, 0, YOL - 2.4]) okKoy(x, -(g0 - 26 + k * 6), 0, 2.2); { const sd = tur === 'kutuk' ? [1] : [-1, 1]; for (const s2 of sd) okKoy(s2 * (YOL + 1.2), -(g0 + 4), -s2 * Math.PI / 2, 2.6, true, 4.2); } /* rampaya ve çatılara doğru yanıp sönen oklar */
+     for (const x of [-YOL + 2.4, 0, YOL - 2.4]) { const o = ekle(catiRampa(), x, -g0); o.vy = Math.sqrt(44 * ((GECIS_YUK[tur] || GECIS_H0) + 1.4)); o.gx = 2.6; } ekle(hizPedi(), 0, -(g0 - 12));
+@@ -1063,3 +1077,4 @@ function ralliAdim(dt, tt) { const d = -S.z, [bx, by] = ralliProf(d + 20); BEND.
+     if (sp && d > sp[0] - 24 && d < sp[0] - 18 && !(S.uyari || (S.uyari = {}))['sp' + sp[0]]) { S.uyari['sp' + sp[0]] = 1; yazi({ market: '🏪 Yoldan çık, marketin camını kır!', ahir: '🐄 Yoldan çık, ahırın kapısını kır!', magara: '⛰ Yoldan çık, mağaraya gir!', gol: '❄ Yoldan çık, buzlu göle gir!' }[sp[1]], 1800, 1); }
+-    if (S.camlar) for (const c of S.camlar) if (!c.kirik && Math.abs(S.z - c.z) < 1.2) camKir(c, 1); else if (!c.kirik) for (const r of S.rakip) if (Math.abs(r.z - c.z) < 1.2 && Math.abs(r.x - c.x) < SAPMA_W) { camKir(c); break; }
++    if (S.magOn) for (const c of S.magOn) if (!c.gizli && S.z < c.z + 3) { c.gizli = 1; c.m.visible = false; } /* mağaraya girince ağız resmi kameranın önünde kalıp ekranı karartmasın */
++    if (S.camlar) for (const c of S.camlar) if (!c.kirik && S.z - c.z < 2.2 && S.z - c.z > -2) camKir(c, 1); else if (!c.kirik) for (const r of S.rakip) if (Math.abs(r.z - c.z) < 1.2 && Math.abs(r.x - c.x) < SAPMA_W) { camKir(c); break; }
+     parcaAdim(dt); }
+@@ -1072,3 +1087,3 @@ function ralliAdim(dt, tt) { const d = -S.z, [bx, by] = ralliProf(d + 20); BEND.
+   for (const [t0, ad] of RALLI_TUNEL) if (d > t0 - 70 && d < t0 - 40 && !uy['t' + t0]) { uy['t' + t0] = 1; yazi(tunelOlc(ad).ust ? '⛰ Tünel geliyor! Ortadaki rampa: üstünden geç · Yandan: içinden geç' : '🚇 Tünel geliyor!', 2600, 1); }
+-  { const bo = ralliBolge(d); suM.visible = bo === 'gol'; if (suM.visible) { suM.position.z = S.z - 60; suDoku.offset.x = (tt * 0.02) % 1; suDoku.offset.y = -suM.position.z / 20; /* su deseni dünyaya sabit: kayarken akıp gitmez */ } setler[0].visible = bo !== 'sehir' && bo !== 'gol'; setler[1].visible = bo !== 'sehir';
++  { const bo = ralliBolge(d); suM.visible = bo === 'gol'; if (suM.visible) { suM.position.z = S.z - 60; suDoku.offset.x = (tt * 0.02) % 1; suDoku.offset.y = -suM.position.z / 20; } { OK_M.opacity = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(tt * 8));  /* su deseni dünyaya sabit: kayarken akıp gitmez */ } setler[0].visible = bo !== 'sehir' && bo !== 'gol'; setler[1].visible = bo !== 'sehir';
+     const arka = bo === 'gol' && TX.gol2 ? TX.gol2 : GOKR; if (arka && scene.background !== arka) scene.background = arka; } /* bölgeye göre arka plan: gölde yarı buzlu göl manzarası */
+@@ -1218,3 +1233,3 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+     enerjiYaz(); izGoster(pars && pars.userData.iz, S.turbo, dt); alevGoster(pars, S.turbo, dt, performance.now() / 1000);
+-    const vmax = (S.mod === 'sonsuz' ? 24 + Math.min(16, S.mesafe / 120) : 30) * Math.max(S.hizT > 0 ? 1.28 : 1, S.turbo ? 1.22 : 1); /* herkes aynı hızda; rampa, hız şeridi ve hız kemiği %28, basılı tutma %22 hızlandırır */
++    const vmax = (S.mod === 'sonsuz' ? 24 + Math.min(16, S.mesafe / 120) : S.mod === 'ralli' ? 25 : 30) * Math.max(S.hizT > 0 ? 1.28 : 1, S.turbo ? 1.22 : 1); /* herkes aynı hızda; rampa, hız şeridi ve hız kemiği %28, basılı tutma %22 hızlandırır */
+     if (S.carpT > 0) S.carpT -= dt; if (S.komboT > 0) S.komboT -= dt;
+@@ -1269,3 +1284,3 @@ function rakipAdim(r, dt) {
+   if (r.bitti) { r.v *= Math.pow(0.4, dt); r.z -= r.v * dt; r.m.position.z = r.z; spriteYonR(r); return; }
+-  const vmax = 30 * (r.hizT > 0 ? 1.28 : 1); /* rakipler de oyuncuyla aynı hızda */ if (r.carpT > 0) r.carpT -= dt; if (r.hizT > 0) r.hizT -= dt;
++  const vmax = (S.mod === 'ralli' ? 25 : 30) * (r.hizT > 0 ? 1.28 : 1); /* rakipler de oyuncuyla aynı hızda */ if (r.carpT > 0) r.carpT -= dt; if (r.hizT > 0) r.hizT -= dt;
+   /* rakip de çarpınca durur, geri seker, boş şeride kayar ve kendiliğinden devam eder (oyuncuyla aynı kural) */
