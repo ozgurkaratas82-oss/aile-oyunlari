@@ -1,0 +1,35 @@
+diff --git a/src/kizak.html b/src/kizak.html
+index 763bdf5..02750ad 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -103,2 +103,3 @@
+   .mnSag{flex:1;display:flex;flex-direction:column;gap:10px;max-width:440px;margin-left:auto}
++  .modSec{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ms{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:7px 6px;min-height:40px;color:#fff;font:800 14px -apple-system,Segoe UI,Roboto,Arial;background:rgba(12,32,64,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.ms i{font-style:normal;font-size:18px}.ms.sec{border-color:#ffd23a;background:rgba(255,210,58,.28);box-shadow:0 0 0 2px rgba(255,210,58,.35)}.ms .dnm{margin-left:2px}
+   .oyna{border:0;border-radius:20px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;color:#fff;background:linear-gradient(180deg,#5ee08a,#1fae55);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 0 #137a3a,0 12px 24px rgba(10,80,40,.45);animation:oyNabiz 1.8s ease-in-out infinite}
+@@ -259,2 +260,3 @@ html.acil{background:var(--acrenk,#16304d)!important}
+     <div class="mnSag">
++      <div id="modSec" class="modSec" style="display:none"><button id="msBol" class="ms sec"><i>🏁</i>Bölüm Yarışları</button><button id="msRal" class="ms"><i>🏔️</i>Ralli <em class="dnm">DENEME</em></button></div>
+       <button id="oynaB" class="oyna"><span class="oy1">▶ OYNA</span><span class="oy2" id="oynaAlt">Bölüm 1</span></button>
+@@ -265,3 +267,2 @@ html.acil{background:var(--acrenk,#16304d)!important}
+         <button id="aileB" class="kart k4"><i>🌐</i><b>Online Yarış</b><small>Görüntülü · 2–5 kişi</small></button>
+-        <button id="ralB" class="kart k5" style="display:none"><i>🏔️</i><b>Kızak Rallisi <em class="dnm">DENEME</em></b><small>Virajlı pist · Karlı Köy</small></button>
+       </div>
+@@ -313,2 +314,3 @@ const maskotRenk = (k, hedef) => { const m = MASKOT[k] || MASKOT.pars; hedef.sim
+ const maskotAd = () => (MASKOT[KOST.maskot] || MASKOT.pars).ad;
++let SECMOD = LSg('kz_secmod', 'bolum') === 'ralli' ? 'ralli' : 'bolum';
+ let KISI = Math.min(5, Math.max(3, LSg('kz_kisi', 4))), KEMIK = LSg('kz_kemik', 0), YILDIZ = LSg('kz_yildiz', {}), ACIK = LSg('kz_acik', 0), REKOR = LSg('kz_rekor', 0);
+@@ -1166,3 +1168,3 @@ function birlestir(g) { /* binanın parçalarını malzemeye göre tek parçada
+       const m = new THREE.Mesh(bg, L[0].mat); m.castShadow = L[0].c.castShadow; m.receiveShadow = L[0].c.receiveShadow; m.renderOrder = L[0].c.renderOrder; m.frustumCulled = L[0].c.frustumCulled; g.add(m); }
+-    for (const c of at) c.parent && c.parent.remove(c); gecici.forEach(x => x.dispose());
++    const eski = [...at]; setTimeout(() => { for (const c of eski) c.parent && c.parent.remove(c); gecici.forEach(x => x.dispose()); }, 150); /* eski parçalar yeni birleşik parça ekrana gelene kadar biraz daha kalır: bina bir kare kaybolup pırpır etmez */
+   } catch (e) { console.warn('birlestir', e); } return g; }
+@@ -1446,3 +1448,3 @@ const MN_IMG = new Image(); MN_IMG.src = '/img/pars_simit.webp'; let MN_SON = ''
+ function mnParsYaz() { const el = document.querySelector('.mnPars'); if (!el) return; try { if (KZ_IMG.complete && KZ_IMG.naturalWidth) { const kk = 'kizak/' + KOST.maskot + '/' + KOST.arac; if (kk !== MN_SON) { MN_SON = kk; el.src = kizakResim(KOST.maskot); } return; } } catch (e) {} /* menüde Pars kızağıyla (maskotun renginde) */ const kr = (KOST.kurk || '') + '/' + KOST.simit; if (kr === MN_SON) return; if (!MN_IMG.complete || !MN_IMG.naturalWidth) { MN_IMG.onload = mnParsYaz; return; } MN_SON = kr; el.src = kupaTuval(MN_IMG, 1, KOST.kurk, KOST.simit, KOST.pelerin, KOST.gozluk).toDataURL(); }
+-function anaYaz() { mnParsYaz(); $('ralB').style.display = yoneticiMi() ? '' : 'none'; /* Kızak Rallisi: önce yalnız yöneticide DENEME */ $('aKos').textContent = 'Şapka ve kıyafet'; kemikYaz(); $('aCan').textContent = canYazi().replace('❤️ ', ''); const yt = Object.values(YILDIZ).reduce((a, b) => a + b, 0); $('aYil').textContent = yt; $('aBol').textContent = 'Level ' + (Math.floor(ACIK / BOLUM_SAY) + 1) + ' · ' + Object.keys(YILDIZ).length + ' bölüm geçildi'; $('oynaAlt').textContent = 'Bölüm ' + (ACIK + 1);
++function anaYaz() { mnParsYaz(); $('modSec').style.display = yoneticiMi() ? '' : 'none'; if (!yoneticiMi()) SECMOD = 'bolum'; $('msBol').classList.toggle('sec', SECMOD === 'bolum'); $('msRal').classList.toggle('sec', SECMOD === 'ralli'); /* Bölüm Yarışı / Ralli seçimi: Ralli önce yalnız yöneticide DENEME */ $('aKos').textContent = 'Şapka ve kıyafet'; kemikYaz(); $('aCan').textContent = canYazi().replace('❤️ ', ''); const yt = Object.values(YILDIZ).reduce((a, b) => a + b, 0); $('aYil').textContent = yt; $('aBol').textContent = 'Level ' + (Math.floor(ACIK / BOLUM_SAY) + 1) + ' · ' + Object.keys(YILDIZ).length + ' bölüm geçildi'; $('oynaAlt').textContent = SECMOD === 'ralli' ? 'Kızak Rallisi · Karlı Köy' : 'Bölüm ' + (ACIK + 1);
+   let i0 = 0; while (odulBasamak(i0)[0] <= TOPLAM) i0++; const o0 = i0 ? odulBasamak(i0 - 1)[0] : 0, o1 = odulBasamak(i0)[0]; $('aOdul').style.width = Math.round((TOPLAM - o0) / (o1 - o0) * 100) + '%'; }
+@@ -1531,3 +1533,3 @@ function kostYaz() { kemikYaz(); const turler = ['arac', 'sapka', 'yonetici'].fi
+   try { $('kOnR').src = parsTuval(KOST).toDataURL(); } catch (e) {} $('kOnA').textContent = maskotAd(); }
+-$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; $('oynaB').onclick = () => oyna('bolum', ACIK); $('ralB').onclick = () => oyna('ralli', 0); $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
++$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; $('oynaB').onclick = () => SECMOD === 'ralli' ? oyna('ralli', 0) : oyna('bolum', ACIK); $('msBol').onclick = () => { SECMOD = 'bolum'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('msRal').onclick = () => { SECMOD = 'ralli'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
+ $('aileB').onclick = () => onAc();
