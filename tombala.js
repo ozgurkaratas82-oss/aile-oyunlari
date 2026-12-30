@@ -13642,9 +13642,11 @@ var require_kizak = __commonJS({
   #ilerle{flex:1;height:14px;border-radius:999px;background:rgba(255,255,255,.7);position:relative;box-shadow:inset 0 2px 4px rgba(0,0,0,.12);min-width:60px}
   #ilerle i{position:absolute;top:-3px;width:20px;height:20px;border-radius:50%;margin-left:-10px;border:2px solid #fff;box-sizing:border-box}
   #ilerle .bit{position:absolute;right:-4px;top:-7px;font-size:18px}
+  #ilerle .imk{position:absolute;top:13px;margin-left:-8px;font-size:13px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
   #durB{position:fixed;left:10px;top:calc(62px + var(--st));z-index:6;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:18px;display:none;box-shadow:0 3px 10px rgba(30,60,100,.2)}
   #kalp{position:fixed;right:10px;top:calc(62px + var(--st));z-index:5;font-size:22px;display:none;letter-spacing:2px}
   #kalkanG{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + var(--st));z-index:5;display:none;background:rgba(80,180,255,.9);color:#fff;font-weight:900;border-radius:999px;padding:5px 12px;font-size:14px}
+  #yazi.kucuk{font-size:20px;padding:0 12%;line-height:1.3;text-shadow:0 2px 0 #2a82e0,0 4px 12px rgba(0,40,90,.5)}
   #yazi{position:fixed;left:0;right:0;top:34%;text-align:center;z-index:6;font-size:44px;font-weight:900;color:#fff;text-shadow:0 4px 0 #2a82e0,0 8px 20px rgba(0,40,90,.4);pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
   #yazi.on{opacity:1;transform:scale(1.08)}
   #ipucu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + var(--sb));z-index:6;background:rgba(20,50,90,.82);color:#fff;font-weight:800;border-radius:16px;padding:10px 16px;font-size:15px;text-align:center;max-width:88vw;display:none}
@@ -14548,6 +14550,10 @@ function ralliAdim(dt, tt) { const d = -S.z, [bx, by] = ralliProf(d + 20); BEND.
   if (S.faz === 'kayis' && !(S.kaza > 0) && S.y <= (S.yerY || 0) + 0.01) S.x = clamp(S.x - bx * 9 * S.v * dt, -YOL + 0.85, YOL - 0.85); /* viraj seni d\u0131\u015Fa iter: i\xE7e do\u011Fru tut */
   if (S.tuneller) for (const t of S.tuneller) { if (t.on) t.on.visible = !(S.y > t.h - 2 && S.z <= t.z0 + 12 && S.z >= t.z1 - 25); /* \xFCstteki yoldayken a\u011F\u0131z resmi kameran\u0131n \xF6n\xFCne gelmesin */ if (S.z <= t.z0 && S.z >= t.z1 && S.y < t.h - 1.5) S.x = clamp(S.x, -TUNEL_AGIZ / 2 + 0.75, TUNEL_AGIZ / 2 - 0.75);
     for (const r of S.rakip) if (r.z <= t.z0 + 6 && r.z >= t.z1 && r.y < t.h - 1.5) { r.hedefX = clamp(r.hedefX, -1.5, 1.5); if (r.z <= t.z0) r.x = clamp(r.x, -TUNEL_AGIZ / 2 + 0.75, TUNEL_AGIZ / 2 - 0.75); } }
+  const AD = { market: '\u{1F3EA} K\xF6y marketi', ahir: '\u{1F404} Ah\u0131r', ev: '\u{1F3E0} K\xF6y evi' }, uy = S.uyari || (S.uyari = {}); /* yakla\u015F\u0131rken ne geldi\u011Fini s\xF6yle */
+  for (const [t0, tur] of RALLI_BINA) if (d > t0 - 70 && d < t0 - 40 && !uy['b' + t0]) { uy['b' + t0] = 1; yazi(AD[tur] + ' geliyor! Ortadaki rampa: \xE7at\u0131ya u\xE7 \xB7 Yandan: i\xE7inden ge\xE7', 2600, 1); }
+  for (const [od] of RALLI_OLAY) if (d > od - 55 && d < od - 30 && !uy['r' + od]) { uy['r' + od] = 1; yazi('\u2934 Rampa geliyor: \xFCst\xFCnden ge\xE7, u\xE7!', 2000, 1); }
+  for (const [t0, ad] of RALLI_TUNEL) if (d > t0 - 70 && d < t0 - 40 && !uy['t' + t0]) { uy['t' + t0] = 1; yazi(tunelOlc(ad).ust ? '\u26F0 T\xFCnel geliyor! Ortadaki rampa: \xFCst\xFCnden ge\xE7 \xB7 Yandan: i\xE7inden ge\xE7' : '\u{1F687} T\xFCnel geliyor!', 2600, 1); }
   suruAdim(dt, tt); kartalAdim(dt, tt); }
 
 /* ---------- oyun durumu ---------- */
@@ -14601,6 +14607,9 @@ function basla(mod, bol) {
   $('hud').style.display = 'flex'; $('durB').style.display = 'block'; $('kalp').style.display = 'none';
   $('hSolA').textContent = mod === 'bolum' ? 'B\xD6L\xDCM' : mod === 'ralli' ? 'SIRA' : 'MESAFE'; $('hSolB').textContent = mod === 'bolum' ? (bol + 1) : mod === 'ralli' ? '1/' + (S.rakip.length + 1) : '0 m'; $('hKemik').textContent = '0';
   const il = $('ilerle'); il.style.display = mod === 'bolum' || mod === 'ralli' ? '' : 'none'; il.querySelectorAll('i').forEach((e) => e.remove());
+  il.querySelectorAll('.imk').forEach((e) => e.remove()); if (mod === 'ralli') { /* ilerleme \xE7ubu\u011Funda binalar ve rampalar: nerede olduklar\u0131n\u0131 \xF6nceden g\xF6r */
+    const IK = { market: '\u{1F3EA}', ahir: '\u{1F404}', ev: '\u{1F3E0}' }, isaret = (d, t) => { const e = document.createElement('span'); e.className = 'imk'; e.textContent = t; e.style.left = (d / RALLI_BOY * 100) + '%'; il.appendChild(e); };
+    RALLI_BINA.forEach(([t0, tur]) => isaret(t0, IK[tur] || '\u{1F3E0}')); RALLI_OLAY.forEach(([od]) => isaret(od, '\u2934')); RALLI_TUNEL.forEach(([t0, ad]) => isaret(t0, tunelOlc(ad).ust ? '\u26F0' : '\u{1F687}')); }
   if (mod === 'bolum' || mod === 'ralli') { S.rakip.forEach((r) => { const e = document.createElement('i'); e.style.background = r.hex; il.appendChild(e); r.nok = e; }); const e = document.createElement('i'); e.style.background = SIMIT_HEX[KOST.simit] || '#ff5f97'; e.style.zIndex = 2; e.style.width = e.style.height = '24px'; e.style.marginLeft = '-12px'; e.style.top = '-5px'; il.appendChild(e); S.benNok = e; }
   ipucu(''); yazi(mod === 'bolum' ? (bol + 1) + '. B\xF6l\xFCm \xB7 ' + T.ad : mod === 'ralli' ? '\u{1F3D4}\uFE0F K\u0131zak Rallisi \xB7 Karl\u0131 K\xF6y' : 'Sonsuz Kay\u0131\u015F', 1400);
   if (EGIM) telefonGoster();
@@ -14849,7 +14858,7 @@ function bitir() {
 }
 
 /* ---------- aray\xFCz ---------- */
-let yaziT = 0; function yazi(t, ms) { const e = $('yazi'); e.textContent = t; e.classList.add('on'); clearTimeout(yaziT); yaziT = setTimeout(() => e.classList.remove('on'), ms || 800); }
+let yaziT = 0; function yazi(t, ms, k) { const e = $('yazi'); e.textContent = t; e.classList.toggle('kucuk', !!k); e.classList.add('on'); clearTimeout(yaziT); yaziT = setTimeout(() => e.classList.remove('on'), ms || 800); }
 const ALIM_GUN = 3; let ALIM = LSg('kz_alim', { g: '', n: 0 }); const bugun = () => new Date().toDateString();
 const canFiyat = () => { alimKalan(); return Math.round(100 * Math.pow(1.5, ALIM.n) / 5) * 5; }; /* her al\u0131\u015Fta 1,5 kat\u0131: 100 \u2192 150 \u2192 225 (g\xFCn ba\u015F\u0131nda s\u0131f\u0131rlan\u0131r) */
 function alimKalan() { if (ALIM.g !== bugun()) { ALIM = { g: bugun(), n: 0 }; LSs('kz_alim', ALIM); } return ALIM_GUN - ALIM.n; }
