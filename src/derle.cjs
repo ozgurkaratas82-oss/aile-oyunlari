@@ -60,6 +60,7 @@ async function main() {
   function psnr(a, b) { if (a.length !== b.length) return 0; let s = 0; for (let i = 0; i < a.length; i += 4) { const x = a[i + 3] / 255, y = b[i + 3] / 255; for (let c = 0; c < 3; c++) { const d = a[i + c] * x - b[i + c] * y; s += d * d; } const d = a[i + 3] - b[i + 3]; s += d * d; } const m = s / a.length; return m === 0 ? 99 : 10 * Math.log10(65025 / m); }
   async function kucult(k, src, kayipsizZorunlu) {
     const md = await sharp(src).metadata(); if (md.format === 'webp') return '';
+    if (/^rally_/.test(k)) src = await sharp(src).resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true }).png().toBuffer(); /* Kızak Rallisi görselleri: Gemini'nin 1024'lük resmi oyunda 640'la aynı görünür, telefona 4 kat az iner */
     const A = await raw(src), sinir = src.length * 0.9;
     const ll = await sharp(src).webp({ lossless: true, effort: 6 }).toBuffer();
     if (ll.length < sinir) return ll.toString('base64'); // kayıpsız ve küçük: en iyisi

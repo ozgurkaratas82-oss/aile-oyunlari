@@ -496,8 +496,8 @@ const server = http.createServer(async (req, res) => {
     }
     /* paylaşım kartları (WhatsApp, Google): src/ekresim/og_*.jpg, her oyunun kendi kartı + og_aile (ana menü ve kurulum daveti) */
     /* Candy Burst maskotu Pars: src/ekresim/pars_*.webp */
-    const prk = /^\/img\/((?:pars|arac|harita)_[a-z]+)\.webp$/.exec(p); /* arac_*: Pars Kızakta araçları */
-    if (req.method === 'GET' && prk) { const v = IMGS[prk[1]]; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[prk[1]] || (IBUF[prk[1]] = Buffer.from(v, 'base64')); res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
+    const prk = /^\/img\/((?:pars|arac|harita|rally)_[a-z0-9]+)\.webp$/.exec(p); /* arac_*: Pars Kızakta araçları; rally_*: Kızak Rallisi köy evleri, hayvanlar */
+    if (req.method === 'GET' && prk) { const v = IMGS[prk[1]]; if (!v) { res.writeHead(404); return res.end(); } const bf = imgBuf(prk[1]); /* küçültülmüş webp sürümü (yüklenen büyük PNG telefona inmesin) */ res.writeHead(200, { 'Content-Type': IMGW[prk[1]] && IMGW[prk[1]].w ? 'image/webp' : /^iVBOR/.test(v) ? 'image/png' : 'image/webp', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
     const ogk = /^\/img\/(og_[a-z]+)\.jpg$/.exec(p);
     if (req.method === 'GET' && ogk) { const v = IMGS[ogk[1]] || IMGS.og_aile; if (!v) { res.writeHead(404); return res.end(); } const bf = IBUF[ogk[1]] || (IBUF[ogk[1]] = Buffer.from(v, 'base64'));
       res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': bf.length, 'Cache-Control': 'public, max-age=86400' }); return res.end(bf); }
