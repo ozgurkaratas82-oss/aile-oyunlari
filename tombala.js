@@ -13698,6 +13698,7 @@ var require_kizak = __commonJS({
   @keyframes mnZip{50%{transform:translateY(-6px) rotate(-1.5deg)}}
   .mnAlt{position:relative;font:700 13px -apple-system,Segoe UI,Roboto,Arial;opacity:.92;text-shadow:0 2px 6px rgba(0,0,0,.5);margin-top:2px}
   .mnSag{flex:1;display:flex;flex-direction:column;gap:10px;max-width:440px;margin-left:auto}
+  .modSec{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ms{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:7px 6px;min-height:40px;color:#fff;font:800 14px -apple-system,Segoe UI,Roboto,Arial;background:rgba(12,32,64,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.ms i{font-style:normal;font-size:18px}.ms.sec{border-color:#ffd23a;background:rgba(255,210,58,.28);box-shadow:0 0 0 2px rgba(255,210,58,.35)}.ms .dnm{margin-left:2px}
   .oyna{border:0;border-radius:20px;padding:10px 16px;display:flex;flex-direction:column;align-items:center;color:#fff;background:linear-gradient(180deg,#5ee08a,#1fae55);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 6px 0 #137a3a,0 12px 24px rgba(10,80,40,.45);animation:oyNabiz 1.8s ease-in-out infinite}
   .oyna:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 #137a3a}
   .oy1{font:900 30px/1.05 -apple-system,Segoe UI,Roboto,Arial;letter-spacing:2px;text-shadow:0 3px 0 rgba(0,0,0,.18)}.oy2{font:800 13px -apple-system,Segoe UI,Roboto,Arial;opacity:.95}
@@ -13854,13 +13855,13 @@ html.acil{background:var(--acrenk,#16304d)!important}
   <div class="mnOrta">
     <div class="mnSol"><div class="isik"></div><img class="mnPars" src="/img/pars_kizak.webp" alt="" onerror="this.style.display='none'"><div class="mnAlt">Sapandan f\u0131rlat, telefonu e\u011Ferek kay!</div></div>
     <div class="mnSag">
+      <div id="modSec" class="modSec" style="display:none"><button id="msBol" class="ms sec"><i>\u{1F3C1}</i>B\xF6l\xFCm Yar\u0131\u015Flar\u0131</button><button id="msRal" class="ms"><i>\u{1F3D4}\uFE0F</i>Ralli <em class="dnm">DENEME</em></button></div>
       <button id="oynaB" class="oyna"><span class="oy1">\u25B6 OYNA</span><span class="oy2" id="oynaAlt">B\xF6l\xFCm 1</span></button>
       <div class="kartlar">
         <button id="bolB" class="kart k1"><i>\u{1F3C1}</i><b>B\xF6l\xFCmler</b><small id="aBol">Level 1</small></button>
         <button id="kosB" class="kart k2"><i>\u{1F3BD}</i><b>Kost\xFCmler</b><small id="aKos">Maskot ve k\u0131yafet</small></button>
         <button id="odulB" class="kart k3"><i>\u{1F381}</i><b>\xD6d\xFCl Yolu</b><small class="obar"><span id="aOdul"></span></small></button>
         <button id="aileB" class="kart k4"><i>\u{1F310}</i><b>Online Yar\u0131\u015F</b><small>G\xF6r\xFCnt\xFCl\xFC \xB7 2\u20135 ki\u015Fi</small></button>
-        <button id="ralB" class="kart k5" style="display:none"><i>\u{1F3D4}\uFE0F</i><b>K\u0131zak Rallisi <em class="dnm">DENEME</em></b><small>Virajl\u0131 pist \xB7 Karl\u0131 K\xF6y</small></button>
       </div>
     </div>
   </div>
@@ -13908,6 +13909,7 @@ function canYazi() { if (localStorage.getItem('ao_admin')) return '\u2764\uFE0F 
 const MASKOT = { pars: { ad: 'Pars', kurk: null, renk: '#3a98f5', simit: 'mavi', pelerin: 'mavi', gozluk: 'mavi' }, tarcin: { ad: 'Tar\xE7\u0131n', kurk: 'tarcin', renk: '#ff5f97', simit: 'pembe', pelerin: 'kpembe', gozluk: 'kpembe' }, leksa: { ad: 'Leksa', kurk: 'fume', renk: '#e2302a', simit: 'kirmizi', pelerin: 'kkirmizi', gozluk: 'kkirmizi' } }; /* her maskotun simidi, pelerini ve maskesi ayn\u0131 renk */
 const maskotRenk = (k, hedef) => { const m = MASKOT[k] || MASKOT.pars; hedef.simit = m.simit; hedef.pelerin = m.pelerin; hedef.gozluk = m.gozluk; hedef.kurk = m.kurk; return hedef; };
 const maskotAd = () => (MASKOT[KOST.maskot] || MASKOT.pars).ad;
+let SECMOD = LSg('kz_secmod', 'bolum') === 'ralli' ? 'ralli' : 'bolum';
 let KISI = Math.min(5, Math.max(3, LSg('kz_kisi', 4))), KEMIK = LSg('kz_kemik', 0), YILDIZ = LSg('kz_yildiz', {}), ACIK = LSg('kz_acik', 0), REKOR = LSg('kz_rekor', 0);
 let KOST = LSg('kz_kost', { simit: 'pembe', sapka: 'yok', pelerin: 'kirmizi', gozluk: 'mavi' }), SAHIP = LSg('kz_sahip', { pembe: 1, yok: 1, kirmizi: 1, mavi: 1 }); if (KOST.arac === 'kizak' && !SAHIP['arac:kizak']) { SAHIP['arac:kizak'] = 1; try { localStorage.setItem('kz_sahip', JSON.stringify(SAHIP)); } catch (e) {} } /* k\u0131zak bedavayken alanlar kaybetmesin */
 if (!KOST.sapka) KOST.sapka = 'yok'; if (!KOST.arac) KOST.arac = 'simit'; if (!KOST.maskot) KOST.maskot = 'pars'; maskotRenk(KOST.maskot, KOST); /* maskotlar her zaman kendi renginde: Pars mavi, Tar\xE7\u0131n pembe, Leksa k\u0131rm\u0131z\u0131 (simit, pelerin, maske) */ 
@@ -14761,7 +14763,7 @@ function birlestir(g) { /* binan\u0131n par\xE7alar\u0131n\u0131 malzemeye g\xF6
         for (let j = 0; j < cn; j++) { const i = st + (tr ? j - (j % 3) + [0, 2, 1][j % 3] : j); v.fromBufferAttribute(pa, i).applyMatrix4(mm); P.push(v.x, v.y, v.z); v.fromBufferAttribute(na, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); if (uv) U.push(ua.getX(i), ua.getY(i)); } }
       const bg = new THREE.BufferGeometry(); bg.__bir = 1; bg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); if (uv) bg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); bg.computeBoundingSphere();
       const m = new THREE.Mesh(bg, L[0].mat); m.castShadow = L[0].c.castShadow; m.receiveShadow = L[0].c.receiveShadow; m.renderOrder = L[0].c.renderOrder; m.frustumCulled = L[0].c.frustumCulled; g.add(m); }
-    for (const c of at) c.parent && c.parent.remove(c); gecici.forEach(x => x.dispose());
+    const eski = [...at]; setTimeout(() => { for (const c of eski) c.parent && c.parent.remove(c); gecici.forEach(x => x.dispose()); }, 150); /* eski par\xE7alar yeni birle\u015Fik par\xE7a ekrana gelene kadar biraz daha kal\u0131r: bina bir kare kaybolup p\u0131rp\u0131r etmez */
   } catch (e) { console.warn('birlestir', e); } return g; }
 function kenarUret(z) { if (!S) return; if (S.mod === 'ralli') return ralliKenar(z); if (S.yeni) return bolumKenar(z); const T = S.tema; if (z > S.kenarUret) return; S.kenarUret = z - T.kenarAra * (0.7 + Math.random() * 0.6);
   for (const s of [-1, 1]) { if (Math.random() < 0.15) continue; const m = T.kenar(); BIRQ.push(m); m.position.set(s * (YOL + T.kenarUzak + 1.5 + Math.random() * 3), 0, z + (Math.random() - 0.5) * 2); if (m.userData.lamba) m.position.x = s * (YOL + 1.4); if (m.userData.yaricap) m.position.x = s * (YOL + 2 + m.userData.yaricap + Math.random() * 2); /* tepeler b\xFCy\xFCkl\xFC\u011F\xFCne g\xF6re hep pistin d\u0131\u015F\u0131nda (kanyon gibi yola ta\u015Fmaz) */ /* yaln\u0131z sokak lambas\u0131 kald\u0131r\u0131ma; binalar hep pistin d\u0131\u015F\u0131nda */ m.rotation.y += s > 0 ? Math.PI : 0; scene.add(m); kenarlar.push(m); } }
@@ -15041,7 +15043,7 @@ function menuyeDon(kal) { ralliGorunum(false); if (S && S.on && !kal) onCik(); m
 /* ana men\xFCdeki b\xFCy\xFCk resim se\xE7ilen maskotun renginde */
 const MN_IMG = new Image(); MN_IMG.src = '/img/pars_simit.webp'; let MN_SON = '';
 function mnParsYaz() { const el = document.querySelector('.mnPars'); if (!el) return; try { if (KZ_IMG.complete && KZ_IMG.naturalWidth) { const kk = 'kizak/' + KOST.maskot + '/' + KOST.arac; if (kk !== MN_SON) { MN_SON = kk; el.src = kizakResim(KOST.maskot); } return; } } catch (e) {} /* men\xFCde Pars k\u0131za\u011F\u0131yla (maskotun renginde) */ const kr = (KOST.kurk || '') + '/' + KOST.simit; if (kr === MN_SON) return; if (!MN_IMG.complete || !MN_IMG.naturalWidth) { MN_IMG.onload = mnParsYaz; return; } MN_SON = kr; el.src = kupaTuval(MN_IMG, 1, KOST.kurk, KOST.simit, KOST.pelerin, KOST.gozluk).toDataURL(); }
-function anaYaz() { mnParsYaz(); $('ralB').style.display = yoneticiMi() ? '' : 'none'; /* K\u0131zak Rallisi: \xF6nce yaln\u0131z y\xF6neticide DENEME */ $('aKos').textContent = '\u015Eapka ve k\u0131yafet'; kemikYaz(); $('aCan').textContent = canYazi().replace('\u2764\uFE0F ', ''); const yt = Object.values(YILDIZ).reduce((a, b) => a + b, 0); $('aYil').textContent = yt; $('aBol').textContent = 'Level ' + (Math.floor(ACIK / BOLUM_SAY) + 1) + ' \xB7 ' + Object.keys(YILDIZ).length + ' b\xF6l\xFCm ge\xE7ildi'; $('oynaAlt').textContent = 'B\xF6l\xFCm ' + (ACIK + 1);
+function anaYaz() { mnParsYaz(); $('modSec').style.display = yoneticiMi() ? '' : 'none'; if (!yoneticiMi()) SECMOD = 'bolum'; $('msBol').classList.toggle('sec', SECMOD === 'bolum'); $('msRal').classList.toggle('sec', SECMOD === 'ralli'); /* B\xF6l\xFCm Yar\u0131\u015F\u0131 / Ralli se\xE7imi: Ralli \xF6nce yaln\u0131z y\xF6neticide DENEME */ $('aKos').textContent = '\u015Eapka ve k\u0131yafet'; kemikYaz(); $('aCan').textContent = canYazi().replace('\u2764\uFE0F ', ''); const yt = Object.values(YILDIZ).reduce((a, b) => a + b, 0); $('aYil').textContent = yt; $('aBol').textContent = 'Level ' + (Math.floor(ACIK / BOLUM_SAY) + 1) + ' \xB7 ' + Object.keys(YILDIZ).length + ' b\xF6l\xFCm ge\xE7ildi'; $('oynaAlt').textContent = SECMOD === 'ralli' ? 'K\u0131zak Rallisi \xB7 Karl\u0131 K\xF6y' : 'B\xF6l\xFCm ' + (ACIK + 1);
   let i0 = 0; while (odulBasamak(i0)[0] <= TOPLAM) i0++; const o0 = i0 ? odulBasamak(i0 - 1)[0] : 0, o1 = odulBasamak(i0)[0]; $('aOdul').style.width = Math.round((TOPLAM - o0) / (o1 - o0) * 100) + '%'; }
 /* yar\u0131\u015Ftan \xF6nce maskot se\xE7imi (her yar\u0131\u015Fta; son se\xE7ilen i\u015Faretli) */
 /* simitle mi k\u0131zakla m\u0131: yar\u0131\u015Ftan \xF6nce herkes se\xE7er (bilgisayara kar\u015F\u0131 ve online) */
@@ -15126,7 +15128,7 @@ function kostYaz() { kemikYaz(); const turler = ['arac', 'sapka', 'yonetici'].fi
     KOST[hedef] = k; if (tur === 'maskot') maskotRenk(k, KOST); LSs('kz_kost', KOST); if (pars && !S) { scene.remove(pars); pars = parsSpriteYap(); scene.add(pars); } kostYaz(); });
   /* canl\u0131 \xF6nizleme: se\xE7ili maskot ve kost\xFCm, arkadan */
   try { $('kOnR').src = parsTuval(KOST).toDataURL(); } catch (e) {} $('kOnA').textContent = maskotAd(); }
-$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; $('oynaB').onclick = () => oyna('bolum', ACIK); $('ralB').onclick = () => oyna('ralli', 0); $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
+$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; $('oynaB').onclick = () => SECMOD === 'ralli' ? oyna('ralli', 0) : oyna('bolum', ACIK); $('msBol').onclick = () => { SECMOD = 'bolum'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('msRal').onclick = () => { SECMOD = 'ralli'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
 $('aileB').onclick = () => onAc();
 $('kosB').onclick = () => { kostYaz(); ekran('kost'); };
 function odulYaz() { $('oTop').textContent = TOPLAM; let i0 = 0; while (odulBasamak(i0)[0] <= TOPLAM) i0++; const bas = Math.max(0, Math.min(i0 - 2, Math.max(0, i0 - 1))), L = []; for (let i = bas; i < bas + 7; i++) L.push([i, odulBasamak(i)]);
