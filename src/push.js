@@ -62,6 +62,9 @@ module.exports = function (sUpc, sOk, SITE) {
     yyT = setTimeout(yyKontrol, Math.min(BAS - n + 300, 8 * 60e3));
   }
   setTimeout(yyKontrol, 5000);
+  /* tek seferlik duyuru: Kızak Rallisi herkese açıldı (bayrak sayesinde sunucu kaç kez açılsa da bir kez gider) */
+  const RALLI_DUYURU = { baslik: '🏔️ Yeni: Kızak Rallisi', metin: "Pars Kızakta'da Kızak Rallisi açıldı! Köyden şehre, dağdan buzlu göle 2800 m yarış: marketin camını kır, ahırdan geç, çatılardan uç.", url: '/kizak', tag: 'ralli1' };
+  setTimeout(() => { if (Date.now() > Date.parse('2027-01-03T00:00:00+03:00') || !sOk()) return; sUpc(['SET', 'ao:duyuru:ralli1', String(Date.now()), 'NX', 'EX', '2592000']).then((r) => { if (r && r.result === 'OK') herkese(RALLI_DUYURU).then((s) => console.log('[bildirim] ralli', JSON.stringify(s))); }).catch(() => {}); }, 60e3);
   const ADMIN = () => String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
   const esit = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b); };
   function govdeOku(req, cb) { let b = ''; req.on('data', (d) => { b += d; if (b.length > 3000) req.destroy(); }); req.on('end', () => { let j = null; try { j = JSON.parse(b); } catch (e) {} cb(j || {}); }); }
