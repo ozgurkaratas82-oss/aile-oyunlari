@@ -51,5 +51,5 @@ setInterval(() => { const m = mb(); if (m <= 400) return;
     setTimeout(() => { const m2 = mb(); if (m2 > 420 && Date.now() - uyarildi > 30 * 60e3) { uyarildi = Date.now(); add({ oyun: 'sunucu', tur: 'bellek', mesaj: 'Bellek yüksek: ' + m + ' MB, temizlikten sonra ' + m2 + ' MB' }, 'sunucu'); } }, 20000).unref(); } }, 60e3).unref();
 process.on('uncaughtException', (err) => { try { add({ oyun: 'sunucu', tur: 'cokme', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} console.error(err); });
 process.on('unhandledRejection', (err) => { try { add({ oyun: 'sunucu', tur: 'soz', mesaj: String(err && err.stack || err).slice(0, 300) }, 'sunucu'); } catch (e) {} });
-function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && gercek(x)).map((x) => x.t); }
+function zamanlar() { const s = Date.now() - 864e5; return L.filter((x) => x.t > s && gercek(x) && x.tur !== 'yavas').map((x) => x.t); } /* yavaşlık ölçümü 'yeni hata' sayılmaz */
 module.exports = { add, list, zamanlar, temizlikEkle, oyunVarBagla };

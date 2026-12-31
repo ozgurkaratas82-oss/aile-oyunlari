@@ -706,7 +706,7 @@ const server = http.createServer(async (req, res) => {
       const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
       const h = (x) => crypto.createHash('sha256').update(String(x || '')).digest();
       if (!want || !crypto.timingSafeEqual(h(b.sifre), h(want))) { await new Promise((r) => setTimeout(r, 1200)); return json(res, 403, { error: 'Şifre yanlış.' }); }
-      await PIL.hazir; await PIL.thazir; if (b.test) return json(res, 200, PIL.testEkle(b.test)); return json(res, 200, { ok: true, liste: PIL.ozet(), testler: PIL.testler() });
+      await PIL.hazir; await PIL.thazir; if (b.test) return json(res, 200, PIL.testEkle(b.test)); return json(res, 200, { ok: true, liste: PIL.ozet(), yavas: (await HL.list()).filter((x) => x.tur === 'yavas').slice(0, 40) });
     }
     if (p === '/api/hatalar') {
       const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
