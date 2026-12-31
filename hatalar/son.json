@@ -1,6 +1,6 @@
 [
   {
-    "t": 1798706561189,
+    "t": 1798709337342,
     "oyun": "kizak",
     "tur": "şarj",
     "mesaj": "🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.6 kare · 13141 çizim/sn · 31.9 istek/dk · işlemci %13 · 14.6 milyon piksel/sn · şarj yükü 113",
@@ -10,23 +10,75 @@
     "not": ""
   },
   {
-    "t": 1798706561189,
+    "t": 1798709337342,
     "oyun": "ana",
     "tur": "şarj",
-    "mesaj": "🔋 Ana menü: 6 dk oynandı · saniyede 21.2 kare · 2525 çizim/sn · 42 istek/dk · işlemci %0 · 27.1 milyon piksel/sn · şarj yükü 76",
+    "mesaj": "🔋 Ana menü: 7 dk oynandı · saniyede 19.4 kare · 2390 çizim/sn · 41.1 istek/dk · işlemci %0 · 24.4 milyon piksel/sn · şarj yükü 71",
     "yer": "",
     "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 6 dk",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 7 dk",
     "not": ""
   },
   {
-    "t": 1798706561189,
+    "t": 1798709337342,
     "oyun": "iskambil",
     "tur": "şarj",
     "mesaj": "🔋 Batak: 16 dk oynandı · saniyede 0 kare · 0 çizim/sn · 26.1 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
     "yer": "",
     "ad": "",
     "cihaz": "iPhone iOS 18.7 (uygulama) 16 dk",
+    "not": ""
+  },
+  {
+    "t": 1798706675850,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "yavas",
+    "mesaj": "Sayfa 7.1 sn'de açıldı",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x812",
+    "surum": "e2b828daeafd",
+    "not": "sunucu 86 ms · indirme 714 ms · 0 KB"
+  },
+  {
+    "t": 1798706675251,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "yavas",
+    "mesaj": "Sunucu 4.1 sn geç cevap verdi",
+    "yer": "/api/davet/izim",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x812",
+    "surum": "e2b828daeafd",
+    "not": ""
+  },
+  {
+    "t": 1798706675199,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "yavas",
+    "mesaj": "Sunucu 5.2 sn geç cevap verdi",
+    "yer": "/api/isim/al",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x812",
+    "surum": "e2b828daeafd",
+    "not": ""
+  },
+  {
+    "t": 1798706675146,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "yavas",
+    "mesaj": "Sunucu 5.3 sn geç cevap verdi",
+    "yer": "/api/rank/restore",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x812",
+    "surum": "e2b828daeafd",
     "not": ""
   },
   {
