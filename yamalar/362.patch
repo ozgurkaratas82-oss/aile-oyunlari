@@ -1,0 +1,233 @@
+diff --git a/src/fs.js b/src/fs.js
+index 5f63793..9111b0d 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -23,2 +23,22 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın
+   window.AO_HATA = gonder;
++  /* 🔋 şarj ölçer: her oyunda dakikada bir, ekranın kaç kez çizildiği, çizim sayısı, ağ isteği ve (pil bilgisi veren telefonlarda) pil düşüşü gönderilir */
++  try {
++    var PL = { sn0: 0, kare: 0, cizim: 0, istek: 0, pil1: null, sarj: false, cpu: 0, pix: 0, acilis: performance.now() }, cizSay = 0, oncekiCiz = 0, pilO = null, karePix = 0;
++    var say1 = function (P, ad) { if (!P || !P[ad] || P[ad].__aoP) return; var f = P[ad]; P[ad] = function () { cizSay++; try { var c = this.canvas; if (c) { var px = c.width * c.height; if (px > karePix) karePix = px; } } catch (e) {} return f.apply(this, arguments); }; P[ad].__aoP = 1; };
++    /* işlemci: her karede oyun kodunun ne kadar sürdüğü (iPhone pil bilgisi vermediği için en iyi ölçü bu ve ekran kartının çizdiği piksel) */
++    if (!window.requestAnimationFrame.__aoP) { var raf0 = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = function (cb) { return raf0(function (t) { var a = performance.now(); try { cb(t); } finally { if (document.visibilityState === 'visible') PL.cpu += performance.now() - a; } }); }; window.requestAnimationFrame.__aoP = 1; }
++    ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'].forEach(function (k) { say1(window.WebGLRenderingContext && WebGLRenderingContext.prototype, k); say1(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype, k); });
++    ['drawImage', 'fill', 'stroke', 'fillText'].forEach(function (k) { say1(window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, k); });
++    if (navigator.getBattery) navigator.getBattery().then(function (b) { pilO = b; PL.pil1 = b.level; PL.sarj = b.charging; }).catch(function () {});
++    if (window.fetch) { var fPil = window.fetch; window.fetch = function () { if (document.visibilityState === 'visible') PL.istek++; return fPil.apply(this, arguments); }; window.fetch.__aoH = fPil.__aoH; }
++    var pilGonder = function () { var sn = PL.sn0 ? (performance.now() - PL.sn0) / 1000 : 0; if (sn >= 5) { try { var ad = ''; try { ad = localStorage.getItem('tb_name') || ''; } catch (e) {}
++        var v = JSON.stringify({ oyun: oyun, sn: Math.round(sn), kare: PL.kare, cizim: PL.cizim, istek: PL.istek, cpu: Math.round(PL.cpu), pix: Math.round(PL.pix / 1e6), dk: Math.round((performance.now() - PL.acilis) / 60000), pil1: PL.pil1, pil2: pilO ? pilO.level : null, sarj: PL.sarj || (pilO ? pilO.charging : false), cihaz: cihaz(), ad: ad, serin: (localStorage.getItem('ao_serin') === '1') });
++        if (navigator.sendBeacon) navigator.sendBeacon('/api/pil', v); } catch (e) {} }
++      PL.sn0 = document.visibilityState === 'visible' ? performance.now() : 0; PL.kare = 0; PL.cizim = 0; PL.istek = 0; PL.cpu = 0; PL.pix = 0; PL.pil1 = pilO ? pilO.level : null; PL.sarj = pilO ? pilO.charging : false; };
++    PL.sn0 = document.visibilityState === 'visible' ? performance.now() : 0;
++    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { PL.sn0 = performance.now(); PL.kare = 0; PL.cizim = 0; PL.istek = 0; PL.cpu = 0; PL.pix = 0; PL.acilis = performance.now(); PL.pil1 = pilO ? pilO.level : null; } else pilGonder(); });
++    addEventListener('pagehide', pilGonder);
++    setInterval(function () { if (document.visibilityState === 'visible' && PL.sn0 && performance.now() - PL.sn0 > 60000) pilGonder(); }, 5000);
++    (function pk() { if (cizSay !== oncekiCiz) { PL.kare++; PL.cizim += cizSay - oncekiCiz; oncekiCiz = cizSay; PL.pix += karePix; karePix = 0; } raf0 ? raf0(pk) : requestAnimationFrame(pk); })();
++  } catch (e) {}
+   /* yavaşlık ölçümü: sayfa geç açılırsa ya da ekran donarsa hata kaydına düşer (nereden yavaşladığını sayıyla görmek için) */
+diff --git a/src/fs.txt b/src/fs.txt
+index 985936d..9111b0d 100644
+--- a/src/fs.txt
++++ b/src/fs.txt
+@@ -23,2 +23,28 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın
+   window.AO_HATA = gonder;
++  /* 🔋 şarj ölçer: her oyunda dakikada bir, ekranın kaç kez çizildiği, çizim sayısı, ağ isteği ve (pil bilgisi veren telefonlarda) pil düşüşü gönderilir */
++  try {
++    var PL = { sn0: 0, kare: 0, cizim: 0, istek: 0, pil1: null, sarj: false, cpu: 0, pix: 0, acilis: performance.now() }, cizSay = 0, oncekiCiz = 0, pilO = null, karePix = 0;
++    var say1 = function (P, ad) { if (!P || !P[ad] || P[ad].__aoP) return; var f = P[ad]; P[ad] = function () { cizSay++; try { var c = this.canvas; if (c) { var px = c.width * c.height; if (px > karePix) karePix = px; } } catch (e) {} return f.apply(this, arguments); }; P[ad].__aoP = 1; };
++    /* işlemci: her karede oyun kodunun ne kadar sürdüğü (iPhone pil bilgisi vermediği için en iyi ölçü bu ve ekran kartının çizdiği piksel) */
++    if (!window.requestAnimationFrame.__aoP) { var raf0 = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = function (cb) { return raf0(function (t) { var a = performance.now(); try { cb(t); } finally { if (document.visibilityState === 'visible') PL.cpu += performance.now() - a; } }); }; window.requestAnimationFrame.__aoP = 1; }
++    ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'].forEach(function (k) { say1(window.WebGLRenderingContext && WebGLRenderingContext.prototype, k); say1(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype, k); });
++    ['drawImage', 'fill', 'stroke', 'fillText'].forEach(function (k) { say1(window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, k); });
++    if (navigator.getBattery) navigator.getBattery().then(function (b) { pilO = b; PL.pil1 = b.level; PL.sarj = b.charging; }).catch(function () {});
++    if (window.fetch) { var fPil = window.fetch; window.fetch = function () { if (document.visibilityState === 'visible') PL.istek++; return fPil.apply(this, arguments); }; window.fetch.__aoH = fPil.__aoH; }
++    var pilGonder = function () { var sn = PL.sn0 ? (performance.now() - PL.sn0) / 1000 : 0; if (sn >= 5) { try { var ad = ''; try { ad = localStorage.getItem('tb_name') || ''; } catch (e) {}
++        var v = JSON.stringify({ oyun: oyun, sn: Math.round(sn), kare: PL.kare, cizim: PL.cizim, istek: PL.istek, cpu: Math.round(PL.cpu), pix: Math.round(PL.pix / 1e6), dk: Math.round((performance.now() - PL.acilis) / 60000), pil1: PL.pil1, pil2: pilO ? pilO.level : null, sarj: PL.sarj || (pilO ? pilO.charging : false), cihaz: cihaz(), ad: ad, serin: (localStorage.getItem('ao_serin') === '1') });
++        if (navigator.sendBeacon) navigator.sendBeacon('/api/pil', v); } catch (e) {} }
++      PL.sn0 = document.visibilityState === 'visible' ? performance.now() : 0; PL.kare = 0; PL.cizim = 0; PL.istek = 0; PL.cpu = 0; PL.pix = 0; PL.pil1 = pilO ? pilO.level : null; PL.sarj = pilO ? pilO.charging : false; };
++    PL.sn0 = document.visibilityState === 'visible' ? performance.now() : 0;
++    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { PL.sn0 = performance.now(); PL.kare = 0; PL.cizim = 0; PL.istek = 0; PL.cpu = 0; PL.pix = 0; PL.acilis = performance.now(); PL.pil1 = pilO ? pilO.level : null; } else pilGonder(); });
++    addEventListener('pagehide', pilGonder);
++    setInterval(function () { if (document.visibilityState === 'visible' && PL.sn0 && performance.now() - PL.sn0 > 60000) pilGonder(); }, 5000);
++    (function pk() { if (cizSay !== oncekiCiz) { PL.kare++; PL.cizim += cizSay - oncekiCiz; oncekiCiz = cizSay; PL.pix += karePix; karePix = 0; } raf0 ? raf0(pk) : requestAnimationFrame(pk); })();
++  } catch (e) {}
++  /* yavaşlık ölçümü: sayfa geç açılırsa ya da ekran donarsa hata kaydına düşer (nereden yavaşladığını sayıyla görmek için) */
++  try {
++    addEventListener('load', function () { setTimeout(function () { try { var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; var ms = n ? n.loadEventStart : 0; if (ms > 4000) gonder('yavas', 'Sayfa ' + (ms / 1000).toFixed(1) + ' sn\'de açıldı', '', 'sunucu ' + Math.round(n.responseStart) + ' ms · indirme ' + Math.round(n.responseEnd - n.responseStart) + ' ms · ' + Math.round((n.transferSize || 0) / 1024) + ' KB'); } catch (e) {} }, 0); });
++    var sonK = 0, donSay = 0; document.addEventListener('visibilitychange', function () { sonK = 0; });
++    (function kare(t) { if (document.visibilityState === 'visible') { if (sonK && t - sonK > 1500 && donSay < 3) { donSay++; gonder('yavas', 'Ekran ' + ((t - sonK) / 1000).toFixed(1) + ' sn dondu', '', ''); } sonK = t; } else sonK = 0; requestAnimationFrame(kare); })(0);
++  } catch (e) {}
+   /* 3D ekran (tavla, okey, bilardo) telefon belleği yetmeyince kaybolursa */
+@@ -41,3 +67,5 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın
+       var url = typeof u === 'string' ? u : (u && u.url) || '';
++      var t0 = Date.now();
+       return f0.apply(this, arguments).then(function (r) {
++        try { var gec = Date.now() - t0; if (gec > 4000 && /\/api\//.test(url) && !/\/api\/(hata|yonetim\/olay|call\/)/.test(url) && document.visibilityState === 'visible') gonder('yavas', 'Sunucu ' + (gec / 1000).toFixed(1) + ' sn geç cevap verdi', url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], ''); } catch (e) {}
+         try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429 && r.status !== 403 /* isim/engel reddi: hata değil */ && !(r.status === 404 && /\/api\/call\//.test(url)) /* görüntülü arama odası kapanmış: normal, hata değil */) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
+diff --git a/src/home.html b/src/home.html
+index 64a5828..2f66746 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -203,2 +203,3 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
+   <button class="ibtn" id="muteBtn" title="Ses">🔊</button>
++  <button class="ibtn" id="pilBtn" title="Pil tasarrufu">🔋</button>
+   <button class="tbtn" id="inviteTop">📨 Davet Et</button>
+@@ -560,2 +561,5 @@ body.nfm .cards{display:none!important}
+   $('muteBtn').onclick=function(){ MUTED=!MUTED; LSs('ao_mute',MUTED?'1':'0'); mi(); };
++  /* 🔋 Pil tasarrufu: oyunlar daha düşük çözünürlükte ve saniyede en çok 30 kare çizer, gölgeler kapanır */
++  function pi(){ var on=LSg('ao_serin')==='1'; var b=$('pilBtn'); b.style.background=on?'#2fbf5b':''; b.style.borderColor=on?'#bff5cf':''; b.title=on?'Pil tasarrufu: açık':'Pil tasarrufu: kapalı'; } pi();
++  $('pilBtn').onclick=function(){ var on=LSg('ao_serin')!=='1'; LSs('ao_serin',on?'1':'0'); pi(); toast(on?'🔋 Pil tasarrufu açık: oyunlar daha az şarj harcar (görüntü biraz daha az keskin)':'🔋 Pil tasarrufu kapalı: tam görüntü'); };
+   var AC=null; function unlock(){ try{ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC.state==='suspended') AC.resume(); }catch(e){} }
+diff --git a/src/kizak.html b/src/kizak.html
+index 048c62d..5aa6144 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -374,4 +374,5 @@ const BEND = { x: 0, y: 0, z: 0, w: 0 }; window.__kzB = BEND;
+ const cv = $('cv');
+-const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio < 2, powerPreference: 'low-power' }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { sessionStorage.setItem('kz_kayip', '1'); } catch (x) {} setTimeout(() => location.reload(), 600); }, false); /* telefon grafik belleğini geri alırsa ekran donmasın: oyun kendini yeniden açar */ /* pil: yüksek çözünürlüklü telefonda kenar yumuşatma gereksiz */
+-rnd.setPixelRatio(Math.min(devicePixelRatio, 1.25)); rnd.outputColorSpace = THREE.SRGBColorSpace;
++const SERIN = (function () { try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })(); /* 🔋 Pil tasarrufu: daha düşük çözünürlük, yarışta saniyede 30 kare */
++const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: !SERIN && devicePixelRatio < 2, powerPreference: 'low-power' }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { sessionStorage.setItem('kz_kayip', '1'); } catch (x) {} setTimeout(() => location.reload(), 600); }, false); /* telefon grafik belleğini geri alırsa ekran donmasın: oyun kendini yeniden açar */ /* pil: yüksek çözünürlüklü telefonda kenar yumuşatma gereksiz */
++rnd.setPixelRatio(SERIN ? 1 : Math.min(devicePixelRatio, 1.25)); rnd.outputColorSpace = THREE.SRGBColorSpace;
+ const scene = new THREE.Scene(); const GOK = new THREE.Color(0xa9d4f5); scene.background = GOK; scene.fog = new THREE.Fog(0xcfe6f8, 36, 118);
+@@ -1218,3 +1219,3 @@ function firlat() { yonSifirla(); if (!LSg('kz_turboip', 0)) { LSs('kz_turboip',
+ let son0 = performance.now(), calis = true, durdu = false;
+-let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } birKuyruk(); if (!S && acildi && t - menuT0 < 120) return; menuT0 = t; /* pil: menülerde arka sahne saniyede ~8 kez çizilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
++let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } birKuyruk(); if (!S && acildi && t - menuT0 < 120) return; if (S && SERIN && t - menuT0 < 31) return; menuT0 = t; /* pil: menülerde arka sahne saniyede ~8 kez çizilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
+ let acildi = false; function acilisBitir() { acildi = true; document.documentElement.classList.remove('acil'); const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* açılış ekranı: sahne hazır olunca kaybolur (mavi boş ekran görünmesin) */
+diff --git a/src/pil.js b/src/pil.js
+new file mode 100644
+index 0000000..fc85860
+--- /dev/null
++++ b/src/pil.js
+@@ -0,0 +1,45 @@
++// Şarj ölçer: telefonlar her oyunda dakikada bir ne kadar çizim yaptığını, kaç istek gönderdiğini
++// ve (pil bilgisini veren telefonlarda: Android/Chrome) pilin ne kadar düştüğünü gönderir.
++// Oyun başına günlük toplanır; son 7 gün bellekte ve (varsa) Upstash'te kalır.
++const UP = process.env.UPSTASH_REDIS_REST_URL, UPT = process.env.UPSTASH_REDIS_REST_TOKEN;
++const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');
++const can = UP && UPT && typeof fetch === 'function';
++function up(cmd) { return fetch(clean(UP), { method: 'POST', headers: { Authorization: 'Bearer ' + clean(UPT), 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }).then((r) => r.json()); }
++const KEY = 'aile-pil';
++let D = {}; // { 'YYYY-MM-DD': { oyun: { sn, kare, cizim, istek, pilSn, pilDus, cihaz: { ad: sn } } } }
++let kirli = false;
++const gun = (t) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
++const sayi = (v, ust) => { const n = Number(v); return isFinite(n) && n >= 0 ? Math.min(n, ust) : 0; };
++const hazir = can ? up(['GET', KEY]).then((r) => { try { const d = JSON.parse((r && r.result) || '{}'); if (d && typeof d === 'object') D = Object.assign(d, D); } catch (e) {} }).catch(() => {}) : Promise.resolve();
++function add(b) {
++  const oyun = String(b.oyun || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'ana';
++  const sn = sayi(b.sn, 120); if (sn < 5) return;
++  const g = gun(Date.now()), G = D[g] || (D[g] = {}), o = G[oyun] || (G[oyun] = { sn: 0, kare: 0, cizim: 0, istek: 0, pilSn: 0, pilDus: 0, cihaz: {} }); for (const k of ['cpu', 'pix']) o[k] = o[k] || 0; o.fps = o.fps || {};
++  o.sn += sn; o.kare += sayi(b.kare, sn * 130); o.cizim += sayi(b.cizim, sn * 50000); o.istek += sayi(b.istek, sn * 50); o.cpu += sayi(b.cpu, sn * 1000); o.pix += sayi(b.pix, sn * 2000);
++  { const dk = sayi(b.dk, 600), kv = b.kare / sn, ad = dk <= 2 ? 'a' : dk <= 10 ? 'b' : 'c'; if (sn >= 30 && kv > 5) { const f = o.fps[ad] || (o.fps[ad] = { sn: 0, kare: 0 }); f.sn += sn; f.kare += sayi(b.kare, sn * 130); } } /* ısınma: oturumun başında (0–2 dk), ortasında (3–10 dk) ve uzun oynayınca (10+ dk) kare hızı */
++  if (b.pil1 != null && b.pil2 != null && !b.sarj) { const dus = Number(b.pil1) - Number(b.pil2); if (isFinite(dus) && dus >= 0 && dus < 0.2) { o.pilSn += sn; o.pilDus += dus; } }
++  const c = String(b.cihaz || 'Diğer').slice(0, 40); o.cihaz[c] = (o.cihaz[c] || 0) + sn;
++  kirli = true;
++}
++function kaydet() { if (!kirli) return; kirli = false; const gs = Object.keys(D).sort(); while (gs.length > 7) delete D[gs.shift()]; if (can) up(['SET', KEY, JSON.stringify(D)]).catch(() => {}); }
++setInterval(kaydet, 5 * 60e3).unref();
++const OAD = { okey: 'Okey', kahvehane: 'Okey', tavla: 'Tavla', iskambil: 'Batak', batak: 'Batak', pisti: 'Pişti', yedili: 'Pis Yedili', tombala: 'Tombala', kizma: 'Kızma Birader', akide: 'Candy Burst', solitaire: 'Solitaire', bilardo: 'Bilardo', blok: 'Blok', kizak: 'Pars Kızakta', dama: 'Dama', mangala: 'Mangala', ana: 'Ana menü', yonetim: 'Yönetim paneli' };
++/* oyun başına özet (son 7 gün): dakika, kare/sn, çizim/sn, istek/dk, ölçülebildiyse saatte pil yüzdesi ve tahmini şarj yükü */
++function ozet() {
++  const T = {};
++  for (const G of Object.values(D)) for (const [oyun, o] of Object.entries(G)) { const t = T[oyun] || (T[oyun] = { sn: 0, kare: 0, cizim: 0, istek: 0, pilSn: 0, pilDus: 0, cpu: 0, pix: 0, fps: {}, cihaz: {} }); for (const k of ['sn', 'kare', 'cizim', 'istek', 'pilSn', 'pilDus', 'cpu', 'pix']) t[k] += o[k] || 0; for (const [a, f] of Object.entries(o.fps || {})) { const x = t.fps[a] || (t.fps[a] = { sn: 0, kare: 0 }); x.sn += f.sn; x.kare += f.kare; } for (const [c, s] of Object.entries(o.cihaz || {})) t.cihaz[c] = (t.cihaz[c] || 0) + s; }
++  return Object.entries(T).map(([oyun, t]) => {
++    const kps = t.kare / t.sn, cps = t.cizim / t.sn, ipd = t.istek / t.sn * 60;
++    const cpuY = t.cpu / t.sn / 10, mpix = t.pix / t.sn; /* işlemci: saniyenin yüzde kaçı oyun koduyla geçti · ekran kartı: saniyede çizilen milyon piksel */
++    const yuk = Math.round(kps * 0.6 + Math.sqrt(cps) * 0.4 + ipd * 0.5 + cpuY * 1.2 + mpix * 0.8);
++    const fa = t.fps.a, fc = t.fps.c || t.fps.b, isinma = fa && fc && fa.sn > 60 && fc.sn > 120 ? Math.round((1 - (fc.kare / fc.sn) / (fa.kare / fa.sn)) * 100) : null; /* uzun oynayınca kare hızı ne kadar düştü: telefon ısınınca iPhone yavaşlatır */ /* tahmini şarj yükü: çizilen kare en büyük pay, sonra çizim sayısı ve ağ istekleri */
++    return { oyun, ad: OAD[oyun] || oyun, dk: Math.round(t.sn / 60), kps: Math.round(kps * 10) / 10, cps: Math.round(cps), ipd: Math.round(ipd * 10) / 10, saatte: t.pilSn > 600 ? Math.round(t.pilDus / t.pilSn * 3600 * 1000) / 10 : null, pilDk: Math.round(t.pilSn / 60), yuk, cpu: Math.round(cpuY), mpix: Math.round(mpix * 10) / 10, isinma, cihaz: Object.entries(t.cihaz).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, s]) => c + ' ' + Math.round(s / 60) + ' dk') };
++  }).filter((x) => x.dk >= 1).sort((a, b) => b.yuk - a.yuk);
++}
++let TEST = []; const TKEY = 'aile-pil-test';
++const thazir = can ? up(['GET', TKEY]).then((r) => { try { const d = JSON.parse((r && r.result) || '[]'); if (Array.isArray(d)) TEST = d.concat(TEST).slice(-100); } catch (e) {} }).catch(() => {}) : Promise.resolve();
++function testEkle(b) { const bas = Number(b.bas), bit = Number(b.bit), dk = Number(b.dk); if (!(bas > 0 && bas <= 100 && bit >= 0 && bit <= bas && dk >= 5 && dk <= 600)) return { ok: false, error: 'Değerler geçersiz (en az 5 dakika, bitiş yüzdesi başlangıçtan büyük olamaz).' };
++  const oyun = String(b.oyun || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 20); TEST.push({ t: Date.now(), oyun, ad: OAD[oyun] || oyun, bas, bit, dk: Math.round(dk), saatte: Math.round((bas - bit) / dk * 60 * 10) / 10, serin: !!b.serin, not: String(b.not || '').slice(0, 80) }); TEST = TEST.slice(-100);
++  if (can) up(['SET', TKEY, JSON.stringify(TEST)]).catch(() => {}); return { ok: true }; }
++function testler() { return TEST.slice().reverse(); }
++module.exports = { add, ozet, hazir, testEkle, testler, thazir };
+diff --git a/src/seker1.txt b/src/seker1.txt
+index 7868c13..ca8d5bf 100644
+--- a/src/seker1.txt
++++ b/src/seker1.txt
+@@ -230,2 +230,3 @@
+   #el{position:fixed;z-index:8;font-size:44px;pointer-events:none;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
++html.dur *,html.dur *::before,html.dur *::after{animation-play-state:paused!important}
+ </style>
+diff --git a/src/seker2.txt b/src/seker2.txt
+index a836f8f..ab6e116 100644
+--- a/src/seker2.txt
++++ b/src/seker2.txt
+@@ -116,2 +116,3 @@ function tween(ms, fn){ return new Promise(function(res){ TW.push({ t0:zaman, ms
+ function bekle(ms){ return tween(ms, function(){}); }
++var PIL_T = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch(e){ return false; } })(), DUR_S = false; /* 🔋 Pil tasarrufu: oyun sırasında saniyede en çok 30 kare */
+ function dongu(t){
+@@ -129,3 +130,4 @@ function dongu(t){
+   var bosta = t - SON_DOKUN;
+-  if (hareketli || (bosta < 8000 && t - SON_CIZ > 95)) { SON_CIZ = t; try { ciz(); } catch(e){ console.error(e); } }
++  if ((hareketli && !(PIL_T && t - SON_CIZ < 31)) || (!hareketli && bosta < 8000 && t - SON_CIZ > 95)) { SON_CIZ = t; try { ciz(); } catch(e){ console.error(e); } }
++  var durS = !hareketli && bosta > 8000; if (durS !== DUR_S) { DUR_S = durS; document.documentElement.classList.toggle('dur', durS); } /* pil: dokunulmayınca süs animasyonları da durur */
+   if (hareketli || bosta < 8000) requestAnimationFrame(dongu); else setTimeout(function(){ requestAnimationFrame(dongu); }, 300); }
+diff --git a/src/server.js b/src/server.js
+index bc493a0..8bc09c3 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -54,2 +54,3 @@ const NM = require('./names.js');
+ const AL = require('./adminlog.js');
++const PIL = require('./pil.js'); /* şarj ölçer: oyunların çizim/istek/pil harcaması */
+ const HL = require('./hatalog.js'); /* hata kaydı: telefonlardan gelen hatalar + sunucu yeniden başlamaları */
+@@ -701,3 +702,10 @@ const server = http.createServer(async (req, res) => {
+     }
++    if (p === '/api/pil') { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(); const n = (HL_IP.get('pil' + ip) || 0) + 1; HL_IP.set('pil' + ip, n); if (n <= 200) PIL.add(b); return json(res, 200, { ok: true }); }
+     if (p === '/api/hata') { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(); const n = (HL_IP.get(ip) || 0) + 1; HL_IP.set(ip, n); if (n <= 40) HL.add(b, 'tel'); return json(res, 200, { ok: true }); }
++    if (p === '/api/pil-ozet') {
++      const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
++      const h = (x) => crypto.createHash('sha256').update(String(x || '')).digest();
++      if (!want || !crypto.timingSafeEqual(h(b.sifre), h(want))) { await new Promise((r) => setTimeout(r, 1200)); return json(res, 403, { error: 'Şifre yanlış.' }); }
++      await PIL.hazir; await PIL.thazir; if (b.test) return json(res, 200, PIL.testEkle(b.test)); return json(res, 200, { ok: true, liste: PIL.ozet(), testler: PIL.testler() });
++    }
+     if (p === '/api/hatalar') {
+@@ -707,3 +715,3 @@ const server = http.createServer(async (req, res) => {
+       const mem = process.memoryUsage();
+-      return json(res, 200, { ok: true, simdi: Date.now(), calisma_dk: Math.round(process.uptime() / 60), bellek_mb: Math.round(mem.rss / 1048576), masalar: [].concat(Object.keys(S.tavla || {}), Object.keys(OK.tables), Object.keys(BK.tables), Object.keys(PS.tables), Object.keys(YD.tables)).length, hatalar: await HL.list() });
++      return json(res, 200, { ok: true, simdi: Date.now(), calisma_dk: Math.round(process.uptime() / 60), bellek_mb: Math.round(mem.rss / 1048576), masalar: [].concat(Object.keys(S.tavla || {}), Object.keys(OK.tables), Object.keys(BK.tables), Object.keys(PS.tables), Object.keys(YD.tables)).length, hatalar: (await HL.list()).concat((await PIL.hazir, PIL.ozet()).slice(0, 12).reverse().map((x) => ({ t: Date.now(), oyun: x.oyun, tur: 'şarj', mesaj: '🔋 ' + x.ad + ': ' + x.dk + ' dk oynandı · saniyede ' + x.kps + ' kare · ' + x.cps + ' çizim/sn · ' + x.ipd + ' istek/dk · işlemci %' + x.cpu + ' · ' + x.mpix + ' milyon piksel/sn' + (x.isinma != null ? ' · uzun oyunda kare hızı %' + x.isinma + ' düştü' : '') + ' · şarj yükü ' + x.yuk + (x.saatte != null ? ' · ölçülen pil: saatte %' + x.saatte : ''), yer: '', ad: '', cihaz: x.cihaz.join(', '), not: '' }))).concat((await PIL.thazir, PIL.testler()).slice(0, 8).reverse().map((x) => ({ t: x.t, oyun: x.oyun, tur: 'şarj-testi', mesaj: '🔋 Elle şarj testi · ' + x.ad + ': %' + x.bas + ' → %' + x.bit + ' (' + x.dk + ' dk) = saatte %' + x.saatte + (x.serin ? ' · pil tasarrufu açık' : ''), yer: '', ad: '', cihaz: '', not: x.not || '' }))) });
+     }
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 8e9cccd..edddf0f 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -164,2 +164,6 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
+     <div class="card" id="s-gunluk"><h2>📅 Günlük girişler</h2><div class="meta">Kim hangi gün ne kadar oyunda kaldı (son 7 gün). Süre, oyuncu sayfa açıkken sayılır.</div><div id="gnTum" style="margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;font-weight:800"></div><div class="row"><select id="gnG" style="flex:1"></select><select id="gnS"><option value="saat" selected>Tarih ve saate göre</option><option value="sure">Süreye göre</option><option value="ad">İsme göre</option><option value="son">Son girişe göre</option></select></div><div id="gnOz" class="meta" style="margin:6px 0"></div><div class="meta" style="margin:-2px 0 6px">📲 Uygulama · 🧭 Safari · 🌐 Tarayıcı · 💻 Bilgisayar · Google simgesi: Google ile bağlı</div><div id="gnL"></div><h2 style="margin-top:16px">📇 Önceki günler · son görülme</h2><div class="meta">Günlük sayım 27.12.2026'da başladı. Ondan önceki günler için yalnız kayıtlı isimlerin en son hangi gün girdiği bilinir (süre yok).</div><div class="row"><select id="sgF" style="flex:1"><option value="1">Bugün</option><option value="2">Dün ve bugün</option><option value="7" selected>Son 7 gün</option><option value="0">Hepsi</option></select></div><div id="sgL"></div></div>
++    <div class="card" id="s-pil"><h2>🔋 Şarj ölçer</h2><div class="meta">Her oyunda telefonların ne kadar çalıştığı (son 7 gün). <b>Şarj yükü</b> yüksek olan oyun şarjı daha çok harcar: saniyede çizilen kare en büyük etkendir. iPhone pil yüzdesini vermediği için ölçüm işlemci, ekran kartı (piksel) ve ısınmadan yapılır; Android telefonlarda ayrıca gerçek pil düşüşü de görünür. Oyuncular hiçbir şey görmez, ölçüm arka planda olur.</div>
++      <div class="row"><button class="btn" id="pYen">🔄 Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="pDurum"></span></div>
++      <div id="pilL"></div>
++</div>
+     <div class="card" id="s-hata"><h2>🐞 Hata kaydı</h2><div class="meta">Oyunlarda çıkan hatalar, oyundan atılmalar ve sunucunun yeniden başlamaları burada toplanır (son 7 gün, en yeni üstte). Oyuncu hiçbir şey görmez.</div>
+@@ -202,3 +206,3 @@ function load(first){ if(!first&&document.hidden){ clearTimeout(timer); timer=se
+   var ae=document.activeElement; var typing=ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT'||ae.tagName==='SELECT'); // yazarken sayfayı yenileyip yazdığını silme
+-  if(!typing){ render(r); if(sekAkt()==='hata') hataYukle(); } $('upd').textContent=hm(r.saat);
++  if(!typing){ render(r); if(sekAkt()==='hata') hataYukle(); if(sekAkt()==='pil'&&first) pilYukle(); } $('upd').textContent=hm(r.saat);
+   clearTimeout(timer); timer=setTimeout(load,10000); }); }
+@@ -215,2 +219,3 @@ function render(r){
+     ['hata','🐞','Hatalar',hy?hy+' yeni hata':'Hata yok',hy?'kirmizi':'',['s-hata']],
++    ['pil','🔋','Şarj ölçer','Hangi oyun şarjı yiyor','',['s-pil']],
+     ['ana','👥','Oyuncular ve masalar',ON.length?ON.length+' çevrimiçi · '+T.filter(aktifM).length+' masa':'Şu an kimse yok',ON.length?'yesil':'',['s-cevrim'],null,'Çevrimiçi'],
+@@ -465,3 +470,3 @@ function hataYukle(){ if(hBusy) return; hBusy=true; $('hDurum').textContent='yü
+   api('/api/hatalar').then(function(r){ hBusy=false; if(!r.ok){ $('hDurum').textContent=r.error||'Alınamadı.'; return; }
+-    H=(r.hatalar||[]).slice().reverse(); $('hDurum').textContent='Sunucu '+(r.calisma_dk<60?r.calisma_dk+' dakikadır':Math.round(r.calisma_dk/60)+' saattir')+' açık · bellek '+r.bellek_mb+' MB'+(r.bellek_mb>420?' ⚠️':'');
++    H=(r.hatalar||[]).filter(function(x){ return x.tur!=='şarj'; }).slice().reverse(); $('hDurum').textContent='Sunucu '+(r.calisma_dk<60?r.calisma_dk+' dakikadır':Math.round(r.calisma_dk/60)+' saattir')+' açık · bellek '+r.bellek_mb+' MB'+(r.bellek_mb>420?' ⚠️':'');
+     hataCiz(); try{ localStorage.setItem('yon_hataGor',String(Date.now())); }catch(e){} var a=document.querySelector('#nav a[data-s="hata"] b'); if(a) a.remove(); }); }
+@@ -475,2 +480,13 @@ function hataCiz(){ var f=$('hF').value, g=+($('hatalar').dataset.g||0);
+ $('hF').onchange=hataCiz; $('hYen').onclick=hataYukle;
++var pBusy=false; function pilYukle(){ if(pBusy) return; pBusy=true; $('pDurum').textContent='yükleniyor…';
++  api('/api/pil-ozet').then(function(r){ pBusy=false; if(!r.ok){ $('pDurum').textContent=r.error||'Alınamadı.'; return; } var L=r.liste||[]; $('pDurum').textContent=L.length?'son 7 gün':'';
++    if(!L.length){ $('pilL').innerHTML='<div class="empty">Henüz ölçüm yok. Oyuncular oynadıkça dakikada bir dolar.</div>'; return; }
++    var en=L[0].yuk||1;
++    $('pilL').innerHTML=L.map(function(x){ var w=Math.max(4,Math.round(x.yuk/en*100)), renk=x.yuk>=en*0.66?'#e5484d':(x.yuk>=en*0.33?'#f5a524':'#2fbf5b');
++      return '<div class="msg"><div><b>'+esc(x.ad)+'</b> <span class="meta">· '+x.dk+' dk oynandı</span></div>'
++        +'<div style="height:10px;border-radius:6px;background:#eee;margin:6px 0"><div style="height:100%;width:'+w+'%;border-radius:6px;background:'+renk+'"></div></div>'
++        +'<div class="tx">Şarj yükü <b>'+x.yuk+'</b> · saniyede <b>'+x.kps+'</b> kare · işlemci <b>%'+(x.cpu||0)+'</b> · '+(x.mpix||0)+' milyon piksel/sn · '+x.cps+' çizim/sn · '+x.ipd+' istek/dk'+(x.isinma!=null?' · <b>uzun oyunda kare hızı %'+x.isinma+' düştü</b>'+(x.isinma>=15?' 🌡️ (telefon ısınıyor)':''):'')+(x.saatte!=null?' · <b>ölçülen pil: saatte %'+x.saatte+'</b> ('+x.pilDk+' dk ölçüm)':'')+'</div>'
++        +(x.cihaz&&x.cihaz.length?'<div class="meta">'+x.cihaz.map(esc).join(' · ')+'</div>':'')+'</div>'; }).join(''); }); }
++$('pYen').onclick=pilYukle;
++document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('a[data-s="pil"]'); if(a) setTimeout(pilYukle,0); });
+ document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('#nav a[data-s="hata"]'); if(a) setTimeout(hataYukle,0); });
