@@ -13976,7 +13976,7 @@ const BEND = { x: 0, y: 0, z: 0, w: 0 }; window.__kzB = BEND;
 
 /* ---------- sahne ---------- */
 const cv = $('cv');
-const SERIN = (function () { try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })(); /* \u{1F50B} Pil tasarrufu: daha d\xFC\u015F\xFCk \xE7\xF6z\xFCn\xFCrl\xFCk, yar\u0131\u015Fta saniyede 30 kare */
+const SERIN = (function () { try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })(); /* \u{1F50B} Pil tasarrufu: daha d\xFC\u015F\xFCk \xE7\xF6z\xFCn\xFCrl\xFCk (yar\u0131\u015Fta kare say\u0131s\u0131 d\xFC\u015F\xFCr\xFClmez: direksiyon bozulmas\u0131n) */
 const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: !SERIN && devicePixelRatio < 2, powerPreference: 'low-power' }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { sessionStorage.setItem('kz_kayip', '1'); } catch (x) {} setTimeout(() => location.reload(), 600); }, false); /* telefon grafik belle\u011Fini geri al\u0131rsa ekran donmas\u0131n: oyun kendini yeniden a\xE7ar */ /* pil: y\xFCksek \xE7\xF6z\xFCn\xFCrl\xFCkl\xFC telefonda kenar yumu\u015Fatma gereksiz */
 rnd.setPixelRatio(SERIN ? 1 : Math.min(devicePixelRatio, 1.25)); rnd.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); const GOK = new THREE.Color(0xa9d4f5); scene.background = GOK; scene.fog = new THREE.Fog(0xcfe6f8, 36, 118);
@@ -14821,7 +14821,7 @@ function firlat() { yonSifirla(); if (!LSg('kz_turboip', 0)) { LSs('kz_turboip',
 
 /* ---------- d\xF6ng\xFC ---------- */
 let son0 = performance.now(), calis = true, durdu = false;
-let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } birKuyruk(); if (!S && acildi && t - menuT0 < 120) return; if (S && SERIN && t - menuT0 < 31) return; menuT0 = t; /* pil: men\xFClerde arka sahne saniyede ~8 kez \xE7izilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
+let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } birKuyruk(); if (!S && acildi && t - menuT0 < 120) return; menuT0 = t; /* pil: men\xFClerde arka sahne saniyede ~8 kez \xE7izilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
 let acildi = false; function acilisBitir() { acildi = true; document.documentElement.classList.remove('acil'); const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* a\xE7\u0131l\u0131\u015F ekran\u0131: sahne haz\u0131r olunca kaybolur (mavi bo\u015F ekran g\xF6r\xFCnmesin) */
 requestAnimationFrame(dongu);
 document.addEventListener('visibilitychange', () => { calis = !document.hidden; if (document.hidden) muzikDur(); if (document.hidden && S && (S.faz === 'kayis')) durdur(); });
