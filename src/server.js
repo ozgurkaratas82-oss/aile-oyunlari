@@ -301,7 +301,10 @@ function remaining(card) {
   for (const row of card) for (const n of row) if (n && !d.has(n)) k++;
   return k;
 }
-function isOver() { return S.winners[3].length > 0; }
+/* Tombala: oyun 3. tombalaya kadar sürer (aynı taşta yapanlar aynı sırayı paylaşır); kartı olan herkes tombala yaptıysa ya da 90 taş çıktıysa da biter */
+function tomSira(d) { return new Set(S.winners[3].filter((x) => x.draw <= d).map((x) => x.draw)).size; }
+function isOver() { const T = S.winners[3]; if (!T.length) return false; if (new Set(T.map((x) => x.draw)).size >= 3 || S.drawn.length >= 90) return true;
+  const kart = Object.keys(S.players).filter((id) => S.players[id] && S.players[id].card); return kart.length > 0 && kart.every((id) => T.some((x) => x.pid === id)); }
 
 // ---------------- Canlı bağlantılar (SSE) ----------------
 const clients = new Set(); // {res, pid, admin}
@@ -325,7 +328,7 @@ function publicState(c) {
   if (mp && mp.card && typeof mp.color !== 'number') mp.color = pickColor();
   const me = mp ? { id: c.pid, name: mp.name, card: mp.card, color: mp.color } : null;
   return {
-    gameId: S.gameId, drawn: S.drawn, winners: { 1: w(1), 2: w(2), 3: w(3) },
+    gameId: S.gameId, drawn: S.drawn, winners: { 1: w(1), 2: w(2), 3: w(3) }, tomb: S.winners[3].map((x) => ({ name: x.name, sira: tomSira(x.draw) })),
     over: isOver(), spinning, players, me, recent, tavlaTables: Object.keys(S.tavla || {}).length, admin: isAdm, local: !!c.local, unknown: !!(c.pid && !me),
     urls: CLOUD_URL ? [CLOUD_URL] : lanUrls(), net: netInfo(isAdm || CLOUD), // internette çalışırken davet linki herkese açık adres
   };
@@ -437,19 +440,20 @@ function doClaim(pid, type) { /* Tombala: çinko / tombala iddiası (oyuncu ya d
       const n = S.drawn.length;
       const has = k => S.winners[k].some(x => x.pid === pid);
       if (type === 'tombala') {
-        if (isOver() && S.winners[3][0].draw !== n) return [400, { error: 'Oyun bitti.' }];
+        if (isOver() && Math.max(...S.winners[3].map((x) => x.draw)) !== n) return [400, { error: 'Oyun bitti.' }];
         if (has(3)) return [400, { error: 'Zaten Tombala yaptın!' }];
         if (rows < 3) {
           announce(`${pl.name} hatalı TOMBALA dedi! 😅`, 'hata');
           return [200, { ok: false, msg: 'Kartında hâlâ çıkmamış sayılar var. Hatalı Tombala!' }];
         }
-        S.winners[3].push({ pid: pid, name: pl.name, draw: n }); RK.win(pl.name, 'tombala', 15); /* Tombala beceri puanı */
+        S.winners[3].push({ pid: pid, name: pl.name, draw: n }); const sira = tomSira(n); RK.win(pl.name, 'tombala', [15, 10, 7][sira - 1] || 7); /* Tombala beceri puanı */
         broadcast();
-        announce(`${pl.name} TOMBALA yaptı!`, 'tombala', { who: pl.name, stage: 3 });
+        announce(`${pl.name} ${sira}. TOMBALA yaptı!` + (isOver() ? ' Oyun bitti 🏁' : ''), 'tombala', { who: pl.name, stage: 3, sira: sira });
         return [200, { ok: true }];
       }
       // çinko
       if (isOver()) return [400, { error: 'Oyun bitti.' }];
+      if (S.winners[3].length) return [200, { ok: false, msg: 'Tombala çıktı, artık çinko yok. Sıra Tombala\'da!' }];
       for (const k of [1, 2]) {
         const W = S.winners[k];
         if (W.length) {

@@ -2172,7 +2172,7 @@ body.has-dock .toast{bottom:calc(100px + var(--safe-b))}
       </div>
       <div class="col">
         <div class="o2" id="cardWrap">
-          <div class="banner hidden" id="overBanner" style="margin-bottom:10px">\u{1F3C1} Oyun bitti! Yeni oyunda kartlar yenilenecek.</div>
+          <div class="banner hidden" id="overBanner" style="margin-bottom:10px;text-align:center">\u{1F3C1} Oyun bitti! <span id="overBekle">Masay\u0131 a\xE7an ki\u015Finin yeni oyunu ba\u015Flatmas\u0131 bekleniyor\u2026</span><button class="btn gold hidden" id="overYeni" style="display:block;margin:8px auto 0;font-size:18px;padding:10px 26px">\u{1F195} Yeni Oyun</button></div>
           <div class="card-scene"><div class="card">
             <div class="card-head"><span>TOMBALA</span><span class="nm" id="pName"></span></div>
             <div class="grid" id="grid"></div>
@@ -2413,8 +2413,9 @@ function renderWinners(){
   var el=$('win'); clear(el);
   [['1. \xC7\u0130NKO',1],['2. \xC7\u0130NKO',2],['TOMBALA',3]].forEach(function(x){
     var names=state.winners[x[1]]||[], b=document.createElement('div'); b.className='wbox'+(names.length?' got':'');
+    if (x[1]===3 && state.tomb){ var g={}; state.tomb.forEach(function(o){ (g[o.sira]=g[o.sira]||[]).push(o.name); }); names = Object.keys(g).map(function(k){ return k+'. '+g[k].join(', '); }); }
     var t=document.createElement('div'); t.className='wt'; t.textContent=(x[1]===3?'\u{1F3C6} ':'\u2B50 ')+x[0]; b.appendChild(t);
-    var n=document.createElement('div'); n.className='wn'+(names.length?'':' none'); n.textContent = names.length ? names.join(', ') : 'hen\xFCz yok'; b.appendChild(n);
+    var n=document.createElement('div'); n.className='wn'+(names.length?'':' none'); n.textContent = names.length ? names.join(x[1]===3?'\\n':', ') : 'hen\xFCz yok'; if (x[1]===3) n.style.whiteSpace='pre-line'; b.appendChild(n);
     el.appendChild(b);
   });
 }
@@ -2475,11 +2476,11 @@ function onState(s){
     $('playToo').classList.toggle('hidden', hasCard);
     if (hasCard){
       $('pName').textContent = s.me.name; renderCard();
-      $('cinkoBtn').disabled = s.over || !s.drawn.length || !!(s.winners[1].length && s.winners[2].length);
-      $('tombalaBtn').disabled = !s.drawn.length || (s.over && s.winners[3].indexOf(s.me.name)>=0);
+      $('cinkoBtn').disabled = s.over || !s.drawn.length || !!(s.winners[1].length && s.winners[2].length) || !!s.winners[3].length;
+      $('tombalaBtn').disabled = !s.drawn.length || s.over || s.winners[3].indexOf(s.me.name)>=0;
       $('newCardBtn').classList.toggle('hidden', s.drawn.length>0);
     } else $('newCardBtn').classList.add('hidden');
-    $('overBanner').classList.toggle('hidden', !s.over);
+    $('overBanner').classList.toggle('hidden', !s.over); $('overYeni').classList.toggle('hidden', !s.admin); $('overBekle').classList.toggle('hidden', !!s.admin);
     renderStage(); renderBoard($('board'), false); renderWinners(); renderPlayers($('plist'), false);
   }
   if (isAdm){
@@ -2652,8 +2653,8 @@ function onAnnounce(a){
     return;
   }
   if (a.kind==='cinko' || a.kind==='tombala'){
-    sndWin(); celebrate(a.stage===3 ? 'TOMBALA!' : a.stage+'. \xC7\u0130NKO!', a.who);
-    speak(a.who+', '+(a.stage===3?'tombala':(a.stage===1?'birinci':'ikinci')+' \xE7inko')+' yapt\u0131!');
+    sndWin(); celebrate(a.stage===3 ? (a.sira ? a.sira+'. TOMBALA!' : 'TOMBALA!') : a.stage+'. \xC7\u0130NKO!', a.who);
+    speak(a.who+', '+(a.stage===3?(a.sira>1?(a.sira===2?'ikinci ':'\xFC\xE7\xFCnc\xFC '):'')+'tombala':(a.stage===1?'birinci':'ikinci')+' \xE7inko')+' yapt\u0131!');
     return;
   }
   if (a.kind==='hata'){ sndBad(); toast(a.text, true); return; }
@@ -2684,6 +2685,7 @@ $('onlyAdminBtn').onclick = function(){
 $('playToo').onclick = function(){ wantPlay=true; suggested=false; renderIfGame(); };
 $('cinkoBtn').onclick = function(){ claim('cinko'); };
 $('tombalaBtn').onclick = function(){ claim('tombala'); };
+$('overYeni').onclick = function(){ var b=this; b.disabled=true; post('/api/admin/newgame',{pid:pid}).then(function(){ b.disabled=false; }, function(){ b.disabled=false; }); };
 function claim(type){ post('/api/claim',{pid:pid,type:type}).then(function(r){ if (r.error) toast(r.error, true); else if (r.ok===false) toast(r.msg, true); }); }
 $('autoChk').checked = autoMark;
 $('autoChk').onchange = function(){ autoMark=this.checked; LS.set('tb_auto2', autoMark?'1':'0'); if(state && state.me) renderCard(); };
@@ -23066,8 +23068,15 @@ function remaining(card) {
   for (const row of card) for (const n of row) if (n && !d.has(n)) k++;
   return k;
 }
+function tomSira(d) {
+  return new Set(S.winners[3].filter((x) => x.draw <= d).map((x) => x.draw)).size;
+}
 function isOver() {
-  return S.winners[3].length > 0;
+  const T2 = S.winners[3];
+  if (!T2.length) return false;
+  if (new Set(T2.map((x) => x.draw)).size >= 3 || S.drawn.length >= 90) return true;
+  const kart = Object.keys(S.players).filter((id) => S.players[id] && S.players[id].card);
+  return kart.length > 0 && kart.every((id) => T2.some((x) => x.pid === id));
 }
 var clients = /* @__PURE__ */ new Set();
 var annId = 0;
@@ -23092,6 +23101,7 @@ function publicState(c) {
     gameId: S.gameId,
     drawn: S.drawn,
     winners: { 1: w(1), 2: w(2), 3: w(3) },
+    tomb: S.winners[3].map((x) => ({ name: x.name, sira: tomSira(x.draw) })),
     over: isOver(),
     spinning,
     players,
@@ -23280,19 +23290,21 @@ function doClaim(pid, type) {
   const n = S.drawn.length;
   const has = (k) => S.winners[k].some((x) => x.pid === pid);
   if (type === "tombala") {
-    if (isOver() && S.winners[3][0].draw !== n) return [400, { error: "Oyun bitti." }];
+    if (isOver() && Math.max(...S.winners[3].map((x) => x.draw)) !== n) return [400, { error: "Oyun bitti." }];
     if (has(3)) return [400, { error: "Zaten Tombala yapt\u0131n!" }];
     if (rows < 3) {
       announce(`${pl.name} hatal\u0131 TOMBALA dedi! \u{1F605}`, "hata");
       return [200, { ok: false, msg: "Kart\u0131nda h\xE2l\xE2 \xE7\u0131kmam\u0131\u015F say\u0131lar var. Hatal\u0131 Tombala!" }];
     }
     S.winners[3].push({ pid, name: pl.name, draw: n });
-    RK.win(pl.name, "tombala", 15);
+    const sira = tomSira(n);
+    RK.win(pl.name, "tombala", [15, 10, 7][sira - 1] || 7);
     broadcast();
-    announce(`${pl.name} TOMBALA yapt\u0131!`, "tombala", { who: pl.name, stage: 3 });
+    announce(`${pl.name} ${sira}. TOMBALA yapt\u0131!` + (isOver() ? " Oyun bitti \u{1F3C1}" : ""), "tombala", { who: pl.name, stage: 3, sira });
     return [200, { ok: true }];
   }
   if (isOver()) return [400, { error: "Oyun bitti." }];
+  if (S.winners[3].length) return [200, { ok: false, msg: "Tombala \xE7\u0131kt\u0131, art\u0131k \xE7inko yok. S\u0131ra Tombala'da!" }];
   for (const k of [1, 2]) {
     const W = S.winners[k];
     if (W.length) {
