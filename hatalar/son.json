@@ -1,5 +1,38 @@
 [
   {
+    "t": 1798702575016,
+    "oyun": "ana",
+    "tur": "şarj",
+    "mesaj": "🔋 Ana menü: 2 dk oynandı · saniyede 29.4 kare · 3292 çizim/sn · 35 istek/dk · işlemci %0 · 38.3 milyon piksel/sn · şarj yükü 89",
+    "yer": "",
+    "ad": "",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 2 dk",
+    "not": ""
+  },
+  {
+    "t": 1798702575016,
+    "oyun": "kizak",
+    "tur": "şarj",
+    "mesaj": "🔋 Pars Kızakta: 1 dk oynandı · saniyede 19.5 kare · 6054 çizim/sn · 32.3 istek/dk · işlemci %11 · 6.7 milyon piksel/sn · şarj yükü 78",
+    "yer": "",
+    "ad": "",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 1 dk",
+    "not": ""
+  },
+  {
+    "t": 1798702459143,
+    "k": "tel",
+    "oyun": "kizak",
+    "tur": "yavas",
+    "mesaj": "Sayfa 10.7 sn'de açıldı",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "812x402",
+    "surum": "9647e7df7fb3",
+    "not": "sunucu 2 ms · indirme 283 ms · 0 KB"
+  },
+  {
     "t": 1798634644772,
     "k": "tel",
     "oyun": "iskambil",
