@@ -193,9 +193,11 @@ $('out').onclick=function(){ if(!confirm('Bu cihazda yönetici girişi kapatıls
 $('ref').onclick=function(){ load(); };
 
 var timer=null, busy=false;
-function load(first){ api('/api/yonetim').then(function(r){ $('go').disabled=false;
+function load(first){ if(!first&&document.hidden){ clearTimeout(timer); timer=setTimeout(load,10000); return; } /* ekranda değilken boşuna çekme */
+  api('/api/yonetim').then(function(r){ $('go').disabled=false;
   if(!r.ok){ if(first||r.__s===403||r.__s===503){ $('panel').style.display='none'; $('login').style.display=''; $('err').textContent=r.error||'Giriş yapılamadı.'; } return; }
   try{ localStorage.setItem('ao_admin',PW); }catch(e){}
+  try{ var js=JSON.stringify(r); if(js.length<1500000) localStorage.setItem('ao_ynt_son',js); }catch(e){} /* bir sonraki açılışta beklemeden göstermek için */
   $('login').style.display='none'; $('panel').style.display=''; R=r;
   var ae=document.activeElement; var typing=ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT'||ae.tagName==='SELECT'); // yazarken sayfayı yenileyip yazdığını silme
   if(!typing){ render(r); if(sekAkt()==='hata') hataYukle(); } $('upd').textContent=hm(r.saat);
@@ -472,7 +474,8 @@ function hataCiz(){ var f=$('hF').value, g=+($('hatalar').dataset.g||0);
       '<div class="tx">'+esc(x.mesaj)+'</div>'+((x.yer||x.cihaz||x.ekran||x.not)?'<div class="meta">'+[x.yer,x.cihaz,x.ekran,x.not].filter(Boolean).map(esc).join(' · ')+'</div>':'')+'</div>'; }).join(''); }
 $('hF').onchange=hataCiz; $('hYen').onclick=hataYukle;
 document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('#nav a[data-s="hata"]'); if(a) setTimeout(hataYukle,0); });
-if(PW){ $('pw').value=PW; load(true); }
+if(PW){ $('pw').value=PW; try{ var c0=JSON.parse(localStorage.getItem('ao_ynt_son')||'null'); if(c0&&c0.ok){ $('login').style.display='none'; $('panel').style.display=''; R=c0; render(c0); $('upd').textContent='yenileniyor…'; } }catch(e){} load(true); } /* son görülen bilgiler anında, yenisi arkadan */
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&PW&&R){ clearTimeout(timer); load(); } });
 })();
 </script>
 </body>

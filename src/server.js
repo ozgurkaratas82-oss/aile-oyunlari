@@ -385,6 +385,12 @@ function body(req) {
     req.on('end', () => { try { res(JSON.parse(b || '{}')); } catch (e) { res({}); } });
   });
 }
+function jsonZ(req, res, obj) { /* büyük cevaplar sıkıştırılarak gider (yönetim paneli) */
+  const b = Buffer.from(JSON.stringify(obj)), h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Vary': 'Accept-Encoding' };
+  if (b.length > 8000 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; res.writeHead(200, h); return res.end(zlib.gzipSync(b, { level: 4 })); }
+  res.writeHead(200, h); return res.end(b);
+}
+let TUMG = { t: 0, n: 0 }; /* "toplam giren" sayısı pahalı: 2 dakikada bir hesaplanır */
 function json(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
@@ -760,7 +766,7 @@ const server = http.createServer(async (req, res) => {
         oyuncular: ['w', 'b'].map((c) => (t.players[c] ? { ad: t.players[c].name, bot: !!t.players[c].bot, cevrimici: null } : null)) }));
       const onl = new Set([...clients].filter((x) => x.pid).map((x) => x.pid));
       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || '' };
-      return json(res, 200, { ok: true, oylar: ADM.oylar(), oyOzet: ADM.oyOzet(), hediyeler: ADM.hediyeler(), saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList(), KZON.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: (() => { const k = new Set(); const ekle = (a) => { const x = String(a || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '); if (x && !/^(misafir|robot)/.test(x)) k.add(x); }; try { ADM.tumAdlar().forEach(ekle); NM.liste().forEach((n) => ekle(n.ad)); RK.adlar().forEach(ekle); } catch (e) {} return k.size; })(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
+      return jsonZ(req, res, { ok: true, oylar: ADM.oylar(), oyOzet: ADM.oyOzet(), hediyeler: ADM.hediyeler(), saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList(), KZON.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: Date.now() - TUMG.t < 120e3 ? TUMG.n : (TUMG = { t: Date.now(), n: (() => { const k = new Set(); const ekle = (a) => { const x = String(a || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '); if (x && !/^(misafir|robot)/.test(x)) k.add(x); }; try { ADM.tumAdlar().forEach(ekle); NM.liste().forEach((n) => ekle(n.ad)); RK.adlar().forEach(ekle); } catch (e) {} return k.size; })() }).n, duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
     }
     if (/^\/api\/(okey|batak|pisti|yedili)\//.test(p)) await Promise.all([OK.hazir, BK.hazir, PS.hazir, YD.hazir]);
     if (b && b.id) { if (p.startsWith('/api/okey/')) await OK.bekle(b.id); else if (p.startsWith('/api/batak/')) await BK.bekle(b.id); else if (p.startsWith('/api/pisti/')) await PS.bekle(b.id); else if (p.startsWith('/api/yedili/')) await YD.bekle(b.id); } /* yeni sunucu: eski sunucunun son yazımını bekle */

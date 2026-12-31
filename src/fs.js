@@ -21,6 +21,12 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın 
     } catch (e) {}
   }
   window.AO_HATA = gonder;
+  /* yavaşlık ölçümü: sayfa geç açılırsa ya da ekran donarsa hata kaydına düşer (nereden yavaşladığını sayıyla görmek için) */
+  try {
+    addEventListener('load', function () { setTimeout(function () { try { var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; var ms = n ? n.loadEventStart : 0; if (ms > 4000) gonder('yavas', 'Sayfa ' + (ms / 1000).toFixed(1) + ' sn\'de açıldı', '', 'sunucu ' + Math.round(n.responseStart) + ' ms · indirme ' + Math.round(n.responseEnd - n.responseStart) + ' ms · ' + Math.round((n.transferSize || 0) / 1024) + ' KB'); } catch (e) {} }, 0); });
+    var sonK = 0, donSay = 0; document.addEventListener('visibilitychange', function () { sonK = 0; });
+    (function kare(t) { if (document.visibilityState === 'visible') { if (sonK && t - sonK > 1500 && donSay < 3) { donSay++; gonder('yavas', 'Ekran ' + ((t - sonK) / 1000).toFixed(1) + ' sn dondu', '', ''); } sonK = t; } else sonK = 0; requestAnimationFrame(kare); })(0);
+  } catch (e) {}
   /* 3D ekran (tavla, okey, bilardo) telefon belleği yetmeyince kaybolursa */
   window.addEventListener('webglcontextlost', function () { gonder('grafik', '3D ekran kayboldu (telefonun belleği yetmedi olabilir)', '', ''); }, true);
   /* oyun sayfası kendiliğinden kapanıp yeniden açıldı mı? (sekme kapanırken bu işaret silinir; silinmeden yeniden açıldıysa telefon ya da tarayıcı kapatmış demektir) */
@@ -39,7 +45,9 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın 
     var f0 = window.fetch;
     var f1 = function (u, o) {
       var url = typeof u === 'string' ? u : (u && u.url) || '';
+      var t0 = Date.now();
       return f0.apply(this, arguments).then(function (r) {
+        try { var gec = Date.now() - t0; if (gec > 4000 && /\/api\//.test(url) && !/\/api\/(hata|yonetim\/olay|call\/)/.test(url) && document.visibilityState === 'visible') gonder('yavas', 'Sunucu ' + (gec / 1000).toFixed(1) + ' sn geç cevap verdi', url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], ''); } catch (e) {}
         try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429 && r.status !== 403 /* isim/engel reddi: hata değil */ && !(r.status === 404 && /\/api\/call\//.test(url)) /* görüntülü arama odası kapanmış: normal, hata değil */) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
         return r;
       });
