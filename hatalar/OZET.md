@@ -1,9 +1,11 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 31.12.2026 10:36 · sunucu 13 dakikadır açık · bellek 260 MB · açık masa 4
+Son alınış: 31.12.2026 10:40 · sunucu 17 dakikadır açık · bellek 261 MB · açık masa 4
 
-- 31.12 10:36 · **ana** · şarj · 🔋 Ana menü: 2 dk oynandı · saniyede 29.4 kare · 3292 çizim/sn · 35 istek/dk · işlemci %0 · 38.3 milyon piksel/sn · şarj yükü 89 · iPhone iOS 18.7 (uygulama) 2 dk
-- 31.12 10:36 · **kizak** · şarj · 🔋 Pars Kızakta: 1 dk oynandı · saniyede 19.5 kare · 6054 çizim/sn · 32.3 istek/dk · işlemci %11 · 6.7 milyon piksel/sn · şarj yükü 78 · iPhone iOS 18.7 (uygulama) 1 dk
+- 31.12 10:40 · **kizak** · şarj · 🔋 Pars Kızakta: 2 dk oynandı · saniyede 26.5 kare · 8243 çizim/sn · 34.7 istek/dk · işlemci %13 · 10.9 milyon piksel/sn · şarj yükü 93 · iPhone iOS 18.7 (uygulama) 2 dk
+- 31.12 10:40 · **ana** · şarj · 🔋 Ana menü: 2 dk oynandı · saniyede 29 kare · 3203 çizim/sn · 39.7 istek/dk · işlemci %0 · 38.3 milyon piksel/sn · şarj yükü 91 · iPhone iOS 18.7 (uygulama) 2 dk
+- 31.12 10:39 · **ana** · yavas · Ekran 1.9 sn dondu · 👤 Özgür · iPhone iOS 18.7 (uygulama)
+- 31.12 10:38 · **kizak** · yavas · Sayfa 8.1 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 4 ms · indirme 279 ms · 0 KB
 - 31.12 10:34 · **kizak** · yavas · Sayfa 10.7 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 2 ms · indirme 283 ms · 0 KB
 - 30.12 15:44 · **iskambil** · sunucu · Bu kart elinde yok. · /api/batak/play · 👤 Güven · iPhone iOS 18.7 (uygulama) · durum 400
 - 29.12 18:45 · **iskambil** · sunucu · Bu kart elinde yok. · /api/batak/play · 👤 Güven · iPhone iOS 18.7 (uygulama) · durum 400

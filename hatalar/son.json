@@ -1,23 +1,49 @@
 [
   {
-    "t": 1798702575016,
-    "oyun": "ana",
+    "t": 1798702850672,
+    "oyun": "kizak",
     "tur": "şarj",
-    "mesaj": "🔋 Ana menü: 2 dk oynandı · saniyede 29.4 kare · 3292 çizim/sn · 35 istek/dk · işlemci %0 · 38.3 milyon piksel/sn · şarj yükü 89",
+    "mesaj": "🔋 Pars Kızakta: 2 dk oynandı · saniyede 26.5 kare · 8243 çizim/sn · 34.7 istek/dk · işlemci %13 · 10.9 milyon piksel/sn · şarj yükü 93",
     "yer": "",
     "ad": "",
     "cihaz": "iPhone iOS 18.7 (uygulama) 2 dk",
     "not": ""
   },
   {
-    "t": 1798702575016,
-    "oyun": "kizak",
+    "t": 1798702850672,
+    "oyun": "ana",
     "tur": "şarj",
-    "mesaj": "🔋 Pars Kızakta: 1 dk oynandı · saniyede 19.5 kare · 6054 çizim/sn · 32.3 istek/dk · işlemci %11 · 6.7 milyon piksel/sn · şarj yükü 78",
+    "mesaj": "🔋 Ana menü: 2 dk oynandı · saniyede 29 kare · 3203 çizim/sn · 39.7 istek/dk · işlemci %0 · 38.3 milyon piksel/sn · şarj yükü 91",
     "yer": "",
     "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 1 dk",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 2 dk",
     "not": ""
+  },
+  {
+    "t": 1798702752376,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "yavas",
+    "mesaj": "Ekran 1.9 sn dondu",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x874",
+    "surum": "9647e7df7fb3",
+    "not": ""
+  },
+  {
+    "t": 1798702713053,
+    "k": "tel",
+    "oyun": "kizak",
+    "tur": "yavas",
+    "mesaj": "Sayfa 8.1 sn'de açıldı",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "812x402",
+    "surum": "9647e7df7fb3",
+    "not": "sunucu 4 ms · indirme 279 ms · 0 KB"
   },
   {
     "t": 1798702459143,
