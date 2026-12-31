@@ -1,6 +1,6 @@
 [
   {
-    "t": 1798709337342,
+    "t": 1798712104720,
     "oyun": "kizak",
     "tur": "şarj",
     "mesaj": "🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.6 kare · 13141 çizim/sn · 31.9 istek/dk · işlemci %13 · 14.6 milyon piksel/sn · şarj yükü 113",
@@ -10,17 +10,27 @@
     "not": ""
   },
   {
-    "t": 1798709337342,
+    "t": 1798712104720,
+    "oyun": "tavla",
+    "tur": "şarj",
+    "mesaj": "🔋 Tavla: 21 dk oynandı · saniyede 29.4 kare · 5651 çizim/sn · 17 istek/dk · işlemci %5 · 12.9 milyon piksel/sn · uzun oyunda kare hızı %-11 düştü · şarj yükü 73",
+    "yer": "",
+    "ad": "",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 21 dk",
+    "not": ""
+  },
+  {
+    "t": 1798712104720,
     "oyun": "ana",
     "tur": "şarj",
-    "mesaj": "🔋 Ana menü: 7 dk oynandı · saniyede 19.4 kare · 2390 çizim/sn · 41.1 istek/dk · işlemci %0 · 24.4 milyon piksel/sn · şarj yükü 71",
+    "mesaj": "🔋 Ana menü: 7 dk oynandı · saniyede 19.6 kare · 2340 çizim/sn · 41.6 istek/dk · işlemci %0 · 23.9 milyon piksel/sn · şarj yükü 71",
     "yer": "",
     "ad": "",
     "cihaz": "iPhone iOS 18.7 (uygulama) 7 dk",
     "not": ""
   },
   {
-    "t": 1798709337342,
+    "t": 1798712104720,
     "oyun": "iskambil",
     "tur": "şarj",
     "mesaj": "🔋 Batak: 16 dk oynandı · saniyede 0 kare · 0 çizim/sn · 26.1 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
