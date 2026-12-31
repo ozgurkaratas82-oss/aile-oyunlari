@@ -52,7 +52,7 @@ var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><me
   '<a href="/" style="display:inline-block;margin-top:10px;background:#f2c14e;color:#3a2410;text-decoration:none;border-radius:14px;padding:12px 22px;font-weight:900">🏠 Ana Menü</a></div></body></html>';
 /* web bildirimi: site kapalıyken de gelir; dokununca site açılır */
 self.addEventListener('push', function (e) { var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunları', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, data: { url: d.url || '/' } })); });
+  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunları', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, image: d.resim || undefined, data: { url: d.url || '/' } })); });
 self.addEventListener('notificationclick', function (e) { e.notification.close(); var u = (e.notification.data && e.notification.data.url) || '/';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) { for (var i = 0; i < l.length; i++) { if ('focus' in l[i]) return l[i].focus(); } return self.clients.openWindow(u); })); });
 self.addEventListener('fetch', function (e) {

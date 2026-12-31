@@ -3584,7 +3584,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
     okz(); addEventListener('resize',function(){ setTimeout(okz,60); }); setTimeout(okz,400); })();
 
   /* ===== temalar ===== */
-  (function(){ var T=[['sik','Orijinal','\u0130lk tasar\u0131m (renkli kartlar)','linear-gradient(135deg,#24418f,#0f1f4d)'],['yilbasi','Y\u0131lba\u015F\u0131','Lacivert gece, \u0131\u015F\u0131klar, ya\u011Fan kar','linear-gradient(135deg,#1f3d7a,#050a1c)'],['kahve','Kahvehane','Ye\u015Fil \xE7uha, ah\u015Fap \xE7er\xE7eve','linear-gradient(135deg,#1f7a4a,#6b3d17)'],['vitrin','Vitrin','Okey b\xFCy\xFCk, di\u011Ferleri simge','linear-gradient(135deg,#ff5fa2,#6b3bd1)'],['nese','Ne\u015Feli','Canl\u0131 renkler, a\xE7\u0131k zemin','linear-gradient(135deg,#4f8ff7,#ff9f43,#2ecc71)'],['kardan','Kardan Adam','Mavi gece, kar y\u0131\u011F\u0131n\u0131, kardan adam','linear-gradient(135deg,#0a1a8a,#2f5bff)'],['okyanus','Okyanus','Turkuaz deniz tonlar\u0131','linear-gradient(135deg,#0a4d68,#05bfdb)'],['gunbatimi','G\xFCn Bat\u0131m\u0131','Mor-turuncu ak\u015Fam','linear-gradient(135deg,#2d1b4e,#f08a4b)'],['yeniyil','Yeni Y\u0131l 2027','Y\u0131lba\u015F\u0131 a\u011Fac\u0131, kar, havai fi\u015Fek, 2027','linear-gradient(135deg,#3a2a6e,#07051a 70%,#e2a93b)']];
+  (function(){ var T=[['sik','Orijinal','\u0130lk tasar\u0131m (renkli kartlar)','linear-gradient(135deg,#24418f,#0f1f4d)'],['yilbasi','Y\u0131lba\u015F\u0131','Lacivert gece, \u0131\u015F\u0131klar, ya\u011Fan kar','linear-gradient(135deg,#1f3d7a,#050a1c)'],['kahve','Kahvehane','Ye\u015Fil \xE7uha, ah\u015Fap \xE7er\xE7eve','linear-gradient(135deg,#1f7a4a,#6b3d17)'],['vitrin','Vitrin','Okey b\xFCy\xFCk, di\u011Ferleri simge','linear-gradient(135deg,#ff5fa2,#6b3bd1)'],['nese','Ne\u015Feli','Canl\u0131 renkler, a\xE7\u0131k zemin','linear-gradient(135deg,#4f8ff7,#ff9f43,#2ecc71)'],['kardan','Kardan Adam','Mavi gece, kar y\u0131\u011F\u0131n\u0131, kardan adam','linear-gradient(135deg,#0a1a8a,#2f5bff)'],['okyanus','Okyanus','Turkuaz deniz tonlar\u0131','linear-gradient(135deg,#0a4d68,#05bfdb)'],['gunbatimi','G\xFCn Bat\u0131m\u0131','Mor-turuncu ak\u015Fam','linear-gradient(135deg,#2d1b4e,#f08a4b)'],['yeniyil','Yeni Y\u0131l 2027','Y\u0131lba\u015F\u0131 a\u011Fac\u0131, kar, 2027','linear-gradient(135deg,#3a2a6e,#07051a 70%,#e2a93b)']];
     var cur='sik'; try{ cur=localStorage.getItem('ao_tema')||'sik'; }catch(e){}
     var kar=null;
     /* pil: s\xFCs animasyonlar\u0131 (kar, havai fi\u015Fek) dokunulurken saniyede 30 kare; 20 sn dokunulmazsa 8 kare; Pil Tasarrufu a\xE7\u0131kken 6 kare */
@@ -3626,7 +3626,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
       function roket(){ P.push({x:W*(.15+Math.random()*.7),y:H+10,vx:(Math.random()-.5)*.8,vy:-(H*.0105+Math.random()*2.2),t:1,c:'#fff2c2',s:2,rk:1,hy:H*(.12+Math.random()*.3)}); }
       function gs_(){ var son=new Date('2027-01-01T00:00:00+03:00').getTime(), k=son-Date.now();
         if(k>0){ var sa=Math.floor(k/36e5), dk=Math.floor(k%36e5/6e4), sn=Math.floor(k%6e4/1e3), gun=Math.floor(sa/24); gs.innerHTML='Yeni y\u0131la <b>'+(gun>0?gun+' g\xFCn '+(sa%24)+' sa '+dk+' dk':sa>0?sa+' sa '+dk+' dk '+(sn<10?'0':'')+sn+' sn':dk+' dk '+(sn<10?'0':'')+sn+' sn')+'</b> kald\u0131 \u{1F386}'; }
-        else { if(!gs._kutla){ gs._kutla=1; for(var i=0;i<6;i++) setTimeout(function(){ patla(W*(.2+Math.random()*.6),H*(.15+Math.random()*.3),true); },i*350); } gs.innerHTML='Ho\u015F geldin <b>2027</b>! Ailece nice g\xFCzel oyunlara \u{1F389}'; } }
+        else { gs.innerHTML='Ho\u015F geldin <b>2027</b>! Ailece nice g\xFCzel oyunlara \u{1F389}'; } }
       gs_(); var gsT=setInterval(gs_,1000);
       function ad(t){ raf=requestAnimationFrame(ad); if(document.hidden||t-last<ANIM_ARA()) return; last=t; x.clearRect(0,0,W,H);
         Y.forEach(function(q){ q.p+=.05; x.globalAlpha=.25+Math.abs(Math.sin(q.p))*.6; x.fillStyle='#fff6d8'; x.fillRect(q.x,q.y,q.r,q.r); });
@@ -3635,7 +3635,7 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
           if(p.rk){ p.vy+=.06; x.globalAlpha=.9; x.fillStyle=p.c; x.fillRect(p.x-1,p.y,2,6); if(p.y<=p.hy||p.vy>=0){ P.splice(i,1); patla(p.x,p.y,Math.random()<.25); } continue; }
           p.vx*=.975; p.vy=p.vy*.975+.035; p.t-=.016; if(p.t<=0){ P.splice(i,1); continue; } x.globalAlpha=Math.min(1,p.t*1.4); x.fillStyle=p.c; x.beginPath(); x.arc(p.x,p.y,p.s*(.5+p.t*.5),0,6.283); x.fill(); }
         x.globalAlpha=1; }
-      raf=requestAnimationFrame(ad); setTimeout(function(){ patla(W*.5,H*.22,true); },600);
+      /* havai fi\u015Fek ve y\u0131ld\u0131z \xE7izimi kald\u0131r\u0131ld\u0131: g\xF6r\xFCnm\xFCyordu, bo\u015Funa \u015Farj harc\u0131yordu */ c.style.display='none';
       yy={stop:function(){ cancelAnimationFrame(raf); clearInterval(gsT); removeEventListener('resize',boy); c.remove(); y27.remove(); bant.remove(); removeEventListener('resize',iskYap); if(isk) isk.remove(); }}; }
     function uygula(t){ T.forEach(function(x){ document.body.classList.remove('t-'+x[0]); }); if(t!=='sik') document.body.classList.add('t-'+t); cur=t; try{ localStorage.setItem('ao_tema',t); }catch(e){}
       var ky=document.getElementById('kardan'); if(t==='kardan'){ if(!ky){ ky=document.createElement('div'); ky.id='kardan'; ky.innerHTML=KADAM; document.body.appendChild(ky); } } else if(ky) ky.remove();
@@ -22225,7 +22225,7 @@ var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><me
   '<a href="/" style="display:inline-block;margin-top:10px;background:#f2c14e;color:#3a2410;text-decoration:none;border-radius:14px;padding:12px 22px;font-weight:900">\u{1F3E0} Ana Men\xFC</a></div></body></html>';
 /* web bildirimi: site kapal\u0131yken de gelir; dokununca site a\xE7\u0131l\u0131r */
 self.addEventListener('push', function (e) { var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunlar\u0131', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, data: { url: d.url || '/' } })); });
+  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunlar\u0131', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, image: d.resim || undefined, data: { url: d.url || '/' } })); });
 self.addEventListener('notificationclick', function (e) { e.notification.close(); var u = (e.notification.data && e.notification.data.url) || '/';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) { for (var i = 0; i < l.length; i++) { if ('focus' in l[i]) return l[i].focus(); } return self.clients.openWindow(u); })); });
 self.addEventListener('fetch', function (e) {
@@ -22346,7 +22346,7 @@ var require_push = __commonJS({
           });
         }).catch(() => ({ gonderilen: 0 }));
       }
-      const YY = { baslik: "\u{1F389} Mutlu Y\u0131llar!", metin: "Ho\u015F geldin 2027! Aile Oyunlar\u0131 ailesi olarak sevdiklerinizle sa\u011Fl\u0131kl\u0131, mutlu bir y\u0131l dileriz.", url: "/?yy=1", tag: "yy2027" };
+      const YY = { baslik: "\u{1F389} Mutlu Y\u0131llar!", metin: "Ho\u015F geldin 2027! Aile Oyunlar\u0131 ailesi olarak sevdiklerinizle sa\u011Fl\u0131kl\u0131, mutlu bir y\u0131l dileriz.", url: "/?yy=1", tag: "yy2027", resim: "/img/pars_noelaile.webp" };
       let yyT = null, sonGonder = 0;
       function yyKontrol() {
         clearTimeout(yyT);

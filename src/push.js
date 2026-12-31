@@ -53,7 +53,7 @@ module.exports = function (sUpc, sOk, SITE) {
     }); }).catch(() => ({ gonderilen: 0 }));
   }
   /* yılbaşı: 00:00'da gönder; sunucu o saatte uyuyor olmasın diye 31 Aralık akşamı kendini uyanık tutar */
-  const YY = { baslik: '🎉 Mutlu Yıllar!', metin: 'Hoş geldin 2027! Aile Oyunları ailesi olarak sevdiklerinizle sağlıklı, mutlu bir yıl dileriz.', url: '/?yy=1', tag: 'yy2027' };
+  const YY = { baslik: '🎉 Mutlu Yıllar!', metin: 'Hoş geldin 2027! Aile Oyunları ailesi olarak sevdiklerinizle sağlıklı, mutlu bir yıl dileriz.', url: '/?yy=1', tag: 'yy2027', resim: '/img/pars_noelaile.webp' }; /* Android'de bildirim açılınca üç maskotlu yılbaşı resmi (iPhone yalnız uygulama simgesini gösterir) */
   let yyT = null, sonGonder = 0;
   function yyKontrol() {
     clearTimeout(yyT); const n = Date.now(); if (n >= BIT || !sOk()) return;
