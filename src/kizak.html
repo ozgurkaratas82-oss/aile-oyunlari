@@ -372,8 +372,9 @@ const BEND = { x: 0, y: 0, z: 0, w: 0 }; window.__kzB = BEND;
 
 /* ---------- sahne ---------- */
 const cv = $('cv');
-const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: devicePixelRatio < 2, powerPreference: 'low-power' }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { sessionStorage.setItem('kz_kayip', '1'); } catch (x) {} setTimeout(() => location.reload(), 600); }, false); /* telefon grafik belleğini geri alırsa ekran donmasın: oyun kendini yeniden açar */ /* pil: yüksek çözünürlüklü telefonda kenar yumuşatma gereksiz */
-rnd.setPixelRatio(Math.min(devicePixelRatio, 1.25)); rnd.outputColorSpace = THREE.SRGBColorSpace;
+const SERIN = (function () { try { return localStorage.getItem('ao_serin') === '1'; } catch (e) { return false; } })(); /* 🔋 Pil tasarrufu: daha düşük çözünürlük, yarışta saniyede 30 kare */
+const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: !SERIN && devicePixelRatio < 2, powerPreference: 'low-power' }); cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { sessionStorage.setItem('kz_kayip', '1'); } catch (x) {} setTimeout(() => location.reload(), 600); }, false); /* telefon grafik belleğini geri alırsa ekran donmasın: oyun kendini yeniden açar */ /* pil: yüksek çözünürlüklü telefonda kenar yumuşatma gereksiz */
+rnd.setPixelRatio(SERIN ? 1 : Math.min(devicePixelRatio, 1.25)); rnd.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); const GOK = new THREE.Color(0xa9d4f5); scene.background = GOK; scene.fog = new THREE.Fog(0xcfe6f8, 36, 118);
 const cam = new THREE.PerspectiveCamera(62, 1, 0.1, 121) /* sis 118'te bitiyor: ötesi zaten görünmez, çizilmesin */;
 scene.add(new THREE.HemisphereLight(0xffffff, 0xb8cfe6, 1.15)); const gunes = new THREE.DirectionalLight(0xfff4e0, 1.2); gunes.position.set(-6, 14, 8); scene.add(gunes);
@@ -1216,7 +1217,7 @@ function firlat() { yonSifirla(); if (!LSg('kz_turboip', 0)) { LSs('kz_turboip',
 
 /* ---------- döngü ---------- */
 let son0 = performance.now(), calis = true, durdu = false;
-let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } birKuyruk(); if (!S && acildi && t - menuT0 < 120) return; menuT0 = t; /* pil: menülerde arka sahne saniyede ~8 kez çizilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
+let menuT0 = 0; function dongu(t) { requestAnimationFrame(dongu); if (!calis || durdu) { son0 = t; return; } birKuyruk(); if (!S && acildi && t - menuT0 < 120) return; if (S && SERIN && t - menuT0 < 31) return; menuT0 = t; /* pil: menülerde arka sahne saniyede ~8 kez çizilir */ const dt = Math.min(0.05, (t - son0) / 1000); son0 = t; if (S) { adim(dt, t / 1000); if (S && S.on) onGonder(); } else menuSahne(t / 1000); rnd.render(scene, cam); if (parsHazir && !acildi) acilisBitir(); }
 let acildi = false; function acilisBitir() { acildi = true; document.documentElement.classList.remove('acil'); const e = document.getElementById('acil'); if (!e) return; setTimeout(() => { e.style.opacity = '0'; setTimeout(() => e.remove(), 500); }, 250); } setTimeout(() => { if (!acildi) acilisBitir(); }, 8000); /* açılış ekranı: sahne hazır olunca kaybolur (mavi boş ekran görünmesin) */
 requestAnimationFrame(dongu);
 document.addEventListener('visibilitychange', () => { calis = !document.hidden; if (document.hidden) muzikDur(); if (document.hidden && S && (S.faz === 'kayis')) durdur(); });

@@ -162,6 +162,10 @@ th{color:var(--soluk);font-weight:600}td,th{border-bottom:1px solid #f0f1f3}
     <div class="card" id="s-isim"><h2>🏷️ Kayıtlı isimler</h2><div class="meta"><svg width="15" height="15" viewBox="0 0 48 48" style="vertical-align:-2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.2-8.5 2.2-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> Google ile giriş yapanlar · 🏷️ diğer korunan isimler. Gerekirse ismi serbest bırakabilirsin; puanları silinmez.</div><div id="names2"></div></div>
     <div class="card" id="s-gecmis"><h2 id="logH" style="cursor:pointer;user-select:none">📜 İşlem geçmişi <span id="logOk" style="float:right;font-size:14px">▸ Aç</span></h2><div id="logIc" style="display:none"><div class="row"><select id="logG" style="flex:1"></select></div><div id="log"></div></div></div>
     <div class="card" id="s-gunluk"><h2>📅 Günlük girişler</h2><div class="meta">Kim hangi gün ne kadar oyunda kaldı (son 7 gün). Süre, oyuncu sayfa açıkken sayılır.</div><div id="gnTum" style="margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff6dc;font-weight:800"></div><div class="row"><select id="gnG" style="flex:1"></select><select id="gnS"><option value="saat" selected>Tarih ve saate göre</option><option value="sure">Süreye göre</option><option value="ad">İsme göre</option><option value="son">Son girişe göre</option></select></div><div id="gnOz" class="meta" style="margin:6px 0"></div><div class="meta" style="margin:-2px 0 6px">📲 Uygulama · 🧭 Safari · 🌐 Tarayıcı · 💻 Bilgisayar · Google simgesi: Google ile bağlı</div><div id="gnL"></div><h2 style="margin-top:16px">📇 Önceki günler · son görülme</h2><div class="meta">Günlük sayım 27.12.2026'da başladı. Ondan önceki günler için yalnız kayıtlı isimlerin en son hangi gün girdiği bilinir (süre yok).</div><div class="row"><select id="sgF" style="flex:1"><option value="1">Bugün</option><option value="2">Dün ve bugün</option><option value="7" selected>Son 7 gün</option><option value="0">Hepsi</option></select></div><div id="sgL"></div></div>
+    <div class="card" id="s-pil"><h2>🔋 Şarj ölçer</h2><div class="meta">Her oyunda telefonların ne kadar çalıştığı (son 7 gün). <b>Şarj yükü</b> yüksek olan oyun şarjı daha çok harcar: saniyede çizilen kare en büyük etkendir. iPhone pil yüzdesini vermediği için ölçüm işlemci, ekran kartı (piksel) ve ısınmadan yapılır; Android telefonlarda ayrıca gerçek pil düşüşü de görünür. Oyuncular hiçbir şey görmez, ölçüm arka planda olur.</div>
+      <div class="row"><button class="btn" id="pYen">🔄 Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="pDurum"></span></div>
+      <div id="pilL"></div>
+</div>
     <div class="card" id="s-hata"><h2>🐞 Hata kaydı</h2><div class="meta">Oyunlarda çıkan hatalar, oyundan atılmalar ve sunucunun yeniden başlamaları burada toplanır (son 7 gün, en yeni üstte). Oyuncu hiçbir şey görmez.</div>
       <div class="row"><select id="hF"><option value="">Hepsi</option><option value="onemli">Sadece önemli</option><option value="masa_yok">🚪 Oyundan atılmalar</option><option value="kod">💥 Oyun hataları</option><option value="kapandi">📴 Kapanan sayfalar</option><option value="sunucu">🖥️ Sunucu</option></select><button class="btn" id="hYen">🔄 Yenile</button><span class="sp" style="flex:1"></span><span class="meta" id="hDurum"></span></div>
       <div id="hatalar"><div class="empty">Yükleniyor…</div></div></div>
@@ -200,7 +204,7 @@ function load(first){ if(!first&&document.hidden){ clearTimeout(timer); timer=se
   try{ var js=JSON.stringify(r); if(js.length<1500000) localStorage.setItem('ao_ynt_son',js); }catch(e){} /* bir sonraki açılışta beklemeden göstermek için */
   $('login').style.display='none'; $('panel').style.display=''; R=r;
   var ae=document.activeElement; var typing=ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT'||ae.tagName==='SELECT'); // yazarken sayfayı yenileyip yazdığını silme
-  if(!typing){ render(r); if(sekAkt()==='hata') hataYukle(); } $('upd').textContent=hm(r.saat);
+  if(!typing){ render(r); if(sekAkt()==='hata') hataYukle(); if(sekAkt()==='pil'&&first) pilYukle(); } $('upd').textContent=hm(r.saat);
   clearTimeout(timer); timer=setTimeout(load,10000); }); }
 
 function render(r){
@@ -213,6 +217,7 @@ function render(r){
     ['bil','📩','Mesajlar',yeni?yeni+' yeni mesaj':(M.length?M.length+' mesaj':'Mesaj yok'),yeni?'kirmizi':'',['s-mesaj'],null,'Mesajlar'],
     ['bilOy','⭐','Puanlar ve yorumlar','','',['s-oy'],'bil','⭐ Puanlar ve yorumlar'],
     ['hata','🐞','Hatalar',hy?hy+' yeni hata':'Hata yok',hy?'kirmizi':'',['s-hata']],
+    ['pil','🔋','Şarj ölçer','Hangi oyun şarjı yiyor','',['s-pil']],
     ['ana','👥','Oyuncular ve masalar',ON.length?ON.length+' çevrimiçi · '+T.filter(aktifM).length+' masa':'Şu an kimse yok',ON.length?'yesil':'',['s-cevrim'],null,'Çevrimiçi'],
     ['anaM','🎲','Açık masalar','','',['s-masa','s-tombala'],'ana','🎲 Masalar'],
     ['duy','📢','Duyuru',D0?(D0.bakim?'Bakım yayında':'Duyuru yayında'):'Duyuru yok',D0?'mavi':'',['s-duyuru']],
@@ -463,7 +468,7 @@ var HOYUN={akide:'Candy Burst',iskambil:'Batak',bilardo:'Bilardo',blok:'Blok',da
 var hBusy=false, H=[];
 function hataYukle(){ if(hBusy) return; hBusy=true; $('hDurum').textContent='yükleniyor…';
   api('/api/hatalar').then(function(r){ hBusy=false; if(!r.ok){ $('hDurum').textContent=r.error||'Alınamadı.'; return; }
-    H=(r.hatalar||[]).slice().reverse(); $('hDurum').textContent='Sunucu '+(r.calisma_dk<60?r.calisma_dk+' dakikadır':Math.round(r.calisma_dk/60)+' saattir')+' açık · bellek '+r.bellek_mb+' MB'+(r.bellek_mb>420?' ⚠️':'');
+    H=(r.hatalar||[]).filter(function(x){ return x.tur!=='şarj'; }).slice().reverse(); $('hDurum').textContent='Sunucu '+(r.calisma_dk<60?r.calisma_dk+' dakikadır':Math.round(r.calisma_dk/60)+' saattir')+' açık · bellek '+r.bellek_mb+' MB'+(r.bellek_mb>420?' ⚠️':'');
     hataCiz(); try{ localStorage.setItem('yon_hataGor',String(Date.now())); }catch(e){} var a=document.querySelector('#nav a[data-s="hata"] b'); if(a) a.remove(); }); }
 function hataCiz(){ var f=$('hF').value, g=+($('hatalar').dataset.g||0);
   var L=H.filter(function(x){ if(!f) return true; if(f==='onemli') return x.tur!=='masa_silindi'&&x.tur!=='basladi'; if(f==='sunucu') return x.oyun==='sunucu'||x.tur==='sunucu'||x.tur==='masa_silindi'; return x.tur===f; });
@@ -473,6 +478,17 @@ function hataCiz(){ var f=$('hF').value, g=+($('hatalar').dataset.g||0);
     return '<div class="msg'+(yeni&&kirmizi?' yeni':'')+'"><div><b>'+(HTUR[x.tur]||esc(x.tur))+'</b> · <b>'+esc(HOYUN[x.oyun]||x.oyun||'—')+'</b>'+(x.ad?' · 👤 '+esc(x.ad):'')+(x.say>1?' <span class="pill red">×'+x.say+'</span>':'')+' <span class="meta">· '+dt(x.t)+' ('+ago(x.t)+')</span>'+(yeni?' <span class="pill red">YENİ</span>':'')+'</div>'+
       '<div class="tx">'+esc(x.mesaj)+'</div>'+((x.yer||x.cihaz||x.ekran||x.not)?'<div class="meta">'+[x.yer,x.cihaz,x.ekran,x.not].filter(Boolean).map(esc).join(' · ')+'</div>':'')+'</div>'; }).join(''); }
 $('hF').onchange=hataCiz; $('hYen').onclick=hataYukle;
+var pBusy=false; function pilYukle(){ if(pBusy) return; pBusy=true; $('pDurum').textContent='yükleniyor…';
+  api('/api/pil-ozet').then(function(r){ pBusy=false; if(!r.ok){ $('pDurum').textContent=r.error||'Alınamadı.'; return; } var L=r.liste||[]; $('pDurum').textContent=L.length?'son 7 gün':'';
+    if(!L.length){ $('pilL').innerHTML='<div class="empty">Henüz ölçüm yok. Oyuncular oynadıkça dakikada bir dolar.</div>'; return; }
+    var en=L[0].yuk||1;
+    $('pilL').innerHTML=L.map(function(x){ var w=Math.max(4,Math.round(x.yuk/en*100)), renk=x.yuk>=en*0.66?'#e5484d':(x.yuk>=en*0.33?'#f5a524':'#2fbf5b');
+      return '<div class="msg"><div><b>'+esc(x.ad)+'</b> <span class="meta">· '+x.dk+' dk oynandı</span></div>'
+        +'<div style="height:10px;border-radius:6px;background:#eee;margin:6px 0"><div style="height:100%;width:'+w+'%;border-radius:6px;background:'+renk+'"></div></div>'
+        +'<div class="tx">Şarj yükü <b>'+x.yuk+'</b> · saniyede <b>'+x.kps+'</b> kare · işlemci <b>%'+(x.cpu||0)+'</b> · '+(x.mpix||0)+' milyon piksel/sn · '+x.cps+' çizim/sn · '+x.ipd+' istek/dk'+(x.isinma!=null?' · <b>uzun oyunda kare hızı %'+x.isinma+' düştü</b>'+(x.isinma>=15?' 🌡️ (telefon ısınıyor)':''):'')+(x.saatte!=null?' · <b>ölçülen pil: saatte %'+x.saatte+'</b> ('+x.pilDk+' dk ölçüm)':'')+'</div>'
+        +(x.cihaz&&x.cihaz.length?'<div class="meta">'+x.cihaz.map(esc).join(' · ')+'</div>':'')+'</div>'; }).join(''); }); }
+$('pYen').onclick=pilYukle;
+document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('a[data-s="pil"]'); if(a) setTimeout(pilYukle,0); });
 document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('#nav a[data-s="hata"]'); if(a) setTimeout(hataYukle,0); });
 if(PW){ $('pw').value=PW; try{ var c0=JSON.parse(localStorage.getItem('ao_ynt_son')||'null'); if(c0&&c0.ok){ $('login').style.display='none'; $('panel').style.display=''; R=c0; render(c0); $('upd').textContent='yenileniyor…'; } }catch(e){} load(true); } /* son görülen bilgiler anında, yenisi arkadan */
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&PW&&R){ clearTimeout(timer); load(); } });

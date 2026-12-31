@@ -21,6 +21,26 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın 
     } catch (e) {}
   }
   window.AO_HATA = gonder;
+  /* 🔋 şarj ölçer: her oyunda dakikada bir, ekranın kaç kez çizildiği, çizim sayısı, ağ isteği ve (pil bilgisi veren telefonlarda) pil düşüşü gönderilir */
+  try {
+    var PL = { sn0: 0, kare: 0, cizim: 0, istek: 0, pil1: null, sarj: false, cpu: 0, pix: 0, acilis: performance.now() }, cizSay = 0, oncekiCiz = 0, pilO = null, karePix = 0;
+    var say1 = function (P, ad) { if (!P || !P[ad] || P[ad].__aoP) return; var f = P[ad]; P[ad] = function () { cizSay++; try { var c = this.canvas; if (c) { var px = c.width * c.height; if (px > karePix) karePix = px; } } catch (e) {} return f.apply(this, arguments); }; P[ad].__aoP = 1; };
+    /* işlemci: her karede oyun kodunun ne kadar sürdüğü (iPhone pil bilgisi vermediği için en iyi ölçü bu ve ekran kartının çizdiği piksel) */
+    if (!window.requestAnimationFrame.__aoP) { var raf0 = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = function (cb) { return raf0(function (t) { var a = performance.now(); try { cb(t); } finally { if (document.visibilityState === 'visible') PL.cpu += performance.now() - a; } }); }; window.requestAnimationFrame.__aoP = 1; }
+    ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'].forEach(function (k) { say1(window.WebGLRenderingContext && WebGLRenderingContext.prototype, k); say1(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype, k); });
+    ['drawImage', 'fill', 'stroke', 'fillText'].forEach(function (k) { say1(window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, k); });
+    if (navigator.getBattery) navigator.getBattery().then(function (b) { pilO = b; PL.pil1 = b.level; PL.sarj = b.charging; }).catch(function () {});
+    if (window.fetch) { var fPil = window.fetch; window.fetch = function () { if (document.visibilityState === 'visible') PL.istek++; return fPil.apply(this, arguments); }; window.fetch.__aoH = fPil.__aoH; }
+    var pilGonder = function () { var sn = PL.sn0 ? (performance.now() - PL.sn0) / 1000 : 0; if (sn >= 5) { try { var ad = ''; try { ad = localStorage.getItem('tb_name') || ''; } catch (e) {}
+        var v = JSON.stringify({ oyun: oyun, sn: Math.round(sn), kare: PL.kare, cizim: PL.cizim, istek: PL.istek, cpu: Math.round(PL.cpu), pix: Math.round(PL.pix / 1e6), dk: Math.round((performance.now() - PL.acilis) / 60000), pil1: PL.pil1, pil2: pilO ? pilO.level : null, sarj: PL.sarj || (pilO ? pilO.charging : false), cihaz: cihaz(), ad: ad, serin: (localStorage.getItem('ao_serin') === '1') });
+        if (navigator.sendBeacon) navigator.sendBeacon('/api/pil', v); } catch (e) {} }
+      PL.sn0 = document.visibilityState === 'visible' ? performance.now() : 0; PL.kare = 0; PL.cizim = 0; PL.istek = 0; PL.cpu = 0; PL.pix = 0; PL.pil1 = pilO ? pilO.level : null; PL.sarj = pilO ? pilO.charging : false; };
+    PL.sn0 = document.visibilityState === 'visible' ? performance.now() : 0;
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { PL.sn0 = performance.now(); PL.kare = 0; PL.cizim = 0; PL.istek = 0; PL.cpu = 0; PL.pix = 0; PL.acilis = performance.now(); PL.pil1 = pilO ? pilO.level : null; } else pilGonder(); });
+    addEventListener('pagehide', pilGonder);
+    setInterval(function () { if (document.visibilityState === 'visible' && PL.sn0 && performance.now() - PL.sn0 > 60000) pilGonder(); }, 5000);
+    (function pk() { if (cizSay !== oncekiCiz) { PL.kare++; PL.cizim += cizSay - oncekiCiz; oncekiCiz = cizSay; PL.pix += karePix; karePix = 0; } raf0 ? raf0(pk) : requestAnimationFrame(pk); })();
+  } catch (e) {}
   /* yavaşlık ölçümü: sayfa geç açılırsa ya da ekran donarsa hata kaydına düşer (nereden yavaşladığını sayıyla görmek için) */
   try {
     addEventListener('load', function () { setTimeout(function () { try { var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; var ms = n ? n.loadEventStart : 0; if (ms > 4000) gonder('yavas', 'Sayfa ' + (ms / 1000).toFixed(1) + ' sn\'de açıldı', '', 'sunucu ' + Math.round(n.responseStart) + ' ms · indirme ' + Math.round(n.responseEnd - n.responseStart) + ' ms · ' + Math.round((n.transferSize || 0) / 1024) + ' KB'); } catch (e) {} }, 0); });

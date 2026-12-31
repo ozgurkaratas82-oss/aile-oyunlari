@@ -52,6 +52,7 @@ const RK = require('./ranks.js');
 const STAT = require('./stats.js');
 const NM = require('./names.js');
 const AL = require('./adminlog.js');
+const PIL = require('./pil.js'); /* şarj ölçer: oyunların çizim/istek/pil harcaması */
 const HL = require('./hatalog.js'); /* hata kaydı: telefonlardan gelen hatalar + sunucu yeniden başlamaları */
 const HL_IP = new Map(); setInterval(() => HL_IP.clear(), 10 * 60e3).unref();
 const ADM = require('./admin.js');
@@ -699,13 +700,20 @@ const server = http.createServer(async (req, res) => {
       }
       return json(res, 200, { ok: true, alindi: al });
     }
+    if (p === '/api/pil') { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(); const n = (HL_IP.get('pil' + ip) || 0) + 1; HL_IP.set('pil' + ip, n); if (n <= 200) PIL.add(b); return json(res, 200, { ok: true }); }
     if (p === '/api/hata') { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(); const n = (HL_IP.get(ip) || 0) + 1; HL_IP.set(ip, n); if (n <= 40) HL.add(b, 'tel'); return json(res, 200, { ok: true }); }
+    if (p === '/api/pil-ozet') {
+      const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
+      const h = (x) => crypto.createHash('sha256').update(String(x || '')).digest();
+      if (!want || !crypto.timingSafeEqual(h(b.sifre), h(want))) { await new Promise((r) => setTimeout(r, 1200)); return json(res, 403, { error: 'Şifre yanlış.' }); }
+      await PIL.hazir; await PIL.thazir; if (b.test) return json(res, 200, PIL.testEkle(b.test)); return json(res, 200, { ok: true, liste: PIL.ozet(), testler: PIL.testler() });
+    }
     if (p === '/api/hatalar') {
       const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');
       const h = (x) => crypto.createHash('sha256').update(String(x || '')).digest();
       if (!want || !crypto.timingSafeEqual(h(b.sifre), h(want))) { await new Promise((r) => setTimeout(r, 1200)); return json(res, 403, { error: 'Şifre yanlış.' }); }
       const mem = process.memoryUsage();
-      return json(res, 200, { ok: true, simdi: Date.now(), calisma_dk: Math.round(process.uptime() / 60), bellek_mb: Math.round(mem.rss / 1048576), masalar: [].concat(Object.keys(S.tavla || {}), Object.keys(OK.tables), Object.keys(BK.tables), Object.keys(PS.tables), Object.keys(YD.tables)).length, hatalar: await HL.list() });
+      return json(res, 200, { ok: true, simdi: Date.now(), calisma_dk: Math.round(process.uptime() / 60), bellek_mb: Math.round(mem.rss / 1048576), masalar: [].concat(Object.keys(S.tavla || {}), Object.keys(OK.tables), Object.keys(BK.tables), Object.keys(PS.tables), Object.keys(YD.tables)).length, hatalar: (await HL.list()).concat((await PIL.hazir, PIL.ozet()).slice(0, 12).reverse().map((x) => ({ t: Date.now(), oyun: x.oyun, tur: 'şarj', mesaj: '🔋 ' + x.ad + ': ' + x.dk + ' dk oynandı · saniyede ' + x.kps + ' kare · ' + x.cps + ' çizim/sn · ' + x.ipd + ' istek/dk · işlemci %' + x.cpu + ' · ' + x.mpix + ' milyon piksel/sn' + (x.isinma != null ? ' · uzun oyunda kare hızı %' + x.isinma + ' düştü' : '') + ' · şarj yükü ' + x.yuk + (x.saatte != null ? ' · ölçülen pil: saatte %' + x.saatte : ''), yer: '', ad: '', cihaz: x.cihaz.join(', '), not: '' }))).concat((await PIL.thazir, PIL.testler()).slice(0, 8).reverse().map((x) => ({ t: x.t, oyun: x.oyun, tur: 'şarj-testi', mesaj: '🔋 Elle şarj testi · ' + x.ad + ': %' + x.bas + ' → %' + x.bit + ' (' + x.dk + ' dk) = saatte %' + x.saatte + (x.serin ? ' · pil tasarrufu açık' : ''), yer: '', ad: '', cihaz: '', not: x.not || '' }))) });
     }
     if (p === '/api/yonetim' || p === '/api/yonetim/islem' || p === '/api/yonetim/olay') {
       const want = String(process.env.ADMIN_SIFRE || '').trim().replace(/^["']|["']$/g, '');

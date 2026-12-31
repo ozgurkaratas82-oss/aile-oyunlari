@@ -114,6 +114,7 @@ function hamleVar(){ return !!ipucuBul(); }
 var TW = [], PAR = [], FX = [], YAZ = [], SUS = [], SALLA = 0, son = 0, zaman = 0, PIRIL = 0;
 function tween(ms, fn){ return new Promise(function(res){ TW.push({ t0:zaman, ms:ms, fn:fn, res:res }); }); }
 function bekle(ms){ return tween(ms, function(){}); }
+var PIL_T = (function(){ try { return localStorage.getItem('ao_serin') === '1'; } catch(e){ return false; } })(), DUR_S = false; /* 🔋 Pil tasarrufu: oyun sırasında saniyede en çok 30 kare */
 function dongu(t){
   var dt = Math.min(.05, (t - son)/1000 || 0); son = t; zaman = t;
   TW = TW.filter(function(w){ var k = Math.min(1, (t - w.t0)/w.ms); w.fn(k); if (k>=1){ w.res(); return false; } return true; });
@@ -127,7 +128,8 @@ function dongu(t){
   /* pil: hareket varken akıcı; boştayken saniyede ~10 kare; 8 sn dokunulmazsa hiç çizmez */
   var hareketli = pastaSal() || TW.length || PAR.length || FX.length || YAZ.length || SALLA > 0 || IP || (SEC && oyunda) || mesgul || OLEN.length || KIP;
   var bosta = t - SON_DOKUN;
-  if (hareketli || (bosta < 8000 && t - SON_CIZ > 95)) { SON_CIZ = t; try { ciz(); } catch(e){ console.error(e); } }
+  if ((hareketli && !(PIL_T && t - SON_CIZ < 31)) || (!hareketli && bosta < 8000 && t - SON_CIZ > 95)) { SON_CIZ = t; try { ciz(); } catch(e){ console.error(e); } }
+  var durS = !hareketli && bosta > 8000; if (durS !== DUR_S) { DUR_S = durS; document.documentElement.classList.toggle('dur', durS); } /* pil: dokunulmayınca süs animasyonları da durur */
   if (hareketli || bosta < 8000) requestAnimationFrame(dongu); else setTimeout(function(){ requestAnimationFrame(dongu); }, 300); }
 var SON_DOKUN = 0, SON_CIZ = 0;
 document.addEventListener('pointerdown', function(){ SON_DOKUN = performance.now(); }, true);

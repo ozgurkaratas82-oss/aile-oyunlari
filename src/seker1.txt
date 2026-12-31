@@ -228,6 +228,7 @@
   #tost.on{transform:translate(-50%,0)}
   #tost b{font-size:24px}
   #el{position:fixed;z-index:8;font-size:44px;pointer-events:none;display:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+html.dur *,html.dur *::before,html.dur *::after{animation-play-state:paused!important}
 </style>
 </head>
 <body>

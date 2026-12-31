@@ -201,6 +201,7 @@ body::after{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;o
   <h1 class="brand">Aile Oyunları</h1>
   <button class="ibtn" id="temaBtn" title="Tema">🎨</button>
   <button class="ibtn" id="muteBtn" title="Ses">🔊</button>
+  <button class="ibtn" id="pilBtn" title="Pil tasarrufu">🔋</button>
   <button class="tbtn" id="inviteTop">📨 Davet Et</button>
 </div>
 
@@ -558,6 +559,9 @@ body.nfm .cards{display:none!important}
   var MUTED=LSg('ao_mute')==='1';
   function mi(){ $('muteBtn').textContent=MUTED?'🔇':'🔊'; } mi();
   $('muteBtn').onclick=function(){ MUTED=!MUTED; LSs('ao_mute',MUTED?'1':'0'); mi(); };
+  /* 🔋 Pil tasarrufu: oyunlar daha düşük çözünürlükte ve saniyede en çok 30 kare çizer, gölgeler kapanır */
+  function pi(){ var on=LSg('ao_serin')==='1'; var b=$('pilBtn'); b.style.background=on?'#2fbf5b':''; b.style.borderColor=on?'#bff5cf':''; b.title=on?'Pil tasarrufu: açık':'Pil tasarrufu: kapalı'; } pi();
+  $('pilBtn').onclick=function(){ var on=LSg('ao_serin')!=='1'; LSs('ao_serin',on?'1':'0'); pi(); toast(on?'🔋 Pil tasarrufu açık: oyunlar daha az şarj harcar (görüntü biraz daha az keskin)':'🔋 Pil tasarrufu kapalı: tam görüntü'); };
   var AC=null; function unlock(){ try{ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC.state==='suspended') AC.resume(); }catch(e){} }
   document.addEventListener('click',unlock); document.addEventListener('touchend',unlock,{passive:true});
   function chime(){ if(!AC||MUTED) return; [784,1047,1319].forEach(function(f,i){ try{ var o=AC.createOscillator(),g=AC.createGain(); o.type='triangle'; o.frequency.value=f; var t=AC.currentTime+i*.12; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.15,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.35); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+.4);}catch(e){} }); }
