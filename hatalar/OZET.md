@@ -1,9 +1,17 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 31.12.2026 10:40 · sunucu 17 dakikadır açık · bellek 261 MB · açık masa 4
+Son alınış: 31.12.2026 11:32 · sunucu 18 dakikadır açık · bellek 253 MB · açık masa 4
 
-- 31.12 10:40 · **kizak** · şarj · 🔋 Pars Kızakta: 2 dk oynandı · saniyede 26.5 kare · 8243 çizim/sn · 34.7 istek/dk · işlemci %13 · 10.9 milyon piksel/sn · şarj yükü 93 · iPhone iOS 18.7 (uygulama) 2 dk
-- 31.12 10:40 · **ana** · şarj · 🔋 Ana menü: 2 dk oynandı · saniyede 29 kare · 3203 çizim/sn · 39.7 istek/dk · işlemci %0 · 38.3 milyon piksel/sn · şarj yükü 91 · iPhone iOS 18.7 (uygulama) 2 dk
+- 31.12 11:32 · **kizak** · şarj · 🔋 Pars Kızakta: 4 dk oynandı · saniyede 33.8 kare · 11247 çizim/sn · 34.7 istek/dk · işlemci %13 · 12.7 milyon piksel/sn · şarj yükü 106 · iPhone iOS 18.7 (uygulama) 4 dk
+- 31.12 11:32 · **ana** · şarj · 🔋 Ana menü: 5 dk oynandı · saniyede 23.3 kare · 2707 çizim/sn · 42.6 istek/dk · işlemci %0 · 30.2 milyon piksel/sn · şarj yükü 80 · iPhone iOS 18.7 (uygulama) 5 dk
+- 31.12 11:32 · **iskambil** · şarj · 🔋 Batak: 16 dk oynandı · saniyede 0 kare · 0 çizim/sn · 26.1 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 16 dk
+- 31.12 11:10 · **kizak** · yavas · Sayfa 6.2 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 3 ms · indirme 78 ms · 0 KB
+- 31.12 11:00 · **ana** · yavas · Sayfa 6.4 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 61 ms · indirme 543 ms · 0 KB
+- 31.12 11:00 · **ana** · yavas · Sunucu 4.6 sn geç cevap verdi · /api/davet/izim · 👤 Özgür · iPhone iOS 18.7 (uygulama)
+- 31.12 11:00 · **ana** · yavas · Sunucu 4.3 sn geç cevap verdi · /api/davetim · 👤 Özgür · iPhone iOS 18.7 (uygulama)
+- 31.12 11:00 · **ana** · yavas · Sunucu 5.5 sn geç cevap verdi · /api/google/ayar · 👤 Özgür · iPhone iOS 18.7 (uygulama)
+- 31.12 11:00 · **ana** · yavas · Sunucu 5.4 sn geç cevap verdi · /api/tema · 👤 Özgür · iPhone iOS 18.7 (uygulama)
+- 31.12 11:00 · **ana** · yavas · Sunucu 5.6 sn geç cevap verdi · /api/nabiz · 👤 Özgür · iPhone iOS 18.7 (uygulama)
 - 31.12 10:39 · **ana** · yavas · Ekran 1.9 sn dondu · 👤 Özgür · iPhone iOS 18.7 (uygulama)
 - 31.12 10:38 · **kizak** · yavas · Sayfa 8.1 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 4 ms · indirme 279 ms · 0 KB
 - 31.12 10:34 · **kizak** · yavas · Sayfa 10.7 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 2 ms · indirme 283 ms · 0 KB
