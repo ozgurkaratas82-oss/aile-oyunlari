@@ -1,6 +1,6 @@
 [
   {
-    "t": 1798735000873,
+    "t": 1798737967097,
     "oyun": "kizak",
     "tur": "şarj",
     "mesaj": "🔋 Pars Kızakta: 17 dk oynandı · saniyede 52.7 kare · 19176 çizim/sn · 23.3 istek/dk · işlemci %13 · 21.8 milyon piksel/sn · uzun oyunda kare hızı %-25 düştü · şarj yükü 131",
@@ -10,7 +10,17 @@
     "not": ""
   },
   {
-    "t": 1798735000873,
+    "t": 1798737967097,
+    "oyun": "tombala",
+    "tur": "şarj",
+    "mesaj": "🔋 Tombala: 67 dk oynandı · saniyede 24.5 kare · 7061 çizim/sn · 23.7 istek/dk · işlemci %22 · 13.1 milyon piksel/sn · uzun oyunda kare hızı %-53 düştü · şarj yükü 96 · ölçülen pil: saatte %19.6",
+    "yer": "",
+    "ad": "",
+    "cihaz": "Android 10 (Chrome) 67 dk",
+    "not": ""
+  },
+  {
+    "t": 1798737967097,
     "oyun": "tavla",
     "tur": "şarj",
     "mesaj": "🔋 Tavla: 28 dk oynandı · saniyede 29.1 kare · 5599 çizim/sn · 16.8 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-8 düştü · şarj yükü 72",
@@ -20,23 +30,88 @@
     "not": ""
   },
   {
-    "t": 1798735000873,
+    "t": 1798737967097,
     "oyun": "ana",
     "tur": "şarj",
-    "mesaj": "🔋 Ana menü: 8 dk oynandı · saniyede 19.5 kare · 2097 çizim/sn · 42.6 istek/dk · işlemci %0 · 21.6 milyon piksel/sn · şarj yükü 69",
+    "mesaj": "🔋 Ana menü: 10 dk oynandı · saniyede 18.1 kare · 1850 çizim/sn · 43.6 istek/dk · işlemci %0 · 19.2 milyon piksel/sn · şarj yükü 65",
     "yer": "",
     "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 8 dk, iPhone iOS 18.7 (Safari) 1 dk",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 9 dk, iPhone iOS 18.7 (Safari) 1 dk, Android 10 (Chrome) 0 dk",
     "not": ""
   },
   {
-    "t": 1798735000873,
+    "t": 1798737967096,
     "oyun": "iskambil",
     "tur": "şarj",
     "mesaj": "🔋 Batak: 39 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
     "yer": "",
     "ad": "",
     "cihaz": "iPhone iOS 18.7 (uygulama) 39 dk",
+    "not": ""
+  },
+  {
+    "t": 1798737491248,
+    "k": "tel",
+    "oyun": "tombala",
+    "tur": "yavas",
+    "mesaj": "Ekran 2.7 sn dondu",
+    "yer": "",
+    "ad": "Arzu",
+    "cihaz": "Android 10 (Chrome)",
+    "ekran": "392x792",
+    "surum": "45308b0094fd",
+    "not": ""
+  },
+  {
+    "t": 1798737471711,
+    "k": "tel",
+    "oyun": "tombala",
+    "tur": "yavas",
+    "mesaj": "Ekran 1.7 sn dondu",
+    "yer": "",
+    "ad": "Elif",
+    "cihaz": "Android 10 (Chrome)",
+    "ekran": "392x711",
+    "surum": "45308b0094fd",
+    "not": ""
+  },
+  {
+    "t": 1798736199114,
+    "k": "tel",
+    "oyun": "tombala",
+    "tur": "yavas",
+    "mesaj": "Ekran 4.3 sn dondu",
+    "yer": "",
+    "ad": "Elif",
+    "cihaz": "Android 10 (Chrome)",
+    "ekran": "392x851",
+    "surum": "45308b0094fd",
+    "not": ""
+  },
+  {
+    "t": 1798736199061,
+    "k": "tel",
+    "oyun": "tombala",
+    "tur": "yavas",
+    "mesaj": "Sunucu 4.4 sn geç cevap verdi",
+    "yer": "/api/admin/draw",
+    "ad": "Elif",
+    "cihaz": "Android 10 (Chrome)",
+    "ekran": "392x851",
+    "surum": "45308b0094fd",
+    "not": ""
+  },
+  {
+    "t": 1798736196493,
+    "k": "tel",
+    "oyun": "tombala",
+    "tur": "yavas",
+    "mesaj": "Ekran 1.7 sn dondu",
+    "yer": "",
+    "ad": "Selda",
+    "cihaz": "Android 10 (Chrome)",
+    "ekran": "406x904",
+    "surum": "",
     "not": ""
   },
   {
