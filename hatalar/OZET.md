@@ -1,10 +1,10 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 31.12.2026 11:32 · sunucu 18 dakikadır açık · bellek 253 MB · açık masa 4
+Son alınış: 31.12.2026 11:42 · sunucu 28 dakikadır açık · bellek 251 MB · açık masa 4
 
-- 31.12 11:32 · **kizak** · şarj · 🔋 Pars Kızakta: 4 dk oynandı · saniyede 33.8 kare · 11247 çizim/sn · 34.7 istek/dk · işlemci %13 · 12.7 milyon piksel/sn · şarj yükü 106 · iPhone iOS 18.7 (uygulama) 4 dk
-- 31.12 11:32 · **ana** · şarj · 🔋 Ana menü: 5 dk oynandı · saniyede 23.3 kare · 2707 çizim/sn · 42.6 istek/dk · işlemci %0 · 30.2 milyon piksel/sn · şarj yükü 80 · iPhone iOS 18.7 (uygulama) 5 dk
-- 31.12 11:32 · **iskambil** · şarj · 🔋 Batak: 16 dk oynandı · saniyede 0 kare · 0 çizim/sn · 26.1 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 16 dk
+- 31.12 11:42 · **kizak** · şarj · 🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.6 kare · 13141 çizim/sn · 31.9 istek/dk · işlemci %13 · 14.6 milyon piksel/sn · şarj yükü 113 · iPhone iOS 18.7 (uygulama) 5 dk
+- 31.12 11:42 · **ana** · şarj · 🔋 Ana menü: 6 dk oynandı · saniyede 21.2 kare · 2525 çizim/sn · 42 istek/dk · işlemci %0 · 27.1 milyon piksel/sn · şarj yükü 76 · iPhone iOS 18.7 (uygulama) 6 dk
+- 31.12 11:42 · **iskambil** · şarj · 🔋 Batak: 16 dk oynandı · saniyede 0 kare · 0 çizim/sn · 26.1 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 16 dk
 - 31.12 11:10 · **kizak** · yavas · Sayfa 6.2 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 3 ms · indirme 78 ms · 0 KB
 - 31.12 11:00 · **ana** · yavas · Sayfa 6.4 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 61 ms · indirme 543 ms · 0 KB
 - 31.12 11:00 · **ana** · yavas · Sunucu 4.6 sn geç cevap verdi · /api/davet/izim · 👤 Özgür · iPhone iOS 18.7 (uygulama)
