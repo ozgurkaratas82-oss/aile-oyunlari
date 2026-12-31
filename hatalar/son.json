@@ -1,16 +1,16 @@
 [
   {
-    "t": 1798723614087,
+    "t": 1798726798877,
     "oyun": "kizak",
     "tur": "şarj",
-    "mesaj": "🔋 Pars Kızakta: 5 dk oynandı · saniyede 40.3 kare · 13866 çizim/sn · 31.7 istek/dk · işlemci %13 · 15.1 milyon piksel/sn · şarj yükü 115",
+    "mesaj": "🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.2 kare · 13439 çizim/sn · 32.8 istek/dk · işlemci %13 · 14.7 milyon piksel/sn · şarj yükü 113",
     "yer": "",
     "ad": "",
     "cihaz": "iPhone iOS 18.7 (uygulama) 5 dk, iPhone iOS 18.7 (Safari) 1 dk",
     "not": ""
   },
   {
-    "t": 1798723614087,
+    "t": 1798726798877,
     "oyun": "tavla",
     "tur": "şarj",
     "mesaj": "🔋 Tavla: 28 dk oynandı · saniyede 29.1 kare · 5599 çizim/sn · 16.8 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-8 düştü · şarj yükü 72",
@@ -20,17 +20,17 @@
     "not": ""
   },
   {
-    "t": 1798723614087,
+    "t": 1798726798877,
     "oyun": "ana",
     "tur": "şarj",
-    "mesaj": "🔋 Ana menü: 8 dk oynandı · saniyede 20.2 kare · 2181 çizim/sn · 42.8 istek/dk · işlemci %0 · 22.5 milyon piksel/sn · şarj yükü 70",
+    "mesaj": "🔋 Ana menü: 8 dk oynandı · saniyede 19.5 kare · 2097 çizim/sn · 42.6 istek/dk · işlemci %0 · 21.6 milyon piksel/sn · şarj yükü 69",
     "yer": "",
     "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 7 dk, iPhone iOS 18.7 (Safari) 1 dk",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 8 dk, iPhone iOS 18.7 (Safari) 1 dk",
     "not": ""
   },
   {
-    "t": 1798723614087,
+    "t": 1798726798877,
     "oyun": "iskambil",
     "tur": "şarj",
     "mesaj": "🔋 Batak: 39 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
@@ -38,6 +38,32 @@
     "ad": "",
     "cihaz": "iPhone iOS 18.7 (uygulama) 39 dk",
     "not": ""
+  },
+  {
+    "t": 1798724704608,
+    "k": "tel",
+    "oyun": "ana",
+    "tur": "yavas",
+    "mesaj": "Ekran 15.0 sn dondu",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "402x812",
+    "surum": "45308b0094fd",
+    "not": ""
+  },
+  {
+    "t": 1798724695274,
+    "k": "tel",
+    "oyun": "kizak",
+    "tur": "yavas",
+    "mesaj": "Sayfa 5.4 sn'de açıldı",
+    "yer": "",
+    "ad": "Özgür",
+    "cihaz": "iPhone iOS 18.7 (uygulama)",
+    "ekran": "812x402",
+    "surum": "45308b0094fd",
+    "not": "sunucu 12 ms · indirme 81 ms · 0 KB"
   },
   {
     "t": 1798706675850,
