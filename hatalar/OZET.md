@@ -1,11 +1,11 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 31.12.2026 17:19 · sunucu 322 dakikadır açık · bellek 269 MB · açık masa 3
+Son alınış: 31.12.2026 18:13 · sunucu 375 dakikadır açık · bellek 269 MB · açık masa 3
 
-- 31.12 17:19 · **kizak** · şarj · 🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.2 kare · 13439 çizim/sn · 32.8 istek/dk · işlemci %13 · 14.7 milyon piksel/sn · şarj yükü 113 · iPhone iOS 18.7 (uygulama) 5 dk, iPhone iOS 18.7 (Safari) 1 dk
-- 31.12 17:19 · **tavla** · şarj · 🔋 Tavla: 28 dk oynandı · saniyede 29.1 kare · 5599 çizim/sn · 16.8 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-8 düştü · şarj yükü 72 · iPhone iOS 18.7 (uygulama) 28 dk
-- 31.12 17:19 · **ana** · şarj · 🔋 Ana menü: 8 dk oynandı · saniyede 19.5 kare · 2097 çizim/sn · 42.6 istek/dk · işlemci %0 · 21.6 milyon piksel/sn · şarj yükü 69 · iPhone iOS 18.7 (uygulama) 8 dk, iPhone iOS 18.7 (Safari) 1 dk
-- 31.12 17:19 · **iskambil** · şarj · 🔋 Batak: 39 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 39 dk
+- 31.12 18:13 · **kizak** · şarj · 🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.2 kare · 13439 çizim/sn · 32.8 istek/dk · işlemci %13 · 14.7 milyon piksel/sn · şarj yükü 113 · iPhone iOS 18.7 (uygulama) 5 dk, iPhone iOS 18.7 (Safari) 1 dk
+- 31.12 18:13 · **tavla** · şarj · 🔋 Tavla: 28 dk oynandı · saniyede 29.1 kare · 5599 çizim/sn · 16.8 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-8 düştü · şarj yükü 72 · iPhone iOS 18.7 (uygulama) 28 dk
+- 31.12 18:13 · **ana** · şarj · 🔋 Ana menü: 8 dk oynandı · saniyede 19.5 kare · 2097 çizim/sn · 42.6 istek/dk · işlemci %0 · 21.6 milyon piksel/sn · şarj yükü 69 · iPhone iOS 18.7 (uygulama) 8 dk, iPhone iOS 18.7 (Safari) 1 dk
+- 31.12 18:13 · **iskambil** · şarj · 🔋 Batak: 39 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 39 dk
 - 31.12 16:45 · **ana** · yavas · Ekran 15.0 sn dondu · 👤 Özgür · iPhone iOS 18.7 (uygulama)
 - 31.12 16:44 · **kizak** · yavas · Sayfa 5.4 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 12 ms · indirme 81 ms · 0 KB
 - 31.12 11:44 · **ana** · yavas · Sayfa 7.1 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 86 ms · indirme 714 ms · 0 KB
