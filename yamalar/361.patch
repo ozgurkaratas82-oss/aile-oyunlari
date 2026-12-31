@@ -1,0 +1,155 @@
+diff --git a/src/fs.js b/src/fs.js
+index 985936d..5f63793 100644
+--- a/src/fs.js
++++ b/src/fs.js
+@@ -23,2 +23,8 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın
+   window.AO_HATA = gonder;
++  /* yavaşlık ölçümü: sayfa geç açılırsa ya da ekran donarsa hata kaydına düşer (nereden yavaşladığını sayıyla görmek için) */
++  try {
++    addEventListener('load', function () { setTimeout(function () { try { var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; var ms = n ? n.loadEventStart : 0; if (ms > 4000) gonder('yavas', 'Sayfa ' + (ms / 1000).toFixed(1) + ' sn\'de açıldı', '', 'sunucu ' + Math.round(n.responseStart) + ' ms · indirme ' + Math.round(n.responseEnd - n.responseStart) + ' ms · ' + Math.round((n.transferSize || 0) / 1024) + ' KB'); } catch (e) {} }, 0); });
++    var sonK = 0, donSay = 0; document.addEventListener('visibilitychange', function () { sonK = 0; });
++    (function kare(t) { if (document.visibilityState === 'visible') { if (sonK && t - sonK > 1500 && donSay < 3) { donSay++; gonder('yavas', 'Ekran ' + ((t - sonK) / 1000).toFixed(1) + ' sn dondu', '', ''); } sonK = t; } else sonK = 0; requestAnimationFrame(kare); })(0);
++  } catch (e) {}
+   /* 3D ekran (tavla, okey, bilardo) telefon belleği yetmeyince kaybolursa */
+@@ -41,3 +47,5 @@ window.AO_DERLEME = +'__AO_DERLEME__' || 0; /* bu telefondaki sürümün yayın
+       var url = typeof u === 'string' ? u : (u && u.url) || '';
++      var t0 = Date.now();
+       return f0.apply(this, arguments).then(function (r) {
++        try { var gec = Date.now() - t0; if (gec > 4000 && /\/api\//.test(url) && !/\/api\/(hata|yonetim\/olay|call\/)/.test(url) && document.visibilityState === 'visible') gonder('yavas', 'Sunucu ' + (gec / 1000).toFixed(1) + ' sn geç cevap verdi', url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], ''); } catch (e) {}
+         try { if (r && r.status >= 400 && /\/api\//.test(url) && !/\/api\/(hata|yonetim)/.test(url) && r.status !== 429 && r.status !== 403 /* isim/engel reddi: hata değil */ && !(r.status === 404 && /\/api\/call\//.test(url)) /* görüntülü arama odası kapanmış: normal, hata değil */) { r.clone().json().then(function (j) { gonder('sunucu', (j && j.error) || ('HTTP ' + r.status), url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0], 'durum ' + r.status); }).catch(function () { gonder('sunucu', 'HTTP ' + r.status, url.replace(/^https?:\/\/[^\/]+/, '').split('?')[0]); }); } } catch (e) {}
+diff --git a/src/kizak.html b/src/kizak.html
+index 129f7a9..048c62d 100644
+--- a/src/kizak.html
++++ b/src/kizak.html
+@@ -691,2 +691,3 @@ const TEMA = {
+   sehir: { ad: 'Karlı Şehir', gok: 0xa9d4f5, sis: 0xcfe6f8, engel: [araba, kardanAdam, bariyer, bufe, araba], kenar: () => (Math.random() < 0.82 ? bina() : sokakLambasi()), kenarAra: 6.5, kenarUzak: 6 },
++  dag: { ad: 'Karlı Dağ', gok: 0xa8cfee, sis: 0xdbe9f4, engel: [kaya, kutuk, kardanAdam, kaya], kenar: () => (Math.random() < 0.6 ? tepe() : cam_()), kenarAra: 5, kenarUzak: 4 },
+   orman: { ad: 'Karlı Orman', gok: 0x9fcbe8, sis: 0xd6e9f2, engel: [cam_, kaya, kutuk, kardanAdam, cam_], kenar: () => cam_(), kenarAra: 3, kenarUzak: 2.5 },
+@@ -695,5 +696,5 @@ const TEMA = {
+ };
+-const TEMA_SIRA = ['sehir', 'orman', 'buz'];
++const TEMA_SIRA = ['sehir', 'orman', 'buz'], TEMA_SIRA4 = ['sehir', 'orman', 'buz', 'dag']; /* Dağ teması önce yalnız yöneticide (DENEME) */
+ const BOLUM_SAY = 20; /* bir Level'deki bölüm sayısı (Level'ler sonsuz) */
+-function bolumBilgi(i) { return { tema: TEMA_SIRA[i % 3], /* her bölüm farklı tema */ boy: 700 + Math.min(i, 19) * 10, /* en az 700 m (≈30 sn), her bölüm +10 m, Level sonunda 890 m */ yogun: i < 10 ? 0.1 + i * 0.015 : i < 20 ? 0.25 + (i - 10) * 0.03 : 0.55, /* 1–10 hafiften ortaya, 11–20 yavaş yavaş zor, sonraki Level'ler en zor ayarda */ rakipHiz: 1 }; } /* Level 1 içinde zorluk hafif hafif artar (zor kısımlar 10. bölümden sonra); Level 2'den itibaren hep Level 1 sonundaki zorluk; bölümler sınırsız (her 20 bölüm bir Level) */ /* ilk bölümler seyrek engel, zorluk yavaş artar */
++function bolumBilgi(i) { const TS = yoneticiMi() ? TEMA_SIRA4 : TEMA_SIRA; return { tema: TS[i % TS.length], /* her bölüm farklı tema */ boy: 700 + Math.min(i, 19) * 10, /* en az 700 m (≈30 sn), her bölüm +10 m, Level sonunda 890 m */ yogun: i < 10 ? 0.1 + i * 0.015 : i < 20 ? 0.25 + (i - 10) * 0.03 : 0.55, /* 1–10 hafiften ortaya, 11–20 yavaş yavaş zor, sonraki Level'ler en zor ayarda */ rakipHiz: 1 }; } /* Level 1 içinde zorluk hafif hafif artar (zor kısımlar 10. bölümden sonra); Level 2'den itibaren hep Level 1 sonundaki zorluk; bölümler sınırsız (her 20 bölüm bir Level) */ /* ilk bölümler seyrek engel, zorluk yavaş artar */
+ 
+@@ -714,4 +715,6 @@ const RALLI_OLAY = [[565, 'rampa'], [945, 'rampa'], [1720, 'rampa'], [2060, 'ram
+ /* Gemini görselleri (src/ekresim/rally_*.png): yüklenince beyaz arka planı silinir; yoksa kodla çizilmiş yedek kullanılır */
+-const RR = {};
+-(function () { const L = ['buzsarkit', 'dkaya1', 'dkaya2', 'dtabela', 'dkulube', 'dkorkuluk', 'selale', 'kopru', 'gkulube', 'gkulube2', 'giskele', 'gkayik', 'buzcadir', 'kutukev', 'kutukev2', 'kutukev3', 'odun', 'park1', 'park2', 'park3', 'park4', 'park5', 'park6', 'park7', 'park8', 'park9', 'apt1', 'apt2', 'apt3', 'apt4', 'dukkan1', 'dukkan2', 'durak', 'bufe', 'lamba', 'bank', 'kartal1', 'kartal2', 'cam1', 'cam2', 'cam3', 'kaya', 'kardanadam', 'kapi', 'kutuk', 'bariyer', 'yigin1', 'yigin2', 'rampa3', 'rampa4', 'rampa5', 'rampa6', 'tdag1', 'tdag2', 'tust3', 'tust4', 'tust5', 'tust6', 'tust7', 'ev', 'ev2', 'ev3', 'ev4', 'ahir', 'ahir2', 'ahir3', 'ahir4', 'bakkal', 'market', 'cit', 'traktor', 'inek', 'koyun', 'geyik1', 'geyik2', 'at1', 'at2', 'kurt1', 'kurt2', 'ayi', 'tavsan1', 'tavsan2'];
++const RR = {}, RRT = { n: 0, ok: 0 }; /* ralli resimleri: yalnız gerekince yüklenir (açılışı ve belleği hafifletir) */
++function rrYukle() { if (rrYukle.b) return; rrYukle.b = 1; txYukle();
++(function () { const L = ['ev', 'ev2', 'ev3', 'ev4', 'cam1', 'cam2', 'cam3', 'rampa3', 'rampa5', 'rampa6', 'rampa4', 'kaya', 'kardanadam', 'kutuk', 'bariyer', 'yigin1', 'yigin2', 'bakkal', 'market', 'cit', 'ahir', 'ahir2', 'ahir3', 'ahir4', 'inek', 'koyun', 'at1', 'at2', 'traktor', 'buzsarkit', 'dkaya1', 'dkaya2', 'dtabela', 'dkulube', 'dkorkuluk', 'selale', 'kopru', 'gkulube', 'gkulube2', 'giskele', 'gkayik', 'buzcadir', 'kutukev', 'kutukev2', 'kutukev3', 'odun', 'park1', 'park2', 'park3', 'park4', 'park5', 'park6', 'park7', 'park8', 'park9', 'apt1', 'apt2', 'apt3', 'apt4', 'dukkan1', 'dukkan2', 'durak', 'bufe', 'lamba', 'bank', 'kartal1', 'kartal2', 'kapi', 'tdag1', 'tdag2', 'tust3', 'tust4', 'tust5', 'tust6', 'tust7', 'geyik1', 'geyik2', 'kurt1', 'kurt2', 'ayi', 'tavsan1', 'tavsan2'];
++  const Q = []; let akan = 0; const pompa = () => { while (akan < 5 && Q.length) { akan++; Q.shift()(); } }; /* aynı anda en çok 5 resim: telefon kasılmaz, ilk lazım olanlar önce gelir */
+   L.forEach((ad) => { const im = new Image(); im.onload = () => { try { const c = document.createElement('canvas'), w = c.width = im.naturalWidth, h = c.height = im.naturalHeight, x = c.getContext('2d'); x.drawImage(im, 0, 0); const D = x.getImageData(0, 0, w, h), d = D.data;
+@@ -724,3 +727,3 @@ const RR = {};
+       RR[ad] = { mat: new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, depthWrite: true }), oran: h / w }; } catch (e) {} };
+-    im.src = '/img/rally_' + ad + '.webp'; }); })();
++    RRT.n++; const say = () => { RRT.ok++; akan--; pompa(); }; im.addEventListener('load', () => setTimeout(say, 0)); im.addEventListener('error', say); Q.push(() => { im.src = '/img/rally_' + ad + '.webp'; }); }); pompa(); })(); }
+ const RRsec = (L) => { const v = L.filter((a) => RR[a]); return v.length ? v[Math.random() * v.length | 0] : null; }; /* yüklenmiş çeşitlerden rastgele biri */
+@@ -778,3 +781,3 @@ const SM = { duvar: new THREE.MeshLambertMaterial({ color: 0xe9e2d2, side: THREE
+ /* Gemini kaplamaları (dümdüz cepheler, raf, tavan, mağara kayası); yalnız yöneticide yüklenir */
+-const TX = {}; try { ['mvitrin', 'mraf', 'mtavan', 'akapi', 'ahirici', 'magara', 'magaraici', 'cephe1', 'cephe2', 'cephe3', 'cephe4', 'cephe5', 'cephe6', 'on1', 'catikar', 'kutukcephe', 'gol2'].forEach((a) => new THREE.TextureLoader().load('/img/rally_' + a + '.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; TX[a] = t; })); } catch (e) {}
++const TX = {}; function txYukle() { if (txYukle.b) return; txYukle.b = 1; try { ['mvitrin', 'mraf', 'mtavan', 'akapi', 'ahirici', 'magara', 'magaraici', 'cephe1', 'cephe2', 'cephe3', 'cephe4', 'cephe5', 'cephe6', 'on1', 'catikar', 'kutukcephe', 'gol2'].forEach((a) => new THREE.TextureLoader().load('/img/rally_' + a + '.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.wrapS = t.wrapT = THREE.RepeatWrapping; TX[a] = t; })); } catch (e) {} }
+ function kaplama(ad, rx, ry, renk, tek) { const t = TX[ad]; if (!t) return new THREE.MeshLambertMaterial({ color: renk || 0xcccccc, side: tek ? THREE.FrontSide : THREE.DoubleSide }); const c = t.clone(); c.needsUpdate = true; c.repeat.set(rx || 1, ry || 1); return new THREE.MeshLambertMaterial({ map: c, side: tek ? THREE.FrontSide : THREE.DoubleSide }); }
+@@ -980,5 +983,5 @@ function kiyiParca(zc) { const g = new THREE.Group(), L = 9.5; for (const [mat,
+ /* yol kenarı: bölgeye göre köy evleri, ahırlar, park etmiş arabalar, çitler, çam ormanı */
+-function ralliKenar(z) { if (z > S.kenarUret) return; const d = -z, b = ralliBolge(d); let ara = 4; const tunelde = RALLI_TUNEL.some(([t0, ad, uz]) => RR[ad] && d > t0 - 6 && d < t0 + uz + 2);
++function ralliKenar(z, zb) { if (z > S.kenarUret) return; const d = -z, b = zb || ralliBolge(d); let ara = 4; const tunelde = !zb && RALLI_TUNEL.some(([t0, ad, uz]) => RR[ad] && d > t0 - 6 && d < t0 + uz + 2);
+   const koy = (m, s, uz) => { m.position.set(s * (YOL + uz), 0, z + (Math.random() - 0.5) * 1.5); if (s > 0 && !m.userData.arac) m.rotation.y += Math.PI; m.traverse((c) => { c.frustumCulled = false; }); if (!m.userData.resim) BIRQ.push(m); scene.add(m); kenarlar.push(m); return m; };
+-  if (tunelde || gecisBolge(d) || sapmaBolge(d)) { ara = 3; } /* tünel gövdesinin ve geçiş evlerinin yanına ağaç/ev konmaz */
++  if (!zb && (tunelde || gecisBolge(d) || sapmaBolge(d))) { ara = 3; } /* tünel gövdesinin ve geçiş evlerinin yanına ağaç/ev konmaz */
+   else if ((b === 'koy' || b === 'final') && d > 40 && d - (S.sonBayrak || -99) > (b === 'final' ? 28 : 55) && !RALLI_BINA.some(([t0, x, uz]) => d > t0 - 8 && d < t0 + uz + 4)) { S.sonBayrak = d; const m = bayrakDizisi(); m.position.z = z; m.traverse((c) => { c.frustumCulled = false; }); BIRQ.push(m); scene.add(m); kenarlar.push(m); ara = 3; }
+@@ -1000,7 +1003,7 @@ function ralliKenar(z) { if (z > S.kenarUret) return; const d = -z, b = ralliBol
+     if (Math.random() < 0.03 && SURU.length < 2) { const t = ['kurt', 'geyik', 'ayi', 'tavsan'][Math.random() * 4 | 0]; suruKur(t, t === 'ayi' ? 1 : t === 'tavsan' ? 3 : 4, Math.random() < 0.5 ? -1 : 1, z - 40); } }
+-  for (const [t0, ad, uz] of RALLI_TUNEL) if (RR[ad] && d >= t0 - 1 && !(S.binaKur || (S.binaKur = {}))[t0]) { S.binaKur[t0] = 1; const O = tunelOlc(ad), ic = tunelYap(ad, uz), tu = new THREE.Group(); ic.position.z = uz; tu.add(ic); tu.position.z = -(t0 + uz); tu.traverse((c) => { c.frustumCulled = false; }); BIRQ.push(ic); scene.add(tu); kenarlar.push(tu);
++  for (const [t0, ad, uz] of RALLI_TUNEL) if (!zb && RR[ad] && d >= t0 - 1 && !(S.binaKur || (S.binaKur = {}))[t0]) { S.binaKur[t0] = 1; const O = tunelOlc(ad), ic = tunelYap(ad, uz), tu = new THREE.Group(); ic.position.z = uz; tu.add(ic); tu.position.z = -(t0 + uz); tu.traverse((c) => { c.frustumCulled = false; }); BIRQ.push(ic); scene.add(tu); kenarlar.push(tu);
+     (S.tuneller || (S.tuneller = [])).push({ z0: -t0 + 0.5, z1: -(t0 + uz), h: O.ust || 99, on: ic.userData.on }); if (O.ust) (S.catilar || (S.catilar = [])).push({ z0: -t0 + 0.3, z1: -(t0 + uz) - 0.2, w: Math.min(O.PW / 2, YOL + 0.4) - 0.6, h: O.ust }); }
+-  for (const [a0, tur, uz, sx] of RALLI_SAPMA) if (d >= a0 - 1 && !(S.binaKur || (S.binaKur = {}))['s' + a0]) { S.binaKur['s' + a0] = 1; const b = sapmaBina(a0, tur, uz, sx), tu = new THREE.Group(); b.position.z = a0 + uz; tu.add(b); tu.position.z = -(a0 + uz); BIRQ.push(b); scene.add(tu); kenarlar.push(tu); }
+-  for (const [g0, n, tur] of RALLI_GECIS) if (d >= g0 - 1 && !(S.binaKur || (S.binaKur = {}))['g' + g0]) { S.binaKur['g' + g0] = 1; const ev = gecisEvleri(g0, n, tur); ev.position.z = 0; const tu = new THREE.Group(); tu.add(ev); ev.position.z = g0 + GECIS_ARA + n * GECIS_EV; tu.position.z = -(g0 + GECIS_ARA + n * GECIS_EV); BIRQ.push(ev); scene.add(tu); kenarlar.push(tu); (S.catilar || (S.catilar = [])).push(...gecisCatilar(g0, n, tur)); }
+-  for (const [t0, tur, uz] of RALLI_BINA) if (d >= t0 - 1 && !(S.binaKur || (S.binaKur = {}))[t0]) { S.binaKur[t0] = 1; const ic = gecitBina(tur, uz), tu = new THREE.Group(); ic.position.z = uz; tu.add(ic); tu.position.z = -(t0 + uz); /* sonu geçilince silinir */ tu.traverse((c) => { c.frustumCulled = false; }); BIRQ.push(ic); scene.add(tu); kenarlar.push(tu);
++  for (const [a0, tur, uz, sx] of RALLI_SAPMA) if (!zb && d >= a0 - 1 && !(S.binaKur || (S.binaKur = {}))['s' + a0]) { S.binaKur['s' + a0] = 1; const b = sapmaBina(a0, tur, uz, sx), tu = new THREE.Group(); b.position.z = a0 + uz; tu.add(b); tu.position.z = -(a0 + uz); BIRQ.push(b); scene.add(tu); kenarlar.push(tu); }
++  for (const [g0, n, tur] of RALLI_GECIS) if (!zb && d >= g0 - 1 && !(S.binaKur || (S.binaKur = {}))['g' + g0]) { S.binaKur['g' + g0] = 1; const ev = gecisEvleri(g0, n, tur); ev.position.z = 0; const tu = new THREE.Group(); tu.add(ev); ev.position.z = g0 + GECIS_ARA + n * GECIS_EV; tu.position.z = -(g0 + GECIS_ARA + n * GECIS_EV); BIRQ.push(ev); scene.add(tu); kenarlar.push(tu); (S.catilar || (S.catilar = [])).push(...gecisCatilar(g0, n, tur)); }
++  for (const [t0, tur, uz] of RALLI_BINA) if (!zb && d >= t0 - 1 && !(S.binaKur || (S.binaKur = {}))[t0]) { S.binaKur[t0] = 1; const ic = gecitBina(tur, uz), tu = new THREE.Group(); ic.position.z = uz; tu.add(ic); tu.position.z = -(t0 + uz); /* sonu geçilince silinir */ tu.traverse((c) => { c.frustumCulled = false; }); BIRQ.push(ic); scene.add(tu); kenarlar.push(tu);
+     (S.catilar || (S.catilar = [])).push({ z0: -t0 + 0.3, z1: -(t0 + uz) - 0.2, w: YOL + 0.5, h: CATI_Y }); }
+@@ -1016,2 +1019,3 @@ const bolumYeni = () => !!(RR.ev && RR.cam1 && RR.bakkal) && yoneticiMi(); /* b
+ function bolumKenar(z, tz) { if (z > S.kenarUret) return; const tm = tz || S.B.tema; let ara = 4;
++  if (!tz && (tm === 'buz' || tm === 'dag')) return ralliKenar(z, tm === 'buz' ? 'gol' : 'dag'); /* Buz Gölü: gerçek göl, kıyı, iskele, sandal, balıkçı kulübeleri · Dağ: kayalar, korkuluk, şelale */
+   const koy = (m, s, uz) => { m.position.set(s * (YOL + uz), 0, z + (Math.random() - 0.5) * 1.5); if (s > 0 && !m.userData.arac) m.rotation.y += Math.PI; m.traverse((c) => { c.frustumCulled = false; }); if (!m.userData.resim) BIRQ.push(m); scene.add(m); kenarlar.push(m); return m; };
+@@ -1027,2 +1031,3 @@ function bolumKenar(z, tz) { if (z > S.kenarUret) return; const tm = tz || S.B.t
+     S.kenarUret = zSon; return; }
++  else if (tm === 'orman' && Math.random() < 0.12 && (RR.kutukev || RR.kutukev2 || RR.kutukev3)) { ara = 9; const s = Math.random() < 0.5 ? -1 : 1; koy(resimNesne2(RRsec(['kutukev', 'kutukev2', 'kutukev3']), 10), s, 9 + Math.random() * 4); if (RR.odun) koy(resimNesne2('odun', 3), s, 4).position.z = z - 5; koy(camR(), -s, 3 + Math.random() * 5); } /* ormanda ara sıra kütük ev ve odun yığını */
+   else if (tm === 'orman') { ara = 3; for (const s of [-1, 1]) { koy(camR(), s, 2.8 + Math.random() * 5); if (Math.random() < 0.6) koy(camR(), s, 9 + Math.random() * 12); if (Math.random() < 0.04) koy(ENG('kaya', 2.6, kaya)(), s, 3 + Math.random() * 3); }
+@@ -1034,3 +1039,3 @@ function bolumKenar(z, tz) { if (z > S.kenarUret) return; const tm = tz || S.B.t
+ /* aynı sayıda çeşit: rastgele sırası bozulmaz, bölümlerin engel dizilişi aynı kalır */
+-const BOLUM_ENGEL = { sehir: [araba, ENG('kardanadam', 1.9, kardanAdam), ENG('bariyer', 3.2, bariyer), ENG('bufe', 2.4, bufe), araba], orman: [cam_, ENG('kaya', 2.6, kaya), ENG('kutuk', 3.4, kutuk), ENG('kardanadam', 1.9, kardanAdam), cam_], buz: [buzBlok, ENG('kardanadam', 1.9, kardanAdam), buzBlok, ENG('kaya', 2.6, kaya)] };
++const BOLUM_ENGEL = { sehir: [araba, ENG('kardanadam', 1.9, kardanAdam), ENG('bariyer', 3.2, bariyer), ENG('bufe', 2.4, bufe), araba], orman: [ENG('cam1', 3.6, cam_), ENG('kaya', 2.6, kaya), ENG('kutuk', 3.4, kutuk), ENG('kardanadam', 1.9, kardanAdam), ENG('cam2', 3.6, cam_)], /* yoldaki çamlar da Gemini çamı: çizgi film ağacı değil */ dag: [ENG('kaya', 2.6, kaya), ENG('kutuk', 3.4, kutuk), ENG('kardanadam', 1.9, kardanAdam), ENG('kaya', 2.6, kaya)], buz: [ENG('yigin1', 3, buzBlok), ENG('kardanadam', 1.9, kardanAdam), ENG('yigin2', 3, buzBlok), ENG('kaya', 2.6, kaya)] /* düz buz küpü yerine Gemini kar/buz yığınları */ };
+ /* pistin üstü: kemik dizileri, hız pedleri, sabit rampalar, bölgeye göre engeller (saman balyası, kütük, kardan adam) */
+@@ -1076,3 +1081,3 @@ function ralliAdim(dt, tt) { const d = -S.z, [bx, by] = ralliProf(d + 20); BEND.
+   { const sp = sapmaBolge(d); S.sapmaX = sp ? SAPMA_X + SAPMA_W - 0.7 : 0; /* sapma: binanın önünde yandan girişe, içinde düz, sonda yola dön */
+-    const yon = (o, oz) => { const od = -oz; if (!sp) return; const [a0, , uz, sx] = sp, ic = od > a0 - 1 && od < a0 + uz + 1, hedef = od < a0 + uz + 2 ? sx * SAPMA_X + (o === S ? 0 : (o.ofs || (o.ofs = (Math.random() - 0.5) * 5))) : 0; /* rakipler içeride yan yana dağılır */ o.x += (hedef - o.x) * Math.min(1, dt * (ic ? 6 : 2.4)); if (ic) o.x = clamp(o.x, sx * SAPMA_X - SAPMA_W + 0.7, sx * SAPMA_X + SAPMA_W - 0.7); if (ic && sp[1] !== 'gol' && o.v > SAPMA_HIZ) o.v = SAPMA_HIZ; };
++    const yon = (o, oz) => { const od = -oz; if (!sp) return; const [a0, , uz, sx] = sp, ic = od > a0 - 1 && od < a0 + uz + 1, hedef = od < a0 + uz + 2 ? sx * SAPMA_X + (o === S ? 0 : (o.ofs || (o.ofs = (Math.random() - 0.5) * 5))) : 0; /* rakipler içeride yan yana dağılır */ o.x += (hedef - o.x) * Math.min(1, dt * (ic ? 6 : 2.4)); if (ic) o.x = clamp(o.x, sx * SAPMA_X - SAPMA_W + 0.7, sx * SAPMA_X + SAPMA_W - 0.7); /* market, ahır, mağara içinde hız kesilmez */ };
+     yon(S, S.z); for (const r of S.rakip) { yon(r, r.z); if (sp) r.hedefX = r.x; }
+@@ -1124,3 +1129,3 @@ function bitisYap(z) { const g = new THREE.Group(); for (const s of [-1, 1]) { c
+ 
+-function basla(mod, bol) {
++function basla(mod, bol) { if (mod === 'ralli' || (mod === 'bolum' && bolumYeniIster())) rrYukle();
+   const ob = ON.bas; ON.bas = null; /* online yarış: herkese aynı pist (tohum) ve aynı başlama anı */
+@@ -1279,2 +1284,3 @@ function adim(dt, tt) { for (const pr of PARILTI) pr.material.opacity = 0.7 + 0.
+   spriteYon(pars, -S.yon * 0.22 + (S.carpT > 0 ? Math.sin(S.carpT * 30) * 0.25 : 0) + (S.y > 0 ? S.takla : 0) + (S.faz === 'kayis' ? Math.sin(tt * 9) * 0.02 : 0), S.yon);
++  if (S && S.yeni && S.B.tema === 'buz') { suM.visible = true; suM.position.z = S.z - 60; suDoku.offset.x = (performance.now() / 1000 * 0.02) % 1; suDoku.offset.y = -suM.position.z / 20; setler[0].visible = false; if (TX.gol2 && scene.background !== TX.gol2) scene.background = TX.gol2; } /* Buz Gölü bölümü: solda gerçek göl, arkada yarı buzlu göl manzarası */
+   zemin.position.set(0, 0, kz - 60); karDoku.offset.y = -kz / (260 / 34) ; if (pistM.visible) { pistM.position.z = setler[0].position.z = setler[1].position.z = kaldirim[0].position.z = kaldirim[1].position.z = kz - 60; pistDoku.offset.y = -kz / (260 / 30); } kenarL.position.z = kenarR.position.z = kz - 60;
+@@ -1463,3 +1469,9 @@ function maskotSec(sonra, geri) { aracSecYaz('msA', () => maskotSec(sonra, geri)
+     .catch(() => L.querySelectorAll('[data-mp]').forEach((e) => { e.textContent = '⭐ — puan'; })); }
+-function oyna(mod, bol) { canGuncel(); if (CAN.n <= 0 && !sinirsizMi()) { canYok(); return; } const onceki = document.querySelector('.ekran.on') ? document.querySelector('.ekran.on').id : 'ana'; maskotSec(() => oyna2(mod, bol), () => { anaYaz(); ekran(onceki || 'ana'); }); }
++const bolumYeniIster = () => { try { return yoneticiMi(); } catch (e) { return false; } }; /* bölümlerin yeni görünümü (yönetici) de ralli resimlerini kullanır */
++function ralliHazir(cb) { rrYukle(); const t0 = Date.now(); let el = null;
++  const bak = () => { const n = RRT.n || 1, ok = Math.min(RRT.ok, n); if (ok >= n || ok >= n * 0.6 || Date.now() - t0 > 2500) { if (el) el.remove(); cb(); return; }
++    if (!el && Date.now() - t0 > 250) { el = document.createElement('div'); el.id = 'ralHaz'; el.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:rgba(10,30,60,.72);color:#fff;font:800 18px -apple-system,Segoe UI,Roboto,Arial;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)'; el.innerHTML = '<div>🏔️ Ralli hazırlanıyor…</div><div style="width:220px;height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden"><i style="display:block;height:100%;width:0;background:#ffd23a;border-radius:6px"></i></div>'; document.body.appendChild(el); }
++    if (el) el.querySelector('i').style.width = Math.round(ok / n * 100) + '%'; setTimeout(bak, 120); };
++  bak(); } /* ilk ralli girişinde resimler inene kadar kısa bir bekleme: yarış eksik görüntüyle başlamaz */
++function oyna(mod, bol) { canGuncel(); if (CAN.n <= 0 && !sinirsizMi()) { canYok(); return; } const onceki = document.querySelector('.ekran.on') ? document.querySelector('.ekran.on').id : 'ana'; if (mod === 'ralli' || bolumYeniIster()) rrYukle(); maskotSec(() => (mod === 'ralli' ? ralliHazir(() => oyna2(mod, bol)) : oyna2(mod, bol)), () => { anaYaz(); ekran(onceki || 'ana'); }); }
+ function oyna2(mod, bol) { const git = () => { ekran(''); basla(mod, bol); }; if (EGIM === null) { ekran('izin'); $('izinE').onclick = () => egimAc(git); $('izinH').onclick = () => { EGIM = false; LSs('kz_egim', false); git(); }; } else if (EGIM === true && !egimGeldi) egimAc(git); else git(); }
+@@ -1533,3 +1545,4 @@ function kostYaz() { kemikYaz(); const turler = ['arac', 'sapka', 'yonetici'].fi
+   try { $('kOnR').src = parsTuval(KOST).toDataURL(); } catch (e) {} $('kOnA').textContent = maskotAd(); }
+-$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; $('oynaB').onclick = () => SECMOD === 'ralli' ? oyna('ralli', 0) : oyna('bolum', ACIK); $('msBol').onclick = () => { SECMOD = 'bolum'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('msRal').onclick = () => { SECMOD = 'ralli'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
++$('bolB').onclick = () => { haritaYaz(); ekran('harita'); }; setTimeout(() => { if (SECMOD === 'ralli' || bolumYeniIster()) rrYukle(); }, 1500); setTimeout(rrYukle, 5000); /* ralli seçiliyse hemen, değilse menüde 5 sn sonra arkada sessizce hazırla: ralliye girince bekletmez */
++$('oynaB').onclick = () => SECMOD === 'ralli' ? oyna('ralli', 0) : oyna('bolum', ACIK); $('msBol').onclick = () => { SECMOD = 'bolum'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('msRal').onclick = () => { rrYukle(); SECMOD = 'ralli'; LSs('kz_secmod', SECMOD); anaYaz(); }; $('harGeri').onclick = () => ekran('ana'); $('lvG').onclick = () => { HSAY--; haritaYaz(); }; $('lvI').onclick = () => { HSAY++; haritaYaz(); };
+ $('aileB').onclick = () => onAc();
+diff --git a/src/server.js b/src/server.js
+index b8a8906..bc493a0 100644
+--- a/src/server.js
++++ b/src/server.js
+@@ -387,2 +387,8 @@ function body(req) {
+ }
++function jsonZ(req, res, obj) { /* büyük cevaplar sıkıştırılarak gider (yönetim paneli) */
++  const b = Buffer.from(JSON.stringify(obj)), h = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Vary': 'Accept-Encoding' };
++  if (b.length > 8000 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; res.writeHead(200, h); return res.end(zlib.gzipSync(b, { level: 4 })); }
++  res.writeHead(200, h); return res.end(b);
++}
++let TUMG = { t: 0, n: 0 }; /* "toplam giren" sayısı pahalı: 2 dakikada bir hesaplanır */
+ function json(res, code, obj) {
+@@ -762,3 +768,3 @@ const server = http.createServer(async (req, res) => {
+       const tb = { liste: Object.entries(S.players).map(([k, pl]) => ({ id: k, ad: pl.name, cevrimici: onl.has(k), izleyici: !pl.card })), oyuncu: Object.keys(S.players).length, cevrimici: Object.keys(S.players).filter((k) => onl.has(k)).length, cekilen: S.drawn.length, bitti: isOver(), yonetici: (S.players[S.adminPid] || {}).name || '' };
+-      return json(res, 200, { ok: true, oylar: ADM.oylar(), oyOzet: ADM.oyOzet(), hediyeler: ADM.hediyeler(), saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList(), KZON.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: (() => { const k = new Set(); const ekle = (a) => { const x = String(a || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '); if (x && !/^(misafir|robot)/.test(x)) k.add(x); }; try { ADM.tumAdlar().forEach(ekle); NM.liste().forEach((n) => ekle(n.ad)); RK.adlar().forEach(ekle); } catch (e) {} return k.size; })(), duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
++      return jsonZ(req, res, { ok: true, oylar: ADM.oylar(), oyOzet: ADM.oyOzet(), hediyeler: ADM.hediyeler(), saat: Date.now(), tombala: tb, masalar: [].concat(tv, OK.adminList(), BK.adminList(), PS.adminList(), YD.adminList(), KZON.adminList()), istatistik: STAT.summary(), isimler: NM.liste(), mesajlar: (await ADM.ready, ADM.mesajlar()).slice(0, 100), cevrimici: ADM.cevrimici(), sonGorulen: ADM.sonGorulen(), engeller: ADM.engeller(), gecmis: ADM.gecmis(), gunluk: (await ADM.gnHazir, ADM.gunluk()), tumGiren: Date.now() - TUMG.t < 120e3 ? TUMG.n : (TUMG = { t: Date.now(), n: (() => { const k = new Set(); const ekle = (a) => { const x = String(a || '').trim().toLocaleLowerCase('tr').replace(/\s+/g, ' '); if (x && !/^(misafir|robot)/.test(x)) k.add(x); }; try { ADM.tumAdlar().forEach(ekle); NM.liste().forEach((n) => ekle(n.ad)); RK.adlar().forEach(ekle); } catch (e) {} return k.size; })() }).n, duyuru: ADM.duyuru(), hataT: HL.zamanlar(), oyuncuPuan: RK.top(200, 'okey').map((x) => x.name) });
+     }
+diff --git a/src/yonetim.html b/src/yonetim.html
+index 92df307..8e9cccd 100644
+--- a/src/yonetim.html
++++ b/src/yonetim.html
+@@ -195,5 +195,7 @@ $('ref').onclick=function(){ load(); };
+ var timer=null, busy=false;
+-function load(first){ api('/api/yonetim').then(function(r){ $('go').disabled=false;
++function load(first){ if(!first&&document.hidden){ clearTimeout(timer); timer=setTimeout(load,10000); return; } /* ekranda değilken boşuna çekme */
++  api('/api/yonetim').then(function(r){ $('go').disabled=false;
+   if(!r.ok){ if(first||r.__s===403||r.__s===503){ $('panel').style.display='none'; $('login').style.display=''; $('err').textContent=r.error||'Giriş yapılamadı.'; } return; }
+   try{ localStorage.setItem('ao_admin',PW); }catch(e){}
++  try{ var js=JSON.stringify(r); if(js.length<1500000) localStorage.setItem('ao_ynt_son',js); }catch(e){} /* bir sonraki açılışta beklemeden göstermek için */
+   $('login').style.display='none'; $('panel').style.display=''; R=r;
+@@ -474,3 +476,4 @@ $('hF').onchange=hataCiz; $('hYen').onclick=hataYukle;
+ document.addEventListener('click',function(ev){ var a=ev.target.closest&&ev.target.closest('#nav a[data-s="hata"]'); if(a) setTimeout(hataYukle,0); });
+-if(PW){ $('pw').value=PW; load(true); }
++if(PW){ $('pw').value=PW; try{ var c0=JSON.parse(localStorage.getItem('ao_ynt_son')||'null'); if(c0&&c0.ok){ $('login').style.display='none'; $('panel').style.display=''; R=c0; render(c0); $('upd').textContent='yenileniyor…'; } }catch(e){} load(true); } /* son görülen bilgiler anında, yenisi arkadan */
++document.addEventListener('visibilitychange',function(){ if(!document.hidden&&PW&&R){ clearTimeout(timer); load(); } });
+ })();
