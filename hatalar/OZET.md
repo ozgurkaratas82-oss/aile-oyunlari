@@ -1,11 +1,11 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 31.12.2026 15:23 · sunucu 205 dakikadır açık · bellek 267 MB · açık masa 4
+Son alınış: 31.12.2026 16:26 · sunucu 269 dakikadır açık · bellek 269 MB · açık masa 4
 
-- 31.12 15:23 · **kizak** · şarj · 🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.6 kare · 13141 çizim/sn · 31.9 istek/dk · işlemci %13 · 14.6 milyon piksel/sn · şarj yükü 113 · iPhone iOS 18.7 (uygulama) 5 dk
-- 31.12 15:23 · **ana** · şarj · 🔋 Ana menü: 7 dk oynandı · saniyede 19.7 kare · 2329 çizim/sn · 43 istek/dk · işlemci %0 · 23.8 milyon piksel/sn · şarj yükü 72 · iPhone iOS 18.7 (uygulama) 7 dk
-- 31.12 15:23 · **tavla** · şarj · 🔋 Tavla: 28 dk oynandı · saniyede 29.1 kare · 5599 çizim/sn · 16.8 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-8 düştü · şarj yükü 72 · iPhone iOS 18.7 (uygulama) 28 dk
-- 31.12 15:23 · **iskambil** · şarj · 🔋 Batak: 29 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 29 dk
+- 31.12 16:26 · **kizak** · şarj · 🔋 Pars Kızakta: 5 dk oynandı · saniyede 40.3 kare · 13866 çizim/sn · 31.7 istek/dk · işlemci %13 · 15.1 milyon piksel/sn · şarj yükü 115 · iPhone iOS 18.7 (uygulama) 5 dk, iPhone iOS 18.7 (Safari) 1 dk
+- 31.12 16:26 · **tavla** · şarj · 🔋 Tavla: 28 dk oynandı · saniyede 29.1 kare · 5599 çizim/sn · 16.8 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-8 düştü · şarj yükü 72 · iPhone iOS 18.7 (uygulama) 28 dk
+- 31.12 16:26 · **ana** · şarj · 🔋 Ana menü: 8 dk oynandı · saniyede 20.2 kare · 2181 çizim/sn · 42.8 istek/dk · işlemci %0 · 22.5 milyon piksel/sn · şarj yükü 70 · iPhone iOS 18.7 (uygulama) 7 dk, iPhone iOS 18.7 (Safari) 1 dk
+- 31.12 16:26 · **iskambil** · şarj · 🔋 Batak: 39 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 39 dk
 - 31.12 11:44 · **ana** · yavas · Sayfa 7.1 sn'de açıldı · 👤 Özgür · iPhone iOS 18.7 (uygulama) · sunucu 86 ms · indirme 714 ms · 0 KB
 - 31.12 11:44 · **ana** · yavas · Sunucu 4.1 sn geç cevap verdi · /api/davet/izim · 👤 Özgür · iPhone iOS 18.7 (uygulama)
 - 31.12 11:44 · **ana** · yavas · Sunucu 5.2 sn geç cevap verdi · /api/isim/al · 👤 Özgür · iPhone iOS 18.7 (uygulama)

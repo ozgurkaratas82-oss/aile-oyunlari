@@ -1,26 +1,16 @@
 [
   {
-    "t": 1798719806607,
+    "t": 1798723614087,
     "oyun": "kizak",
     "tur": "şarj",
-    "mesaj": "🔋 Pars Kızakta: 5 dk oynandı · saniyede 39.6 kare · 13141 çizim/sn · 31.9 istek/dk · işlemci %13 · 14.6 milyon piksel/sn · şarj yükü 113",
+    "mesaj": "🔋 Pars Kızakta: 5 dk oynandı · saniyede 40.3 kare · 13866 çizim/sn · 31.7 istek/dk · işlemci %13 · 15.1 milyon piksel/sn · şarj yükü 115",
     "yer": "",
     "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 5 dk",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 5 dk, iPhone iOS 18.7 (Safari) 1 dk",
     "not": ""
   },
   {
-    "t": 1798719806607,
-    "oyun": "ana",
-    "tur": "şarj",
-    "mesaj": "🔋 Ana menü: 7 dk oynandı · saniyede 19.7 kare · 2329 çizim/sn · 43 istek/dk · işlemci %0 · 23.8 milyon piksel/sn · şarj yükü 72",
-    "yer": "",
-    "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 7 dk",
-    "not": ""
-  },
-  {
-    "t": 1798719806607,
+    "t": 1798723614087,
     "oyun": "tavla",
     "tur": "şarj",
     "mesaj": "🔋 Tavla: 28 dk oynandı · saniyede 29.1 kare · 5599 çizim/sn · 16.8 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-8 düştü · şarj yükü 72",
@@ -30,13 +20,23 @@
     "not": ""
   },
   {
-    "t": 1798719806607,
-    "oyun": "iskambil",
+    "t": 1798723614087,
+    "oyun": "ana",
     "tur": "şarj",
-    "mesaj": "🔋 Batak: 29 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
+    "mesaj": "🔋 Ana menü: 8 dk oynandı · saniyede 20.2 kare · 2181 çizim/sn · 42.8 istek/dk · işlemci %0 · 22.5 milyon piksel/sn · şarj yükü 70",
     "yer": "",
     "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 29 dk",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 7 dk, iPhone iOS 18.7 (Safari) 1 dk",
+    "not": ""
+  },
+  {
+    "t": 1798723614087,
+    "oyun": "iskambil",
+    "tur": "şarj",
+    "mesaj": "🔋 Batak: 39 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.8 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
+    "yer": "",
+    "ad": "",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 39 dk",
     "not": ""
   },
   {
