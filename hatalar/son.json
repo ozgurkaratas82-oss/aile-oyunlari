@@ -1,6 +1,6 @@
 [
   {
-    "t": 1798740160658,
+    "t": 1798742198735,
     "oyun": "kizak",
     "tur": "şarj",
     "mesaj": "🔋 Pars Kızakta: 17 dk oynandı · saniyede 52.7 kare · 19176 çizim/sn · 23.3 istek/dk · işlemci %13 · 21.8 milyon piksel/sn · uzun oyunda kare hızı %-25 düştü · şarj yükü 131",
@@ -10,7 +10,7 @@
     "not": ""
   },
   {
-    "t": 1798740160658,
+    "t": 1798742198735,
     "oyun": "tombala",
     "tur": "şarj",
     "mesaj": "🔋 Tombala: 94 dk oynandı · saniyede 24.5 kare · 7100 çizim/sn · 23.8 istek/dk · işlemci %22 · 12.4 milyon piksel/sn · uzun oyunda kare hızı %-49 düştü · şarj yükü 96 · ölçülen pil: saatte %21.1",
@@ -20,7 +20,7 @@
     "not": ""
   },
   {
-    "t": 1798740160658,
+    "t": 1798742198735,
     "oyun": "tavla",
     "tur": "şarj",
     "mesaj": "🔋 Tavla: 33 dk oynandı · saniyede 29 kare · 5585 çizim/sn · 17.2 istek/dk · işlemci %5 · 12.8 milyon piksel/sn · uzun oyunda kare hızı %-3 düştü · şarj yükü 72",
@@ -30,23 +30,23 @@
     "not": ""
   },
   {
-    "t": 1798740160658,
+    "t": 1798742198735,
     "oyun": "ana",
     "tur": "şarj",
-    "mesaj": "🔋 Ana menü: 10 dk oynandı · saniyede 18.3 kare · 1820 çizim/sn · 45.2 istek/dk · işlemci %0 · 18.9 milyon piksel/sn · şarj yükü 66",
+    "mesaj": "🔋 Ana menü: 10 dk oynandı · saniyede 18 kare · 1783 çizim/sn · 45.6 istek/dk · işlemci %0 · 18.5 milyon piksel/sn · şarj yükü 66",
     "yer": "",
     "ad": "",
     "cihaz": "iPhone iOS 18.7 (uygulama) 9 dk, iPhone iOS 18.7 (Safari) 1 dk, Android 10 (Chrome) 0 dk",
     "not": ""
   },
   {
-    "t": 1798740160658,
+    "t": 1798742198735,
     "oyun": "iskambil",
     "tur": "şarj",
-    "mesaj": "🔋 Batak: 53 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.5 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
+    "mesaj": "🔋 Batak: 54 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.5 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13",
     "yer": "",
     "ad": "",
-    "cihaz": "iPhone iOS 18.7 (uygulama) 53 dk",
+    "cihaz": "iPhone iOS 18.7 (uygulama) 54 dk",
     "not": ""
   },
   {
