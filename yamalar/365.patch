@@ -1,0 +1,37 @@
+diff --git a/src/home.html b/src/home.html
+index e16d000..eb3a496 100644
+--- a/src/home.html
++++ b/src/home.html
+@@ -849,3 +849,3 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+   /* ===== temalar ===== */
+-  (function(){ var T=[['sik','Orijinal','İlk tasarım (renkli kartlar)','linear-gradient(135deg,#24418f,#0f1f4d)'],['yilbasi','Yılbaşı','Lacivert gece, ışıklar, yağan kar','linear-gradient(135deg,#1f3d7a,#050a1c)'],['kahve','Kahvehane','Yeşil çuha, ahşap çerçeve','linear-gradient(135deg,#1f7a4a,#6b3d17)'],['vitrin','Vitrin','Okey büyük, diğerleri simge','linear-gradient(135deg,#ff5fa2,#6b3bd1)'],['nese','Neşeli','Canlı renkler, açık zemin','linear-gradient(135deg,#4f8ff7,#ff9f43,#2ecc71)'],['kardan','Kardan Adam','Mavi gece, kar yığını, kardan adam','linear-gradient(135deg,#0a1a8a,#2f5bff)'],['okyanus','Okyanus','Turkuaz deniz tonları','linear-gradient(135deg,#0a4d68,#05bfdb)'],['gunbatimi','Gün Batımı','Mor-turuncu akşam','linear-gradient(135deg,#2d1b4e,#f08a4b)'],['yeniyil','Yeni Yıl 2027','Yılbaşı ağacı, kar, havai fişek, 2027','linear-gradient(135deg,#3a2a6e,#07051a 70%,#e2a93b)']];
++  (function(){ var T=[['sik','Orijinal','İlk tasarım (renkli kartlar)','linear-gradient(135deg,#24418f,#0f1f4d)'],['yilbasi','Yılbaşı','Lacivert gece, ışıklar, yağan kar','linear-gradient(135deg,#1f3d7a,#050a1c)'],['kahve','Kahvehane','Yeşil çuha, ahşap çerçeve','linear-gradient(135deg,#1f7a4a,#6b3d17)'],['vitrin','Vitrin','Okey büyük, diğerleri simge','linear-gradient(135deg,#ff5fa2,#6b3bd1)'],['nese','Neşeli','Canlı renkler, açık zemin','linear-gradient(135deg,#4f8ff7,#ff9f43,#2ecc71)'],['kardan','Kardan Adam','Mavi gece, kar yığını, kardan adam','linear-gradient(135deg,#0a1a8a,#2f5bff)'],['okyanus','Okyanus','Turkuaz deniz tonları','linear-gradient(135deg,#0a4d68,#05bfdb)'],['gunbatimi','Gün Batımı','Mor-turuncu akşam','linear-gradient(135deg,#2d1b4e,#f08a4b)'],['yeniyil','Yeni Yıl 2027','Yılbaşı ağacı, kar, 2027','linear-gradient(135deg,#3a2a6e,#07051a 70%,#e2a93b)']];
+     var cur='sik'; try{ cur=localStorage.getItem('ao_tema')||'sik'; }catch(e){}
+@@ -891,3 +891,3 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+         if(k>0){ var sa=Math.floor(k/36e5), dk=Math.floor(k%36e5/6e4), sn=Math.floor(k%6e4/1e3), gun=Math.floor(sa/24); gs.innerHTML='Yeni yıla <b>'+(gun>0?gun+' gün '+(sa%24)+' sa '+dk+' dk':sa>0?sa+' sa '+dk+' dk '+(sn<10?'0':'')+sn+' sn':dk+' dk '+(sn<10?'0':'')+sn+' sn')+'</b> kaldı 🎆'; }
+-        else { if(!gs._kutla){ gs._kutla=1; for(var i=0;i<6;i++) setTimeout(function(){ patla(W*(.2+Math.random()*.6),H*(.15+Math.random()*.3),true); },i*350); } gs.innerHTML='Hoş geldin <b>2027</b>! Ailece nice güzel oyunlara 🎉'; } }
++        else { gs.innerHTML='Hoş geldin <b>2027</b>! Ailece nice güzel oyunlara 🎉'; } }
+       gs_(); var gsT=setInterval(gs_,1000);
+@@ -900,3 +900,3 @@ C:'M50 4c-12 0-20 9-20 20 0 7 3 12 7 16-4-2-8-3-12-3C13 37 4 46 4 58s9 21 21 21c
+         x.globalAlpha=1; }
+-      raf=requestAnimationFrame(ad); setTimeout(function(){ patla(W*.5,H*.22,true); },600);
++      /* havai fişek ve yıldız çizimi kaldırıldı: görünmüyordu, boşuna şarj harcıyordu */ c.style.display='none';
+       yy={stop:function(){ cancelAnimationFrame(raf); clearInterval(gsT); removeEventListener('resize',boy); c.remove(); y27.remove(); bant.remove(); removeEventListener('resize',iskYap); if(isk) isk.remove(); }}; }
+diff --git a/src/push.js b/src/push.js
+index 7d8dc35..ca4384c 100644
+--- a/src/push.js
++++ b/src/push.js
+@@ -55,3 +55,3 @@ module.exports = function (sUpc, sOk, SITE) {
+   /* yılbaşı: 00:00'da gönder; sunucu o saatte uyuyor olmasın diye 31 Aralık akşamı kendini uyanık tutar */
+-  const YY = { baslik: '🎉 Mutlu Yıllar!', metin: 'Hoş geldin 2027! Aile Oyunları ailesi olarak sevdiklerinizle sağlıklı, mutlu bir yıl dileriz.', url: '/?yy=1', tag: 'yy2027' };
++  const YY = { baslik: '🎉 Mutlu Yıllar!', metin: 'Hoş geldin 2027! Aile Oyunları ailesi olarak sevdiklerinizle sağlıklı, mutlu bir yıl dileriz.', url: '/?yy=1', tag: 'yy2027', resim: '/img/pars_noelaile.webp' }; /* Android'de bildirim açılınca üç maskotlu yılbaşı resmi (iPhone yalnız uygulama simgesini gösterir) */
+   let yyT = null, sonGonder = 0;
+diff --git a/src/sw.txt b/src/sw.txt
+index ad3324b..9866242 100644
+--- a/src/sw.txt
++++ b/src/sw.txt
+@@ -54,3 +54,3 @@ var CEVRIMDISI = '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><me
+ self.addEventListener('push', function (e) { var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+-  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunları', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, data: { url: d.url || '/' } })); });
++  e.waitUntil(self.registration.showNotification(d.baslik || 'Aile Oyunları', { body: d.metin || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: d.tag || 'ao', renotify: true, image: d.resim || undefined, data: { url: d.url || '/' } })); });
+ self.addEventListener('notificationclick', function (e) { e.notification.close(); var u = (e.notification.data && e.notification.data.url) || '/';
