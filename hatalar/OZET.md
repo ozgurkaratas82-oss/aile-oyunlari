@@ -1,14 +1,14 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 01.01.2027 13:18 · sunucu 418 dakikadır açık · bellek 268 MB · açık masa 1
+Son alınış: 01.01.2027 14:07 · sunucu 467 dakikadır açık · bellek 270 MB · açık masa 1
 
-- 01.01 13:18 · **kizak** · şarj · 🔋 Pars Kızakta: 17 dk oynandı · saniyede 52.7 kare · 19176 çizim/sn · 23.3 istek/dk · işlemci %13 · 21.8 milyon piksel/sn · uzun oyunda kare hızı %-25 düştü · şarj yükü 131 · iPhone iOS 18.7 (Safari) 12 dk, iPhone iOS 18.7 (uygulama) 5 dk
-- 01.01 13:18 · **okey** · şarj · 🔋 Okey: 21 dk oynandı · saniyede 19.5 kare · 22687 çizim/sn · 16.9 istek/dk · işlemci %11 · 14.6 milyon piksel/sn · uzun oyunda kare hızı %5 düştü · şarj yükü 105 · iPhone iOS 18.7 (uygulama) 21 dk
-- 01.01 13:18 · **tombala** · şarj · 🔋 Tombala: 181 dk oynandı · saniyede 22.8 kare · 4913 çizim/sn · 26.7 istek/dk · işlemci %12 · 10.3 milyon piksel/sn · uzun oyunda kare hızı %-31 düştü · şarj yükü 78 · ölçülen pil: saatte %21 · Android 10 (Chrome) 94 dk, iPhone iOS 18.7 (uygulama) 35 dk, iPhone iOS 18.7 (Safari) 35 dk
-- 01.01 13:18 · **tavla** · şarj · 🔋 Tavla: 43 dk oynandı · saniyede 27.2 kare · 5223 çizim/sn · 18.7 istek/dk · işlemci %5 · 11.9 milyon piksel/sn · uzun oyunda kare hızı %-3 düştü · şarj yükü 70 · iPhone iOS 18.7 (uygulama) 43 dk
-- 01.01 13:18 · **ana** · şarj · 🔋 Ana menü: 25 dk oynandı · saniyede 15 kare · 1057 çizim/sn · 38.2 istek/dk · işlemci %0 · 11.3 milyon piksel/sn · şarj yükü 50 · iPhone iOS 18.7 (uygulama) 24 dk, iPhone iOS 18.7 (Safari) 1 dk, Android 10 (Chrome) 1 dk
-- 01.01 13:18 · **iskambil** · şarj · 🔋 Batak: 54 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.5 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 54 dk
-- 01.01 13:18 · **solitaire** · şarj · 🔋 Solitaire: 22 dk oynandı · saniyede 0 kare · 0 çizim/sn · 15.3 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 8 · iPhone iOS 18.7 (uygulama) 22 dk
+- 01.01 14:07 · **kizak** · şarj · 🔋 Pars Kızakta: 17 dk oynandı · saniyede 52.7 kare · 19176 çizim/sn · 23.3 istek/dk · işlemci %13 · 21.8 milyon piksel/sn · uzun oyunda kare hızı %-25 düştü · şarj yükü 131 · iPhone iOS 18.7 (Safari) 12 dk, iPhone iOS 18.7 (uygulama) 5 dk
+- 01.01 14:07 · **okey** · şarj · 🔋 Okey: 23 dk oynandı · saniyede 19.2 kare · 22323 çizim/sn · 17.1 istek/dk · işlemci %11 · 14.5 milyon piksel/sn · uzun oyunda kare hızı %0 düştü · şarj yükü 105 · iPhone iOS 18.7 (uygulama) 21 dk, Android 10 (Chrome) 1 dk
+- 01.01 14:07 · **tombala** · şarj · 🔋 Tombala: 181 dk oynandı · saniyede 22.8 kare · 4913 çizim/sn · 26.7 istek/dk · işlemci %12 · 10.3 milyon piksel/sn · uzun oyunda kare hızı %-31 düştü · şarj yükü 78 · ölçülen pil: saatte %21 · Android 10 (Chrome) 94 dk, iPhone iOS 18.7 (uygulama) 35 dk, iPhone iOS 18.7 (Safari) 35 dk
+- 01.01 14:07 · **tavla** · şarj · 🔋 Tavla: 43 dk oynandı · saniyede 27.2 kare · 5223 çizim/sn · 18.7 istek/dk · işlemci %5 · 11.9 milyon piksel/sn · uzun oyunda kare hızı %-3 düştü · şarj yükü 70 · iPhone iOS 18.7 (uygulama) 43 dk
+- 01.01 14:07 · **ana** · şarj · 🔋 Ana menü: 26 dk oynandı · saniyede 15.2 kare · 1278 çizim/sn · 37.7 istek/dk · işlemci %0 · 11.3 milyon piksel/sn · şarj yükü 52 · iPhone iOS 18.7 (uygulama) 24 dk, Android 10 (Chrome) 2 dk, iPhone iOS 18.7 (Safari) 1 dk
+- 01.01 14:07 · **iskambil** · şarj · 🔋 Batak: 54 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.5 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 54 dk
+- 01.01 14:07 · **solitaire** · şarj · 🔋 Solitaire: 22 dk oynandı · saniyede 0 kare · 0 çizim/sn · 15.3 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 8 · iPhone iOS 18.7 (uygulama) 22 dk
 - 01.01 00:00 · **ana** · yavas · Sunucu 4.5 sn geç cevap verdi · /api/davetim · 👤 Özgür · iPhone iOS 18.7 (uygulama)
 - 31.12 23:03 · **dama** · grafik · 3D ekran kayboldu (telefonun belleği yetmedi olabilir) · 👤 Selda · Android 10 (Chrome)
 - 31.12 22:27 · **tombala** · yavas · Ekran 1.8 sn dondu · 👤 Berk · iPhone iOS 18.7 (Safari)
