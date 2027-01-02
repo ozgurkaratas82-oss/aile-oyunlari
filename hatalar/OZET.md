@@ -1,14 +1,14 @@
 # Hata kaydı (en yeni üstte)
 
-Son alınış: 02.01.2027 04:31 · sunucu 1332 dakikadır açık · bellek 263 MB · açık masa 2
+Son alınış: 02.01.2027 05:24 · sunucu 1384 dakikadır açık · bellek 263 MB · açık masa 2
 
-- 02.01 04:31 · **kizak** · şarj · 🔋 Pars Kızakta: 23 dk oynandı · saniyede 51.8 kare · 18606 çizim/sn · 23.7 istek/dk · işlemci %13 · 22 milyon piksel/sn · uzun oyunda kare hızı %-23 düştü · şarj yükü 130 · iPhone iOS 18.7 (Safari) 14 dk, iPhone iOS 18.7 (uygulama) 9 dk
-- 02.01 04:31 · **okey** · şarj · 🔋 Okey: 34 dk oynandı · saniyede 19.6 kare · 22902 çizim/sn · 17.1 istek/dk · işlemci %11 · 13.9 milyon piksel/sn · uzun oyunda kare hızı %0 düştü · şarj yükü 105 · iPhone iOS 18.7 (uygulama) 27 dk, iPhone iOS 18.7 (Safari) 5 dk, Android 10 (Chrome) 1 dk
-- 02.01 04:31 · **tombala** · şarj · 🔋 Tombala: 181 dk oynandı · saniyede 22.8 kare · 4913 çizim/sn · 26.7 istek/dk · işlemci %12 · 10.3 milyon piksel/sn · uzun oyunda kare hızı %-31 düştü · şarj yükü 78 · ölçülen pil: saatte %21 · Android 10 (Chrome) 94 dk, iPhone iOS 18.7 (uygulama) 35 dk, iPhone iOS 18.7 (Safari) 35 dk
-- 02.01 04:31 · **tavla** · şarj · 🔋 Tavla: 85 dk oynandı · saniyede 27.6 kare · 5310 çizim/sn · 17.8 istek/dk · işlemci %5 · 12.1 milyon piksel/sn · uzun oyunda kare hızı %-6 düştü · şarj yükü 70 · iPhone iOS 18.7 (uygulama) 85 dk
-- 02.01 04:31 · **ana** · şarj · 🔋 Ana menü: 30 dk oynandı · saniyede 15.3 kare · 1548 çizim/sn · 39.3 istek/dk · işlemci %0 · 10.9 milyon piksel/sn · şarj yükü 54 · iPhone iOS 18.7 (uygulama) 28 dk, Android 10 (Chrome) 2 dk, iPhone iOS 18.7 (Safari) 1 dk
-- 02.01 04:31 · **iskambil** · şarj · 🔋 Batak: 150 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.1 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 150 dk
-- 02.01 04:31 · **solitaire** · şarj · 🔋 Solitaire: 36 dk oynandı · saniyede 0 kare · 0 çizim/sn · 15.4 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 8 · iPhone iOS 18.7 (uygulama) 36 dk
+- 02.01 05:24 · **kizak** · şarj · 🔋 Pars Kızakta: 23 dk oynandı · saniyede 51.8 kare · 18606 çizim/sn · 23.7 istek/dk · işlemci %13 · 22 milyon piksel/sn · uzun oyunda kare hızı %-23 düştü · şarj yükü 130 · iPhone iOS 18.7 (Safari) 14 dk, iPhone iOS 18.7 (uygulama) 9 dk
+- 02.01 05:24 · **okey** · şarj · 🔋 Okey: 34 dk oynandı · saniyede 19.6 kare · 22902 çizim/sn · 17.1 istek/dk · işlemci %11 · 13.9 milyon piksel/sn · uzun oyunda kare hızı %0 düştü · şarj yükü 105 · iPhone iOS 18.7 (uygulama) 27 dk, iPhone iOS 18.7 (Safari) 5 dk, Android 10 (Chrome) 1 dk
+- 02.01 05:24 · **tombala** · şarj · 🔋 Tombala: 181 dk oynandı · saniyede 22.8 kare · 4913 çizim/sn · 26.7 istek/dk · işlemci %12 · 10.3 milyon piksel/sn · uzun oyunda kare hızı %-31 düştü · şarj yükü 78 · ölçülen pil: saatte %21 · Android 10 (Chrome) 94 dk, iPhone iOS 18.7 (uygulama) 35 dk, iPhone iOS 18.7 (Safari) 35 dk
+- 02.01 05:24 · **tavla** · şarj · 🔋 Tavla: 85 dk oynandı · saniyede 27.6 kare · 5310 çizim/sn · 17.8 istek/dk · işlemci %5 · 12.1 milyon piksel/sn · uzun oyunda kare hızı %-6 düştü · şarj yükü 70 · iPhone iOS 18.7 (uygulama) 85 dk
+- 02.01 05:24 · **ana** · şarj · 🔋 Ana menü: 30 dk oynandı · saniyede 15.3 kare · 1548 çizim/sn · 39.3 istek/dk · işlemci %0 · 10.9 milyon piksel/sn · şarj yükü 54 · iPhone iOS 18.7 (uygulama) 28 dk, Android 10 (Chrome) 2 dk, iPhone iOS 18.7 (Safari) 1 dk
+- 02.01 05:24 · **iskambil** · şarj · 🔋 Batak: 150 dk oynandı · saniyede 0 kare · 0 çizim/sn · 25.1 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 13 · iPhone iOS 18.7 (uygulama) 150 dk
+- 02.01 05:24 · **solitaire** · şarj · 🔋 Solitaire: 36 dk oynandı · saniyede 0 kare · 0 çizim/sn · 15.4 istek/dk · işlemci %0 · 0 milyon piksel/sn · şarj yükü 8 · iPhone iOS 18.7 (uygulama) 36 dk
 - 01.01 19:11 · **okey** · yavas · Ekran 1.7 sn dondu · 👤 Misafir · iPhone iOS 18.7 (uygulama)
 - 01.01 00:00 · **ana** · yavas · Sunucu 4.5 sn geç cevap verdi · /api/davetim · 👤 Özgür · iPhone iOS 18.7 (uygulama)
 - 31.12 23:03 · **dama** · grafik · 3D ekran kayboldu (telefonun belleği yetmedi olabilir) · 👤 Selda · Android 10 (Chrome)
